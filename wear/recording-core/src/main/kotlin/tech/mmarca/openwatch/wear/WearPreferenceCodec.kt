@@ -39,6 +39,8 @@ data class WatchPreferences(
      * ends by itself when the wearer has stopped. Off: the watch offers it in a notification. On the watch only.
      */
     val autoStartWorkout: Boolean = false,
+    /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
+    val recordMotion: Boolean = false,
     /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.

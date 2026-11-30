@@ -87,6 +87,7 @@ class WorkoutRecorder(
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
+    private var motionLog: MotionLog? = null
 
     @Volatile
     var isActive: Boolean = false
@@ -220,6 +221,9 @@ class WorkoutRecorder(
             if (sensors.registerListener(this, it, ACCELEROMETER_PERIOD_MICROS, 0, h)) {
                 debug.registered("workoutAccel", it, ACCELEROMETER_PERIOD_MICROS, 0)
             }
+        }
+        if (settings().recordMotion) {
+            motionLog = MotionLog(context, debug).also { if (!it.start(h, tracker?.startMillis ?: now)) motionLog = null }
         }
         if (sport.elevation) {
             sensors.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
@@ -409,6 +413,8 @@ class WorkoutRecorder(
 
     private fun teardown(keepState: Boolean) {
         sensors.unregisterListener(this)
+        motionLog?.stop()
+        motionLog = null
         runCatching { locations.removeUpdates(this) }
         handler?.removeCallbacksAndMessages(null)
         tracker = null

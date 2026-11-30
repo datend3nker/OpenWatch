@@ -394,5 +394,8 @@
     <string name="settings_auto_start_explained">On: a walk, a run or a ride the watch detects is recorded from where it began, without asking, and ends by itself when you have stopped for a few minutes. Off: the watch offers it in a notification.</string>
     <string name="settings_night_hrv_on">Night HRV: on</string>
     <string name="settings_night_hrv_off">Night HRV: off</string>
+    <string name="settings_record_motion_on">Motion data: record</string>
+    <string name="settings_record_motion_off">Motion data: off</string>
+    <string name="settings_record_motion_explained">For development. On: a workout also keeps its raw accelerometer and gyroscope readings, 50 times a second, in a file on the watch (the last ten workouts), and uses more power. Nothing leaves the watch by itself.</string>
     <string name="settings_night_hrv_explained">On: a few times a night the watch reads the raw pulse light for five minutes to work out the heart rate variability. Off: no HRV at night, and less power used.</string>
 </resources>

@@ -376,6 +376,9 @@
     <string name="settings_auto_start_on">Workouts selbst starten: an</string>
     <string name="settings_auto_start_off">Workouts selbst starten: aus</string>
     <string name="settings_auto_start_explained">An: Ein erkanntes Gehen, Laufen oder Radfahren wird ohne Nachfrage von seinem Beginn an aufgezeichnet und endet von selbst, wenn du einige Minuten stehst. Aus: Die Uhr bietet es in einer Benachrichtigung an.</string>
+    <string name="settings_record_motion_on">Bewegungsdaten: aufzeichnen</string>
+    <string name="settings_record_motion_off">Bewegungsdaten: aus</string>
+    <string name="settings_record_motion_explained">Für die Entwicklung. An: Ein Workout hält zusätzlich die rohen Daten von Beschleunigungsmesser und Gyroskop fest, 50 Mal pro Sekunde, in einer Datei auf der Uhr (die letzten zehn Workouts), und braucht mehr Strom. Nichts verlässt die Uhr von selbst.</string>
     <string name="settings_night_hrv_on">HRV nachts: an</string>
     <string name="settings_night_hrv_off">HRV nachts: aus</string>
     <string name="settings_night_hrv_explained">An: Die Uhr liest nachts einige Male fünf Minuten das rohe Pulslicht, um die Herzfrequenzvariabilität zu berechnen. Aus: keine HRV nachts, weniger Strom.</string>
