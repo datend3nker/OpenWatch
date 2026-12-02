@@ -41,6 +41,8 @@ data class WatchPreferences(
     val autoStartWorkout: Boolean = false,
     /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
     val recordMotion: Boolean = false,
+    /** Whether a run works out its dynamics (cadence, contact, impact, arm swing) from the motion sensors once it ends. */
+    val runningDynamics: Boolean = true,
     /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.

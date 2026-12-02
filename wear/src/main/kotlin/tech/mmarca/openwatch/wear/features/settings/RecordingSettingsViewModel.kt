@@ -119,6 +119,7 @@ internal class RecordingSettingsViewModel(
 
     fun setNightHrv(on: Boolean) = change { it.copy(nightHrv = on) }
     fun setRecordMotion(on: Boolean) = change { it.copy(recordMotion = on) }
+    fun setRunningDynamics(on: Boolean) = change { it.copy(runningDynamics = on) }
 
     fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
 

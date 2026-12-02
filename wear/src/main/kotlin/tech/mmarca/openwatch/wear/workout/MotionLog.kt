@@ -13,29 +13,35 @@ import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.SensorTime
 
 /**
- * The raw accelerometer and gyroscope of one workout at 50 Hz, kept in a file of its own for study (the
- * `record_motion` setting, off): ground contact time and vertical oscillation need these readings, and nothing
- * else the watch keeps holds them. One gzip CSV a workout in `files/motion/`, `epochMillis,sensor,x,y,z` with
- * `a` for the accelerometer (m/s²) and `g` for the gyroscope (rad/s); the newest [KEEP] files stay. It never
- * leaves the watch by itself: it is read with adb (`run-as`). Runs on the handler it is started with.
+ * The raw accelerometer and gyroscope of one workout at 50 Hz, in a file of its own: a run's dynamics are worked
+ * out from it once the run ends ([RunDynamicsJob]), which deletes it, unless the `record_motion` setting keeps it
+ * for study. One gzip CSV a workout in `files/motion/`, `epochMillis,sensor,x,y,z` with `a` for the accelerometer
+ * (m/s²) and `g` for the gyroscope (rad/s); the newest [KEEP] files stay. It never leaves the watch by itself: a
+ * kept one is read with adb (`run-as`). Runs on the handler it is started with.
  */
 internal class MotionLog(private val context: Context, private val debug: DebugProtocol) : SensorEventListener {
 
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private var out: GZIPOutputStream? = null
+
+    /** The file being written, or written once [stop] closed it; null before [start] or when it could not be opened. */
+    var file: File? = null
+        private set
     private var rows = 0L
 
     /** Starts writing `motion-[startMillis].csv.gz`; false when there is no file or no sensor to read. */
     fun start(handler: Handler, startMillis: Long): Boolean {
         val dir = File(context.filesDir, DIR).apply { mkdirs() }
         prune(dir)
+        val target = File(dir, "motion-$startMillis.csv.gz")
         val stream = try {
-            GZIPOutputStream(File(dir, "motion-$startMillis.csv.gz").outputStream().buffered())
+            GZIPOutputStream(target.outputStream().buffered())
         } catch (e: IOException) {
             debug.event("Motion", "openFailed", "error" to e.javaClass.simpleName)
             return false
         }
         out = stream
+        file = target
         stream.write("epochMillis,sensor,x,y,z\n".toByteArray())
         var any = false
         for (type in listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GYROSCOPE)) {

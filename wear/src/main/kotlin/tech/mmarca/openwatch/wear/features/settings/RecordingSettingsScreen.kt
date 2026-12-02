@@ -57,6 +57,7 @@ internal class RecordingSettingsActions(
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
     val onRecordMotion: (Boolean) -> Unit = {},
+    val onRunningDynamics: (Boolean) -> Unit = {},
     val onAutoStartWorkout: (Boolean) -> Unit = {},
 )
 
@@ -111,6 +112,7 @@ internal fun RecordingSettingsRoute() {
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
             onRecordMotion = viewModel::setRecordMotion,
+            onRunningDynamics = viewModel::setRunningDynamics,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
         )
     }
@@ -184,6 +186,10 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
         setting(spec, if (autoStart) R.string.settings_auto_start_on else R.string.settings_auto_start_off, R.string.settings_auto_start_explained) {
             actions.onAutoStartWorkout(!autoStart)
         }
+    }
+    val dynamics = settings.runningDynamics
+    setting(spec, if (dynamics) R.string.settings_running_dynamics_on else R.string.settings_running_dynamics_off, R.string.settings_running_dynamics_explained) {
+        actions.onRunningDynamics(!dynamics)
     }
     val recordMotion = settings.recordMotion
     setting(spec, if (recordMotion) R.string.settings_record_motion_on else R.string.settings_record_motion_off, R.string.settings_record_motion_explained) {

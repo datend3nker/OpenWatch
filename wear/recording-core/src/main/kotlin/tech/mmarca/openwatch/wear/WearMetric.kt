@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutLines
@@ -189,12 +190,25 @@ object WearMetrics {
     )
 
     /**
+     * A run's dynamics, a row a minute, keyed on the minute's start: worked out from the motion
+     * sensors once the run ends (`RunDynamicsJob`), so final once written. Kept a month, like a workout.
+     */
+    val RUN_DYNAMICS = WearMetric(
+        key = WearLinkProtocol.CAP_RUN_DYNAMICS,
+        encode = WearLinkDynamics::format,
+        decode = WearLinkDynamics::parse,
+        timeOf = { it.epochMillis },
+        onSameTime = WearMetric.OnSameTime.KEEP,
+        retentionMillis = WearMetric.MONTH_MILLIS,
+    )
+
+    /**
      * The series whose row is one value and one whole protocol line: what the link serves to
      * `SINCE` by key, straight from the store. A workout is a header with its pauses and route
      * under three keys, so it keeps its own request.
      */
     val SERIES: List<WearMetric<*>> = listOf(
-        HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES,
+        HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES, RUN_DYNAMICS,
     )
 
     val ALL: List<WearMetric<*>> = SERIES + listOf(WORKOUTS, WORKOUT_PAUSES, WORKOUT_POINTS)

@@ -376,6 +376,9 @@
     <string name="settings_auto_start_on">Workouts selbst starten: an</string>
     <string name="settings_auto_start_off">Workouts selbst starten: aus</string>
     <string name="settings_auto_start_explained">An: Ein erkanntes Gehen, Laufen oder Radfahren wird ohne Nachfrage von seinem Beginn an aufgezeichnet und endet von selbst, wenn du einige Minuten stehst. Aus: Die Uhr bietet es in einer Benachrichtigung an.</string>
+    <string name="settings_running_dynamics_on">Laufdynamik: an</string>
+    <string name="settings_running_dynamics_off">Laufdynamik: aus</string>
+    <string name="settings_running_dynamics_explained">An: Während eines Laufs liest die Uhr 50-mal pro Sekunde Beschleunigungssensor und Gyroskop und berechnet danach Minute für Minute Kadenz, Gleichmäßigkeit der Schritte, eine Schätzung der Bodenkontaktzeit, den Aufprall am Handgelenk und den Armschwung. Die Rohdaten werden danach gelöscht; nur die Minuten gehen ans Telefon. Braucht während eines Laufs etwas mehr Strom.</string>
     <string name="settings_record_motion_on">Bewegungsdaten: aufzeichnen</string>
     <string name="settings_record_motion_off">Bewegungsdaten: aus</string>
     <string name="settings_record_motion_explained">Für die Entwicklung. An: Ein Workout hält zusätzlich die rohen Daten von Beschleunigungsmesser und Gyroskop fest, 50 Mal pro Sekunde, in einer Datei auf der Uhr (die letzten zehn Workouts), und braucht mehr Strom. Nichts verlässt die Uhr von selbst.</string>
