@@ -123,6 +123,7 @@ internal class SamsungAccelProbe(
 
     private companion object {
         const val TAG = "SamsungAccelProbe"
-        const val TRACKER = "ACCELEROMETER_CONTINUOUS"
+        /** The SDK's `ACCELEROMETER_CONTINUOUS` is `ACCELEROMETER` on the wire, as `HEART_RATE_CONTINUOUS` is `HEART_RATE`; the platform refuses the SDK name. */
+        const val TRACKER = "ACCELEROMETER"
     }
 }
