@@ -46,8 +46,11 @@ data class BatchingProfile(
          * so a longer gap between wake-ups survives it. Whether the hub
          * honors a rate this slow, rather than its own floor of 6.25 Hz (the
          * speed `sleep-minute-features.md` calls "the slowest it runs"), is
-         * not yet checked on a real watch; either way a sparser minute costs
-         * nothing downstream, which already tolerates one (`FLAG_SPARSE`).
+         * not yet checked on a real watch. Should it honor it, an idle minute
+         * is not the same minute: about 60 readings, so every one is flagged
+         * `SPARSE`, and the movement count is scaled by 300/60 and taken
+         * between readings a second apart, which [SleepHold]'s thresholds
+         * were not tuned on.
          */
         const val ACCELEROMETER_IDLE_SAMPLING_MICROS = 1_000_000
 

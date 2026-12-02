@@ -79,8 +79,16 @@ internal class SleepMinuteRecorder(
     private var hold = BedtimeHold.OFF
     private var holdRenewedAt = 0L
     private var autoHold = SleepHold()
-    private var accelerometerSensor: Sensor? = null
+
+    // The accelerometer's registration. Guarded by [registrationLock]: [stop] runs on the caller's
+    // thread and a rate switch on the handler's, so a stopped recorder must never register again.
+    private val registrationLock = Any()
     private var accelTight = false
+    private var accelRegistered = false
+
+    /** The rate a switch takes once the buffer has been handed over ([onFlushCompleted]); null with none pending. */
+    private var pendingTight: Boolean? = null
+    private val switchTask = Runnable { switchRate() }
 
     /** False on a watch without an accelerometer: then nothing will ever start. */
     val hasSensor: Boolean = batching.accelerometer != null
@@ -141,9 +149,12 @@ internal class SleepMinuteRecorder(
         worn = true
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
-        accelerometerSensor = accelerometer
-        accelTight = false
-        val registered = registerAccelerometer(accelerometer, workerHandler, tight = false)
+        val registered = synchronized(registrationLock) {
+            accelTight = false
+            pendingTight = null
+            accelRegistered = registerAccelerometer(accelerometer, workerHandler, tight = false)
+            accelRegistered
+        }
         if (!registered) {
             worker.quitSafely()
             Log.w(TAG, "Accelerometer listener not registered")
@@ -171,7 +182,7 @@ internal class SleepMinuteRecorder(
     }
 
     /** The heart rate's latency either way, so both batches arrive in one wake-up. */
-    private fun registerAccelerometer(sensor: Sensor, workerHandler: Handler, tight: Boolean): Boolean = port.register(
+    private fun registerAccelerometer(sensor: SensorFacts, workerHandler: Handler, tight: Boolean): Boolean = port.register(
         "sleepMinutes",
         this,
         sensor,
@@ -180,23 +191,60 @@ internal class SleepMinuteRecorder(
         workerHandler,
     )
 
-    /** Tightens the accelerometer's rate once a hold actually holds, loosens it again once it lets go. A no-op registration failure is logged, not fatal, as [StepRecorder]'s own re-registration is. */
+    /**
+     * Tightens the accelerometer's rate once a hold actually holds, loosens it again once it lets go.
+     * Unregistering drops what the hub still buffers (up to a whole batch), so the buffer is flushed
+     * first and the switch follows its [onFlushCompleted], or [FLUSH_TIMEOUT_MILLIS] at the latest.
+     * Handler thread.
+     */
     private fun setAccelerometerRate(tight: Boolean) {
-        if (tight == accelTight) return
-        val sensor = accelerometerSensor ?: return
         val workerHandler = handler ?: return
-        port.unregister(this)
-        accelTight = tight
-        if (!registerAccelerometer(sensor, workerHandler, tight)) {
+        synchronized(registrationLock) {
+            if (pendingTight == null && tight == accelTight && accelRegistered) return
+            val switchAlreadyAsked = pendingTight != null
+            pendingTight = tight
+            if (switchAlreadyAsked) return
+        }
+        if (port.flush(this)) workerHandler.postDelayed(switchTask, FLUSH_TIMEOUT_MILLIS) else switchRate()
+    }
+
+    /** Takes the pending rate. Should the new one be refused, the old one is taken again; should that be refused too, a minute later it is tried anew. */
+    private fun switchRate() {
+        val workerHandler = handler ?: return
+        workerHandler.removeCallbacks(switchTask)
+        val sensor = batching.accelerometer ?: return
+        val failed = synchronized(registrationLock) {
+            val tight = pendingTight ?: return
+            pendingTight = null
+            if (thread == null || (tight == accelTight && accelRegistered)) return
+            port.unregister(this)
+            accelRegistered = when {
+                registerAccelerometer(sensor, workerHandler, tight) -> {
+                    accelTight = tight
+                    true
+                }
+                // The old rate again, so the recorder is not left without its sensor.
+                else -> registerAccelerometer(sensor, workerHandler, accelTight)
+            }
+            !accelRegistered
+        }
+        if (failed) {
             Log.w(TAG, "Accelerometer listener not registered again")
+            workerHandler.postDelayed({ setAccelerometerRate(isSleepHolding) }, REGISTER_RETRY_MILLIS)
         }
     }
 
     override fun stop() {
         val worker = thread ?: return
         wakeSync?.leave(this)
-        port.unregister(this)
-        accelTight = false
+        synchronized(registrationLock) {
+            // Under the lock a rate switch takes too: once this clears [thread], nothing registers again.
+            thread = null
+            port.unregister(this)
+            accelTight = false
+            accelRegistered = false
+            pendingTight = null
+        }
         runCatching { context.unregisterReceiver(receiver) }
         handler?.post {
             bedtime?.stop()
@@ -254,6 +302,8 @@ internal class SleepMinuteRecorder(
 
     override fun onFlushCompleted(sensor: Sensor?) {
         wakeSync?.flushed(this)
+        // The buffer is handed over: a pending rate switch loses nothing now.
+        switchRate()
     }
 
     private fun setCharging(now: Long, plugged: Boolean) {
@@ -387,5 +437,11 @@ internal class SleepMinuteRecorder(
 
         /** Readings arrive several times a second; the lock is renewed once a minute. */
         const val HOLD_RENEW_EVERY_MILLIS = 60L * 1000
+
+        /** How long a rate switch waits for the buffer's flush before it switches anyway, as [SensorWakeSync] waits. */
+        const val FLUSH_TIMEOUT_MILLIS = 3_000L
+
+        /** After a refused registration, when the accelerometer is asked for again. */
+        const val REGISTER_RETRY_MILLIS = 60L * 1000
     }
 }

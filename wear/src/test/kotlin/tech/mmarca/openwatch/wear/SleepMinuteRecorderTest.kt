@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Handler
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,37 +53,49 @@ class SleepMinuteRecorderTest {
         }
     }
 
+    private val port = FakeSensorPort(galaxy)
+    private val signal = FakeBedtimeSignal(initial = false)
+    private val recorder = SleepMinuteRecorder(
+        app, store, WearLinkState(), DebugProtocol.off(), port, BatchingProfile.decide(galaxy),
+        isHeartRateRecording = { true }, bedtimeSignal = signal,
+    )
+
     @After
-    fun close() = store.close()
+    fun close() {
+        recorder.stop()
+        store.close()
+    }
+
+    /** Starts the recorder and lets its first [SleepMinuteRecorder]'s hold decision run; its handler. */
+    private fun started(): Handler {
+        assertTrue(recorder.start())
+        val handler = port.of("sleepMinutes").handler
+        port.settle(handler)
+        return handler
+    }
+
+    private fun sampling() = port.of("sleepMinutes").sampling
+
+    private fun registrations() = port.history.count { it.tag == "sleepMinutes" }
 
     @Test
     fun `the accelerometer runs loose while idle and tightens for as long as a hold holds`() {
-        val port = FakeSensorPort(galaxy)
-        val signal = FakeBedtimeSignal(initial = false)
-        val recorder = SleepMinuteRecorder(
-            app, store, WearLinkState(), DebugProtocol.off(), port, BatchingProfile.decide(galaxy),
-            isHeartRateRecording = { true }, bedtimeSignal = signal,
-        )
-
-        assertTrue(recorder.start())
-        port.settle(port.of("sleepMinutes").handler)
-        with(port.of("sleepMinutes")) {
-            assertEquals(BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS, sampling)
-            assertEquals(40_000_000, latencyMicros)
-        }
+        val handler = started()
+        assertEquals(BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS, sampling())
+        assertEquals(40_000_000, port.of("sleepMinutes").latencyMicros)
         assertFalse(recorder.isSleepHolding)
 
         signal.set(true)
-        port.settle(port.of("sleepMinutes").handler)
-        with(port.of("sleepMinutes")) {
-            assertEquals(BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, sampling)
-            assertEquals(40_000_000, latencyMicros)
-        }
+        port.settle(handler)
+        port.completeFlush("sleepMinutes")
+        assertEquals(BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, sampling())
+        assertEquals(40_000_000, port.of("sleepMinutes").latencyMicros)
         assertTrue(recorder.isSleepHolding)
 
         signal.set(false)
-        port.settle(port.of("sleepMinutes").handler)
-        assertEquals(BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS, port.of("sleepMinutes").sampling)
+        port.settle(handler)
+        port.completeFlush("sleepMinutes")
+        assertEquals(BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS, sampling())
         assertFalse(recorder.isSleepHolding)
 
         recorder.stop()
@@ -90,26 +103,55 @@ class SleepMinuteRecorderTest {
     }
 
     @Test
-    fun `applyHold run again with the same holding does not register a second time`() {
-        val port = FakeSensorPort(galaxy)
-        val signal = FakeBedtimeSignal(initial = false)
-        val recorder = SleepMinuteRecorder(
-            app, store, WearLinkState(), DebugProtocol.off(), port, BatchingProfile.decide(galaxy),
-            isHeartRateRecording = { true }, bedtimeSignal = signal,
-        )
-
-        recorder.start()
-        port.settle(port.of("sleepMinutes").handler)
+    fun `a switch hands over the buffered readings first, so unregistering drops none`() {
+        val handler = started()
 
         signal.set(true)
-        port.settle(port.of("sleepMinutes").handler)
-        val afterFirstHold = port.history.count { it.tag == "sleepMinutes" }
+        port.settle(handler)
+        assertTrue("the buffer is asked for", recorder in port.flushed)
+        assertEquals("no switch before the flush is done", BatchingProfile.ACCELEROMETER_IDLE_SAMPLING_MICROS, sampling())
 
-        // noteWorn calls applyHold() unconditionally, every time; bedtime stays on, so holding is unchanged.
+        port.completeFlush("sleepMinutes")
+        assertEquals(BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, sampling())
+    }
+
+    @Test
+    fun `a flush that never completes still lets the switch happen`() {
+        val handler = started()
+
+        signal.set(true)
+        port.settle(handler)
+        port.settle(handler, Duration.ofSeconds(3))
+        assertEquals(BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, sampling())
+    }
+
+    @Test
+    fun `the same holding again registers no further`() {
+        val handler = started()
+        signal.set(true)
+        port.settle(handler)
+        port.completeFlush("sleepMinutes")
+        val afterFirstHold = registrations()
+
+        // noteWorn runs the hold decision unconditionally; bedtime stays on, so holding is unchanged.
         recorder.noteWorn(System.currentTimeMillis(), worn = true)
-        port.settle(port.of("sleepMinutes").handler)
-        assertEquals("the same holding again registers no further", afterFirstHold, port.history.count { it.tag == "sleepMinutes" })
+        port.settle(handler)
+        assertEquals(afterFirstHold, registrations())
+        assertTrue("nothing asked for again", port.flushed.size == 1)
+    }
 
-        recorder.stop()
+    @Test
+    fun `a refused switch is tried again, so the recorder is not left without its sensor`() {
+        val handler = started()
+        signal.set(true)
+        port.settle(handler)
+        port.refuses = true
+        port.completeFlush("sleepMinutes")
+        assertTrue("both rates refused: nothing is registered", port.held.isEmpty())
+        assertTrue(recorder.isRunning)
+
+        port.refuses = false
+        port.settle(handler, Duration.ofSeconds(61))
+        assertEquals(BatchingProfile.ACCELEROMETER_SAMPLING_MICROS, sampling())
     }
 }
