@@ -73,7 +73,7 @@ internal object SamsungSources {
                     null -> emptyList()
                 }
             },
-            debugCapture = PpgRawLogger(context),
+            debugCapture = if (platform) SamsungAccelProbe(context, feed, debug) else PpgRawLogger(context),
             facts = {
                 listOf(
                     "samsungPlatform" to SamsungHealthPlatform.isInstalled(context),
