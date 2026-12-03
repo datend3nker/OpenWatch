@@ -398,6 +398,8 @@ internal class WearGraph(private val app: Application) {
                     vendor.choices,
                     skinAvailable = vendor.skin?.source?.isAvailable == true,
                     spo2Available = vendor.spotSpo2?.isAvailable == true,
+                    sweatLossListed = vendor.sweatLoss?.isListed == true,
+                    platformMotionAvailable = vendor.motion != null,
                 )
             },
         )

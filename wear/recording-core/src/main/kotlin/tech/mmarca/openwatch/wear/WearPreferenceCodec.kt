@@ -32,11 +32,11 @@ data class WatchPreferences(
      * (only with a maximum from the phone, for the zones), `ActivityDetector`.
      */
     val autoDetect: Boolean = true,
-    /** The night's HRV windows (the raw PPG for five minutes, a few times a night). Off saves their power. On the watch only. */
+    /** The night's HRV windows (the raw PPG for five minutes, a few times a night). Off saves their power. */
     val nightHrv: Boolean = true,
     /**
      * A walk, a run or a ride the watch sees ([autoDetect]) starts recording by itself, from where it began, and
-     * ends by itself when the wearer has stopped. Off: the watch offers it in a notification. On the watch only.
+     * ends by itself when the wearer has stopped. Off: the watch offers it in a notification.
      */
     val autoStartWorkout: Boolean = false,
     /** Whether a workout also keeps its raw accelerometer and gyroscope readings in a file (for study; off). */
@@ -45,13 +45,13 @@ data class WatchPreferences(
     val runningDynamics: Boolean = true,
     /**
      * A run or a walk asks the watch's service for its sweat loss, kept with the workout (`WorkoutSweatLoss`),
-     * where the watch lists the estimate. On the watch only, not a link token; off until the wearer switches it on.
+     * where the watch lists the estimate. Off until the wearer switches it on.
      */
     val sweatLoss: Boolean = false,
     /**
      * The sleep minutes read the wrist's movement from the vendor's own collector where the watch has one
      * and the wearer chose that vendor's platform for the heart rate or the HRV (`RecorderPlan`): no reading
-     * is lost while the processor sleeps, and a sleep hold needs no lasting wake lock. On the watch only.
+     * is lost while the processor sleeps, and a sleep hold needs no lasting wake lock.
      */
     val platformMotion: Boolean = true,
     /**
@@ -136,6 +136,12 @@ object WearPreferenceCodec {
         Preferences.GOAL_WATER_ML to preferences.waterGoalMl.toString(),
         Preferences.AUTO_PAUSE to flag(preferences.autoPause),
         Preferences.AUTO_DETECT to flag(preferences.autoDetect),
+        Preferences.NIGHT_HRV to flag(preferences.nightHrv),
+        Preferences.AUTO_START to flag(preferences.autoStartWorkout),
+        Preferences.RUNNING_DYNAMICS to flag(preferences.runningDynamics),
+        Preferences.RECORD_MOTION to flag(preferences.recordMotion),
+        Preferences.SWEAT_LOSS to flag(preferences.sweatLoss),
+        Preferences.PLATFORM_MOTION to flag(preferences.platformMotion),
         Preferences.UNIT_SYSTEM to if (preferences.unitSystem == UnitSystem.IMPERIAL) Preferences.IMPERIAL else Preferences.METRIC,
         Preferences.SAMSUNG_AVAILABLE to flag(MeasurementSource.SAMSUNG_PLATFORM in abilities.offered),
         Preferences.SKIN_SENSOR to flag(abilities.skinSensor),
@@ -172,6 +178,12 @@ object WearPreferenceCodec {
         Preferences.GOAL_WATER_ML -> value.toIntOrNull()?.takeIf { it in Preferences.WATER_GOAL_RANGE }?.let { preferences.copy(waterGoalMl = it) }
         Preferences.AUTO_PAUSE -> flag(value)?.let { preferences.copy(autoPause = it) }
         Preferences.AUTO_DETECT -> flag(value)?.let { preferences.copy(autoDetect = it) }
+        Preferences.NIGHT_HRV -> flag(value)?.let { preferences.copy(nightHrv = it) }
+        Preferences.AUTO_START -> flag(value)?.let { preferences.copy(autoStartWorkout = it) }
+        Preferences.RUNNING_DYNAMICS -> flag(value)?.let { preferences.copy(runningDynamics = it) }
+        Preferences.RECORD_MOTION -> flag(value)?.let { preferences.copy(recordMotion = it) }
+        Preferences.SWEAT_LOSS -> flag(value)?.let { preferences.copy(sweatLoss = it) }
+        Preferences.PLATFORM_MOTION -> flag(value)?.let { preferences.copy(platformMotion = it) }
         Preferences.UNIT_SYSTEM -> when (value) {
             Preferences.METRIC -> preferences.copy(unitSystem = UnitSystem.METRIC)
             Preferences.IMPERIAL -> preferences.copy(unitSystem = UnitSystem.IMPERIAL)

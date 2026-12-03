@@ -24,6 +24,8 @@ internal object PhoneSettings {
         choices: SourceChoices?,
         skinAvailable: Boolean,
         spo2Available: Boolean,
+        sweatLossListed: Boolean,
+        platformMotionAvailable: Boolean,
     ): List<Setting> {
         val held = WearPreferenceCodec.encode(preferences, abilities)
         fun text(id: Int) = context.getString(id)
@@ -77,9 +79,32 @@ internal object PhoneSettings {
                     ),
                 )
             }
+            add(setting(recording, Preferences.NIGHT_HRV, R.string.phone_settings_night_hrv, onOff, info = text(R.string.settings_night_hrv_explained)))
+            if (platformMotionAvailable) {
+                add(
+                    setting(
+                        recording, Preferences.PLATFORM_MOTION, R.string.phone_settings_platform_motion, onOff,
+                        info = text(R.string.settings_platform_motion_explained),
+                    ),
+                )
+            }
             val workouts = R.string.phone_settings_area_workouts
             add(setting(workouts, Preferences.AUTO_PAUSE, R.string.phone_settings_auto_pause, onOff, info = text(R.string.settings_auto_pause_explained)))
             add(setting(workouts, Preferences.AUTO_DETECT, R.string.phone_settings_auto_detect, onOff, info = text(R.string.settings_auto_detect_explained)))
+            // As on the watch: starting by itself follows detecting.
+            if (on(Preferences.AUTO_DETECT)) {
+                add(setting(workouts, Preferences.AUTO_START, R.string.phone_settings_auto_start, onOff, info = text(R.string.settings_auto_start_explained)))
+            }
+            add(
+                setting(
+                    workouts, Preferences.RUNNING_DYNAMICS, R.string.phone_settings_running_dynamics, onOff,
+                    info = text(R.string.settings_running_dynamics_explained),
+                ),
+            )
+            if (sweatLossListed) {
+                add(setting(workouts, Preferences.SWEAT_LOSS, R.string.phone_settings_sweat_loss, onOff, info = text(R.string.settings_sweat_loss_explained)))
+            }
+            add(setting(workouts, Preferences.RECORD_MOTION, R.string.phone_settings_record_motion, onOff, info = text(R.string.settings_record_motion_explained)))
             val goalsInfo = text(R.string.phone_settings_goals_explained)
             val noGoal = Option(Preferences.OFF, text(R.string.phone_settings_goal_none))
             fun goal(key: String, title: Int, range: IntRange, clearable: Boolean) =

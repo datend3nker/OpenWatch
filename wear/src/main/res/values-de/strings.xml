@@ -414,4 +414,10 @@
     <string name="phone_settings_area_display">Anzeige</string>
     <string name="phone_settings_auto_pause">Auto-Pause</string>
     <string name="phone_settings_auto_detect">Trainings erkennen</string>
+    <string name="phone_settings_night_hrv">HRV in der Nacht</string>
+    <string name="phone_settings_platform_motion">Bewegung von der Plattform der Uhr</string>
+    <string name="phone_settings_auto_start">Trainings selbst starten</string>
+    <string name="phone_settings_running_dynamics">Laufdynamik</string>
+    <string name="phone_settings_sweat_loss">Schweißverlust</string>
+    <string name="phone_settings_record_motion">Bewegungsdaten aufzeichnen</string>
 </resources>

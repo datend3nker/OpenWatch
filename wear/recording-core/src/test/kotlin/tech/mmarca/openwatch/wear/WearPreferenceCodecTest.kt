@@ -31,7 +31,9 @@ class WearPreferenceCodecTest {
                 "skin" to "0", "spo2" to "0", "hr_max" to "0", "hr_rest" to "0",
                 "body_hg" to "0", "body_cm" to "0", "birth_year" to "0", "sex" to "0",
                 "goal_steps" to "8000", "goal_kcal" to "400", "goal_water" to "2000",
-                "auto_pause" to "1", "auto_detect" to "1", "units" to "metric",
+                "auto_pause" to "1", "auto_detect" to "1",
+                "night_hrv" to "1", "auto_start" to "0", "run_dynamics" to "1", "record_motion" to "0",
+                "sweat_loss" to "0", "platform_motion" to "1", "units" to "metric",
                 "samsung" to "1", "skin_sensor" to "0", "skin_granted" to "1", "spo2_granted" to "0",
             ),
             WearPreferenceCodec.encode(defaults, samsung),
@@ -63,6 +65,8 @@ class WearPreferenceCodecTest {
         for ((key, value) in listOf(
             "hr_day" to "600", "hr_source" to "samsung", "hrv_source" to "samsung", "sleep_hold" to "synced", "skin" to "1", "spo2" to "1",
             "auto_pause" to "0", "auto_detect" to "0", "units" to "imperial",
+            "night_hrv" to "0", "auto_start" to "1", "run_dynamics" to "0", "record_motion" to "1",
+            "sweat_loss" to "1", "platform_motion" to "0",
         )) {
             p = WearPreferenceCodec.apply(p, samsung, key, value)!!
             assertEquals(value, WearPreferenceCodec.encode(p, samsung)[key])

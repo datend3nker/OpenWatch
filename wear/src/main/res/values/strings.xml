@@ -430,4 +430,10 @@
     <string name="phone_settings_area_display">Display</string>
     <string name="phone_settings_auto_pause">Auto-pause</string>
     <string name="phone_settings_auto_detect">Detect workouts</string>
+    <string name="phone_settings_night_hrv">Night HRV</string>
+    <string name="phone_settings_platform_motion">Movement from the watch\'s platform</string>
+    <string name="phone_settings_auto_start">Start workouts by itself</string>
+    <string name="phone_settings_running_dynamics">Running dynamics</string>
+    <string name="phone_settings_sweat_loss">Sweat loss</string>
+    <string name="phone_settings_record_motion">Record motion data</string>
 </resources>
