@@ -34,6 +34,7 @@ internal class SamsungAccelProbe(
     private var deliveries = 0L
     private var points = 0L
     private var lastDeliveryAt = 0L
+    private var maxGapMs = 0L
 
     override val isAvailable: Boolean
         get() = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && feed.isAvailable
@@ -60,6 +61,7 @@ internal class SamsungAccelProbe(
         deliveries = 0
         points = 0
         lastDeliveryAt = 0
+        maxGapMs = 0
         if (!feed.subscribeRaw(TRACKER, this, Handler(worker.looper))) {
             debug.event("AccelProbe", "refused")
             stop()
@@ -88,24 +90,28 @@ internal class SamsungAccelProbe(
         val elapsed = SystemClock.elapsedRealtime()
         deliveries++
         this.points += points.size
-        debug.event(
-            "AccelProbe", "delivery",
-            "points" to points.size,
-            "spanMs" to points.last().epochMillis - points.first().epochMillis,
-            "lagMs" to now - points.last().epochMillis,
-            "sinceLastMs" to if (lastDeliveryAt == 0L) null else elapsed - lastDeliveryAt,
-            "ints" to points.first().ints.size,
-            "floats" to points.first().floats.size,
-        )
+        if (lastDeliveryAt != 0L) maxGapMs = maxOf(maxGapMs, elapsed - lastDeliveryAt)
         lastDeliveryAt = elapsed
-        try {
-            for (point in points) {
-                out.write("$now,${point.epochMillis},${point.ints.joinToString(" ")},${point.floats.joinToString(" ")}")
-                out.newLine()
+        // The first minute is kept whole, to read the layout; after that one summary line per 25 deliveries
+        // (about 5 minutes), so a night's probe writes little and wakes no longer than a delivery takes.
+        if (deliveries <= 5) {
+            try {
+                for (point in points) {
+                    out.write("$now,${point.epochMillis},${point.ints.joinToString(" ")},${point.floats.joinToString(" ")}")
+                    out.newLine()
+                }
+                out.flush()
+            } catch (e: Exception) {
+                Log.e(TAG, "Write failed", e)
             }
-            out.flush()
-        } catch (e: Exception) {
-            Log.e(TAG, "Write failed", e)
+        }
+        if (deliveries % 25 == 0L) {
+            debug.event(
+                "AccelProbe", "summary",
+                "deliveries" to deliveries, "points" to this.points, "maxGapMs" to maxGapMs,
+                "lagMs" to now - points.last().epochMillis,
+            )
+            maxGapMs = 0
         }
     }
 

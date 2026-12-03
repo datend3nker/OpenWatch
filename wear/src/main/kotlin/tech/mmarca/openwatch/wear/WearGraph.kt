@@ -187,7 +187,12 @@ internal class WearGraph(private val app: Application) {
             onSleepHoldChange = { tellHost { replan() } },
             wakeSync = wakeSync,
             // A synced hold rests on the heart rate's batches waking the watch: only a waking sensor's do.
-            syncedHold = { heartRate.isDense && batching.heartRate?.wakeUp == true && WearSettings.syncedSleepHold(app) },
+            // Spike: while the platform's accelerometer probe runs, a hold takes no lasting lock, so a night measures
+            // what the platform's own batching costs against the lock.
+            syncedHold = {
+                debugCapture?.isRunning == true ||
+                    (heartRate.isDense && batching.heartRate?.wakeUp == true && WearSettings.syncedSleepHold(app))
+            },
             flushHeartRate = { heartRate.flushSensor() },
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
