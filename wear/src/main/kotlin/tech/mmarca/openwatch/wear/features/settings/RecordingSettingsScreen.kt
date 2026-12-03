@@ -22,6 +22,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
@@ -125,19 +127,22 @@ internal fun RecordingSettingsRoute() {
 
 /**
  * The watch's own recording settings ([WearSettings]), grouped under a
- * heading each (all day, sleep, workouts, Samsung sources), each with a line
- * on what it does, what it costs in battery and what it loses: the heart rate outside
- * bedtime mode and how a sleep hold works, a workout's pause by itself and
- * the offer of a walk or a run the watch sees, and, where the watch's vendor
- * offers more than the sensor, where the heart rate and the HRV windows come
- * from; skin temperature and SpO2 wherever the watch has a source of each.
- * The running service follows a change at once, and a change the phone makes
- * shows at once too.
+ * heading each (all day, sleep, workouts, Samsung sources), in the phone's
+ * shape: one compact row each, its tap switches it and its long press opens
+ * what it does, what it costs in battery and what it loses — the heart rate
+ * outside bedtime mode and how a sleep hold works, a workout's pause by
+ * itself and the offer of a walk or a run the watch sees, and, where the
+ * watch's vendor offers more than the sensor, where the heart rate and the
+ * HRV windows come from; skin temperature and SpO2 wherever the watch has a
+ * source of each. The running service follows a change at once, and a change
+ * the phone makes shows at once too.
  */
 @Composable
 internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: RecordingSettingsActions) {
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
+    // The setting whose explanation the long press opened: label and explained.
+    var info by remember { mutableStateOf<Info?>(null) }
     ScreenScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
@@ -147,56 +152,66 @@ internal fun RecordingSettingsScreen(state: RecordingSettingsUiState, actions: R
                 ) { Text(stringResource(R.string.settings_recording)) }
             }
             state.settings?.let { settings ->
-                recordingSettingsItems(settings, state, spec, actions)
+                recordingSettingsItems(settings, state, spec, actions) { label, explained -> info = Info(label, explained) }
             }
         }
     }
+    info?.let { opened ->
+        AlertDialog(
+            visible = true,
+            onDismissRequest = { info = null },
+            confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = { info = null }) },
+            title = { Text(stringResource(opened.label)) },
+            text = { Text(stringResource(opened.explained)) },
+        )
+    }
 }
+
+/** One setting's explanation, opened from its row's long press. */
+private data class Info(@StringRes val label: Int, @StringRes val explained: Int)
 
 private fun TransformingLazyColumnScope.recordingSettingsItems(
     settings: WatchPreferences,
     state: RecordingSettingsUiState,
     spec: TransformationSpec,
     actions: RecordingSettingsActions,
+    showInfo: (Int, Int) -> Unit,
 ) {
     section(spec, R.string.settings_section_day)
     val powerSave = settings.heartRateDay == HeartRateInterval.POWER_SAVE
-    setting(
-        spec,
-        if (powerSave) R.string.settings_heart_rate_power_save else R.string.settings_heart_rate_every_10_seconds,
-        if (powerSave) R.string.settings_heart_rate_power_save_note else R.string.settings_heart_rate_every_10_seconds_explained,
-    ) { actions.onHeartRatePowerSave(!powerSave) }
+    setting(spec, if (powerSave) R.string.settings_heart_rate_power_save else R.string.settings_heart_rate_every_10_seconds, if (powerSave) R.string.settings_heart_rate_power_save_note else R.string.settings_heart_rate_every_10_seconds_explained, showInfo) {
+     actions.onHeartRatePowerSave(!powerSave) }
     section(spec, R.string.settings_section_sleep)
     item { Line(stringResource(R.string.settings_sleep_note)) }
     val synced = settings.syncedSleepHold
-    setting(spec, if (synced) R.string.settings_sleep_hold_synced else R.string.settings_sleep_hold_wake_lock, R.string.settings_sleep_hold_explained) {
+    setting(spec, if (synced) R.string.settings_sleep_hold_synced else R.string.settings_sleep_hold_wake_lock, R.string.settings_sleep_hold_explained, showInfo) {
         actions.onSyncedSleepHold(!synced)
     }
     val nightHrv = settings.nightHrv
-    setting(spec, if (nightHrv) R.string.settings_night_hrv_on else R.string.settings_night_hrv_off, R.string.settings_night_hrv_explained) {
+    setting(spec, if (nightHrv) R.string.settings_night_hrv_on else R.string.settings_night_hrv_off, R.string.settings_night_hrv_explained, showInfo) {
         actions.onNightHrv(!nightHrv)
     }
     section(spec, R.string.settings_section_workouts)
     val autoPause = settings.autoPause
-    setting(spec, if (autoPause) R.string.settings_auto_pause_on else R.string.settings_auto_pause_off, R.string.settings_auto_pause_explained) {
+    setting(spec, if (autoPause) R.string.settings_auto_pause_on else R.string.settings_auto_pause_off, R.string.settings_auto_pause_explained, showInfo) {
         actions.onAutoPause(!autoPause)
     }
     val autoDetect = settings.autoDetect
-    setting(spec, if (autoDetect) R.string.settings_auto_detect_on else R.string.settings_auto_detect_off, R.string.settings_auto_detect_explained) {
+    setting(spec, if (autoDetect) R.string.settings_auto_detect_on else R.string.settings_auto_detect_off, R.string.settings_auto_detect_explained, showInfo) {
         actions.onAutoDetect(!autoDetect)
     }
     if (autoDetect) {
         val autoStart = settings.autoStartWorkout
-        setting(spec, if (autoStart) R.string.settings_auto_start_on else R.string.settings_auto_start_off, R.string.settings_auto_start_explained) {
+        setting(spec, if (autoStart) R.string.settings_auto_start_on else R.string.settings_auto_start_off, R.string.settings_auto_start_explained, showInfo) {
             actions.onAutoStartWorkout(!autoStart)
         }
     }
     val dynamics = settings.runningDynamics
-    setting(spec, if (dynamics) R.string.settings_running_dynamics_on else R.string.settings_running_dynamics_off, R.string.settings_running_dynamics_explained) {
+    setting(spec, if (dynamics) R.string.settings_running_dynamics_on else R.string.settings_running_dynamics_off, R.string.settings_running_dynamics_explained, showInfo) {
         actions.onRunningDynamics(!dynamics)
     }
     val recordMotion = settings.recordMotion
-    setting(spec, if (recordMotion) R.string.settings_record_motion_on else R.string.settings_record_motion_off, R.string.settings_record_motion_explained) {
+    setting(spec, if (recordMotion) R.string.settings_record_motion_on else R.string.settings_record_motion_off, R.string.settings_record_motion_explained, showInfo) {
         actions.onRecordMotion(!recordMotion)
     }
     val choices = state.heartRateChoices.isNotEmpty() || state.hrvChoices.isNotEmpty()
@@ -204,12 +219,12 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     if (choices || state.skin || state.spo2) section(spec, R.string.settings_section_sources)
     if (choices) {
         state.sourcesNote?.let { note -> item { Line(stringResource(note)) } }
-        sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, actions.onHeartRateSource)
-        sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, actions.onHrvSource)
+        sourceSetting(spec, state.heartRateChoices, settings.heartRateSource, R.string.settings_heart_rate_source_explained, showInfo, actions.onHeartRateSource)
+        sourceSetting(spec, state.hrvChoices, settings.hrvSource, R.string.settings_hrv_source_explained, showInfo, actions.onHrvSource)
     }
     if (state.motion) {
         val motion = settings.platformMotion
-        setting(spec, if (motion) R.string.settings_platform_motion_on else R.string.settings_platform_motion_off, R.string.settings_platform_motion_explained) {
+        setting(spec, if (motion) R.string.settings_platform_motion_on else R.string.settings_platform_motion_off, R.string.settings_platform_motion_explained, showInfo) {
             actions.onPlatformMotion(!motion)
         }
     }
@@ -217,19 +232,19 @@ private fun TransformingLazyColumnScope.recordingSettingsItems(
     state.refusedNote?.let { note -> item { Line(stringResource(note), MaterialTheme.colorScheme.error) } }
     if (state.skin) {
         val skin = settings.skinTemperature
-        setting(spec, if (skin) R.string.settings_skin_temperature_on else R.string.settings_skin_temperature_off, R.string.settings_skin_explained) {
+        setting(spec, if (skin) R.string.settings_skin_temperature_on else R.string.settings_skin_temperature_off, R.string.settings_skin_explained, showInfo) {
             actions.onSkinTemperature(!skin)
         }
     }
     if (state.spo2) {
         val spo2 = settings.spo2AtNight
-        setting(spec, if (spo2) R.string.settings_spo2_on else R.string.settings_spo2_off, R.string.settings_spo2_explained) {
+        setting(spec, if (spo2) R.string.settings_spo2_on else R.string.settings_spo2_off, R.string.settings_spo2_explained, showInfo) {
             actions.onSpo2AtNight(!spo2)
         }
     }
     if (state.sweatLoss) {
         val sweatLoss = settings.sweatLoss
-        setting(spec, if (sweatLoss) R.string.settings_sweat_loss_on else R.string.settings_sweat_loss_off, R.string.settings_sweat_loss_explained) {
+        setting(spec, if (sweatLoss) R.string.settings_sweat_loss_on else R.string.settings_sweat_loss_off, R.string.settings_sweat_loss_explained, showInfo) {
             actions.onSweatLoss(!sweatLoss)
         }
     }
@@ -241,10 +256,11 @@ private fun TransformingLazyColumnScope.sourceSetting(
     choices: List<SourceChoice>,
     chosen: MeasurementSource,
     @StringRes explained: Int,
+    showInfo: (Int, Int) -> Unit,
     onChoose: (SourceChoice) -> Unit,
 ) {
     val current = choices.firstOrNull { it.id == chosen } ?: choices.firstOrNull() ?: return
-    setting(spec, current.label, explained) { nextChoice(choices, current.id)?.let(onChoose) }
+    setting(spec, current.label, explained, showInfo) { nextChoice(choices, current.id)?.let(onChoose) }
 }
 
 /** A group of settings under its heading. */
@@ -257,18 +273,22 @@ private fun TransformingLazyColumnScope.section(spec: TransformationSpec, @Strin
     }
 }
 
-/** One setting: a button that shows how it stands and switches it, and a line on what it does. */
-private fun TransformingLazyColumnScope.setting(spec: TransformationSpec, @StringRes label: Int, @StringRes explained: Int, onClick: () -> Unit) {
+/**
+ * One setting: a button that shows how it stands and switches it on a tap,
+ * and opens what it does on a long press, as the phone's info button does.
+ */
+private fun TransformingLazyColumnScope.setting(spec: TransformationSpec, @StringRes label: Int, @StringRes explained: Int, showInfo: (Int, Int) -> Unit, onClick: () -> Unit) {
     item {
         Button(
             onClick = onClick,
+            onLongClick = { showInfo(label, explained) },
+            onLongClickLabel = stringResource(R.string.settings_setting_info),
             label = { Text(stringResource(label)) },
             colors = ButtonDefaults.filledTonalButtonColors(),
             modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
             transformation = SurfaceTransformation(spec),
         )
     }
-    item { Line(stringResource(explained)) }
 }
 
 @Composable
