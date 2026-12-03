@@ -113,6 +113,7 @@ class ConnectedAppsViewModel @Inject constructor(
             OpenLink.CAPABILITY_RECORDING,
             OpenLink.CAPABILITY_LIVE,
             OpenLink.CAPABILITY_SETTINGS,
+            OpenLink.CAPABILITY_DYNAMICS,
         )
     }
 }

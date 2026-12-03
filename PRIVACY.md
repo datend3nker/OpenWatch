@@ -192,11 +192,12 @@ Health Connect is the source of truth for every record it has a type for. OpenWa
 
 - App preferences: the paired devices, the sync schedule, the notification apps you chose, your body profile, the scale's key, and the acknowledged prompts.
 - A small database of the watch measurements Health Connect has no record type for (such as stress, Body Battery and sleep scores from a Garmin watch), shown on the Watch Data screen.
+- The running dynamics your Wear OS watch worked out after a run (cadence, step-time variability, estimated ground contact and flight time, wrist impact, arm swing and carriage, left/right balance), a row per minute; Health Connect has no record type for them. They go with the watch when you remove it.
 - Sync cursors and file watermarks, so a sync fetches only what is new.
 - Readings a device handed over that Health Connect has not taken yet (a permission missing, sync paused), kept until they are written or you remove the device.
 - The drinks a Garmin watch's hydration widget logged in the last fortnight, by day, so the widget can show the day's total; they go with the watch when you remove it.
 
-The Wear OS watch app keeps a week of sensor readings and a month of recorded workouts in its own private storage on the watch, whether or not the phone has collected them, and deletes them after that.
+The Wear OS watch app keeps a week of sensor readings and a month of recorded workouts in its own private storage on the watch, whether or not the phone has collected them, and deletes them after that. With Running dynamics on (the default), a run or treadmill workout also records the watch's accelerometer and gyroscope to a file on the watch; when the workout ends, the watch works out the run's dynamics from it, keeps those a month, and deletes the file. The raw motion never leaves the watch.
 
 OpenWatch opts out of Android's cloud backup. When you move to a new phone, Android can copy the app's data across; from version 0.4.1 the scale's key, the Wear OS link tokens and the list of apps you allowed stay behind, so the new phone asks for them again. From the same version the scale's key and the link tokens are kept encrypted, on the phone and on the watch, under a key held by the device's Android Keystore. The watch app keeps all its data on the watch. The phone app's manifest removes inherited Android network permissions, including `INTERNET`.
 
@@ -225,7 +226,8 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   watch's heart rate and steps while it does; and, once a workout the watch recorded for the app
   ends, its summary: the time in each heart rate zone with the zones' bounds, its training load
   (TRIMP) and how far your heart rate fell one and two minutes after the stop. The route itself
-  goes to Health Connect only, never to the app.
+  goes to Health Connect only, never to the app. And your runs' dynamics, the figures above a
+  minute each, which the app may read for the last 90 days.
 - An app allowed to see your devices also hears when OpenWatch wrote new data to Health
   Connect: which kinds of record (for example heart rate or weight) and the time they cover,
   never a value, so it knows when to read Health Connect again. The kinds alone say what your

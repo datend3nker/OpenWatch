@@ -7,6 +7,7 @@ import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkProfile
 import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingRequest
+import tech.mmarca.openlink.OpenLinkRunDynamics
 import tech.mmarca.openlink.OpenLinkSettings
 import tech.mmarca.openlink.host.OpenLinkCaller
 import tech.mmarca.openlink.host.OpenLinkHostCapabilities
@@ -22,6 +23,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val settings: LinkSettingsStore,
     private val units: LinkSharedUnits,
     private val recorded: LinkRecordedWorkouts,
+    private val runDynamics: LinkRunDynamics,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -66,4 +68,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
         sessions.subscribe(subscription)
 
     override fun unsubscribeLive(caller: OpenLinkCaller, sessionId: String) = sessions.unsubscribe(sessionId)
+
+    /** The library keeps the runs after [sinceMillis], a page at a time. */
+    override fun runDynamics(sinceMillis: Long): List<OpenLinkRunDynamics> = runDynamics.runs.value.orEmpty()
 }

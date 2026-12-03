@@ -12,15 +12,18 @@ import tech.mmarca.openwatch.data.local.garmin.GarminWellnessDao
 import tech.mmarca.openwatch.data.local.garmin.GarminWellnessSampleEntity
 import tech.mmarca.openwatch.data.local.scale.ScaleWeighInDao
 import tech.mmarca.openwatch.data.local.scale.ScaleWeighInEntity
+import tech.mmarca.openwatch.data.local.wearos.RunDynamicsDao
+import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
 
 /**
  * What the devices keep on the phone: the registry of paired devices and what each
  * integration keeps per device, the Garmin watch-only samples and sleep minutes Health Connect
  * has no record type for, and the scale's weigh-ins until each is written. The three device
  * tables were named as OpenVitals' are; since version 2 each also keys its rows by the device's
- * id salt, which OpenVitals' do not.
+ * id salt, which OpenVitals' do not. Since version 3 it also keeps a Wear OS watch's run
+ * dynamics, which Health Connect has no record type for either.
  *
- * Room is at version 2. A change means the next `MIGRATION_n_n+1` and a bump, never
+ * Room is at version 3. A change means the next `MIGRATION_n_n+1` and a bump, never
  * `fallbackToDestructiveMigration`; [OpenWatchMigrations] holds them.
  */
 @Database(
@@ -30,6 +33,7 @@ import tech.mmarca.openwatch.data.local.scale.ScaleWeighInEntity
         ScaleWeighInEntity::class,
         DeviceEntity::class,
         DeviceStateEntity::class,
+        RunDynamicsMinuteEntity::class,
     ],
     version = OpenWatchDatabase.VERSION,
     exportSchema = true,
@@ -40,9 +44,10 @@ abstract class OpenWatchDatabase : RoomDatabase() {
     abstract fun scaleWeighInDao(): ScaleWeighInDao
     abstract fun deviceDao(): DeviceDao
     abstract fun deviceStateDao(): DeviceStateDao
+    abstract fun runDynamicsDao(): RunDynamicsDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val NAME = "openwatch.db"
     }
 }

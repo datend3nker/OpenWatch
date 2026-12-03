@@ -25,6 +25,7 @@ import tech.mmarca.openwatch.data.local.OpenWatchDatabase
 import tech.mmarca.openwatch.data.local.OpenWatchMigrations
 import tech.mmarca.openwatch.data.local.garmin.GarminSleepMinuteDao
 import tech.mmarca.openwatch.data.local.garmin.GarminWellnessDao
+import tech.mmarca.openwatch.data.local.wearos.RunDynamicsDao
 import tech.mmarca.openwatch.data.local.scale.ScaleWeighInDao
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.domain.preferences.SystemUnitSystemProvider
@@ -90,6 +91,10 @@ object AppModule {
     @Singleton
     fun provideScaleWeighInDao(database: OpenWatchDatabase): ScaleWeighInDao =
         database.scaleWeighInDao()
+
+    @Provides
+    @Singleton
+    fun provideRunDynamicsDao(database: OpenWatchDatabase): RunDynamicsDao = database.runDynamicsDao()
 
     /** The version Settings shows: this build's, suffixes included. */
     @Provides

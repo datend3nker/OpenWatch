@@ -15,6 +15,7 @@ import tech.mmarca.openwatch.data.repository.GarminSleepMinuteRepositoryImpl
 import tech.mmarca.openwatch.data.repository.GarminWellnessRepositoryImpl
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.data.repository.ScaleWeighInRepositoryImpl
+import tech.mmarca.openwatch.data.repository.WearOsRunDynamicsRepositoryImpl
 import tech.mmarca.openwatch.data.repository.WearOsSyncPreferencesStore
 import tech.mmarca.openwatch.data.repository.contract.ActivityRepository
 import tech.mmarca.openwatch.data.repository.contract.BodyProfilePreferences
@@ -22,6 +23,7 @@ import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminActivityPreferences
+import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminSleepMinuteRepository
@@ -79,6 +81,11 @@ abstract class RepositoryModule {
     /** The one preference the Wear OS sync reads (:devices:wearos). */
     @Binds
     abstract fun bindWearOsSyncPreferences(impl: WearOsSyncPreferencesStore): WearOsSyncPreferences
+
+    /** Where the Wear OS sync keeps a run's dynamics (:devices:wearos), on run_dynamics_minutes. */
+    @Binds
+    @Singleton
+    abstract fun bindWearOsRunDynamicsRepository(impl: WearOsRunDynamicsRepositoryImpl): WearOsRunDynamicsRepository
 
     /** The body the device estimates use (:core:devices-api): declared, with Health Connect's on top. */
     @Binds

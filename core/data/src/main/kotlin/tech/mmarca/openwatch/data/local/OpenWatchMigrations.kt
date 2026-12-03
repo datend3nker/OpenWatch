@@ -51,7 +51,25 @@ object OpenWatchMigrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /** Version 3. A Wear OS watch's run dynamics, a row a minute, empty here. */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `run_dynamics_minutes` (`device_id` TEXT NOT NULL, `minute_millis` INTEGER NOT NULL, " +
+                    "`workout_start_millis` INTEGER NOT NULL, `steps` INTEGER NOT NULL, `cadence10` INTEGER NOT NULL, " +
+                    "`step_cv10` INTEGER NOT NULL, `contact10` INTEGER, `flight10` INTEGER, `impact100` INTEGER NOT NULL, " +
+                    "`swing10` INTEGER, `tilt10` INTEGER, `impact_asymmetry10` INTEGER, `contact_asymmetry10` INTEGER, " +
+                    "PRIMARY KEY(`device_id`, `minute_millis`), FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) " +
+                    "ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_run_dynamics_minutes_workout_start_millis` " +
+                    "ON `run_dynamics_minutes` (`workout_start_millis`)",
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
     /** A key cannot change in place in SQLite: a new table, the rows copied, the old one dropped. */
     private fun SupportSQLiteDatabase.rebuild(table: String, create: String, columns: String) {

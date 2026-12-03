@@ -178,8 +178,8 @@ Do not break these without an explicit decision.
 - **Every locale ships complete for the copied strings.** A key that comes from OpenVitals is
   re-extracted with `scripts/extract-strings.py`; a key OpenWatch adds lives in `values/`
   until it is translated. `python3 scripts/verify-translations.py` checks the files.
-- **Room is at version 2.** The database is `:core:data`'s, its exported schemas in
-  `core/data/schemas`. A change means a `MIGRATION_2_3` in `data/local/OpenWatchMigrations`, a bump
+- **Room is at version 3.** The database is `:core:data`'s, its exported schemas in
+  `core/data/schemas`. A change means a `MIGRATION_3_4` in `data/local/OpenWatchMigrations`, a bump
   and its case in `OpenWatchDatabaseMigrationTest`, never `fallbackToDestructiveMigration`. The three
   device tables are named as OpenVitals' are, and also key their rows by the device's id salt.
 - **A device family is a module that binds itself** (decision 4, 2026-11). A family in a Gradle

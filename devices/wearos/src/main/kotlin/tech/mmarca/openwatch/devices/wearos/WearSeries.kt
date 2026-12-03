@@ -5,6 +5,8 @@ import java.time.Instant
 import java.time.ZoneId
 import tech.mmarca.healthcalculations.model.WearSleepMinute
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.wearlink.WearLinkDynamics
+import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
@@ -127,5 +129,17 @@ object WearOsSeries {
         lineBytes = 60,
     )
 
-    val ALL: List<WearSeries<*>> = listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES)
+    /**
+     * A run's dynamics, a minute each, worked out on the watch from its motion sensors
+     * ([WearLinkDynamics]): no Health Connect type holds them, so a pass of their own keeps them
+     * in the phone's database ([WearOsRunDynamicsSync]) for OpenLink.
+     */
+    val RUN_DYNAMICS = WearSeries<WearLinkDynamicsMinute>(
+        key = WearLinkProtocol.CAP_RUN_DYNAMICS,
+        parse = WearLinkDynamics::parse,
+        timeOf = { Instant.ofEpochMilli(it.epochMillis) },
+        lineBytes = 80,
+    )
+
+    val ALL: List<WearSeries<*>> = listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS)
 }
