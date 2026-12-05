@@ -205,6 +205,38 @@ asks for it when one of them is first chosen.
   Skeletal muscle and the basal rate stay on the watch's screen: Health Connect has no record
   for the first, and the second is Samsung's estimate where the phone has its own.
 
+**Sweat loss (code; not yet run on a watch).** A run's or a walk's sweat loss, from the
+platform's `SWEAT_LOSS` tracker, as Health Platform 1.7.00.05's code lays it out. Opt-in (the
+watch's `sweat_loss` setting, off by default), offered only where the kept tracker list holds
+`SWEAT_LOSS`, and started only for a run or a walk with the wearer's height, weight, sex and
+birth year from the phone; without all four nothing is started (a debug event counts what is
+missing, never the values). `vendor/samsung/SamsungSweatLossSource` behind the neutral
+`sources/SweatLossSource`, driven by `workout/WorkoutSweatLoss`:
+- *Create* (code 1) takes the profile, which this tracker requires, and the exercise as the last
+  string, `RUNNING` or `WALKING`; the listener (code 2) follows, on which the platform starts its
+  sensors.
+- *Exercise state* (code 6): `appId`, type, then `START` or `STOP`; there is no pause or resume.
+  A start asked for before the binding connects is sent once the listener is set.
+- *Exercise data* (code 7): `appId`, type, `SPM`, a float array with the steps per minute and a
+  long array with its time; accepted only between start and stop. The cadence is the only input
+  the client gives. It is sent once a minute while the workout is not paused, from the workout's
+  own step count over that minute (`SweatCadence`); a pause ends the window.
+- *Result*: an ordinary data callback; a point's float 0 is the sweat loss, its int 1 the status:
+  0 fine, -2 a library error, -4 ended because another client started an exercise, anything
+  else an error. Points before the stop are interim (errors with value 0 while the heart rate is
+  unreliable or the accuracy low) and are ignored, but for -4. After the stop the first point at
+  status 0 with a value above zero is the result, rounded to whole millilitres; -2 or -4 gives
+  up. The result follows the stop once the platform's flushes end, a delay not measured: the
+  listener stays set for at most 60 s after the stop (`SweatLossSource.RESULT_WAIT_MILLIS`),
+  then the tracker is dropped with no value. Meanwhile the watch does not hand the workout to
+  the phone (`WorkoutStore.workoutsSince`'s `heldFromMillis`, at most 70 s): the phone asks only
+  for workouts after its cursor, so one taken without its result would never get it.
+- The unit is very likely millilitres, but the code does not prove it; the watch says "ml".
+  The value is written into the workout's stored header (the `WO` line's eighth field) and the
+  phone adds "Sweat loss N ml" to the session's notes in Health Connect; there is no Health
+  Connect record for it. A discarded workout cancels the tracker, and a workout recovered after
+  the app was killed has no value.
+
 **Blood pressure: not there.** The platform's tracker list has no blood pressure type (code:
 `HealthTrackerType`, `TrackerManager`), and nothing in the decompiled platform mentions one.
 Samsung's cuff-calibrated blood pressure is the Samsung Health Monitor app's own, a separate

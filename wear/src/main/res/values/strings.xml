@@ -370,6 +370,9 @@
     <string name="settings_auto_detect_on">Detect workouts: on</string>
     <string name="settings_auto_detect_off">Detect workouts: off</string>
     <string name="settings_auto_detect_explained">After 10 minutes of brisk walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. No extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.</string>
+    <string name="settings_sweat_loss_on">Sweat loss: on</string>
+    <string name="settings_sweat_loss_off">Sweat loss: off</string>
+    <string name="settings_sweat_loss_explained">Estimates the sweat a run or a walk costs, from the watch\'s sensors and your cadence, and keeps it with the workout in ml. Needs your height, weight, sex and birth year from the phone; without them no estimate is made.</string>
     <string name="detected_channel_name">Detected workouts</string>
     <string name="detected_walk">Looks like a walk</string>
     <string name="detected_run">Looks like a run</string>

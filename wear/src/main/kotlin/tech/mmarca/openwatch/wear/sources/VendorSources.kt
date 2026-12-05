@@ -92,6 +92,8 @@ internal class VendorSources(
     /** The SpO2 source of the night's measurements, and a spot one's own instance of it. */
     val nightSpo2: SpotSource<Spo2Reading>? = null,
     val spotSpo2: SpotSource<Spo2Reading>? = null,
+    /** The sweat loss estimate of a run or a walk; non-null only where the watch's service could give one. */
+    val sweatLoss: SweatLossSource? = null,
     val platformSpots: PlatformSpots? = null,
     val bedtime: BedtimeSignal? = null,
     val choices: SourceChoices? = null,
@@ -108,6 +110,7 @@ internal class VendorSources(
         skin = skin ?: other.skin,
         nightSpo2 = nightSpo2 ?: other.nightSpo2,
         spotSpo2 = spotSpo2 ?: other.spotSpo2,
+        sweatLoss = sweatLoss ?: other.sweatLoss,
         platformSpots = platformSpots ?: other.platformSpots,
         bedtime = bedtime ?: other.bedtime,
         choices = choices ?: other.choices,

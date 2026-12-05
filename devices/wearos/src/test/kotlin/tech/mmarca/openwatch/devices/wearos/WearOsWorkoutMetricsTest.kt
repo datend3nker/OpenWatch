@@ -55,6 +55,23 @@ class WearOsWorkoutMetricsTest {
     }
 
     @Test
+    fun `the notes end with the sweat loss, which comes without figures too`() {
+        assertEquals(
+            "Heart rate avg 120, max 160 bpm. Zones (min) 10/20/30/0/0. TRIMP 85. Sweat loss 850 ml",
+            WearOsWorkoutMetrics.notes(summary(), sweatLossMl = 850),
+        )
+        assertEquals("Sweat loss 850 ml", WearOsWorkoutMetrics.notes(null, sweatLossMl = 850))
+        assertNull(WearOsWorkoutMetrics.notes(null, sweatLossMl = null))
+        assertNull(WearOsWorkoutMetrics.notes(null, sweatLossMl = 0))
+    }
+
+    @Test
+    fun `the link's shape carries the sweat loss`() {
+        assertEquals(850, WearOsWorkoutMetrics.linkWorkout(workout.copy(sweatLossMl = 850)).sweatLossMl)
+        assertNull(WearOsWorkoutMetrics.linkWorkout(workout).sweatLossMl)
+    }
+
+    @Test
     fun `the notes say when a recovery is not comparable or only approximate, as the watch's summary does`() {
         fun note(quality: HeartRateRecoveryQuality) =
             WearOsWorkoutMetrics.notes(summary().copy(recovery = WorkoutMetrics.Recovery(25, null, 150, quality)))!!.substringAfter("TRIMP 85. ")
@@ -170,6 +187,29 @@ class WearOsWorkoutMetricsTest {
         val plain = written.captured.single() as ExerciseSessionRecord
         assertTrue(plain.laps.isEmpty())
         assertNull(plain.notes)
+    }
+
+    @Test
+    fun `a sweat loss reaches the notes with the figures and without them`() = runTest {
+        val repository = mockk<HealthRecordStore>()
+        val written = slot<List<Record>>()
+        coEvery { repository.insertImportedRecords(capture(written)) } returns Unit
+        val cursors = WearOsSyncCursorStore(FakeDeviceStateRepository())
+        var figures: () -> WorkoutMetrics.Summary? = { summary() }
+        val sync = WearOsWorkoutSync(repository, cursors, { WearOsWorkoutImport.permissions(workout) }, { ZoneOffset.UTC }, summarize = { _, _ -> figures() })
+        val page = WearOsWorkoutPage(listOf(workout.copy(sweatLossMl = 640)), hasMore = false)
+        val pull: suspend (Instant) -> WearOsWorkoutPage = { since -> page.takeIf { since == Instant.EPOCH } ?: WearOsWorkoutPage(emptyList(), false) }
+
+        sync.sync("watch", pullPage = pull)
+        assertEquals(
+            "Heart rate avg 120, max 160 bpm. Zones (min) 10/20/30/0/0. TRIMP 85. Sweat loss 640 ml",
+            written.captured.filterIsInstance<ExerciseSessionRecord>().single().notes,
+        )
+
+        figures = { throw IllegalStateException("no heart rate read") }
+        cursors.setWorkoutCursor("watch", Instant.EPOCH)
+        sync.sync("watch", pullPage = pull)
+        assertEquals("Sweat loss 640 ml", (written.captured.single() as ExerciseSessionRecord).notes)
     }
 
     /** A heart rate record of [seconds] readings one a second from [from], under [id]. */

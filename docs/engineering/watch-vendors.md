@@ -22,6 +22,7 @@ Each vendor's package has one entry (`SamsungSources`, `GoogleSources`) that ans
 | `skin` | the night's skin temperature, and how long a reading of an on-change source stands | `SkinTemperatureRecorder` |
 | `nightSpo2`, `spotSpo2` | SpO2 at night and on the spot | `Spo2Recorder`, `SpotMeasurements` |
 | `platformSpots` | the spot measurements a platform lists itself (ECG, body composition) | `SpotMeasurements`, the measure list |
+| `sweatLoss` | a run's or a walk's sweat loss estimate, where a platform lists it | `WorkoutSweatLoss` (in `WorkoutRecorder`), the recording settings |
 | `bedtime` | the vendor's own bedtime switch | `BedtimeMonitor` |
 | `choices` | what the recording settings offer, with labels and the platform's refusal | the recording settings |
 | `statusNotes`, `debugCapture`, `facts` | lines for the status screen, a research capture, what the device report says | the status screen, the debug report |
@@ -43,7 +44,7 @@ Package `vendor/samsung`. Checked on a Galaxy Watch7 and a Galaxy Watch8.
 
 | What | How it is reached | Grant | Used for |
 | --- | --- | --- | --- |
-| Samsung Health Platform, `com.samsung.android.service.health` | the clean-room Binder client (`SamsungHealthPlatform`, one feed, `SamsungHeartRateFeed`); opt-in, needs the platform's Developer Mode (`samsung-health-and-privacy.md`) | the heart rate's; the skin temperature and SpO2 health permissions; Samsung's `READ_ADDITIONAL_HEALTH_DATA` for the green PPG, the ECG and the body composition (Android 16, `BODY_SENSORS` before) | a second heart rate source, HRV from its intervals or its green PPG, SpO2 at night and on the spot, skin temperature at night, ECG, body composition |
+| Samsung Health Platform, `com.samsung.android.service.health` | the clean-room Binder client (`SamsungHealthPlatform`, one feed, `SamsungHeartRateFeed`); opt-in, needs the platform's Developer Mode (`samsung-health-and-privacy.md`) | the heart rate's; the skin temperature and SpO2 health permissions; Samsung's `READ_ADDITIONAL_HEALTH_DATA` for the green PPG, the ECG and the body composition (Android 16, `BODY_SENSORS` before) | a second heart rate source, HRV from its intervals or its green PPG, SpO2 at night and on the spot, skin temperature at night, ECG, body composition, a run's or a walk's sweat loss (its `SWEAT_LOSS` tracker with the exercise calls 6 and 7; code, not yet run on a watch) |
 | Raw PPG sensor, `com.samsung.sensor.hr_raw` | found by its string type (`PpgWindowSource`) | the heart rate's | the default night HRV windows and breathing rate, a spot HRV; `PpgRawLogger`, a research capture for debuggable builds |
 | Bedtime mode, `Settings.Global` `setting_bedtime_mode_running_state` | `SamsungBedtimeSetting` | none | the sleep hold and the night's full-rate heart rate |
 | Diagnostics consent, `Settings.System` `setting_diagnostic_data_agree` | `SamsungDiagnostics` | none | a line on the status screen |

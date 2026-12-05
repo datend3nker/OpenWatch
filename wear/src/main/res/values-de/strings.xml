@@ -354,6 +354,9 @@
     <string name="settings_auto_detect_on">Workouts erkennen: an</string>
     <string name="settings_auto_detect_off">Workouts erkennen: aus</string>
     <string name="settings_auto_detect_explained">Nach 10 Minuten zügigem Gehen oder Laufen, oder erhöhtem Puls bei wenigen Schritten (eine Radfahrt, sobald dein Telefon dein Maximum geschickt hat), bietet die Uhr an, es als Training aufzuzeichnen, ab dem Beginn. Aufgezeichnet wird nur, wenn du auf Aufzeichnen tippst. Kein zusätzlicher Akku. Sauna, ein heißes Bad, Rudern oder Fieber können auch wie eine Radfahrt aussehen, und jede Fahrt wird als Radfahren im Freien ohne GPS angeboten.</string>
+    <string name="settings_sweat_loss_on">Schweißverlust: an</string>
+    <string name="settings_sweat_loss_off">Schweißverlust: aus</string>
+    <string name="settings_sweat_loss_explained">Schätzt, wie viel Schweiß ein Lauf oder ein Spaziergang kostet, aus den Sensoren der Uhr und deiner Schrittfrequenz, und speichert ihn in ml beim Training. Braucht Größe, Gewicht, Geschlecht und Geburtsjahr vom Telefon; ohne sie wird nichts geschätzt.</string>
     <string name="detected_channel_name">Erkannte Workouts</string>
     <string name="detected_walk">Sieht nach einem Spaziergang aus</string>
     <string name="detected_run">Sieht nach einem Lauf aus</string>

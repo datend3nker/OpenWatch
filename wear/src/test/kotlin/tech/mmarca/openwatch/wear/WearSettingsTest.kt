@@ -99,6 +99,18 @@ class WearSettingsTest {
     }
 
     @Test
+    fun `sweat loss is off until switched on, under its own key`() {
+        assertFalse(WearSettings.read(context).sweatLoss)
+
+        WearSettings.write(context, WearSettings.read(context).copy(sweatLoss = true))
+        assertTrue(prefs.getBoolean("sweat_loss", false))
+        assertTrue(WearSettings.read(context).sweatLoss)
+
+        WearSettings.write(context, WearSettings.read(context).copy(sweatLoss = false))
+        assertFalse(WearSettings.read(context).sweatLoss)
+    }
+
+    @Test
     fun `a watch whose heart rate sensor cannot wake it keeps the lock by default`() {
         addHeartRateSensor(wakeUp = false)
 

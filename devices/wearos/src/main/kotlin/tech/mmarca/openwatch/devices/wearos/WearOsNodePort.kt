@@ -86,7 +86,8 @@ data class WearOsWorkoutPoint(
 
 /**
  * One finished workout the watch recorded. [exerciseType] is the Health Connect type; the totals are
- * null where the watch measured none.
+ * null where the watch measured none. [sweatLossMl] is the estimate the watch's service gave a run or
+ * a walk, null without one.
  */
 data class WearOsWorkout(
     val start: Instant,
@@ -97,6 +98,7 @@ data class WearOsWorkout(
     val ascentMetres: Double?,
     val pauses: List<ClosedRange<Instant>>,
     val route: List<WearOsWorkoutPoint>,
+    val sweatLossMl: Int? = null,
 )
 
 /** One page of a workout pull. [hasMore] means the watch cut the reply at its limit. */

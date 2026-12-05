@@ -1,10 +1,8 @@
 package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.content.Context
-import java.time.Year
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.wear.SpotKind
 import tech.mmarca.openwatch.wear.sources.BodyCompositionReading
@@ -36,27 +34,13 @@ internal class SamsungPlatformSpots(private val context: Context, private val fe
 
     override fun ecg(): SpotSource<EcgSample> = ecgSource
 
-    override fun takes(profile: BodyProfile): Boolean = platformProfile(profile) != null
+    override fun takes(profile: BodyProfile): Boolean = SamsungHealthPlatform.UserProfile.of(profile) != null
 
     override fun bodyComposition(profile: BodyProfile): SpotSource<BodyCompositionReading>? =
-        platformProfile(profile)?.let { SamsungSpotSource.bodyComposition(feed, it) }
+        SamsungHealthPlatform.UserProfile.of(profile)?.let { SamsungSpotSource.bodyComposition(feed, it) }
 
     private fun kindsOf(types: Set<String>): Set<SpotKind> = buildSet {
         if (SamsungHealthPlatform.TRACKER_ECG in types) add(SpotKind.ECG)
         if (SamsungHealthPlatform.TRACKER_BIA in types) add(SpotKind.BODY_COMPOSITION)
-    }
-
-    /** The wearer as the platform takes them, from the profile the phone sent; null while any of the four is missing. */
-    private fun platformProfile(profile: BodyProfile): SamsungHealthPlatform.UserProfile? {
-        val height = profile.heightCm ?: return null
-        val weight = profile.weightKg ?: return null
-        val birthYear = profile.birthYear ?: return null
-        val sex = profile.sex ?: return null
-        return SamsungHealthPlatform.UserProfile(
-            heightCm = height.toFloat(),
-            weightKg = weight.toFloat(),
-            male = sex == BiologicalSex.MALE,
-            ageYears = (Year.now().value - birthYear).coerceAtLeast(0),
-        )
     }
 }

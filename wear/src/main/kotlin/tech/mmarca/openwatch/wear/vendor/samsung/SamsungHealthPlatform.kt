@@ -13,7 +13,10 @@ import android.os.Parcel
 import android.os.RemoteException
 import android.os.SystemClock
 import android.util.Log
+import java.time.Year
 import java.util.concurrent.Executor
+import tech.mmarca.healthcalculations.preferences.BiologicalSex
+import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.healthcalculations.signal.IbiPoint
 import tech.mmarca.openwatch.wear.BodyComposition
 import tech.mmarca.openwatch.wear.BodyCompositionRun
@@ -36,8 +39,10 @@ internal class RawPoint(val epochMillis: Long, val ints: IntArray, val floats: F
  * Outbound, on the service token: 1 create(appId, type, profile?, exercise?),
  * 2 setListener(appId, type, binder), 3 unsetListener(appId, type),
  * 4 flush(appId, type), 5 the supported types (a string list in the reply),
- * 8 setPpgType(appId, type, colours). 6 and 7 carry an exercise's state and
- * data to the sweat loss tracker and are not spoken here. Inbound, on the listener token: 1 data (a typed list
+ * 8 setPpgType(appId, type, colours), 6 exerciseState(appId, type, state)
+ * and 7 exerciseData(appId, type, dataType, floats, times): the sweat loss
+ * tracker's exercise, its start and stop and its cadence ([exerciseState],
+ * [exerciseData]). Inbound, on the listener token: 1 data (a typed list
  * of points), 2 error(int), 3 flush done. A point is a time and a generic
  * list of values, each an (int, float, long).
  *
@@ -66,6 +71,7 @@ internal class SamsungHealthPlatform(
      * What one tracker type delivers to; [onError] is that tracker's own failure (a refused permission, a platform error),
      * with the reason ([failureOf]). [profile] is what the body composition tracker computes with (it assumes a default
      * person without one); [ppgColours] is what the continuous PPG tracker switches on ([PPG_GREEN], [PPG_RED], [PPG_IR]).
+     * [exercise] is the sweat loss tracker's exercise ([EXERCISE_RUNNING], [EXERCISE_WALKING]), which it is created with.
      */
     class Tracker(
         val onPoints: (List<RawPoint>) -> Unit,
@@ -73,10 +79,27 @@ internal class SamsungHealthPlatform(
         val onError: (SourceFailure) -> Unit,
         val profile: UserProfile? = null,
         val ppgColours: List<String> = emptyList(),
+        val exercise: String? = null,
     )
 
     /** The wearer as the platform's `TrackerUserProfile` takes them: two floats, then two ints. */
-    class UserProfile(val heightCm: Float, val weightKg: Float, val male: Boolean, val ageYears: Int)
+    class UserProfile(val heightCm: Float, val weightKg: Float, val male: Boolean, val ageYears: Int) {
+        companion object {
+            /** The wearer as the platform takes them, from the profile the phone sent; null while any of the four is missing. */
+            fun of(profile: BodyProfile): UserProfile? {
+                val height = profile.heightCm ?: return null
+                val weight = profile.weightKg ?: return null
+                val birthYear = profile.birthYear ?: return null
+                val sex = profile.sex ?: return null
+                return UserProfile(
+                    heightCm = height.toFloat(),
+                    weightKg = weight.toFloat(),
+                    male = sex == BiologicalSex.MALE,
+                    ageYears = (Year.now().value - birthYear).coerceAtLeast(0),
+                )
+            }
+        }
+    }
 
     // Read by the thread that starts the platform and by the handler's, which delivers every callback.
     @Volatile
@@ -91,6 +114,9 @@ internal class SamsungHealthPlatform(
 
     /** A lost connection that neither came back nor was reported dead in time: every tracker has failed. */
     private val lostForGood = Runnable { if (!stopped && service == null) onError() }
+
+    /** The trackers whose exercise is started: a start asked before the binding connected is sent once the tracker is. */
+    private val exercising = HashSet<String>()
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
@@ -174,6 +200,7 @@ internal class SamsungHealthPlatform(
     }
 
     fun untrack(type: String) {
+        exercising -= type
         trackers.remove(type) ?: return
         try {
             if (service != null) call(TX_UNSET_LISTENER) { writeString(appId()); writeString(type) }
@@ -190,6 +217,40 @@ internal class SamsungHealthPlatform(
     /** Asks for the points of [type] the platform still holds; its tracker's onFlushed follows. False when not connected. */
     fun flush(type: String): Boolean = try {
         service != null && type in trackers && run { call(TX_FLUSH) { writeString(appId()); writeString(type) }; true }
+    } catch (_: RemoteException) {
+        false
+    } catch (_: RuntimeException) {
+        false
+    }
+
+    /**
+     * Tells the sweat loss tracker [type] its exercise [state] ([EXERCISE_START], [EXERCISE_STOP]).
+     * False when not connected or the call failed.
+     */
+    fun exerciseState(type: String, state: String): Boolean {
+        if (type !in trackers) return false
+        if (state == EXERCISE_START) exercising += type else exercising -= type
+        // Not connected yet: the start follows the tracker's creation (startTracker).
+        if (service == null) return state == EXERCISE_START
+        return send(type) { sendExerciseState(type, state) }
+    }
+
+    private fun sendExerciseState(type: String, state: String) =
+        call(TX_EXERCISE_STATE) { writeString(appId()); writeString(type); writeString(state) }
+
+    /** Hands the sweat loss tracker [type] the wearer's cadence at [epochMillis]. False when not connected or the call failed. */
+    fun exerciseData(type: String, stepsPerMinute: Float, epochMillis: Long): Boolean = send(type) {
+        call(TX_EXERCISE_DATA) {
+            writeString(appId())
+            writeString(type)
+            writeString(DATA_STEPS_PER_MINUTE)
+            writeFloatArray(floatArrayOf(stepsPerMinute))
+            writeLongArray(longArrayOf(epochMillis))
+        }
+    }
+
+    private inline fun send(type: String, block: () -> Unit): Boolean = try {
+        service != null && type in trackers && run { block(); true }
     } catch (_: RemoteException) {
         false
     } catch (_: RuntimeException) {
@@ -222,12 +283,14 @@ internal class SamsungHealthPlatform(
                     writeInt(if (profile.male) GENDER_MALE else GENDER_FEMALE)
                     writeInt(profile.ageYears)
                 }
-                writeString(null)
+                writeString(tracker?.exercise)
             }
             // The colours are read when the listener is set, so they go first.
             val colours = tracker?.ppgColours.orEmpty()
             if (colours.isNotEmpty()) call(TX_SET_PPG_TYPE) { writeString(appId()); writeString(type); writeStringList(colours) }
             call(TX_SET_LISTENER) { writeString(appId()); writeString(type); writeStrongBinder(listener) }
+            // The platform starts the tracker's sensors on the listener; an exercise asked for before then starts now.
+            if (type in exercising) sendExerciseState(type, EXERCISE_START)
         } catch (e: RemoteException) {
             Log.w(TAG, "Tracker refused", e)
             tracker?.onError?.invoke(SourceFailure.OTHER)
@@ -296,6 +359,12 @@ internal class SamsungHealthPlatform(
         const val TRACKER_ECG = "ECG"
         const val TRACKER_BIA = "BIA"
         const val TRACKER_PPG = "PPG_CONTINUOUS"
+        const val TRACKER_SWEAT_LOSS = "SWEAT_LOSS"
+        const val EXERCISE_RUNNING = "RUNNING"
+        const val EXERCISE_WALKING = "WALKING"
+        const val EXERCISE_START = "START"
+        const val EXERCISE_STOP = "STOP"
+        private const val DATA_STEPS_PER_MINUTE = "SPM"
         const val PPG_GREEN = "GREEN"
         const val PPG_RED = "RED"
         const val PPG_IR = "IR"
@@ -306,8 +375,11 @@ internal class SamsungHealthPlatform(
         private const val TX_SUPPORTED_TYPES = 5
         private const val SUPPORTED_TYPES_TIMEOUT_MILLIS = 10_000L
 
+
         /** How long a lost connection may take to come back before every tracker is told it failed. */
         internal const val RECONNECT_TIMEOUT_MILLIS = 60_000L
+        private const val TX_EXERCISE_STATE = 6
+        private const val TX_EXERCISE_DATA = 7
         private const val TX_SET_PPG_TYPE = 8
         private const val GENDER_FEMALE = 0
         private const val GENDER_MALE = 1
@@ -537,6 +609,21 @@ internal fun RawPoint.toSkinReading(): SkinReading = SkinReading(
     ambientCelsius = floats.getOrElse(1) { Float.NaN },
     measured = ints.getOrElse(2) { SKIN_MEASURED } == SKIN_MEASURED,
 )
+
+/**
+ * A sweat loss point: the estimate at float 0 (millilitres, as far as the platform's code tells), its status at
+ * int 1: [SWEAT_LOSS_OK], or an error ([SWEAT_LOSS_LIBRARY_ERROR], [SWEAT_LOSS_AUTO_ENDED], others).
+ */
+internal class SweatLossPoint(val millilitres: Float, val status: Int)
+
+internal const val SWEAT_LOSS_OK = 0
+internal const val SWEAT_LOSS_LIBRARY_ERROR = -2
+
+/** Another client's exercise start ended this one's. */
+internal const val SWEAT_LOSS_AUTO_ENDED = -4
+
+internal fun RawPoint.toSweatLossPoint(): SweatLossPoint =
+    SweatLossPoint(millilitres = floats.getOrElse(0) { Float.NaN }, status = ints.getOrElse(1) { SWEAT_LOSS_LIBRARY_ERROR })
 
 /** The SpO2 tracker's statuses, as seen on a Galaxy Watch7: -6 after the measurement ended, 0 while it runs. */
 internal const val SPO2_COMPLETED = 2

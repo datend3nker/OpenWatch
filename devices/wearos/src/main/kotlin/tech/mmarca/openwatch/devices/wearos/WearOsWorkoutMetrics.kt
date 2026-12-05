@@ -52,6 +52,7 @@ internal object WearOsWorkoutMetrics {
                 accuracyDecimetres = it.accuracyMetres?.let { metres -> (metres * DECIMETRES_PER_METRE).roundToInt() },
             )
         },
+        sweatLossMl = workout.sweatLossMl,
     )
 
     /** The splits as laps of a kilometre each, every one inside the session as Health Connect requires. */
@@ -63,17 +64,24 @@ internal object WearOsWorkoutMetrics {
      * One line of plain figures for the session's notes, the way another app shows a session's
      * text: the mean and highest heart rate, the minutes per zone (zone 1 first), the TRIMP and
      * the heart rate's fall after the stop, with the reading's verdict where it is less than
-     * clean, as the watch's summary says it. Null with nothing to say.
+     * clean, as the watch's summary says it, then the sweat loss the watch estimated ([sweatLossMl]),
+     * which comes without figures too. Null with nothing to say.
      */
-    fun notes(summary: WorkoutMetrics.Summary): String? {
+    fun notes(summary: WorkoutMetrics.Summary?, sweatLossMl: Int? = null): String? {
         val parts = buildList {
+            if (summary != null) addAll(figureNotes(summary))
+            sweatLossMl?.takeIf { it > 0 }?.let { add("Sweat loss $it ml") }
+        }
+        return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
+    }
+
+    private fun figureNotes(summary: WorkoutMetrics.Summary): List<String> =
+        buildList {
             if (summary.averageBpm != null && summary.maxBpm != null) add("Heart rate avg ${summary.averageBpm}, max ${summary.maxBpm} bpm")
             if (summary.zoneSeconds.any { it > 0 }) add("Zones (min) " + summary.zoneSeconds.joinToString("/") { (it / SECONDS_PER_MINUTE).toString() })
             summary.trimp?.let { add("TRIMP ${it.roundToInt()}") }
             recoveryNote(summary.recovery)?.let(::add)
         }
-        return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
-    }
 
     private fun recoveryNote(recovery: WorkoutMetrics.Recovery?): String? {
         val one = recovery?.oneMinuteBpm ?: return null

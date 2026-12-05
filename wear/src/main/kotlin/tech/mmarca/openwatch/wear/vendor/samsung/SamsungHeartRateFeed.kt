@@ -88,7 +88,7 @@ internal class SamsungHeartRateFeed(
 
     /**
      * Joins tracker [type] and starts it if this is its first reader. False when the platform refused the bind.
-     * [profile] and [ppgColours] are the first reader's: they are what the tracker is created with.
+     * [profile], [ppgColours] and [exercise] are the first reader's: they are what the tracker is created with.
      */
     fun subscribeRaw(
         type: String,
@@ -96,6 +96,7 @@ internal class SamsungHeartRateFeed(
         handler: Handler,
         profile: SamsungHealthPlatform.UserProfile? = null,
         ppgColours: List<String> = emptyList(),
+        exercise: String? = null,
     ): Boolean = synchronized(lock) {
         val readers = rawSubscribers.getOrPut(type) { LinkedHashMap() }
         readers[subscriber] = handler
@@ -103,7 +104,7 @@ internal class SamsungHeartRateFeed(
             readers.remove(subscriber)
             return false
         }
-        if (readers.size == 1) track(type, subscriber.javaClass.simpleName, profile, ppgColours)
+        if (readers.size == 1) track(type, subscriber.javaClass.simpleName, profile, ppgColours, exercise)
         true
     }
 
@@ -125,6 +126,27 @@ internal class SamsungHeartRateFeed(
             debug.event("SamsungFeed", "flush_asked", "type" to type, "ok" to asked)
             if (!asked) flushed(type)
         }
+        true
+    }
+
+    /**
+     * Tells tracker [type] its exercise's [state] (`START`, `STOP`), on the feed's own thread.
+     * False when the platform is not bound; a refused call is only counted in the debug log.
+     */
+    fun exerciseState(type: String, state: String): Boolean = onPlatform { client ->
+        val sent = client.exerciseState(type, state)
+        debug.event("SamsungFeed", "exercise_state", "type" to type, "state" to state, "ok" to sent)
+    }
+
+    /** Hands tracker [type] the wearer's cadence at [epochMillis], on the feed's own thread. False when the platform is not bound. */
+    fun exerciseData(type: String, stepsPerMinute: Float, epochMillis: Long): Boolean = onPlatform { client ->
+        if (!client.exerciseData(type, stepsPerMinute, epochMillis)) debug.event("SamsungFeed", "exercise_data_refused", "type" to type)
+    }
+
+    private fun onPlatform(block: (SamsungHealthPlatform) -> Unit): Boolean = synchronized(lock) {
+        val client = platform ?: return false
+        val workerHandler = handler ?: return false
+        workerHandler.post { block(client) }
         true
     }
 
@@ -151,6 +173,7 @@ internal class SamsungHeartRateFeed(
         by: String,
         profile: SamsungHealthPlatform.UserProfile? = null,
         ppgColours: List<String> = emptyList(),
+        exercise: String? = null,
     ) {
         val client = platform ?: return
         startedAt[type] = SystemClock.elapsedRealtime()
@@ -167,6 +190,7 @@ internal class SamsungHeartRateFeed(
                 onError = { failure -> failed(type, failure) },
                 profile = profile,
                 ppgColours = ppgColours,
+                exercise = exercise,
             )
         }
         handler?.post { client.track(type, tracker) }

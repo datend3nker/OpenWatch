@@ -18,8 +18,11 @@ interface WorkoutRows {
     fun putPauses(pauses: List<WearLinkWorkout.Pause>): Boolean
     fun pauses(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.Pause>
 
-    /** False when the write failed. */
+    /** False when the write failed. A header already stored at its start stays. */
     fun putHeader(workout: WearLinkWorkout): Boolean
+
+    /** Writes [workout]'s header over the one stored at its start, as one row. False when the write failed. */
+    fun replaceHeader(workout: WearLinkWorkout): Boolean
 
     /** Headers started after [sinceMillis], oldest first, at most [limit], and whether more are stored. */
     fun headers(sinceMillis: Long, limit: Int): Page<WearLinkWorkout>
@@ -88,22 +91,35 @@ class WorkoutStore(private val rows: WorkoutRows) {
         return workout.takeIf { finish(it, nowMillis) }
     }
 
+    /**
+     * Adds [millilitres] of sweat loss to the stored header of the workout that began at [startMillis], in place:
+     * the row at that start is rewritten, never a second one added. False when no such workout is stored or the
+     * write failed.
+     */
+    fun setSweatLoss(startMillis: Long, millilitres: Int): Boolean {
+        val header = rows.headers(startMillis - 1, 1).items.firstOrNull()?.takeIf { it.startMillis == startMillis } ?: return false
+        return rows.replaceHeader(header.copy(sweatLossMl = millilitres, pauses = emptyList(), route = emptyList()))
+    }
+
     /** The points stored for the workout that began at [startMillis], for a tracker taking over after a restart. */
     fun pointsSince(startMillis: Long, untilMillis: Long): List<WearLinkWorkout.RoutePoint> = rows.points(startMillis, untilMillis)
 
     /**
      * What `WO_SINCE` answers: whole workouts, each with its pauses and its
-     * route, thinned to what the link carries ([WorkoutTracker.thinned]).
+     * route, thinned to what the link carries ([WorkoutTracker.thinned]). The page ends before the
+     * workout that began at [heldFromMillis], whose header is still to be completed: the phone's
+     * cursor moves past every workout it is handed, so that one and those after it wait.
      */
-    fun workoutsSince(sinceMillis: Long, limit: Int): Page<WearLinkWorkout> {
+    fun workoutsSince(sinceMillis: Long, limit: Int, heldFromMillis: Long? = null): Page<WearLinkWorkout> {
         val headers = rows.headers(sinceMillis, limit)
-        val page = headers.items.map { header ->
+        val shown = if (heldFromMillis == null) headers.items else headers.items.takeWhile { it.startMillis < heldFromMillis }
+        val page = shown.map { header ->
             header.copy(
                 pauses = rows.pauses(header.startMillis, header.endMillis),
                 route = WorkoutTracker.thinned(rows.points(header.startMillis, header.endMillis)),
             )
         }
-        return Page(page, headers.more)
+        return Page(page, headers.more && shown.size == headers.items.size)
     }
 
     companion object {

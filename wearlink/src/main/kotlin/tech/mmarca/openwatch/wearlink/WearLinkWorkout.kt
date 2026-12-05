@@ -5,10 +5,14 @@ package tech.mmarca.openwatch.wearlink
  * then its `WP` pauses and `WR` route points, oldest first. Every number is
  * an integer so a value reads back the same on both sides, and `-` is none.
  *
- * - `WO <startMillis> <endMillis> <exerciseType> <steps|-> <distanceMetres|-> <ascentDecimetres|->`
+ * - `WO <startMillis> <endMillis> <exerciseType> <steps|-> <distanceMetres|-> <ascentDecimetres|-> [<sweatLossMl|->]`
  *   `exerciseType` is the Health Connect `EXERCISE_TYPE_*` value. `steps`
  *   and `ascentDecimetres` are what the watch counted over the session,
  *   `distanceMetres` is from GPS and `-` for a sport without a route.
+ *   `sweatLossMl`, the estimate the watch's service gave a run or a walk,
+ *   is written only when there is one: a watch before it wrote seven
+ *   fields, and a phone before it reads only the first seven, so either
+ *   side may be older.
  * - `WP <startMillis> <endMillis>` — one pause inside the session.
  * - `WR <millis> <latE7> <lonE7> <altitudeDecimetres|-> <accuracyDecimetres|->`
  *   — one GPS fix: degrees times 10^7, the altitude above sea level and the
@@ -26,6 +30,7 @@ data class WearLinkWorkout(
     val ascentDecimetres: Int?,
     val pauses: List<Pause> = emptyList(),
     val route: List<RoutePoint> = emptyList(),
+    val sweatLossMl: Int? = null,
 ) {
     data class Pause(val startMillis: Long, val endMillis: Long)
 
@@ -57,6 +62,7 @@ object WearLinkWorkoutLines {
     const val MAX_STEPS: Int = 1_000_000
     const val MAX_DISTANCE_METRES: Int = 1_000_000
     const val MAX_ASCENT_DECIMETRES: Int = 10_000_000
+    const val MAX_SWEAT_LOSS_ML: Int = 20_000
 
     private const val MAX_LATITUDE_E7 = 900_000_000
     private const val MAX_LONGITUDE_E7 = 1_800_000_000
@@ -67,7 +73,8 @@ object WearLinkWorkoutLines {
 
     fun formatHeader(workout: WearLinkWorkout): String =
         "$WORKOUT ${workout.startMillis} ${workout.endMillis} ${workout.exerciseType} " +
-            "${workout.steps ?: NO_VALUE} ${workout.distanceMetres ?: NO_VALUE} ${workout.ascentDecimetres ?: NO_VALUE}"
+            "${workout.steps ?: NO_VALUE} ${workout.distanceMetres ?: NO_VALUE} ${workout.ascentDecimetres ?: NO_VALUE}" +
+            (workout.sweatLossMl?.let { " $it" } ?: "")
 
     /** A header carries no pauses or points; they follow on their own lines. */
     fun parseHeader(line: String): WearLinkWorkout? {
@@ -79,8 +86,9 @@ object WearLinkWorkoutLines {
         val steps = optional(f[4], MAX_STEPS) ?: return null
         val distance = optional(f[5], MAX_DISTANCE_METRES) ?: return null
         val ascent = optional(f[6], MAX_ASCENT_DECIMETRES) ?: return null
+        val sweatLoss = f.getOrNull(7)?.let { optional(it, MAX_SWEAT_LOSS_ML) ?: return null }
         if (start <= 0 || end <= start || end - start > MAX_DURATION_MILLIS || type !in 0..MAX_EXERCISE_TYPE) return null
-        return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value)
+        return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value, sweatLossMl = sweatLoss?.value)
     }
 
     fun formatPause(pause: WearLinkWorkout.Pause): String = "$PAUSE ${pause.startMillis} ${pause.endMillis}"

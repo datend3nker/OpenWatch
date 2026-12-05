@@ -135,10 +135,24 @@ class RecordingSettingsViewModelTest {
         assertEquals(SETTINGS.copy(autoPause = false, autoDetect = false), port.stored)
     }
 
+    @Test
+    fun `sweat loss is offered only where the port lists it, and off until switched on`() {
+        assertFalse(viewModel().state.value.sweatLoss)
+        assertFalse(SETTINGS.sweatLoss)
+
+        val listing = FakePort(choices, sweatLoss = true)
+        val vm = viewModel(listing)
+        assertTrue(vm.state.value.sweatLoss)
+        vm.setSweatLoss(true)
+
+        assertEquals(SETTINGS.copy(sweatLoss = true), listing.stored)
+    }
+
     private class FakePort(
         private val choices: SourceChoices?,
         private val skin: Boolean = true,
         private val spo2: Boolean = true,
+        private val sweatLoss: Boolean = false,
     ) : RecordingSettingsPort {
         var stored = SETTINGS
 
@@ -147,6 +161,8 @@ class RecordingSettingsViewModelTest {
         override fun skin(): Boolean = skin
 
         override fun spo2(): Boolean = spo2
+
+        override fun sweatLoss(): Boolean = sweatLoss
 
         override fun change(change: (WatchPreferences) -> WatchPreferences) {
             stored = change(stored)

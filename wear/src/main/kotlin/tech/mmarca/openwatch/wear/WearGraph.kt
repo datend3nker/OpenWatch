@@ -237,7 +237,9 @@ internal class WearGraph(private val app: Application) {
 
     /** Its callback already runs on the main thread. */
     val workout: WorkoutRecorder by lazy {
-        WorkoutRecorder(app, store, workoutState, debug, settings = { settings.value }) { host?.onWorkoutChanged() }
+        WorkoutRecorder(app, store, workoutState, debug, settings = { settings.value }, sweatLossSource = vendor.sweatLoss) {
+            host?.onWorkoutChanged()
+        }
     }
 
     /** The offer of a walk or a run seen in the step minutes, while no workout or recovery runs. The service starts it. */
@@ -430,10 +432,10 @@ internal class WearGraph(private val app: Application) {
     /**
      * The workouts a phone pulls (`WO_SINCE`), the last series of its sync:
      * the pull is recorded here, for the status screen and the reminder to
-     * sync. Link thread.
+     * sync. A workout whose sweat loss is still awaited waits for it. Link thread.
      */
     private fun workoutsPulled(sinceEpochMillis: Long, limit: Int): Page<WearLinkWorkout> =
-        workoutStore.workoutsSince(sinceEpochMillis, limit).also { syncReminder.onPulled(System.currentTimeMillis()) }
+        workoutStore.workoutsSince(sinceEpochMillis, limit, workout.syncHeldFrom(System.currentTimeMillis())).also { syncReminder.onPulled(System.currentTimeMillis()) }
 
     /** What the watch can offer the phone's settings screen, which the phone cannot change. */
     fun abilities() = WatchAbilities(

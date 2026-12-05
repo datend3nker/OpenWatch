@@ -64,6 +64,7 @@ internal object SamsungSources {
             nightSpo2 = if (platform) SamsungSpotSource.spo2(feed) else null,
             spotSpo2 = if (platform) SamsungSpotSource.spo2(feed) else null,
             platformSpots = if (platform) SamsungPlatformSpots(context, feed) else null,
+            sweatLoss = if (platform) SamsungSweatLossSource(feed) { SamsungTrackerTypes.read(context) } else null,
             bedtime = SamsungBedtimeSetting(context, debug),
             choices = if (platform) choices { access } else null,
             statusNotes = {

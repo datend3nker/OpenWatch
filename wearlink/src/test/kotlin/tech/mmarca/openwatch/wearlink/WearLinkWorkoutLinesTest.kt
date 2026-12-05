@@ -19,6 +19,23 @@ class WearLinkWorkoutLinesTest {
         assertEquals(bare, WearLinkWorkoutLines.parseHeader(WearLinkWorkoutLines.formatHeader(bare)))
     }
 
+    @Test fun `a header round-trips its sweat loss, and an old seven-field header reads without one`() {
+        val sweaty = WearLinkWorkout(t, t + 60_000, 56, 4000, 3210, 420, sweatLossMl = 850)
+        assertEquals("WO 1700000000000 1700000060000 56 4000 3210 420 850", WearLinkWorkoutLines.formatHeader(sweaty))
+        assertEquals(sweaty, WearLinkWorkoutLines.parseHeader(WearLinkWorkoutLines.formatHeader(sweaty)))
+
+        val old = WearLinkWorkoutLines.parseHeader("WO 1700000000000 1700000060000 79 1200 - -")
+        assertEquals(WearLinkWorkout(t, t + 60_000, 79, 1200, null, null), old)
+        assertNull(old?.sweatLossMl)
+        assertEquals(old, WearLinkWorkoutLines.parseHeader("WO 1700000000000 1700000060000 79 1200 - - -"))
+    }
+
+    @Test fun `a sweat loss out of range is refused`() {
+        assertNull(WearLinkWorkoutLines.parseHeader("WO 1700000000000 1700000060000 56 - - - -5"))
+        assertNull(WearLinkWorkoutLines.parseHeader("WO 1700000000000 1700000060000 56 - - - ${WearLinkWorkoutLines.MAX_SWEAT_LOSS_ML + 1}"))
+        assertNull(WearLinkWorkoutLines.parseHeader("WO 1700000000000 1700000060000 56 - - - lots"))
+    }
+
     @Test fun `a header that cannot be a workout is refused`() {
         assertNull(WearLinkWorkoutLines.parseHeader("WO 1700000000000 1700000000000 56 - - -"))
         assertNull(WearLinkWorkoutLines.parseHeader("WO 1700000060000 1700000000000 56 - - -"))

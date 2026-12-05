@@ -75,10 +75,10 @@ internal class WearOsWorkoutSync(
 
     /** The session, its distance, and what its figures add where they can be worked out. */
     private suspend fun records(workout: WearOsWorkout, salt: String, allowed: Set<String>): List<Record> {
-        val summary = figures(workout, salt) ?: return WearOsWorkoutImport.records(workout, zone(), salt)
-        val session = WearOsWorkoutImport.records(
-            workout, zone(), salt, laps = WearOsWorkoutMetrics.laps(workout, summary), notes = WearOsWorkoutMetrics.notes(summary),
-        )
+        val summary = figures(workout, salt)
+        val notes = WearOsWorkoutMetrics.notes(summary, workout.sweatLossMl)
+        if (summary == null) return WearOsWorkoutImport.records(workout, zone(), salt, notes = notes)
+        val session = WearOsWorkoutImport.records(workout, zone(), salt, laps = WearOsWorkoutMetrics.laps(workout, summary), notes = notes)
         return session + listOfNotNull(WearOsWorkoutMetrics.vo2Record(workout, summary, zone(), allowed, salt))
     }
 

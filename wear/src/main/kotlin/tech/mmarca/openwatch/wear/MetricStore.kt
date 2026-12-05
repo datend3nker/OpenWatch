@@ -139,6 +139,13 @@ class MetricStore(context: Context, name: String? = DB_NAME) : SQLiteOpenHelper(
     /** Stores one value; one already at its time stays or is replaced as [WearMetric.onSameTime] says. False when the write failed. */
     fun <T> put(metric: WearMetric<T>, value: T): Boolean = write { db -> insert(db, metric, value) }.also { if (it) changed(metric) }
 
+    /**
+     * Stores one value over the one at its time, whatever [WearMetric.onSameTime] says: a row filled in later
+     * (a workout's sweat loss). It takes a new sequence number, so it comes again in [changes]. False when the write failed.
+     */
+    fun <T> replace(metric: WearMetric<T>, value: T): Boolean =
+        write { db -> insert(db, metric, value, SQLiteDatabase.CONFLICT_REPLACE) }.also { if (it) changed(metric) }
+
     /** Stores several values in one transaction: all of them, or none and false. */
     fun <T> putAll(metric: WearMetric<T>, values: Iterable<T>): Boolean = write { db ->
         for (value in values) insert(db, metric, value)
@@ -358,18 +365,19 @@ class MetricStore(context: Context, name: String? = DB_NAME) : SQLiteOpenHelper(
      * Each insert takes the next sequence number. A value that [WearMetric.OnSameTime.KEEP]
      * drops leaves the stored row and its number as they were; the number it took is never used.
      */
-    private fun <T> insert(db: SQLiteDatabase, metric: WearMetric<T>, value: T) {
+    private fun <T> insert(db: SQLiteDatabase, metric: WearMetric<T>, value: T, conflict: Int = conflictOf(metric)) {
         val values = ContentValues(4).apply {
             put(COL_METRIC, metric.key)
             put(COL_TIME, metric.timeOf(value))
             put(COL_LINE, metric.encode(value))
             put(COL_SEQ, ++highSeq)
         }
-        val conflict = when (metric.onSameTime) {
-            WearMetric.OnSameTime.KEEP -> SQLiteDatabase.CONFLICT_IGNORE
-            WearMetric.OnSameTime.REPLACE -> SQLiteDatabase.CONFLICT_REPLACE
-        }
         db.insertWithOnConflict(TABLE, null, values, conflict)
+    }
+
+    private fun conflictOf(metric: WearMetric<*>): Int = when (metric.onSameTime) {
+        WearMetric.OnSameTime.KEEP -> SQLiteDatabase.CONFLICT_IGNORE
+        WearMetric.OnSameTime.REPLACE -> SQLiteDatabase.CONFLICT_REPLACE
     }
 
     private fun putState(db: SQLiteDatabase, key: String, value: String) {

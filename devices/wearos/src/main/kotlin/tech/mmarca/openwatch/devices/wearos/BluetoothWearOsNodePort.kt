@@ -456,4 +456,5 @@ private fun WearLinkWorkout.toPortWorkout() = WearOsWorkout(
             accuracyMetres = it.accuracyDecimetres?.let { d -> d / 10.0 },
         )
     },
+    sweatLossMl = sweatLossMl,
 )

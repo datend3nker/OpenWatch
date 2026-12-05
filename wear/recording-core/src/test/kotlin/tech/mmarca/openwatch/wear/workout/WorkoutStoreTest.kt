@@ -30,6 +30,10 @@ private class MemoryRows : WorkoutRows {
         if (writable) headerRows.putIfAbsent(workout.startMillis, workout)
         return writable
     }
+    override fun replaceHeader(workout: WearLinkWorkout): Boolean {
+        if (writable) headerRows[workout.startMillis] = workout
+        return writable
+    }
     override fun headers(sinceMillis: Long, limit: Int): Page<WearLinkWorkout> {
         val after = headerRows.values.filter { it.startMillis > sinceMillis }
         return Page(after.take(limit), after.size > limit)
@@ -63,6 +67,18 @@ class WorkoutStoreTest {
         assertFalse(page.more)
         assertNull(rows.checkpointText)
         assertEquals(t0 + 2_000_000, rows.pruned)
+    }
+
+    @Test fun `a sweat loss is written into the stored header, and only into the workout it belongs to`() {
+        val w = workout()
+        w.route.forEach(store::savePoint)
+        assertTrue(store.finish(w, t0 + 2_000_000))
+
+        assertTrue(store.setSweatLoss(t0, 850))
+        assertFalse(store.setSweatLoss(t0 + 1, 900))
+
+        val stored = store.workoutsSince(0, 5).items.single()
+        assertEquals(w.copy(sweatLossMl = 850), stored)
     }
 
     @Test fun `a page cuts at the limit and says more remain`() {
@@ -151,5 +167,18 @@ class WorkoutStoreTest {
         assertEquals(5_001, route.size)
         assertEquals(stored.first(), route.first())
         assertEquals(stored.last(), route.last())
+    }
+
+    @Test fun `a workout whose header is still to be completed waits, with those after it`() {
+        val first = WearLinkWorkout(t0, t0 + 60_000, 56, null, null, null)
+        val held = WearLinkWorkout(t0 + 120_000, t0 + 180_000, 56, null, null, null)
+        val later = WearLinkWorkout(t0 + 240_000, t0 + 300_000, 56, null, null, null)
+        listOf(first, held, later).forEach { assertTrue(store.finish(it, it.endMillis)) }
+
+        val page = store.workoutsSince(t0 - 1, 10, heldFromMillis = held.startMillis)
+
+        assertEquals(listOf(t0), page.items.map { it.startMillis })
+        assertFalse(page.more)
+        assertEquals(3, store.workoutsSince(t0 - 1, 10).items.size)
     }
 }

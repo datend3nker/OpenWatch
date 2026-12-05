@@ -27,6 +27,8 @@ class MetricStoreWorkoutRows(private val store: MetricStore) : WorkoutRows {
 
     override fun putHeader(workout: WearLinkWorkout): Boolean = store.put(WearMetrics.WORKOUTS, workout)
 
+    override fun replaceHeader(workout: WearLinkWorkout): Boolean = store.replace(WearMetrics.WORKOUTS, workout)
+
     override fun headers(sinceMillis: Long, limit: Int): Page<WearLinkWorkout> = store.page(WearMetrics.WORKOUTS, sinceMillis, limit)
 
     override fun checkpoint(): String? = store.state(CHECKPOINT_KEY)
