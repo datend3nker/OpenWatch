@@ -60,6 +60,18 @@ class WearLinkSession internal constructor(
         }
     }
 
+    /** The settings the watch describes for the phone to show. Only call when the peer advertised [WearLinkSettings.CAPABILITY]. */
+    fun pullSettings(): WearLinkOutcome<List<WearLinkSettings.Setting>> {
+        val lines = ArrayList<String>()
+        return exchange(WearLinkProtocol.Request.GetSettings) { line ->
+            if (WearLinkSettings.isLine(line)) {
+                lines += line
+                return@exchange Reply.More
+            }
+            if (WearLinkProtocol.parseEnd(line) == null) Reply.Unexpected else Reply.Done(WearLinkSettings.parse(lines))
+        }
+    }
+
     /** Changes one setting on the watch. An unknown key or value comes back as a refusal. */
     fun setPreference(key: String, value: String): WearLinkOutcome<Unit> =
         exchange(WearLinkProtocol.Request.SetPreference(key, value)) { line ->

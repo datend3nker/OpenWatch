@@ -342,4 +342,9 @@
     <string name="recovery_approximate">Taastumine on ligikaudne</string>
     <string name="recovery_not_comparable">Taastumine pole võrreldav</string>
     <string name="recovery_invalid">Taastumine pole kasutatav</string>
+    <string name="phone_settings_power_save">Säästlik pulss</string>
+    <string name="phone_settings_synced">Koondatud äratused une ajal</string>
+    <string name="phone_settings_skin">Naha temperatuur öösel</string>
+    <string name="phone_settings_spo2">SpO2 iga tund öösel</string>
+    <string name="phone_settings_allow_on_watch">Luba see kellas: ava seal OpenWatch ja lülita see üks kord sisse.</string>
 </resources>

@@ -153,6 +153,7 @@ class WearLinkServer(
                 for ((key, value) in held) writer.line(WearLinkProtocol.formatPreference(key, value))
                 writer.line(WearLinkProtocol.formatEnd(held.size, false))
             }
+            WearLinkProtocol.Request.GetSettings -> for (reply in WearLinkSettings.lines(handler.describedSettings())) writer.line(reply)
             WearLinkProtocol.Request.GetHardware -> {
                 val report = handler.hardwareReport()
                 if (report == null) {

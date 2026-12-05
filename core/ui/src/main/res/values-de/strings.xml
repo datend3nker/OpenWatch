@@ -38,4 +38,6 @@
     <string name="home_health_connect">Health Connect</string>
     <string name="home_health_connect_body">Was OpenWatch lesen und schreiben darf</string>
     <string name="action_delete">Löschen</string>
+    <string name="action_ok">OK</string>
+    <string name="setting_info">Über %1$s</string>
 </resources>

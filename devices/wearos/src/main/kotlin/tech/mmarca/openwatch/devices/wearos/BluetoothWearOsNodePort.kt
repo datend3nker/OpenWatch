@@ -18,6 +18,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkClient
@@ -126,6 +127,11 @@ class BluetoothWearOsNodePort internal constructor(
     override suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
         exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_HARDWARE) { it.pullHardware() }?.let { unwrap(it) }
+    }
+
+    override suspend fun pullDescribedSettings(targetAddress: String?, targetName: String?): List<WearLinkSettings.Setting>? = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkSettings.CAPABILITY) { it.pullSettings() }?.let { unwrap(it) }
     }
 
     override suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean = onIo { owner ->

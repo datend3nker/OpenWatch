@@ -407,4 +407,26 @@
     <string name="settings_record_motion_off">Motion data: off</string>
     <string name="settings_record_motion_explained">For development. On: a workout also keeps its raw accelerometer and gyroscope readings, 50 times a second, in a file on the watch (the last ten workouts), and uses more power. Nothing leaves the watch by itself.</string>
     <string name="settings_night_hrv_explained">On: a few times a night the watch reads the raw pulse light for five minutes to work out the heart rate variability. Off: no HRV at night, and less power used.</string>
+    <string name="phone_settings_power_save">Power-save heart rate</string>
+    <string name="phone_settings_power_save_body">Measures about every 10 minutes by day, to save battery. The day\'s curve gets coarse, and falling asleep without bedtime mode may go unnoticed. Sleep and workouts still measure often.</string>
+    <string name="phone_settings_synced">Synced wake-ups during sleep</string>
+    <string name="phone_settings_synced_body">Lets the watch nap between heart rate readings while it records your sleep, instead of staying awake all night (about 4 percent of the battery an hour). Meant to use less; works only with heart rate from the sensor, not the Samsung platform.</string>
+    <string name="phone_settings_hr_source">Heart rate source</string>
+    <string name="phone_settings_hrv_source">HRV source at night</string>
+    <string name="phone_settings_skin">Skin temperature at night</string>
+    <string name="phone_settings_spo2">SpO2 hourly at night</string>
+    <string name="phone_settings_allow_on_watch">Allow it on the watch: open OpenWatch there and switch it on once.</string>
+    <string name="phone_settings_skin_explained">Measures the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows the change once three nights are recorded.</string>
+    <string name="phone_settings_spo2_explained">Measures blood oxygen at most once an hour while you sleep, with about 15 seconds of red light. Uses a little battery; skipped when your arm moves.</string>
+    <string name="phone_settings_goals_explained">Daily goals the watch draws its rings against. Apps connected to OpenWatch with the settings capability share them, both ways; a goal left empty shows no ring.</string>
+    <string name="phone_settings_goal_steps">Step goal</string>
+    <string name="phone_settings_goal_active_kcal">Active energy goal (kcal)</string>
+    <string name="phone_settings_goal_water_ml">Water goal (ml)</string>
+    <string name="phone_settings_goal_none">No goal</string>
+    <string name="phone_settings_area_recording">Recording</string>
+    <string name="phone_settings_area_workouts">Workouts</string>
+    <string name="phone_settings_area_goals">Daily goals</string>
+    <string name="phone_settings_area_display">Display</string>
+    <string name="phone_settings_auto_pause">Auto-pause</string>
+    <string name="phone_settings_auto_detect">Detect workouts</string>
 </resources>

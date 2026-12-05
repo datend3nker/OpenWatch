@@ -25,13 +25,6 @@
     <string name="watch_settings_not_read">تحتفظ الساعة بهذه الإعدادات بنفسها. اقرأها لتغييرها من هنا.</string>
     <string name="watch_settings_unreachable">لم تستجب الساعة. هل هي قريبة وتطبيق OpenWatch عليها يعمل؟</string>
     <string name="watch_settings_read">القراءة من الساعة</string>
-    <string name="watch_settings_power_save">معدل نبض القلب في وضع توفير الطاقة</string>
-    <string name="watch_settings_synced">عمليات إيقاظ متزامنة أثناء النوم</string>
-    <string name="watch_settings_hr_samsung">معدل نبض القلب من منصة Samsung</string>
-    <string name="watch_settings_hrv_samsung">تقلّب معدل ضربات القلب من منصة Samsung</string>
-    <string name="watch_settings_skin">درجة حرارة الجلد ليلًا</string>
-    <string name="watch_settings_spo2">قياس SpO2 كل ساعة ليلًا</string>
-    <string name="watch_settings_allow_on_watch">اسمح بذلك على الساعة: افتح OpenWatch هناك وفعّله مرة واحدة.</string>
     <string name="settings_watch_wearos_notifications_switch">عرض إشعارات الهاتف</string>
     <string name="settings_watch_wearos_notifications_switch_body">تظهر إشعارات الهاتف على هذه الساعة أيضًا. تُختار أدناه التطبيقات التي ترسلها، لكل الساعات.</string>
     <string name="settings_watch_wearos_notifications_held_back">لا يرسل الهاتف الآن إشعارات إلى أي ساعة. فعّلها أدناه.</string>

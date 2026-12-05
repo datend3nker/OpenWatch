@@ -8,16 +8,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import tech.mmarca.openwatch.core.ui.R
 import tech.mmarca.openwatch.ui.theme.Spacing
 
 /** The padding a [SwitchRow] keeps inside a card. */
@@ -26,7 +38,8 @@ val SwitchRowPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing
 /**
  * A setting that is a switch: its [title], an optional [body] under it, and the switch, as one
  * control. The whole row toggles, and TalkBack reads the title with the state; a bare `Switch`
- * beside a `Text` is announced as "switch, off" with no name.
+ * beside a `Text` is announced as "switch, off" with no name. What the setting does is [info],
+ * behind an [InfoButton] beside the title; [body] is for what holds now (a grant missing).
  */
 @Composable
 fun SwitchRow(
@@ -35,6 +48,7 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     body: String? = null,
+    info: String? = null,
     enabled: Boolean = true,
     contentPadding: PaddingValues = SwitchRowPadding,
 ) {
@@ -59,6 +73,7 @@ fun SwitchRow(
                 )
             }
         }
+        if (info != null) InfoButton(title = title, info = info)
         Spacer(modifier = Modifier.width(Spacing.md))
         // The row toggles; the switch only shows the state.
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
@@ -73,10 +88,35 @@ fun SwitchCard(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     body: String? = null,
+    info: String? = null,
     enabled: Boolean = true,
 ) {
     OpenWatchCard(modifier = modifier) {
-        SwitchRow(title = title, checked = checked, onCheckedChange = onCheckedChange, body = body, enabled = enabled)
+        SwitchRow(title = title, checked = checked, onCheckedChange = onCheckedChange, body = body, info = info, enabled = enabled)
+    }
+}
+
+/**
+ * An info icon that opens what a setting does, [info], in a dialog under the setting's [title]:
+ * the explanation stays out of the list until it is asked for. TalkBack names it "About [title]".
+ */
+@Composable
+fun InfoButton(title: String, info: String, modifier: Modifier = Modifier) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    IconButton(onClick = { open = true }, modifier = modifier) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = stringResource(R.string.setting_info, title),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(title) },
+            text = { Text(info) },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_ok)) } },
+        )
     }
 }
 

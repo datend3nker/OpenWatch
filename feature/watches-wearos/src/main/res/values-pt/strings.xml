@@ -20,13 +20,6 @@
     <string name="watch_settings_not_read">O relógio guarda estas configurações. Leia-as para alterá-las aqui.</string>
     <string name="watch_settings_unreachable">O relógio não respondeu. Ele está perto e com o app OpenWatch em execução?</string>
     <string name="watch_settings_read">Ler do relógio</string>
-    <string name="watch_settings_power_save">Frequência cardíaca em economia</string>
-    <string name="watch_settings_synced">Despertares agrupados durante o sono</string>
-    <string name="watch_settings_hr_samsung">Frequência cardíaca da plataforma Samsung</string>
-    <string name="watch_settings_hrv_samsung">VFC da plataforma Samsung</string>
-    <string name="watch_settings_skin">Temperatura da pele à noite</string>
-    <string name="watch_settings_spo2">SpO2 de hora em hora à noite</string>
-    <string name="watch_settings_allow_on_watch">Permita no relógio: abra o OpenWatch nele e ative uma vez.</string>
     <string name="settings_watch_wearos_companion_missing">O Android não associou este relógio ao OpenWatch. Sem a associação, o OpenWatch não consegue gravar os treinos que outra app inicia no relógio.</string>
     <string name="settings_watch_wearos_companion_link">Associar relógio</string>
     <string name="settings_watch_wearos_notifications_switch">Mostrar as notificações do telemóvel</string>

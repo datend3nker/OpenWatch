@@ -18,18 +18,18 @@ data class WatchPreferences(
     /** The zones' maximum and resting heart rate from the phone; null for none. */
     val maxHeartRate: Int? = null,
     val restingHeartRate: Int? = null,
-    /** How the screens and tiles show a reading, chosen on the watch. Not a link token: the phone neither reads nor sets it. */
+    /** How the screens and tiles show a reading, chosen on the watch or the phone. */
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     /** The body profile a workout's figures need, from the phone: the weight in 100 g, the height in cm, the birth year; null for none. */
     val weightHectograms: Int? = null,
     val heightCm: Int? = null,
     val birthYear: Int? = null,
     val sex: BiologicalSex? = null,
-    /** A run or a ride with a route pauses by itself when the wearer stops (`AutoPause`). On the watch only, not a link token. */
+    /** A run or a ride with a route pauses by itself when the wearer stops (`AutoPause`). */
     val autoPause: Boolean = true,
     /**
      * The watch offers to record a walk or a run it sees in the step minutes, or a ride it sees in the heart rate
-     * (only with a maximum from the phone, for the zones), `ActivityDetector`. On the watch only.
+     * (only with a maximum from the phone, for the zones), `ActivityDetector`.
      */
     val autoDetect: Boolean = true,
     /** The night's HRV windows (the raw PPG for five minutes, a few times a night). Off saves their power. On the watch only. */
@@ -134,6 +134,9 @@ object WearPreferenceCodec {
         Preferences.GOAL_STEPS to (preferences.stepGoal ?: 0).toString(),
         Preferences.GOAL_ACTIVE_KCAL to (preferences.activeKcalGoal ?: 0).toString(),
         Preferences.GOAL_WATER_ML to preferences.waterGoalMl.toString(),
+        Preferences.AUTO_PAUSE to flag(preferences.autoPause),
+        Preferences.AUTO_DETECT to flag(preferences.autoDetect),
+        Preferences.UNIT_SYSTEM to if (preferences.unitSystem == UnitSystem.IMPERIAL) Preferences.IMPERIAL else Preferences.METRIC,
         Preferences.SAMSUNG_AVAILABLE to flag(MeasurementSource.SAMSUNG_PLATFORM in abilities.offered),
         Preferences.SKIN_SENSOR to flag(abilities.skinSensor),
         Preferences.SKIN_GRANTED to flag(abilities.skinGranted),
@@ -167,6 +170,13 @@ object WearPreferenceCodec {
         Preferences.GOAL_STEPS -> whole(value, Preferences.STEP_GOAL_RANGE)?.let { preferences.copy(stepGoal = it.takeIf { goal -> goal > 0 }) }
         Preferences.GOAL_ACTIVE_KCAL -> whole(value, Preferences.ACTIVE_KCAL_GOAL_RANGE)?.let { preferences.copy(activeKcalGoal = it.takeIf { goal -> goal > 0 }) }
         Preferences.GOAL_WATER_ML -> value.toIntOrNull()?.takeIf { it in Preferences.WATER_GOAL_RANGE }?.let { preferences.copy(waterGoalMl = it) }
+        Preferences.AUTO_PAUSE -> flag(value)?.let { preferences.copy(autoPause = it) }
+        Preferences.AUTO_DETECT -> flag(value)?.let { preferences.copy(autoDetect = it) }
+        Preferences.UNIT_SYSTEM -> when (value) {
+            Preferences.METRIC -> preferences.copy(unitSystem = UnitSystem.METRIC)
+            Preferences.IMPERIAL -> preferences.copy(unitSystem = UnitSystem.IMPERIAL)
+            else -> null
+        }
         Preferences.SEX -> when (value) {
             Preferences.FEMALE -> preferences.copy(sex = BiologicalSex.FEMALE)
             Preferences.MALE -> preferences.copy(sex = BiologicalSex.MALE)
@@ -196,7 +206,8 @@ object WearPreferenceCodec {
         null -> Preferences.OFF
     }
 
-    private fun source(source: MeasurementSource): String = when (source) {
+    /** [source] as its `hr_source` and `hrv_source` token. */
+    fun source(source: MeasurementSource): String = when (source) {
         MeasurementSource.RAW_SENSOR -> Preferences.SENSOR
         MeasurementSource.SAMSUNG_PLATFORM -> Preferences.SAMSUNG
         MeasurementSource.SAMSUNG_PPG -> Preferences.SAMSUNG_PPG

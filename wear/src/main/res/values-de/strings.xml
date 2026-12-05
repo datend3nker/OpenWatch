@@ -391,4 +391,26 @@
     <string name="settings_night_hrv_on">HRV nachts: an</string>
     <string name="settings_night_hrv_off">HRV nachts: aus</string>
     <string name="settings_night_hrv_explained">An: Die Uhr liest nachts einige Male fünf Minuten das rohe Pulslicht, um die Herzfrequenzvariabilität zu berechnen. Aus: keine HRV nachts, weniger Strom.</string>
+    <string name="phone_settings_power_save">Puls im Sparmodus</string>
+    <string name="phone_settings_power_save_body">Misst tagsüber etwa alle 10 Minuten, um Akku zu sparen. Die Tageskurve wird grob, und Einschlafen ohne Schlafenszeitmodus fällt eventuell nicht auf. Schlaf und Training messen weiter häufig.</string>
+    <string name="phone_settings_synced">Gebündeltes Aufwecken im Schlaf</string>
+    <string name="phone_settings_synced_body">Lässt die Uhr zwischen den Pulsmessungen ruhen, während sie deinen Schlaf aufzeichnet, statt die ganze Nacht wach zu bleiben (etwa 4 Prozent Akku pro Stunde). Soll weniger brauchen; funktioniert nur mit dem Puls vom Sensor, nicht von der Samsung-Plattform.</string>
+    <string name="phone_settings_skin">Hauttemperatur in der Nacht</string>
+    <string name="phone_settings_spo2">SpO2 stündlich in der Nacht</string>
+    <string name="phone_settings_allow_on_watch">Erlaube es auf der Uhr: Öffne dort OpenWatch und schalte es einmal ein.</string>
+    <string name="phone_settings_skin_explained">Misst während des Schlafs einmal pro Minute die Hauttemperatur am Handgelenk. Braucht wenig Akku. Das Handy zeigt die Veränderung, sobald drei Nächte aufgezeichnet sind.</string>
+    <string name="phone_settings_spo2_explained">Misst während des Schlafs höchstens einmal pro Stunde den Blutsauerstoff, mit etwa 15 Sekunden rotem Licht. Braucht etwas Akku; entfällt, wenn sich der Arm bewegt.</string>
+    <string name="phone_settings_goals_explained">Tagesziele, an denen die Uhr ihre Ringe misst. Apps, die mit der Einstellungs-Berechtigung mit OpenWatch verbunden sind, teilen sie in beide Richtungen; ein leeres Ziel zeigt keinen Ring.</string>
+    <string name="phone_settings_goal_steps">Schrittziel</string>
+    <string name="phone_settings_goal_active_kcal">Ziel aktive Energie (kcal)</string>
+    <string name="phone_settings_goal_water_ml">Wasserziel (ml)</string>
+    <string name="phone_settings_goal_none">Kein Ziel</string>
+    <string name="phone_settings_hr_source">Quelle der Herzfrequenz</string>
+    <string name="phone_settings_hrv_source">Quelle der HRV in der Nacht</string>
+    <string name="phone_settings_area_recording">Aufzeichnung</string>
+    <string name="phone_settings_area_workouts">Trainings</string>
+    <string name="phone_settings_area_goals">Tagesziele</string>
+    <string name="phone_settings_area_display">Anzeige</string>
+    <string name="phone_settings_auto_pause">Auto-Pause</string>
+    <string name="phone_settings_auto_detect">Trainings erkennen</string>
 </resources>

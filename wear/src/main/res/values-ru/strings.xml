@@ -343,4 +343,9 @@
     <string name="recovery_approximate">Восстановление: приблизительно</string>
     <string name="recovery_not_comparable">Восстановление: несопоставимо</string>
     <string name="recovery_invalid">Восстановление: непригодно</string>
+    <string name="phone_settings_power_save">Пульс в экономном режиме</string>
+    <string name="phone_settings_synced">Совмещённые пробуждения во сне</string>
+    <string name="phone_settings_skin">Температура кожи ночью</string>
+    <string name="phone_settings_spo2">SpO2 каждый час ночью</string>
+    <string name="phone_settings_allow_on_watch">Разрешите это на часах: откройте там OpenWatch и включите один раз.</string>
 </resources>

@@ -39,6 +39,7 @@ import tech.mmarca.openwatch.navigation.DeviceDetail
 import tech.mmarca.openwatch.navigation.routeHandle
 import tech.mmarca.openwatch.util.MainDispatcherRule
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 
 /** The Wear OS panel's status check on the way in, the live heart rate after it, and the skin temperature baseline's line. */
 @RunWith(RobolectricTestRunner::class)
@@ -243,26 +244,42 @@ class WearOsWatchPanelViewModelTest {
         runCurrent()
 
         assertEquals(setOf("hr", "sk"), vm.uiState.value.watchCapabilities)
-        assertEquals(true, skinOfferedByWatch(vm.uiState.value.watchCapabilities))
-        assertEquals(false, spo2OfferedByWatch(vm.uiState.value.watchCapabilities))
+        // A watch that does not announce `ds` is not asked to describe its settings.
+        assertNull(vm.uiState.value.describedSettings)
+        coVerify(exactly = 0) { manager.describedSettings(any(), any()) }
     }
 
     @Test
-    fun `which night settings the watch offers follows the series it announces, whoever built it`() {
-        // A watch with a source of both announces both.
-        val both = setOf("hr", "sk", "o2")
-        assertEquals(true, skinOfferedByWatch(both))
-        assertEquals(true, spo2OfferedByWatch(both))
+    fun `a watch that describes its settings has them shown as it describes them`() = runTest {
+        val watch = repo.addDevice(
+            displayName = "A watch",
+            address = "7F:12:34:56:78:9A",
+            bluetoothName = "A watch (3A3B)",
+            capabilities = emptySet(),
+            kind = BleDeviceKind.WATCH,
+            integration = DeviceIntegration.WEAROS,
+        )
+        val described = listOf(
+            WearLinkSettings.Setting("auto_pause", "Workouts", "Auto-pause", "1", WearLinkSettings.Control.Switch("1", "0"), info = "Pauses by itself."),
+        )
+        val manager = mockk<WearOsCompanionManager>(relaxed = true)
+        coEvery { manager.watchSettings(any(), any()) } returns mapOf("auto_pause" to "1")
+        every { manager.watchCapabilities("7F:12:34:56:78:9A") } returns setOf("hr", "ds")
+        coEvery { manager.describedSettings(any(), any()) } returns described
+        val vm = WearOsWatchPanelViewModel(
+            savedStateHandle = routeHandle(DeviceDetail(watch.id)),
+            deviceRepository = repo,
+            companionManager = manager,
+            linkStore = WearOsLinkStore(FakeSharedPreferences(), testSeal()),
+            onboardWearOsWatch = mockk(relaxed = true),
+            cursors = mockk(relaxed = true),
+            sharedGoals = mockk(relaxed = true),
+        )
+        backgroundScope.launch { vm.uiState.collect { } }
+        vm.loadWatchSettings()
+        runCurrent()
 
-        // A watch with only a skin sensor of its own offers skin, and no SpO2.
-        val skinOnly = setOf("hr", "sk")
-        assertEquals(true, skinOfferedByWatch(skinOnly))
-        assertEquals(false, spo2OfferedByWatch(skinOnly))
-
-        // Neither series, or a watch not spoken with yet: neither switch.
-        assertEquals(false, skinOfferedByWatch(setOf("hr", "st")))
-        assertEquals(false, skinOfferedByWatch(emptySet()))
-        assertEquals(false, spo2OfferedByWatch(emptySet()))
+        assertEquals(described, vm.uiState.value.describedSettings)
     }
 
     @Test

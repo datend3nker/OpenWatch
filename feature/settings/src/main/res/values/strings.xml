@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_health_connect_permissions">Permissions</string>
+    <string name="settings_section_you">You</string>
+    <string name="settings_section_access">Apps and access</string>
+    <string name="settings_section_about">About</string>
     <string name="settings_notification_access_title">Notification access</string>
     <string name="settings_notification_access_body">Lets your paired watch show the phone\'s notifications. Off.</string>
     <string name="settings_notification_access_granted">Granted. Tap to change it in Android settings.</string>

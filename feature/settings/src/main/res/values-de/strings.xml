@@ -35,4 +35,8 @@
     <string name="settings_unit_metric">Metrisch</string>
     <string name="settings_unit_imperial">Imperial</string>
     <string name="settings_unit_follow_system_body">Derzeit %1$s, aus der Maßsystem-Einstellung deines Geräts.</string>
+    <string name="settings_health_connect_permissions">Berechtigungen</string>
+    <string name="settings_section_you">Du</string>
+    <string name="settings_section_access">Apps und Zugriff</string>
+    <string name="settings_section_about">Über</string>
 </resources>

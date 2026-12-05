@@ -343,4 +343,9 @@
     <string name="recovery_approximate">Zotavení: přibližné</string>
     <string name="recovery_not_comparable">Zotavení: nesrovnatelné</string>
     <string name="recovery_invalid">Zotavení: nepoužitelné</string>
+    <string name="phone_settings_power_save">Úsporný tep</string>
+    <string name="phone_settings_synced">Sdružené probouzení ve spánku</string>
+    <string name="phone_settings_skin">Teplota kůže v noci</string>
+    <string name="phone_settings_spo2">SpO2 každou hodinu v noci</string>
+    <string name="phone_settings_allow_on_watch">Povolte to na hodinkách: otevřete tam OpenWatch a jednou to zapněte.</string>
 </resources>

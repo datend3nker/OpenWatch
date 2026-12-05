@@ -22,13 +22,6 @@
     <string name="watch_settings_not_read">השעון שומר את ההגדרות האלה בעצמו. קרא אותן כדי לשנות אותן כאן.</string>
     <string name="watch_settings_unreachable">השעון לא הגיב. האם הוא קרוב ואפליקציית OpenWatch בו פועלת?</string>
     <string name="watch_settings_read">קריאה מהשעון</string>
-    <string name="watch_settings_power_save">דופק בחיסכון בסוללה</string>
-    <string name="watch_settings_synced">התעוררויות מסונכרנות במהלך השינה</string>
-    <string name="watch_settings_hr_samsung">דופק מפלטפורמת Samsung</string>
-    <string name="watch_settings_hrv_samsung">שונות קצב הלב מפלטפורמת Samsung</string>
-    <string name="watch_settings_skin">טמפרטורת העור בלילה</string>
-    <string name="watch_settings_spo2">מדידת SpO2 כל שעה בלילה</string>
-    <string name="watch_settings_allow_on_watch">אשר את זה בשעון: פתח שם את OpenWatch והפעל את האפשרות פעם אחת.</string>
     <string name="settings_watch_wearos_notifications_switch">הצגת התראות הטלפון</string>
     <string name="settings_watch_wearos_notifications_switch_body">התראות הטלפון מופיעות גם בשעון הזה. בחירת האפליקציות ששולחות אותן נעשית למטה, לכל השעונים.</string>
     <string name="settings_watch_wearos_notifications_held_back">הטלפון לא שולח כרגע התראות לאף שעון. אפשר להפעיל אותן למטה.</string>

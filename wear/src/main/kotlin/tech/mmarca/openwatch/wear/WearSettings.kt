@@ -24,7 +24,7 @@ import tech.mmarca.openwatch.wearlink.HeartRateInterval
  *   platform asks Samsung about this app before it answers, and the app
  *   cannot tell which mode is on.
  * - [unitSystem]: how the screens and tiles show a reading, chosen in the
- *   watch's settings; metric until the wearer chooses.
+ *   watch's settings or on the phone; metric until the wearer chooses.
  * - `auto_pause` and `auto_detect` ([WatchPreferences.autoPause],
  *   [WatchPreferences.autoDetect]): a workout's pause by itself and the
  *   offer of a walk or run seen in the step minutes, or of a ride seen in the

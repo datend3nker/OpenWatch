@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.wearos
 
 import java.time.Instant
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.RelayedNotification
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
@@ -191,6 +192,13 @@ interface WearOsNodePort {
      * other failure throws [WearOsLinkFailure].
      */
     suspend fun pullWatchSettings(targetAddress: String?, targetName: String?): Map<String, String>?
+
+    /**
+     * The settings the watch has the phone show, as the watch describes them (`GET_SETS`): their
+     * areas, words and controls. Null when no bonded watch matches or the watch app is too old to
+     * describe them. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pullDescribedSettings(targetAddress: String?, targetName: String?): List<WearLinkSettings.Setting>? = null
 
     /** Changes one setting on the watch. False when no bonded watch matches or the watch refused it. */
     suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean

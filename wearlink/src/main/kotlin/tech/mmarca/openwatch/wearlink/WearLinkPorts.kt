@@ -89,6 +89,9 @@ interface WearLinkRequestHandler {
      */
     fun hardwareReport(): WearLinkHardware.Report? = null
 
+    /** The settings the phone shows, as the watch describes them ([WearLinkSettings]). Only called when the watch advertised [WearLinkSettings.CAPABILITY]. */
+    fun describedSettings(): List<WearLinkSettings.Setting> = emptyList()
+
     /**
      * Keeps the phone's figures for one day ([WearLinkDaily]). False when the watch cannot keep
      * them, which the phone sees as `ERROR bad_request`. Only called when the watch advertised

@@ -343,4 +343,9 @@
     <string name="recovery_approximate">Regeneracja: przybliżona</string>
     <string name="recovery_not_comparable">Regeneracja: nieporównywalna</string>
     <string name="recovery_invalid">Regeneracja: nieprzydatna</string>
+    <string name="phone_settings_power_save">Tętno w trybie oszczędzania</string>
+    <string name="phone_settings_synced">Zsynchronizowane wybudzenia podczas snu</string>
+    <string name="phone_settings_skin">Temperatura skóry w nocy</string>
+    <string name="phone_settings_spo2">SpO2 co godzinę w nocy</string>
+    <string name="phone_settings_allow_on_watch">Zezwól na zegarku: otwórz tam OpenWatch i włącz to raz.</string>
 </resources>

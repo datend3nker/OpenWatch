@@ -17,6 +17,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkServer
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
 /**
@@ -56,10 +57,12 @@ class WearLinkServerHost(
     private val state: WearLinkState,
     /** What the watch is built of (`GET_HW`), for a report of a watch the app does not know. Called on the link's thread. */
     hardwareReport: () -> WearLinkHardware.Report? = { null },
+    /** The settings the phone shows, as the watch describes them (`GET_SETS`). Called on the link's thread. */
+    describedSettings: () -> List<WearLinkSettings.Setting> = { emptyList() },
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, hasGps, localName, hardwareReport),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, hasGps, localName, hardwareReport, describedSettings),
     )
 
     @Volatile
@@ -155,6 +158,7 @@ class WearLinkServerHost(
         private val hasGps: () -> Boolean,
         private val localName: () -> String,
         private val hardwareReport: () -> WearLinkHardware.Report?,
+        private val describedSettings: () -> List<WearLinkSettings.Setting>,
     ) : WearLinkRequestHandler {
         override fun localName(): String = localName.invoke()
 
@@ -195,6 +199,8 @@ class WearLinkServerHost(
         override fun setPreference(key: String, value: String): Boolean = setPreference.invoke(key, value)
 
         override fun hardwareReport(): WearLinkHardware.Report? = hardwareReport.invoke()
+
+        override fun describedSettings(): List<WearLinkSettings.Setting> = describedSettings.invoke()
 
         override fun putDay(day: DaySummary): Boolean = putDay.invoke(day)
 
@@ -243,6 +249,7 @@ class WearLinkServerHost(
                 // Shown by the system: a watch without the notification grant takes them and shows nothing.
                 add(WearLinkProtocol.CAP_NOTIFICATIONS)
                 add(WearLinkProtocol.CAP_HARDWARE)
+                add(WearLinkSettings.CAPABILITY)
                 add(WearLinkWorkoutControl.CAPABILITY)
                 if (hasGps) add(WearLinkWorkoutControl.CAPABILITY_GPS)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.

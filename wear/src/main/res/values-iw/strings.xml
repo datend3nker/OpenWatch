@@ -348,4 +348,9 @@
     <string name="recovery_approximate">ההתאוששות משוערת</string>
     <string name="recovery_not_comparable">ההתאוששות אינה ברת השוואה</string>
     <string name="recovery_invalid">ההתאוששות אינה שמישה</string>
+    <string name="phone_settings_power_save">דופק בחיסכון בסוללה</string>
+    <string name="phone_settings_synced">התעוררויות מסונכרנות במהלך השינה</string>
+    <string name="phone_settings_skin">טמפרטורת העור בלילה</string>
+    <string name="phone_settings_spo2">מדידת SpO2 כל שעה בלילה</string>
+    <string name="phone_settings_allow_on_watch">אשר את זה בשעון: פתח שם את OpenWatch והפעל את האפשרות פעם אחת.</string>
 </resources>

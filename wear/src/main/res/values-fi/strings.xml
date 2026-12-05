@@ -342,4 +342,9 @@
     <string name="recovery_approximate">Palautuminen on likimääräinen</string>
     <string name="recovery_not_comparable">Palautuminen ei ole vertailukelpoinen</string>
     <string name="recovery_invalid">Palautuminen ei ole käyttökelpoinen</string>
+    <string name="phone_settings_power_save">Säästävä syke</string>
+    <string name="phone_settings_synced">Yhdistetyt herätykset unen aikana</string>
+    <string name="phone_settings_skin">Ihon lämpötila yöllä</string>
+    <string name="phone_settings_spo2">SpO2 tunnin välein yöllä</string>
+    <string name="phone_settings_allow_on_watch">Salli se kellossa: avaa siellä OpenWatch ja kytke se päälle kerran.</string>
 </resources>

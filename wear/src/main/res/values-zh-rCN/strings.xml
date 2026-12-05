@@ -336,4 +336,9 @@
     <string name="recovery_approximate">恢复值为近似值</string>
     <string name="recovery_not_comparable">恢复值不可比较</string>
     <string name="recovery_invalid">恢复值不可用</string>
+    <string name="phone_settings_power_save">省电心率</string>
+    <string name="phone_settings_synced">睡眠时合并唤醒</string>
+    <string name="phone_settings_skin">夜间皮肤温度</string>
+    <string name="phone_settings_spo2">夜间每小时 SpO2</string>
+    <string name="phone_settings_allow_on_watch">请在手表上允许：在手表上打开 OpenWatch 并开启一次。</string>
 </resources>

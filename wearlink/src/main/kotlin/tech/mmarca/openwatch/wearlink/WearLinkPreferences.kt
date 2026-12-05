@@ -54,6 +54,20 @@ object WearLinkPreferences {
     val ACTIVE_KCAL_GOAL_RANGE: IntRange = 10..5_000
     val WATER_GOAL_RANGE: IntRange = 100..10_000
 
+    /** A run or a ride with a route pauses by itself when the wearer stops. [OFF] / [ON]. */
+    const val AUTO_PAUSE: String = "auto_pause"
+
+    /** The watch offers to record a walk, a run or a ride it sees on its own. [OFF] / [ON]. */
+    const val AUTO_DETECT: String = "auto_detect"
+
+    /**
+     * How the watch's screens and tiles show a reading. [METRIC] / [IMPERIAL]. An older watch
+     * sends none of these three tokens; the phone then shows none of them.
+     */
+    const val UNIT_SYSTEM: String = "units"
+    const val METRIC: String = "metric"
+    const val IMPERIAL: String = "imperial"
+
     /** Read only: whether the watch has the Samsung Health Platform. [OFF] / [ON]. */
     const val SAMSUNG_AVAILABLE: String = "samsung"
 

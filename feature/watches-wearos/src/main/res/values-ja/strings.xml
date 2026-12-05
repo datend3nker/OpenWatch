@@ -18,13 +18,6 @@
     <string name="watch_settings_not_read">これらの設定はウォッチ自体が保持します。ここで変更するには読み込んでください。</string>
     <string name="watch_settings_unreachable">ウォッチが応答しませんでした。近くにあり、OpenWatch アプリが動作していますか？</string>
     <string name="watch_settings_read">ウォッチから読み込む</string>
-    <string name="watch_settings_power_save">省電力の心拍</string>
-    <string name="watch_settings_synced">睡眠中のまとめた起動</string>
-    <string name="watch_settings_hr_samsung">Samsung プラットフォームの心拍</string>
-    <string name="watch_settings_hrv_samsung">Samsung プラットフォームの HRV</string>
-    <string name="watch_settings_skin">夜間の皮膚温度</string>
-    <string name="watch_settings_spo2">夜間の SpO2（1 時間ごと）</string>
-    <string name="watch_settings_allow_on_watch">ウォッチで許可してください：ウォッチで OpenWatch を開き、一度オンにします。</string>
     <string name="settings_watch_wearos_companion_missing">Android はこのウォッチを OpenWatch にリンクしていません。リンクがないと、別のアプリがウォッチで開始したワークアウトを OpenWatch は記録できません。</string>
     <string name="settings_watch_wearos_companion_link">ウォッチをリンク</string>
     <string name="settings_watch_wearos_notifications_switch">スマートフォンの通知を表示</string>

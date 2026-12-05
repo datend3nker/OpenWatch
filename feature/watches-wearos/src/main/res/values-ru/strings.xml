@@ -21,13 +21,6 @@
     <string name="watch_settings_not_read">Часы хранят эти настройки сами. Прочитайте их, чтобы изменить здесь.</string>
     <string name="watch_settings_unreachable">Часы не ответили. Они рядом и приложение OpenWatch на них запущено?</string>
     <string name="watch_settings_read">Прочитать с часов</string>
-    <string name="watch_settings_power_save">Пульс в экономном режиме</string>
-    <string name="watch_settings_synced">Совмещённые пробуждения во сне</string>
-    <string name="watch_settings_hr_samsung">Пульс от платформы Samsung</string>
-    <string name="watch_settings_hrv_samsung">ВСР от платформы Samsung</string>
-    <string name="watch_settings_skin">Температура кожи ночью</string>
-    <string name="watch_settings_spo2">SpO2 каждый час ночью</string>
-    <string name="watch_settings_allow_on_watch">Разрешите это на часах: откройте там OpenWatch и включите один раз.</string>
     <string name="settings_watch_wearos_companion_missing">Android не связал эти часы с OpenWatch. Без этой связи OpenWatch не может записывать тренировки, которые другое приложение запускает на часах.</string>
     <string name="settings_watch_wearos_companion_link">Связать часы</string>
     <string name="settings_watch_wearos_notifications_switch">Показывать уведомления телефона</string>

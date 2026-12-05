@@ -19,13 +19,6 @@
     <string name="watch_settings_not_read">Kello säilyttää nämä asetukset itse. Lue ne muuttaaksesi niitä täällä.</string>
     <string name="watch_settings_unreachable">Kello ei vastannut. Onko se lähellä ja onko sen OpenWatch-sovellus käynnissä?</string>
     <string name="watch_settings_read">Lue kellosta</string>
-    <string name="watch_settings_power_save">Säästävä syke</string>
-    <string name="watch_settings_synced">Yhdistetyt herätykset unen aikana</string>
-    <string name="watch_settings_hr_samsung">Syke Samsung-alustalta</string>
-    <string name="watch_settings_hrv_samsung">HRV Samsung-alustalta</string>
-    <string name="watch_settings_skin">Ihon lämpötila yöllä</string>
-    <string name="watch_settings_spo2">SpO2 tunnin välein yöllä</string>
-    <string name="watch_settings_allow_on_watch">Salli se kellossa: avaa siellä OpenWatch ja kytke se päälle kerran.</string>
     <string name="settings_watch_wearos_companion_missing">Android ei ole linkittänyt tätä kelloa OpenWatchiin. Ilman linkkiä OpenWatch ei voi tallentaa harjoituksia, jotka toinen sovellus käynnistää kellossa.</string>
     <string name="settings_watch_wearos_companion_link">Linkitä kello</string>
     <string name="settings_watch_wearos_notifications_switch">Näytä puhelimen ilmoitukset</string>

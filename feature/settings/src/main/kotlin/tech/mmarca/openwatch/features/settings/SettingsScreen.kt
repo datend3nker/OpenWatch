@@ -6,7 +6,9 @@ import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -20,10 +22,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -35,8 +39,10 @@ import tech.mmarca.openwatch.domain.preferences.UnitSystem
 import tech.mmarca.openwatch.domain.preferences.UnitSystemPreference
 import tech.mmarca.openwatch.features.watches.NotificationAccessDisclosureDialog
 import tech.mmarca.openwatch.ui.components.LocalSnackbarHostState
+import tech.mmarca.openwatch.ui.components.InfoButton
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.ScreenColumn
+import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.components.SwitchCard
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
@@ -123,14 +129,42 @@ fun SettingsScreen(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
+        SectionHeader(stringResource(UiR.string.home_health_connect))
         SettingsRow(
-            title = stringResource(UiR.string.home_health_connect),
-            body = stringResource(UiR.string.home_health_connect_body),
+            title = stringResource(R.string.settings_health_connect_permissions),
+            info = stringResource(UiR.string.home_health_connect_body),
             onClick = onOpenHealthConnect,
         )
+        SwitchCard(
+            title = stringResource(UiR.string.hc_setup_sync_title),
+            info = stringResource(UiR.string.hc_setup_sync_body),
+            checked = state.syncEnabled,
+            onCheckedChange = onSyncEnabledChange,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SwitchCard(
+            title = stringResource(R.string.settings_respiratory_rate_title),
+            info = stringResource(R.string.settings_respiratory_rate_body),
+            checked = state.writeRespiratoryRate,
+            onCheckedChange = onWriteRespiratoryRateChange,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SwitchCard(
+            title = stringResource(R.string.settings_sleep_beside_others_title),
+            info = stringResource(R.string.settings_sleep_beside_others_body),
+            checked = state.writeSleepBesideOthers,
+            onCheckedChange = onWriteSleepBesideOthersChange,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SettingsRow(
+            title = stringResource(UiR.string.health_data_title),
+            info = stringResource(R.string.health_data_open_body),
+            onClick = onOpenHealthData,
+        )
+        SectionHeader(stringResource(R.string.settings_section_you))
         SettingsRow(
             title = stringResource(R.string.body_profile_title),
-            body = stringResource(R.string.body_profile_settings_body),
+            info = stringResource(R.string.body_profile_settings_body),
             onClick = onOpenBodyProfile,
         )
         UnitsCard(
@@ -139,34 +173,15 @@ fun SettingsScreen(
             decidedBy = state.unitsDecidedBy,
             onSelect = onUnitSystemChange,
         )
-        SwitchCard(
-            title = stringResource(UiR.string.hc_setup_sync_title),
-            body = stringResource(UiR.string.hc_setup_sync_body),
-            checked = state.syncEnabled,
-            onCheckedChange = onSyncEnabledChange,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        SwitchCard(
-            title = stringResource(R.string.settings_respiratory_rate_title),
-            body = stringResource(R.string.settings_respiratory_rate_body),
-            checked = state.writeRespiratoryRate,
-            onCheckedChange = onWriteRespiratoryRateChange,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        SwitchCard(
-            title = stringResource(R.string.settings_sleep_beside_others_title),
-            body = stringResource(R.string.settings_sleep_beside_others_body),
-            checked = state.writeSleepBesideOthers,
-            onCheckedChange = onWriteSleepBesideOthersChange,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        SectionHeader(stringResource(R.string.settings_section_access))
         SettingsRow(
             title = stringResource(R.string.connected_apps_title),
-            body = stringResource(R.string.connected_apps_settings_body),
+            info = stringResource(R.string.connected_apps_settings_body),
             onClick = onOpenConnectedApps,
         )
         SettingsRow(
             title = stringResource(R.string.settings_notification_access_title),
+            // Whether it is granted holds now, so it stays in the list.
             body = stringResource(
                 if (state.notificationAccessGranted) {
                     R.string.settings_notification_access_granted
@@ -176,14 +191,10 @@ fun SettingsScreen(
             ),
             onClick = onOpenNotificationAccess,
         )
-        SettingsRow(
-            title = stringResource(UiR.string.health_data_title),
-            body = stringResource(R.string.health_data_open_body),
-            onClick = onOpenHealthData,
-        )
+        SectionHeader(stringResource(R.string.settings_section_about))
         SettingsRow(
             title = stringResource(R.string.privacy_policy_title),
-            body = stringResource(R.string.settings_privacy_policy_body),
+            info = stringResource(R.string.settings_privacy_policy_body),
             onClick = onOpenPrivacyPolicy,
         )
         Text(
@@ -237,13 +248,11 @@ private fun UnitsCard(
 ) {
     OpenWatchCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(Spacing.lg)) {
-            Text(text = stringResource(R.string.settings_units_title), style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = stringResource(R.string.settings_units_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = Spacing.xs),
-            )
+            val title = stringResource(R.string.settings_units_title)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                InfoButton(title = title, info = stringResource(R.string.settings_units_body))
+            }
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm)) {
                 UnitSystemPreference.entries.forEachIndexed { index, preference ->
                     SegmentedButton(
@@ -281,18 +290,23 @@ private fun unitLabel(preference: UnitSystemPreference): Int = when (preference)
     UnitSystemPreference.IMPERIAL -> R.string.settings_unit_imperial
 }
 
+/** A row that opens a screen: its [title], what holds now ([body]) and what it is behind an [InfoButton] ([info]). */
 @Composable
-private fun SettingsRow(title: String, body: String, onClick: () -> Unit) {
+private fun SettingsRow(title: String, onClick: () -> Unit, body: String? = null, info: String? = null) {
     OpenWatchCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm)
+                .heightIn(min = 48.dp),
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
-            Text(text = body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(text = title, style = MaterialTheme.typography.titleSmall)
+                body?.let { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            info?.let { InfoButton(title = title, info = it) }
         }
     }
 }

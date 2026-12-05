@@ -337,4 +337,9 @@
     <string name="recovery_approximate">Recuperación aproximada</string>
     <string name="recovery_not_comparable">Recuperación no comparable</string>
     <string name="recovery_invalid">Recuperación no utilizable</string>
+    <string name="phone_settings_power_save">Frecuencia cardíaca en ahorro</string>
+    <string name="phone_settings_synced">Despertares agrupados durante el sueño</string>
+    <string name="phone_settings_skin">Temperatura de la piel por la noche</string>
+    <string name="phone_settings_spo2">SpO2 cada hora por la noche</string>
+    <string name="phone_settings_allow_on_watch">Permítelo en el reloj: abre OpenWatch allí y actívalo una vez.</string>
 </resources>

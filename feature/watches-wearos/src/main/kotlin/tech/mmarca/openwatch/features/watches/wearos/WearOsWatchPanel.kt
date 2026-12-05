@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
@@ -19,22 +18,18 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,7 +46,6 @@ import tech.mmarca.openwatch.devices.core.sync.AutoSyncInterval
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncController
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncUiState
 import tech.mmarca.openwatch.devices.wearos.R as WearOsR
-import tech.mmarca.openwatch.devices.wearos.WatchGoals
 import tech.mmarca.openwatch.devices.wearos.WearOsAppStatus
 import tech.mmarca.openwatch.devices.wearos.WearOsCompanionStatus
 import tech.mmarca.openwatch.devices.wearos.messageRes
@@ -69,13 +63,12 @@ import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchOutlinedButton
 import tech.mmarca.openwatch.ui.components.PermissionCallout
 import tech.mmarca.openwatch.ui.components.SectionHeader
-import tech.mmarca.openwatch.ui.components.SwitchRow
 import tech.mmarca.openwatch.ui.components.allGranted
 import tech.mmarca.openwatch.ui.components.formatDeviceTime
 import tech.mmarca.openwatch.ui.components.rememberRuntimePermissionRequester
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
-import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 
 /**
  * The Wear OS half of the device destination: the only place that knows the panel's ViewModel.
@@ -190,8 +183,8 @@ internal fun wearOsWatchPanel(
     afterLiveSensors = {
         SectionHeader(stringResource(R.string.watch_settings_section))
         WearOsWatchSettingsCard(
-            settings = state.watchSettings,
-            capabilities = state.watchCapabilities,
+            settings = state.describedSettings,
+            read = state.watchSettings != null,
             busy = state.isWatchSettingsBusy,
             error = state.watchSettingsError,
             onLoad = actions.onLoadSettings,
@@ -451,22 +444,15 @@ private fun SkinBaselineLine(nightsToGo: Int) {
     )
 }
 
-/** The inset these rows keep inside the card. */
-private val SettingPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs)
-
 /**
- * The watch's own settings, read from and written to the watch over the
- * link (`GET_PREF`, `SET_PREF`): the same switches its recording settings
- * have, each with the same line on what it does. The Samsung platform's
- * sources appear only when the watch reports the platform; skin temperature
- * and SpO2 appear when the watch announces the series, whatever source it
- * has for each ([skinOfferedByWatch], [spo2OfferedByWatch]). Each switch is
- * one setting; the watch answers with all of them again.
+ * The watch's settings, as the watch describes them ([WatchDescribedSettings]): the watch decides
+ * which it shows, their words and their controls. Each change is one setting; the watch answers
+ * with all of them again. A watch app too old to describe them says so once it is read.
  */
 @Composable
 private fun WearOsWatchSettingsCard(
-    settings: Map<String, String>?,
-    capabilities: Set<String>,
+    settings: List<WearLinkSettings.Setting>?,
+    read: Boolean,
     busy: Boolean,
     error: ScreenError?,
     onLoad: () -> Unit,
@@ -476,7 +462,13 @@ private fun WearOsWatchSettingsCard(
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm)) {
             if (settings == null) {
                 Text(
-                    text = stringResource(if (error != null) R.string.watch_settings_unreachable else R.string.watch_settings_not_read),
+                    text = stringResource(
+                        when {
+                            error != null -> R.string.watch_settings_unreachable
+                            read -> R.string.watch_settings_update_watch
+                            else -> R.string.watch_settings_not_read
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = Spacing.lg),
@@ -486,84 +478,7 @@ private fun WearOsWatchSettingsCard(
                 }
                 return@Column
             }
-            fun on(key: String) = settings[key] == Preferences.ON
-            SwitchRow(
-                title = stringResource(R.string.watch_settings_power_save),
-                body = stringResource(R.string.watch_settings_power_save_body),
-                checked = settings[Preferences.HEART_RATE_DAY] == "600",
-                enabled = !busy,
-                contentPadding = SettingPadding,
-                onCheckedChange = { onSet(Preferences.HEART_RATE_DAY, if (it) "600" else "10") },
-            )
-            SwitchRow(
-                title = stringResource(R.string.watch_settings_synced),
-                body = stringResource(R.string.watch_settings_synced_body),
-                checked = settings[Preferences.SLEEP_HOLD] == Preferences.SYNCED,
-                enabled = !busy,
-                contentPadding = SettingPadding,
-                onCheckedChange = { onSet(Preferences.SLEEP_HOLD, if (it) Preferences.SYNCED else Preferences.LOCK) },
-            )
-            if (on(Preferences.SAMSUNG_AVAILABLE)) {
-                Text(
-                    text = stringResource(R.string.watch_settings_samsung_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-                )
-                SwitchRow(
-                    title = stringResource(R.string.watch_settings_hr_samsung),
-                    body = stringResource(R.string.watch_settings_hr_source_explained),
-                    checked = settings[Preferences.HEART_RATE_SOURCE] == Preferences.SAMSUNG,
-                    enabled = !busy,
-                    contentPadding = SettingPadding,
-                    onCheckedChange = { onSet(Preferences.HEART_RATE_SOURCE, if (it) Preferences.SAMSUNG else Preferences.SENSOR) },
-                )
-                SwitchRow(
-                    title = stringResource(R.string.watch_settings_hrv_samsung),
-                    body = stringResource(R.string.watch_settings_hrv_source_explained),
-                    // The green PPG is the platform's too; only the watch can choose it, since it asks for a grant there.
-                    checked = settings[Preferences.HRV_SOURCE] in setOf(Preferences.SAMSUNG, Preferences.SAMSUNG_PPG),
-                    enabled = !busy,
-                    contentPadding = SettingPadding,
-                    onCheckedChange = { onSet(Preferences.HRV_SOURCE, if (it) Preferences.SAMSUNG else Preferences.SENSOR) },
-                )
-            }
-            if (skinOfferedByWatch(capabilities)) {
-                SwitchRow(
-                    title = stringResource(R.string.watch_settings_skin),
-                    body = stringResource(
-                        if (on(Preferences.SKIN_TEMPERATURE) && !on(Preferences.SKIN_GRANTED)) R.string.watch_settings_allow_on_watch else R.string.watch_settings_skin_explained,
-                    ),
-                    checked = on(Preferences.SKIN_TEMPERATURE),
-                    enabled = !busy,
-                    contentPadding = SettingPadding,
-                    onCheckedChange = { onSet(Preferences.SKIN_TEMPERATURE, if (it) Preferences.ON else Preferences.OFF) },
-                )
-            }
-            if (spo2OfferedByWatch(capabilities)) {
-                SwitchRow(
-                    title = stringResource(R.string.watch_settings_spo2),
-                    body = stringResource(
-                        if (on(Preferences.SPO2) && !on(Preferences.SPO2_GRANTED)) R.string.watch_settings_allow_on_watch else R.string.watch_settings_spo2_explained,
-                    ),
-                    checked = on(Preferences.SPO2),
-                    enabled = !busy,
-                    contentPadding = SettingPadding,
-                    onCheckedChange = { onSet(Preferences.SPO2, if (it) Preferences.ON else Preferences.OFF) },
-                )
-            }
-            // An older watch app reports no goals and would refuse them.
-            if (settings.containsKey(Preferences.GOAL_STEPS)) {
-                Text(
-                    text = stringResource(R.string.watch_settings_goals_explained),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-                )
-                GoalField(stringResource(R.string.watch_settings_goal_steps), Preferences.GOAL_STEPS, settings, allowNone = true, enabled = !busy, onSet)
-                GoalField(stringResource(R.string.watch_settings_goal_active_kcal), Preferences.GOAL_ACTIVE_KCAL, settings, allowNone = true, enabled = !busy, onSet)
-                GoalField(stringResource(R.string.watch_settings_goal_water_ml), Preferences.GOAL_WATER_ML, settings, allowNone = false, enabled = !busy, onSet)
-            }
+            WatchDescribedSettings(settings, busy, onSet)
             if (error != null) {
                 Text(
                     text = stringResource(R.string.watch_settings_unreachable),
@@ -575,46 +490,6 @@ private fun WearOsWatchSettingsCard(
         }
     }
 }
-
-/**
- * One daily goal as the watch holds it (`0` for none): a number to type and a button to send it.
- * An empty field sends `0` where [allowNone] says the goal may be switched off; a number outside
- * the goal's range cannot be sent.
- */
-@Composable
-private fun GoalField(
-    title: String,
-    key: String,
-    settings: Map<String, String>,
-    allowNone: Boolean,
-    enabled: Boolean,
-    onSet: (String, String) -> Unit,
-) {
-    val held = settings[key]
-    val shown = held?.takeIf { it != Preferences.OFF }.orEmpty()
-    var text by remember(held) { mutableStateOf(shown) }
-    val value = text.ifEmpty { if (allowNone) Preferences.OFF else null }?.takeIf { WatchGoals.goalOf(key, it) != null }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-    ) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it.filter(Char::isDigit).take(MAX_GOAL_DIGITS) },
-            label = { Text(title) },
-            placeholder = if (allowNone) ({ Text(stringResource(R.string.watch_settings_goal_none)) }) else null,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            enabled = enabled,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = { value?.let { onSet(key, it) } }, enabled = enabled && value != null && text != shown) {
-            Text(stringResource(UiR.string.action_save))
-        }
-    }
-}
-
-private const val MAX_GOAL_DIGITS = 6
 
 @Preview(showBackground = true)
 @Composable
@@ -649,10 +524,13 @@ private fun WearOsWatchPreview() {
                         appStatus = WearOsAppStatus.APP_RUNNING,
                         watchName = "Galaxy Watch8",
                     ),
-                    watchSettings = mapOf(
-                        Preferences.HEART_RATE_DAY to "10",
-                        Preferences.SLEEP_HOLD to Preferences.SYNCED,
-                        Preferences.SKIN_TEMPERATURE to Preferences.ON,
+                    watchSettings = emptyMap(),
+                    describedSettings = listOf(
+                        WearLinkSettings.Setting(
+                            key = "skin", area = "Recording", title = "Skin temperature at night", value = "1",
+                            control = WearLinkSettings.Control.Switch(on = "1", off = "0"),
+                            info = "Measures the skin temperature at your wrist while you sleep.",
+                        ),
                     ),
                     skinNightsToBaseline = 2,
                 ),

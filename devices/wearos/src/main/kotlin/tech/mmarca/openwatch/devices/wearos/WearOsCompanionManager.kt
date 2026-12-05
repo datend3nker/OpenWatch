@@ -6,6 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 
 /**
@@ -25,6 +26,10 @@ class WearOsCompanionManager @Inject constructor(
     /** The watch's own settings, or null when it cannot serve them. Throws [WearOsLinkFailure]. */
     suspend fun watchSettings(targetAddress: String?, targetName: String?): Map<String, String>? =
         nodePort.pullWatchSettings(targetAddress, targetName)
+
+    /** The settings the watch has the phone show, or null when it cannot describe them. Throws [WearOsLinkFailure]. */
+    suspend fun describedSettings(targetAddress: String?, targetName: String?): List<WearLinkSettings.Setting>? =
+        nodePort.pullDescribedSettings(targetAddress, targetName)
 
     /**
      * What the watch is built of, as text to show and to send with a report of a watch that

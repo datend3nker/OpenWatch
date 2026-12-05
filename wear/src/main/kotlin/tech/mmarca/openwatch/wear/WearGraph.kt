@@ -390,6 +390,16 @@ internal class WearGraph(private val app: Application) {
             localName = ::localName,
             state = linkState,
             hardwareReport = ::hardwareReport,
+            describedSettings = {
+                PhoneSettings.describe(
+                    app,
+                    WearSettings.read(app),
+                    abilities(),
+                    vendor.choices,
+                    skinAvailable = vendor.skin?.source?.isAvailable == true,
+                    spo2Available = vendor.spotSpo2?.isAvailable == true,
+                )
+            },
         )
     }
 

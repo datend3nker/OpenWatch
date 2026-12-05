@@ -366,4 +366,9 @@
     <string name="recovery_approximate">التعافي تقريبي</string>
     <string name="recovery_not_comparable">التعافي غير قابل للمقارنة</string>
     <string name="recovery_invalid">التعافي غير صالح للاستخدام</string>
+    <string name="phone_settings_power_save">معدل نبض القلب في وضع توفير الطاقة</string>
+    <string name="phone_settings_synced">عمليات إيقاظ متزامنة أثناء النوم</string>
+    <string name="phone_settings_skin">درجة حرارة الجلد ليلًا</string>
+    <string name="phone_settings_spo2">قياس SpO2 كل ساعة ليلًا</string>
+    <string name="phone_settings_allow_on_watch">اسمح بذلك على الساعة: افتح OpenWatch هناك وفعّله مرة واحدة.</string>
 </resources>

@@ -43,6 +43,7 @@ import tech.mmarca.openwatch.features.watches.WatchPermissionRequest
 import tech.mmarca.openwatch.navigation.DeviceDetail
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkSettings
 
 /** What the Wear OS panel of the device view shows: the link's status, the watch's own settings and what its sync still waits for. */
 @Immutable
@@ -64,6 +65,11 @@ data class WearOsWatchPanelUiState(
     val watchSettings: Map<String, String>? = null,
     /** What the watch announced in the hello its settings were read in: which night measurements it has a source for. */
     val watchCapabilities: Set<String> = emptySet(),
+    /**
+     * The settings the watch has the phone show, as it describes them ([WearLinkSettings]): the
+     * phone draws these and names none. Null until read, or from a watch app too old to describe them.
+     */
+    val describedSettings: List<WearLinkSettings.Setting>? = null,
     /** True while the watch's settings are read or one is being changed. */
     val isWatchSettingsBusy: Boolean = false,
     /** Why the last read or change of the watch's settings failed. */
@@ -93,15 +99,6 @@ data class WearOsWatchPanelUiState(
     val skinNightsToGo: Int?
         get() = skinNightsToBaseline.takeIf { watchSettings?.let { it[Preferences.SKIN_TEMPERATURE] == Preferences.ON } ?: true }
 }
-
-/**
- * Whether the watch offers skin temperature at night: it announces the series (`sk`) where it has
- * a source of it, a sensor of its own or its vendor's platform, whichever vendor's it is.
- */
-internal fun skinOfferedByWatch(capabilities: Set<String>): Boolean = WearLinkProtocol.CAP_SKIN_TEMPERATURE in capabilities
-
-/** Whether the watch offers SpO2 at night: it announces the series (`o2`) where it has a source of it. */
-internal fun spo2OfferedByWatch(capabilities: Set<String>): Boolean = WearLinkProtocol.CAP_SPO2 in capabilities
 
 /**
  * One Wear OS watch's panel: the link check, the association, the watch's settings, its live
@@ -264,10 +261,7 @@ class WearOsWatchPanelViewModel @Inject constructor(
         localState.update { it.copy(isWatchSettingsBusy = true) }
         viewModelScope.launch {
             try {
-                val held = companionManager.watchSettings(device.address, device.bluetoothName)
-                // The read said hello: what the watch announced in it is fresh.
-                val announced = companionManager.watchCapabilities(device.address)
-                localState.update { it.copy(watchSettings = held, watchCapabilities = announced, watchSettingsError = null) }
+                readWatchSettings(device.address, device.bluetoothName)
             } catch (e: Exception) {
                 localState.update { it.copy(watchSettingsError = e.toScreenError(logTag = TAG, logMessage = "Watch settings read failed")) }
             } finally {
@@ -299,20 +293,36 @@ class WearOsWatchPanelViewModel @Inject constructor(
     /** The wearer closed the report: it is dropped. */
     fun dismissHardwareReport() = localState.update { it.copy(hardwareReport = null) }
 
+    /**
+     * Reads the watch's settings, what it announced in the hello the read said, and, from a watch
+     * that describes them, the settings it has the phone show. Returns the settings held.
+     */
+    private suspend fun readWatchSettings(address: String, name: String?): Map<String, String>? {
+        val held = companionManager.watchSettings(address, name)
+        val announced = companionManager.watchCapabilities(address)
+        val described = if (WearLinkSettings.CAPABILITY in announced) companionManager.describedSettings(address, name) else null
+        localState.update { it.copy(watchSettings = held, watchCapabilities = announced, describedSettings = described, watchSettingsError = null) }
+        return held
+    }
+
     /** Changes one of the watch's settings, then reads them all back: the watch is the truth. */
     fun setWatchSetting(key: String, value: String) {
         val device = currentDevice() ?: return
         if (localState.value.isWatchSettingsBusy) return
-        localState.update { state -> state.copy(isWatchSettingsBusy = true, watchSettings = state.watchSettings?.plus(key to value)) }
+        localState.update { state ->
+            state.copy(
+                isWatchSettingsBusy = true,
+                watchSettings = state.watchSettings?.plus(key to value),
+                describedSettings = state.describedSettings?.map { if (it.key == key) it.copy(value = value) else it },
+            )
+        }
         viewModelScope.launch {
             try {
                 companionManager.setWatchSetting(device.address, device.bluetoothName, key, value)
-                val held = companionManager.watchSettings(device.address, device.bluetoothName)
+                val held = readWatchSettings(device.address, device.bluetoothName)
                 // A goal the watch took is shared with the connected apps; one it refused, or an older
                 // watch app without goals, changes nothing there.
                 if (held?.get(key) == value) WatchGoals.goalOf(key, value)?.let { (goal, number) -> sharedGoals.set(goal, number) }
-                val announced = companionManager.watchCapabilities(device.address)
-                localState.update { it.copy(watchSettings = held, watchCapabilities = announced, watchSettingsError = null) }
             } catch (e: Exception) {
                 localState.update { it.copy(watchSettingsError = e.toScreenError(logTag = TAG, logMessage = "Watch setting change failed")) }
             } finally {
