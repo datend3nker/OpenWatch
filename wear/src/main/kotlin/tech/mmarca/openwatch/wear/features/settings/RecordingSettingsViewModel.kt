@@ -41,6 +41,9 @@ internal interface RecordingSettingsPort {
     /** Whether the watch lists a sweat loss estimate for runs and walks. Blocks: it reads a file. */
     fun sweatLoss(): Boolean
 
+    /** Whether the watch's vendor collects the wrist's movement itself. */
+    fun motion(): Boolean = false
+
     /** Applies [change] to the stored settings and tells the running service. Blocks. */
     fun change(change: (WatchPreferences) -> WatchPreferences)
 }
@@ -60,6 +63,8 @@ internal data class RecordingSettingsUiState(
     val skin: Boolean = false,
     val spo2: Boolean = false,
     val sweatLoss: Boolean = false,
+    /** The watch's vendor collects the wrist's movement itself: the switch for the sleep minutes to read it. */
+    val motion: Boolean = false,
 )
 
 /**
@@ -78,7 +83,7 @@ internal class RecordingSettingsViewModel(
     /** What the watch offers, read once, and the refusal as it changes: its first value loads a file. */
     private val offered: Flow<Offered> = flow {
         val choices = port.choices()
-        val offered = Offered(choices, port.skin(), port.spo2(), port.sweatLoss(), refused = false)
+        val offered = Offered(choices, port.skin(), port.spo2(), port.sweatLoss(), port.motion(), refused = false)
         emit(offered)
         choices?.refused?.collect { emit(offered.copy(refused = it)) }
     }.flowOn(io)
@@ -88,11 +93,12 @@ internal class RecordingSettingsViewModel(
         val skin: Boolean,
         val spo2: Boolean,
         val sweatLoss: Boolean,
+        val motion: Boolean,
         val refused: Boolean,
     )
 
     val state: StateFlow<RecordingSettingsUiState> =
-        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, spo2 = false, sweatLoss = false, refused = false)) }) { prefs, offered ->
+        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, spo2 = false, sweatLoss = false, motion = false, refused = false)) }) { prefs, offered ->
             RecordingSettingsUiState(
                 settings = prefs,
                 heartRateChoices = offered.choices?.heartRate.orEmpty(),
@@ -102,6 +108,7 @@ internal class RecordingSettingsViewModel(
                 skin = offered.skin,
                 spo2 = offered.spo2,
                 sweatLoss = offered.sweatLoss,
+                motion = offered.motion,
             )
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RecordingSettingsUiState())
@@ -133,8 +140,12 @@ internal class RecordingSettingsViewModel(
     fun setRunningDynamics(on: Boolean) = change { it.copy(runningDynamics = on) }
 
     fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
+
     /** Whether a run or a walk asks the watch for its sweat loss; a workout that runs keeps what it started with. */
     fun setSweatLoss(on: Boolean) = change { it.copy(sweatLoss = on) }
+
+    /** Whether the sleep minutes read the vendor's movement where the wearer chose its platform. */
+    fun setPlatformMotion(on: Boolean) = change { it.copy(platformMotion = on) }
 
     private fun change(edit: (WatchPreferences) -> WatchPreferences) {
         viewModelScope.launch(io) { port.change(edit) }
@@ -168,6 +179,7 @@ internal class GraphRecordingSettingsPort(private val context: Context, private 
     override fun spo2(): Boolean = graph.vendor.nightSpo2 != null
 
     override fun sweatLoss(): Boolean = graph.vendor.sweatLoss?.isListed == true
+    override fun motion(): Boolean = graph.vendor.motion != null
 
     override fun change(change: (WatchPreferences) -> WatchPreferences) {
         WearSettings.write(context, change(WearSettings.read(context)))

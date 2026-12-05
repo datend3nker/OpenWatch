@@ -20,6 +20,8 @@ object RecorderPlan {
         val hasStepCounter: Boolean,
         val hasAccelerometer: Boolean,
         val hasBarometer: Boolean,
+        /** The watch's vendor collects the wrist's movement itself (`VendorSources.motion`). */
+        val hasPlatformMotion: Boolean = false,
         /** False while [WornMonitor] says the watch is off the wrist. */
         val worn: Boolean,
         /** Bedtime mode, as [BedtimeMonitor] reads it. */
@@ -60,6 +62,12 @@ object RecorderPlan {
          */
         val stepsLive: Boolean = false,
         val sleepMinutes: Boolean,
+        /**
+         * The sleep minutes read the vendor's collector instead of the accelerometer: where the watch has one,
+         * the setting is on and the wearer chose the vendor's platform for the heart rate or the HRV, so a
+         * watch whose wearer never opted in to the platform never asks it.
+         */
+        val platformMotion: Boolean = false,
         val ascent: Boolean,
         /** The night HRV windows may run; each window still waits for a still arm in a sleep hold. */
         val nightHrv: Boolean,
@@ -99,6 +107,8 @@ object RecorderPlan {
             stepsLive = steps && inputs.interactive && !active,
             // The accelerometer and the barometer are open to every app.
             sleepMinutes = inputs.hasAccelerometer,
+            platformMotion = inputs.hasAccelerometer && inputs.hasPlatformMotion && inputs.stepsGranted && settings.platformMotion &&
+                (settings.heartRateSource != MeasurementSource.RAW_SENSOR || settings.hrvSource != MeasurementSource.RAW_SENSOR),
             ascent = inputs.hasBarometer,
             // The raw PPG sits under the heart rate grant.
             nightHrv = granted && settings.nightHrv,

@@ -49,6 +49,12 @@ data class WatchPreferences(
      */
     val sweatLoss: Boolean = false,
     /**
+     * The sleep minutes read the wrist's movement from the vendor's own collector where the watch has one
+     * and the wearer chose that vendor's platform for the heart rate or the HRV (`RecorderPlan`): no reading
+     * is lost while the processor sleeps, and a sleep hold needs no lasting wake lock. On the watch only.
+     */
+    val platformMotion: Boolean = true,
+    /**
      * The daily goals the rings, the steps complication and the quick log tile are drawn against,
      * set on the phone; health-calculations' defaults until it does. Null for no step or energy goal.
      */

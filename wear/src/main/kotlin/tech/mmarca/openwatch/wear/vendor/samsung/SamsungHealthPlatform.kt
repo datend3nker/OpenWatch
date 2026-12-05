@@ -365,6 +365,9 @@ internal class SamsungHealthPlatform(
         const val EXERCISE_START = "START"
         const val EXERCISE_STOP = "STOP"
         private const val DATA_STEPS_PER_MINUTE = "SPM"
+
+        /** The SDK's `ACCELEROMETER_CONTINUOUS`; the platform knows it by this name only, and fails on the other. */
+        const val TRACKER_ACCELEROMETER = "ACCELEROMETER"
         const val PPG_GREEN = "GREEN"
         const val PPG_RED = "RED"
         const val PPG_IR = "IR"

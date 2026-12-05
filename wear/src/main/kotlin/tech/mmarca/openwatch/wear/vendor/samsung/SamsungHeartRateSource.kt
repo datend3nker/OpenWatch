@@ -24,6 +24,8 @@ internal class SamsungHeartRateSource(
     private var sink: HeartRateSource.Sink? = null
     private var subscribedAt = 0L
     private var delivered = false
+    private var live = false
+    private var lastBatchAt = 0L
     private val noDataTask = Runnable { sink?.onFailed("no_data") }
 
     override val isAvailable: Boolean
@@ -34,6 +36,8 @@ internal class SamsungHeartRateSource(
         this.sink = sink
         subscribedAt = clock()
         delivered = false
+        this.live = live
+        lastBatchAt = 0L
         if (!feed.subscribe(this, handler)) {
             this.handler = null
             this.sink = null
@@ -52,6 +56,7 @@ internal class SamsungHeartRateSource(
 
     override fun onPoints(points: List<IbiPoint>) {
         val target = sink ?: return
+        noteBatch(target)
         if (!delivered && points.any { it.hasHeartRate }) {
             delivered = true
             handler?.removeCallbacks(noDataTask)
@@ -64,6 +69,23 @@ internal class SamsungHeartRateSource(
                 point.heartRateStatus < 0 -> target.onNoContact(point.epochMillis)
             }
         }
+    }
+
+    /**
+     * A delivery is a batch the platform woke this process for. Live, the platform delivers about
+     * once a second, and batched it may deliver every few seconds, so the other buffers are emptied
+     * only as often as a batch would come.
+     */
+    private fun noteBatch(target: HeartRateSource.Sink) {
+        val now = clock()
+        if (now - lastBatchAt < BATCH_EVERY_MILLIS) return
+        lastBatchAt = now
+        target.onBatch()
+    }
+
+    /** Asks the platform for the points it still batches: the sleep hold's wake-ups read them before a minute closes. */
+    override fun flush() {
+        if (sink != null) feed.flush()
     }
 
     override fun onError() {
@@ -80,5 +102,12 @@ internal class SamsungHeartRateSource(
 
         /** [FIRST_POINT_TIMEOUT_MILLIS] is for the screen-off batching; a live read (a workout) waits no longer than that batch. */
         const val LIVE_FIRST_POINT_TIMEOUT_MILLIS = 5L * 60 * 1000
+
+        /**
+         * How often a delivery counts as a batch: the batched heart rate's latency (`BatchingProfile`, 40 s). Live, the
+         * platform delivers every second; batched, it delivers more often than that with the screen on or when asked
+         * to flush (the sleep minutes' 30-second flush), and each batch is a flush of every batched sensor.
+         */
+        const val BATCH_EVERY_MILLIS = 40_000L
     }
 }

@@ -44,6 +44,21 @@ class RecorderPlanTest {
     }
 
     @Test
+    fun `the minutes read the vendor's movement only where the wearer chose its platform`() {
+        val offered = day.copy(hasPlatformMotion = true)
+        assertFalse("never asked without the opt-in", RecorderPlan.decide(offered).platformMotion)
+
+        val heartRate = offered.copy(settings = settings.copy(heartRateSource = MeasurementSource.SAMSUNG_PLATFORM))
+        assertTrue(RecorderPlan.decide(heartRate).platformMotion)
+        assertTrue(RecorderPlan.decide(offered.copy(settings = settings.copy(hrvSource = MeasurementSource.SAMSUNG_PPG))).platformMotion)
+
+        assertFalse("switched off", RecorderPlan.decide(heartRate.copy(settings = heartRate.settings.copy(platformMotion = false))).platformMotion)
+        assertFalse("no collector", RecorderPlan.decide(heartRate.copy(hasPlatformMotion = false)).platformMotion)
+        assertFalse("the platform asks the steps' grant", RecorderPlan.decide(heartRate.copy(stepsGranted = false)).platformMotion)
+        assertTrue("a workout keeps it", RecorderPlan.decide(heartRate.copy(workout = true)).platformMotion)
+    }
+
+    @Test
     fun `bedtime mode and a sleep hold both measure at the full rate`() {
         assertEquals(HeartRateSchedule.FULL_RATE, RecorderPlan.decide(day.copy(bedtime = true)).heartRate)
 

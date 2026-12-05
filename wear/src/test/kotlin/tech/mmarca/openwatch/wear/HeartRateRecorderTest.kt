@@ -51,6 +51,7 @@ class HeartRateRecorderTest {
     private val samples = ArrayList<Pair<Long, Int>>()
     private val contact = ArrayList<Pair<Long, Boolean>>()
     private var sourceChanges = 0
+    private var wakes = 0
     private val recorder = HeartRateRecorder(
         store,
         sensor = sensor,
@@ -59,6 +60,7 @@ class HeartRateRecorderTest {
         onSourceChanged = { sourceChanges++ },
         onSample = { at, bpm -> samples += at to bpm },
         onContact = { at, on -> contact += at to on },
+        onWake = { wakes++ },
     )
 
     @After
@@ -84,6 +86,16 @@ class HeartRateRecorderTest {
         recorder.resetFallBack()
         recorder.setPlan(HeartRateInterval.EVERY_10_SECONDS, WearSettings.Source.SAMSUNG_PLATFORM)
         assertEquals(2, samsung.starts.size)
+    }
+
+    @Test
+    fun `a batch of either source is the wake-up the other sensors are emptied in`() {
+        recorder.setPlan(HeartRateInterval.EVERY_10_SECONDS, WearSettings.Source.SAMSUNG_PLATFORM)
+        samsung.sink!!.onBatch()
+        recorder.setPlan(HeartRateInterval.EVERY_10_SECONDS, WearSettings.Source.RAW_SENSOR)
+        sensor.sink!!.onBatch()
+
+        assertEquals(2, wakes)
     }
 
     @Test

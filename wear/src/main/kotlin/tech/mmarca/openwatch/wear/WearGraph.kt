@@ -147,7 +147,7 @@ internal class WearGraph(private val app: Application) {
      */
     val vendor: VendorSources by lazy { Vendors.sources(app, debug) }
 
-    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, sensorPort, batching, wakeSync) }
+    private val sensorHeartRate: HeartRateSource by lazy { SensorHeartRateSource(app, debug, sensorPort, batching) }
 
     /** The night's HRV windows and a spot HRV take turns with the sensor: one window at a time. */
     private val hrvClaim = SensorClaim()
@@ -170,6 +170,8 @@ internal class WearGraph(private val app: Application) {
                 if (workout.isActive || workout.isRecovering) workout.noteHeartRate(at, bpm)
             },
             onContact = { at, contact -> sleepMinutes.noteHeartRateContact(at, contact) },
+            // Whichever source delivers, its batch is the wake-up every other sensor's buffer is emptied in.
+            onWake = { wakeSync.onWake() },
         )
     }
 
@@ -192,6 +194,7 @@ internal class WearGraph(private val app: Application) {
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },
             bedtimeSignal = bedtimeSignal,
+            motion = vendor.motion,
         )
     }
 

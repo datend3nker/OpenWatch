@@ -178,6 +178,21 @@ measurements (`SpotKind.ECG`, `SpotKind.BODY_COMPOSITION`): `WatchSensors` takes
 kept list, so the measure list shows them only where the platform listed the tracker, and not
 before its first answer.
 
+**Continuous accelerometer (device, Galaxy Watch7, 2026-12-03).** The SDK's
+`ACCELEROMETER_CONTINUOUS` is `ACCELEROMETER` on the wire, as `HEART_RATE_CONTINUOUS` is
+`HEART_RATE`; the SDK's name is refused (`Permission Denied of []`) and once took the platform down.
+It checks `ACTIVITY_RECOGNITION`. The platform reads the sensor in the hub at 25 Hz and hands over
+300 points every 12.0 seconds, screen on or off (50 deliveries in 10 minutes, all 12 s apart); a
+point carries three ints (x, y, z, 4096 to the g per Samsung's blog, not checked against the Android
+sensor yet) and three floats. The tracker takes no rate: its only options are the exercise type and
+the PPG set. `SamsungMotionSource` hands it back as `MotionSource` (`VendorSources.motion`):
+`SleepMinuteRecorder` reads the sleep minutes from it, all day, where the plan says so
+(`RecorderPlan.Plan.platformMotion`: the wearer chose a Samsung source for the heart rate or the
+HRV, and left the Recording settings' "Movement" switch on, its default), and falls back to the
+Android accelerometer when it refuses or fails. Each delivery is the wake-up: the heart rate's batch
+is asked for in it, and the minutes close in it, so a hold needs no lasting wake lock. What it costs
+a night against the lock (13.2 mAh/h) and the synced hold (~6 mAh/h) is not measured yet.
+
 **Green PPG, ECG and body composition (code; not yet run on a watch).** All three check
 Samsung's `READ_ADDITIONAL_HEALTH_DATA` from Android 16 (`BODY_SENSORS` before); the watch
 asks for it when one of them is first chosen.

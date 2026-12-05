@@ -40,6 +40,41 @@ class SleepHoldBudgetTest {
     }
 
     @Test
+    fun `a new run goes on from today's saved minutes`() {
+        val ended = budget.restore(SleepHoldBudget.Day(LocalDate.of(2026, 11, 10), 377, 20), at(10, 18))
+        budget.update(at(10, 18), SleepHoldBudget.Mode.LOCK)
+
+        assertTrue(ended.isEmpty())
+        assertEquals(437L, budget.today(at(10, 19)).lockMinutes)
+        assertEquals(20L, budget.today(at(10, 19)).syncedMinutes)
+    }
+
+    @Test
+    fun `a saved day the last run never closed is handed back as ended`() {
+        val saved = SleepHoldBudget.Day(LocalDate.of(2026, 11, 10), 300, 0)
+
+        assertEquals(listOf(saved), budget.restore(saved, at(11, 9)))
+        assertEquals(0L, budget.today(at(11, 10)).lockMinutes)
+    }
+
+    @Test
+    fun `a day already over budget is not told again after a restart`() {
+        budget.restore(SleepHoldBudget.Day(LocalDate.of(2026, 11, 10), 200, 0), at(10, 9))
+        budget.update(at(10, 9), SleepHoldBudget.Mode.LOCK)
+
+        assertNull(budget.newlyOverBudget(at(10, 10)))
+    }
+
+    @Test
+    fun `a budget that already counts ignores a late restore`() {
+        budget.update(at(10, 1), SleepHoldBudget.Mode.LOCK)
+
+        budget.restore(SleepHoldBudget.Day(LocalDate.of(2026, 11, 10), 500, 0), at(10, 2))
+
+        assertEquals(60L, budget.today(at(10, 2)).lockMinutes)
+    }
+
+    @Test
     fun `today includes the hold that is still running`() {
         budget.update(at(10, 1), SleepHoldBudget.Mode.SYNCED)
 

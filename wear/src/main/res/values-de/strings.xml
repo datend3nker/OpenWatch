@@ -353,6 +353,9 @@
     <string name="settings_auto_pause_explained">Pausiert ein Training mit GPS, wenn du 8 Sekunden stillstehst, und läuft weiter, sobald du dich bewegst, jeweils mit Vibration. Eine angetippte Pause bleibt, bis du wieder tippst. Nach einem Tipp auf Weiter wartet sie, bis du dich bewegst, bevor sie wieder pausieren kann.</string>
     <string name="settings_auto_detect_on">Workouts erkennen: an</string>
     <string name="settings_auto_detect_off">Workouts erkennen: aus</string>
+    <string name="settings_platform_motion_on">Bewegung: Plattform</string>
+    <string name="settings_platform_motion_off">Bewegung: Sensor</string>
+    <string name="settings_platform_motion_explained">Wo du die Samsung-Plattform für Puls oder HRV gewählt hast, lesen die Schlafminuten die Bewegung, die sie im Sensor-Hub sammelt: Nichts geht verloren, während die Uhr schläft, und ein Schlaf-Halten braucht keinen Wake-Lock. Aus: der eigene Beschleunigungssensor der Uhr.</string>
     <string name="settings_auto_detect_explained">Nach 10 Minuten zügigem Gehen oder Laufen, oder erhöhtem Puls bei wenigen Schritten (eine Radfahrt, sobald dein Telefon dein Maximum geschickt hat), bietet die Uhr an, es als Training aufzuzeichnen, ab dem Beginn. Aufgezeichnet wird nur, wenn du auf Aufzeichnen tippst. Kein zusätzlicher Akku. Sauna, ein heißes Bad, Rudern oder Fieber können auch wie eine Radfahrt aussehen, und jede Fahrt wird als Radfahren im Freien ohne GPS angeboten.</string>
     <string name="settings_sweat_loss_on">Schweißverlust: an</string>
     <string name="settings_sweat_loss_off">Schweißverlust: aus</string>

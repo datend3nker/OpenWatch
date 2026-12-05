@@ -41,6 +41,8 @@ class BatchedRecordersTest {
         override fun onNoContact(epochMillis: Long) = Unit
 
         override fun onFailed(why: String) = Unit
+
+        override fun onBatch() = Unit
     }
 
     @After

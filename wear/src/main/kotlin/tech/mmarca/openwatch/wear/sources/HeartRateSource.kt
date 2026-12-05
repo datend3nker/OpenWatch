@@ -44,5 +44,11 @@ internal interface HeartRateSource {
 
         /** The source failed or stayed silent, for [why]; the recorder falls back to the sensor. */
         fun onFailed(why: String)
+
+        /**
+         * A batch arrived: the processor is awake, so every other sensor's buffer can be emptied in the
+         * same wake-up ([SensorWakeSync]). Once per batch; while live, no more often than a batch would come.
+         */
+        fun onBatch()
     }
 }

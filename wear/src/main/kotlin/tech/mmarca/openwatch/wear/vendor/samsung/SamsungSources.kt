@@ -66,6 +66,7 @@ internal object SamsungSources {
             platformSpots = if (platform) SamsungPlatformSpots(context, feed) else null,
             sweatLoss = if (platform) SamsungSweatLossSource(feed) { SamsungTrackerTypes.read(context) } else null,
             bedtime = SamsungBedtimeSetting(context, debug),
+            motion = if (platform) SamsungMotionSource(feed, debug) else null,
             choices = if (platform) choices { access } else null,
             statusNotes = {
                 when (SamsungDiagnostics.consentOn(context.contentResolver)) {

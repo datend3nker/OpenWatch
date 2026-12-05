@@ -11,11 +11,15 @@ import android.hardware.SensorEventListener2
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import androidx.core.content.edit
+import java.time.LocalDate
 import java.util.TimeZone
 import tech.mmarca.openwatch.wear.sources.BedtimeSignal
+import tech.mmarca.openwatch.wear.sources.MotionSource
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
@@ -63,6 +67,11 @@ internal class SleepMinuteRecorder(
     private val flushHeartRate: () -> Unit = {},
     /** The vendor's own bedtime switch, which [BedtimeMonitor] asks before Do Not Disturb; null on a watch without one. */
     private val bedtimeSignal: BedtimeSignal? = null,
+    /**
+     * The vendor's own collector of the wrist's movement (`VendorSources.motion`), read instead of the
+     * accelerometer while the plan says so ([RecorderPlan.Plan.platformMotion]); null on a watch without one.
+     */
+    private val motion: MotionSource? = null,
 ) : Recorder, SensorEventListener2 {
 
     /** New at each [start]: a run of the recorder begins with no open minute and no evidence of sleep. */
@@ -112,7 +121,89 @@ internal class SleepMinuteRecorder(
     val hasSensor: Boolean = batching.accelerometer != null
 
     override fun apply(plan: RecorderPlan.Plan) {
-        if (plan.sleepMinutes) start() else stop()
+        if (!plan.sleepMinutes) return stop()
+        if (!start()) return
+        val wanted = plan.platformMotion
+        handler?.post { useMotion(wanted) }
+    }
+
+    /** Whether the minutes read the vendor's collector now, not the accelerometer; for the debug snapshots. */
+    @Volatile
+    var motionFromPlatform: Boolean = false
+        private set
+
+    /** The collector failed this run: the accelerometer stands in until the plan stops asking for it. Handler thread; reset by [stop]. */
+    @Volatile
+    private var motionFailed = false
+    /** When a batch last asked for the heart rate's, on the elapsed clock; the first batch always asks. Handler thread; reset by [stop]. */
+    @Volatile
+    private var heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
+
+    private val motionSink = object : MotionSource.Sink {
+        override fun onAcceleration(epochMillis: Long, xG: Double, yG: Double, zG: Double) =
+            aggregator.onAcceleration(epochMillis, xG, yG, zG)
+
+        override fun onBatch() {
+            val now = System.currentTimeMillis()
+            // The collector's batch is the wake-up: the heart rate's batch is asked for in it, so a minute does not
+            // close before its pulse arrives, and no lasting lock is needed for that.
+            val elapsed = SystemClock.elapsedRealtime()
+            if (elapsed - heartRateFlushedAt >= HOLD_FLUSH_EVERY_MILLIS) {
+                heartRateFlushedAt = elapsed
+                flushHeartRate()
+            }
+            closeMinutes(now)
+        }
+
+        override fun onFailed(why: String) {
+            if (!motionFromPlatform) return
+            debug.event("Motion", "failed", "why" to why)
+            Log.w(TAG, "The vendor's movement failed, back to the accelerometer")
+            motionFailed = true
+            useMotion(wanted = true)
+        }
+    }
+
+    /**
+     * Reads the vendor's collector or the accelerometer, as [wanted] and the collector's last failure allow:
+     * one of the two at a time, the accelerometer joined to [wakeSync] only while it is read. Handler thread.
+     */
+    private fun useMotion(wanted: Boolean) {
+        if (!wanted) motionFailed = false
+        val source = motion?.takeIf { wanted && !motionFailed }
+        if ((source != null) == motionFromPlatform) return
+        // Posted before a stop, run after it: that run is over, and the next one asks for itself.
+        val workerHandler = handler?.takeIf { it.looper == Looper.myLooper() } ?: return
+        if (source != null) {
+            wakeSync?.leave(this)
+            port.unregister(this)
+            if (source.start(workerHandler, motionSink)) {
+                motionFromPlatform = true
+                debug.event("Motion", "platform")
+                applyHold()
+                return
+            }
+            motionFailed = true
+        } else {
+            motion?.stop()
+            motionFromPlatform = false
+        }
+        if (registerAccelerometer(workerHandler)) wakeSync?.join(this) else Log.w(TAG, "Accelerometer listener not registered")
+        debug.event("Motion", "sensor")
+        applyHold()
+    }
+
+    /** The heart rate's latency, so both batches arrive in one wake-up. */
+    private fun registerAccelerometer(workerHandler: Handler): Boolean {
+        val accelerometer = batching.accelerometer ?: return false
+        return port.register(
+            "sleepMinutes",
+            this,
+            accelerometer,
+            BatchingProfile.ACCELEROMETER_SAMPLING_MICROS,
+            batching.reportLatencyMicros,
+            workerHandler,
+        )
     }
 
     private fun newAggregator() = MinuteAggregator(
@@ -135,6 +226,9 @@ internal class SleepMinuteRecorder(
 
     /** The minutes held today and on the days before, by how; kept across runs, read by the debug snapshots. */
     val holdBudget = SleepHoldBudget()
+
+    /** What [holdBudget] last saved for the next run; on the handler thread. */
+    private var savedHold: SleepHoldBudget.Day? = null
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         .apply { setReferenceCounted(false) }
@@ -168,16 +262,7 @@ internal class SleepMinuteRecorder(
         ticking = false
         val worker = HandlerThread("SleepMinuteRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
-        // The heart rate's latency, so both batches arrive in one wake-up.
-        val registered = port.register(
-            "sleepMinutes",
-            this,
-            accelerometer,
-            BatchingProfile.ACCELEROMETER_SAMPLING_MICROS,
-            batching.reportLatencyMicros,
-            workerHandler,
-        )
-        if (!registered) {
+        if (!registerAccelerometer(workerHandler)) {
             worker.quitSafely()
             Log.w(TAG, "Accelerometer listener not registered")
             return false
@@ -185,6 +270,8 @@ internal class SleepMinuteRecorder(
         // The sticky battery broadcast seeds the charging state; the two power actions follow it.
         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val plugged = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        // Restored before anything is counted: the first count would start today at zero and save that.
+        workerHandler.post { restoreHold(System.currentTimeMillis()) }
         workerHandler.post { setCharging(System.currentTimeMillis(), plugged != 0) }
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
@@ -208,6 +295,12 @@ internal class SleepMinuteRecorder(
         wakeSync?.leave(this)
         port.unregister(this)
         runCatching { context.unregisterReceiver(receiver) }
+        // Here, not on the old thread: a start right after this one subscribes again, and must find the motion stopped
+        // and these as a fresh run has them.
+        if (motionFromPlatform) motion?.stop()
+        motionFromPlatform = false
+        motionFailed = false
+        heartRateFlushedAt = -HOLD_FLUSH_EVERY_MILLIS
         handler?.post {
             bedtime?.stop()
             bedtime = null
@@ -284,8 +377,9 @@ internal class SleepMinuteRecorder(
     private fun applyHold() {
         val next = BedtimeHold.decide(bedtime?.isBedtime == true, worn, charging)
         val holding = next == BedtimeHold.HOLDING || (autoHold.isHolding && worn && !charging)
-        // A synced hold keeps the minutes whole with the heart rate's wake-ups and no lasting lock.
-        val lasting = holding && !syncedHold()
+        // A synced hold keeps the minutes whole with the heart rate's wake-ups and no lasting lock; the vendor's
+        // collector keeps them whole by itself, the processor waking for its batches.
+        val lasting = holding && !syncedHold() && !motionFromPlatform
         if (lasting) {
             val now = SystemClock.elapsedRealtime()
             if (!wakeLock.isHeld || now - holdRenewedAt >= HOLD_RENEW_EVERY_MILLIS) {
@@ -326,16 +420,37 @@ internal class SleepMinuteRecorder(
 
     /** The minutes held per day, for the debug protocol: a line per finished day, one when today's lock passes the budget. */
     private fun countHold(now: Long, mode: SleepHoldBudget.Mode) {
-        for (day in holdBudget.update(now, mode)) {
-            debug.event(
-                "SleepHold", "day",
-                "date" to day.date.toString(), "lockMin" to day.lockMinutes, "syncedMin" to day.syncedMinutes,
-                "budgetMin" to SleepHoldBudget.LOCK_BUDGET_MINUTES,
-            )
-        }
+        for (day in holdBudget.update(now, mode)) dayLine(day)
         holdBudget.newlyOverBudget(now)?.let { day ->
             debug.event("SleepHold", "over_budget", "lockMin" to day.lockMinutes, "budgetMin" to SleepHoldBudget.LOCK_BUDGET_MINUTES)
         }
+        val today = holdBudget.today(now)
+        if (today != savedHold) {
+            savedHold = today
+            holdPrefs().edit {
+                putString(KEY_HOLD_DATE, today.date.toString())
+                putLong(KEY_HOLD_LOCK_MIN, today.lockMinutes)
+                putLong(KEY_HOLD_SYNCED_MIN, today.syncedMinutes)
+            }
+        }
+    }
+
+    /** The minutes a previous run of the process held today: an update or a restart does not start the day at zero. */
+    private fun restoreHold(now: Long) {
+        val prefs = holdPrefs()
+        val date = prefs.getString(KEY_HOLD_DATE, null)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return
+        val saved = SleepHoldBudget.Day(date, prefs.getLong(KEY_HOLD_LOCK_MIN, 0), prefs.getLong(KEY_HOLD_SYNCED_MIN, 0))
+        for (day in holdBudget.restore(saved, now)) dayLine(day)
+    }
+
+    private fun holdPrefs() = context.getSharedPreferences(HOLD_PREFS, Context.MODE_PRIVATE)
+
+    private fun dayLine(day: SleepHoldBudget.Day) {
+        debug.event(
+            "SleepHold", "day",
+            "date" to day.date.toString(), "lockMin" to day.lockMinutes, "syncedMin" to day.syncedMinutes,
+            "budgetMin" to SleepHoldBudget.LOCK_BUDGET_MINUTES,
+        )
     }
 
     private fun setSleepHolding(holding: Boolean) {
@@ -419,5 +534,11 @@ internal class SleepMinuteRecorder(
          * under the shared report latency, so a hub that keeps to neither loses nothing.
          */
         const val HOLD_FLUSH_EVERY_MILLIS = 30L * 1000
+
+        /** Today's held minutes, saved for the next run of the process ([SleepHoldBudget.restore]). */
+        const val HOLD_PREFS = "sleep_hold_budget"
+        const val KEY_HOLD_DATE = "date"
+        const val KEY_HOLD_LOCK_MIN = "lock_min"
+        const val KEY_HOLD_SYNCED_MIN = "synced_min"
     }
 }

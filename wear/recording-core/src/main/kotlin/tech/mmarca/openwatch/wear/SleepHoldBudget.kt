@@ -11,7 +11,8 @@ import java.time.ZoneId
  * figures in every snapshot and one line per finished day against
  * [LOCK_BUDGET_MINUTES], so a worn week shows what the hold costs and where
  * it went over. It only counts: nothing is held back when the budget is
- * spent. Pure, and safe to read from another thread.
+ * spent. A run keeps no memory: the recorder saves [today] and hands it to
+ * the next run's [restore]. Pure, and safe to read from another thread.
  */
 class SleepHoldBudget(private val zone: () -> ZoneId = ZoneId::systemDefault) {
 
@@ -58,6 +59,24 @@ class SleepHoldBudget(private val zone: () -> ZoneId = ZoneId::systemDefault) {
         mode = next
         since = nowMillis
         return ended
+    }
+
+    /**
+     * Carries what a previous run saved ([today] as it last was) into this budget, before its first
+     * [update]. A saved day before [nowMillis]'s is handed back as ended, since that run never saw
+     * its midnight; today's figures go on counting from where they stood. Returns the ended days.
+     */
+    @Synchronized
+    fun restore(saved: Day, nowMillis: Long): List<Day> {
+        if (since != null || day != null) return emptyList()
+        val today = dateOf(nowMillis)
+        if (saved.date < today) return listOf(saved)
+        if (saved.date > today) return emptyList()
+        day = today
+        lockMillis = saved.lockMinutes * MINUTE_MILLIS
+        syncedMillis = saved.syncedMinutes * MINUTE_MILLIS
+        if (saved.overBudget) toldOverBudget = today
+        return emptyList()
     }
 
     /** Today's figures as of [nowMillis], the hold that runs now included. */

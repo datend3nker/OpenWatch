@@ -369,6 +369,9 @@
     <string name="settings_auto_pause_explained">Pauses a workout with GPS when you stand still for 8 seconds, and goes on when you move, with a buzz each time. A pause you tap stays until you tap again. After you tap Resume, it waits until you move before it can pause again.</string>
     <string name="settings_auto_detect_on">Detect workouts: on</string>
     <string name="settings_auto_detect_off">Detect workouts: off</string>
+    <string name="settings_platform_motion_on">Movement: platform</string>
+    <string name="settings_platform_motion_off">Movement: sensor</string>
+    <string name="settings_platform_motion_explained">Where you chose the Samsung platform for the heart rate or the HRV, the sleep minutes read the movement it collects in the sensor hub: none is lost while the watch sleeps, and a sleep hold needs no wake lock. Off: the watch\'s own accelerometer.</string>
     <string name="settings_auto_detect_explained">After 10 minutes of brisk walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. No extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.</string>
     <string name="settings_sweat_loss_on">Sweat loss: on</string>
     <string name="settings_sweat_loss_off">Sweat loss: off</string>

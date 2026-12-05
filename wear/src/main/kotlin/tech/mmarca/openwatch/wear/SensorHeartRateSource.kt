@@ -41,8 +41,6 @@ internal class SensorHeartRateSource(
     /** Registers the sensor; its variant and the batch's latency are [batching]'s. */
     private val port: SensorPort,
     private val batching: BatchingProfile,
-    /** Told at each batch, so every sensor's buffer is emptied in the same wake-up. */
-    private val wakeSync: SensorWakeSync? = null,
 ) : HeartRateSource, SensorEventListener {
 
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -208,7 +206,7 @@ internal class SensorHeartRateSource(
         val target = sink ?: return
         debug.arrival("hr")
         val arrived = SystemClock.elapsedRealtime()
-        noteWake(arrived)
+        noteWake(target, arrived)
         lastArrivalAt = arrived
         // No contact and unreliable readings carry a rate of zero or a flag; both are skipped.
         val bpm = event.values.firstOrNull()?.toInt() ?: return
@@ -232,12 +230,12 @@ internal class SensorHeartRateSource(
      * A batch is a wake-up every other sensor's buffer is emptied in ([SensorWakeSync]). Live
      * readings come one a second, so the buffers are emptied as often as a batch would come.
      */
-    private fun noteWake(arrived: Long) {
+    private fun noteWake(target: HeartRateSource.Sink, arrived: Long) {
         if (interval != HeartRateInterval.EVERY_10_SECONDS && !live) return
         val due = if (live) arrived - lastWakeAt >= batching.reportLatencyMicros / 1000 else arrived - lastArrivalAt > BATCH_GAP_MILLIS
         if (!due) return
         lastWakeAt = arrived
-        wakeSync?.onWake()
+        target.onBatch()
     }
 
     /** Off the wrist the sensor keeps reporting; one line a minute says so without flooding. */
