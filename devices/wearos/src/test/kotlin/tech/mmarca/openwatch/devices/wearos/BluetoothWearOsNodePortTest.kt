@@ -177,13 +177,13 @@ class BluetoothWearOsNodePortTest {
     @Test
     fun `the hello announces nb only while the wrist's listener is open`() = runTest {
         pullHeartRate()
-        assertEquals(setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_SWIM_LENGTHS), watch.data.phoneCapabilities.last())
+        assertEquals(setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_SEGMENTS), watch.data.phoneCapabilities.last())
 
         wristListening = true
         watch.links.single().dropOnWatch()
         pullHeartRate()
         assertEquals(
-            setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_SWIM_LENGTHS, WearLinkProtocol.CAP_WRIST_ACTIONS),
+            setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_SEGMENTS, WearLinkProtocol.CAP_WRIST_ACTIONS),
             watch.data.phoneCapabilities.last(),
         )
     }

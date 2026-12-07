@@ -88,7 +88,7 @@ data class WearOsWorkoutPoint(
 /**
  * One finished workout the watch recorded. [exerciseType] is the Health Connect type; the totals are
  * null where the watch measured none. [sweatLossMl] is the estimate the watch's service gave a run or
- * a walk, null without one. [lengths] are a pool swim's lengths, as the watch's analysis found them.
+ * a walk, null without one. [segments] are what the watch's sport analysis found: a pool swim's lengths, a machine's minutes.
  */
 data class WearOsWorkout(
     val start: Instant,
@@ -100,11 +100,11 @@ data class WearOsWorkout(
     val pauses: List<ClosedRange<Instant>>,
     val route: List<WearOsWorkoutPoint>,
     val sweatLossMl: Int? = null,
-    val lengths: List<WearOsSwimLength> = emptyList(),
+    val segments: List<WearOsSegment> = emptyList(),
 )
 
-/** One length of a pool swim: [segmentType] is Health Connect's segment for its stroke; [strokes] the watch arm's. */
-data class WearOsSwimLength(val start: Instant, val end: Instant, val segmentType: Int, val strokes: Int?)
+/** A stretch the watch's sport analysis found: [segmentType] is Health Connect's segment, [repetitions] its strokes or steps, null when not counted. */
+data class WearOsSegment(val start: Instant, val end: Instant, val segmentType: Int, val repetitions: Int?)
 
 /** One page of a workout pull. [hasMore] means the watch cut the reply at its limit. */
 data class WearOsWorkoutPage(

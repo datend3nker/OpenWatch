@@ -15,6 +15,8 @@ import androidx.health.connect.client.units.Length
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import tech.mmarca.healthcalculations.insights.CardioMachine
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
 import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.devices.core.saltedRecordId
@@ -91,34 +93,41 @@ object WearOsWorkoutImport {
     }
 
     /**
-     * The session's segments: its pauses, and a pool swim's lengths each under its stroke with its
-     * strokes as repetitions. A length that crosses a pause, or the session's ends, is left out:
-     * Health Connect refuses a session whose segments overlap or leave it.
+     * The session's segments: its pauses, and what the watch's sport analysis found, with its strokes
+     * or steps as repetitions (a pool swim's lengths each under its stroke, a machine's minutes). One
+     * that crosses a pause, or the session's ends, is left out: Health Connect refuses a session whose
+     * segments overlap or leave it.
      */
     private fun segments(workout: WearOsWorkout): List<ExerciseSegment> {
         val pauses = mergedPauses(workout)
-        val lengths = swimLengths(workout).filter { length -> pauses.none { it.start < length.end && length.start < it.endInclusive } }
+        val found = analysedSegments(workout).filter { segment -> pauses.none { it.start < segment.end && segment.start < it.endInclusive } }
         return (
             pauses.map { ExerciseSegment(it.start, it.endInclusive, ExerciseSegment.EXERCISE_SEGMENT_TYPE_PAUSE) } +
-                // Health Connect's repetitions have no "unknown": an uncounted length keeps its default 0.
-                lengths.map { ExerciseSegment(it.start, it.end, it.segmentType, repetitions = it.strokes ?: 0) }
+                // Health Connect's repetitions have no "unknown": an uncounted segment keeps its default 0.
+                found.map { ExerciseSegment(it.start, it.end, it.segmentType, repetitions = it.repetitions ?: 0) }
             ).sortedBy { it.startTime }
     }
 
     /**
-     * A pool swim's lengths inside the workout, in order and apart: only a stroke Health Connect
-     * allows in a pool swim's session ([SWIM_SEGMENTS]), and only when the session is one.
+     * The sport analysis' segments inside the workout, in order and apart, of a type Health Connect
+     * allows in the session: a stroke ([SWIM_SEGMENTS]) in a pool swim, the machine's own segment on a
+     * rowing machine, an elliptical or a stepper ([CardioMachine]), a strength workout's sets
+     * ([StrengthAnalysis]); none for any other session.
      */
-    fun swimLengths(workout: WearOsWorkout): List<WearOsSwimLength> {
-        if (workout.exerciseType != ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL) return emptyList()
-        // Outside a pause too, so the segments, the laps and the notes count the same lengths.
+    fun analysedSegments(workout: WearOsWorkout): List<WearOsSegment> {
+        val allowed = when (workout.exerciseType) {
+            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL -> SWIM_SEGMENTS
+            in StrengthAnalysis.EXERCISE_TYPES -> setOf(StrengthAnalysis.SEGMENT_TYPE)
+            else -> CardioMachine.ofExerciseType(workout.exerciseType)?.let { setOf(it.segmentType) } ?: return emptyList()
+        }
+        // Outside a pause too, so the segments, the laps and the notes count the same stretches.
         val pauses = mergedPauses(workout)
-        val kept = ArrayList<WearOsSwimLength>()
-        for (length in workout.lengths.sortedBy { it.start }) {
-            if (length.segmentType !in SWIM_SEGMENTS || length.start < workout.start || length.end > workout.end || length.end <= length.start) continue
-            if (pauses.any { it.start < length.end && length.start < it.endInclusive }) continue
-            if (kept.isNotEmpty() && length.start < kept.last().end) continue
-            kept += length
+        val kept = ArrayList<WearOsSegment>()
+        for (segment in workout.segments.sortedBy { it.start }) {
+            if (segment.segmentType !in allowed || segment.start < workout.start || segment.end > workout.end || segment.end <= segment.start) continue
+            if (pauses.any { it.start < segment.end && segment.start < it.endInclusive }) continue
+            if (kept.isNotEmpty() && segment.start < kept.last().end) continue
+            kept += segment
         }
         return kept
     }
