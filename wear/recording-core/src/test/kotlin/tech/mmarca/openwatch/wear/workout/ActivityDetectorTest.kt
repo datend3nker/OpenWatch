@@ -156,6 +156,19 @@ class ActivityDetectorTest {
         MovementMinute(t0 + i * 60_000L, kind, rhythm = 0.0, sdG = 0.2, shakeG = 0.3)
     }
 
+    @Test fun `a ride the movement backs is offered after three minutes, on the heart rate alone it waits ten`() {
+        val riding = movement(*Array(3) { MovementRhythm.Kind.RIDE })
+        val found = ActivityDetector.detectRide(rows(*IntArray(3) { 0 }), heartRate(*IntArray(3) { 120 }), nowAfter(3), light, riding)!!
+        assertEquals(t0, found.startMillis)
+        assertEquals(3, found.minutes)
+
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(2) { 0 }), heartRate(*IntArray(2) { 120 }), nowAfter(2), light, riding))
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(9) { 0 }), heartRate(*IntArray(9) { 120 }), nowAfter(9), light))
+        // Two of six minutes shaken are too few to back it.
+        val partly = movement(*Array(6) { if (it < 2) MovementRhythm.Kind.RIDE else MovementRhythm.Kind.OTHER })
+        assertNull(ActivityDetector.detectRide(rows(*IntArray(6) { 0 }), heartRate(*IntArray(6) { 120 }), nowAfter(6), light, partly))
+    }
+
     @Test fun `minutes whose arm swing was a walk are a walk whatever steps the late counter spread over them`() {
         // A dozing watch's counter reported late, and its steps were spread evenly: 75 a minute.
         val steps = rows(*IntArray(12) { 75 })
