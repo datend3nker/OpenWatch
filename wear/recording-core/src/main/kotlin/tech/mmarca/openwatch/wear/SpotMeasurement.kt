@@ -28,14 +28,15 @@ sealed interface SpotEvent {
 
     /**
      * The reading, in the kind's unit; [secondary] goes with it, the altitude of a pressure. An
-     * ECG's [value] is its heart rate and [ecg] what its trace shows; a body composition's [value]
-     * is its body fat and [body] the rest. The last event.
+     * ECG's [value] is its heart rate, [ecg] what its trace shows and [trace] the trace itself; a
+     * body composition's [value] is its body fat and [body] the rest. The last event.
      */
     data class Result(
         val value: Double,
         val secondary: Double? = null,
         val ecg: EcgHeartRate.Result? = null,
         val body: BodyComposition? = null,
+        val trace: EcgTrace? = null,
     ) : SpotEvent
 
     /** No reading, and why. The last event. */
@@ -163,3 +164,6 @@ object SpotRules {
     /** A reading of the barometer: the pressure in hPa and its altitude in metres. */
     data class AirPressure(val hectopascals: Double, val altitudeMetres: Double)
 }
+
+/** An ECG's whole trace: its first sample's time, its rate, and the samples in millivolts, NaN for one not got. */
+class EcgTrace(val startMillis: Long, val sampleRateHz: Int, val millivolts: FloatArray)

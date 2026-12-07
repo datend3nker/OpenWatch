@@ -114,6 +114,7 @@ class SpotMeasurementsTest {
         additionalGranted = { granted },
         heartRateGranted = { granted },
         entries = entries,
+        keepEcg = { recording, chunks -> store.putAll(WearMetrics.ECG_TRACE, chunks) && store.put(WearMetrics.ECG, recording) },
         phoneTakesBodyComposition = { phoneTakesBodyComposition },
         debug = DebugProtocol.off(),
         // Long enough for every fake's readings; short where a measurement waits its time out.
@@ -301,7 +302,7 @@ class SpotMeasurementsTest {
     }
 
     @Test
-    fun `an ECG is thirty unbroken seconds, its trace shown as it grows, its rate and rhythm shown and nothing kept`() {
+    fun `an ECG is thirty unbroken seconds, its trace shown as it grows, its rate and rhythm shown and the recording kept`() {
         val tracker = FakeTracker(listOf(ecgBatches()))
 
         val events = events(spot(ecg = tracker), SpotKind.ECG)
@@ -313,7 +314,14 @@ class SpotMeasurementsTest {
         assertEquals(30, traces.size)
         assertEquals(1f, traces.last().recorded)
         assertEquals(3 * EcgHeartRate.SAMPLE_RATE_HZ, traces.last().millivolts.size)
-        assertTrue("an ECG has no record", stored().isEmpty())
+        assertTrue("an ECG is no entry", stored().isEmpty())
+        val kept = store.since(WearMetrics.ECG, 0, 10).single()
+        assertEquals(EcgHeartRate.Rhythm.REGULAR, kept.rhythm)
+        assertEquals(30 * EcgHeartRate.SAMPLE_RATE_HZ, kept.sampleCount)
+        val chunks = store.since(WearMetrics.ECG_TRACE, 0, 1_000)
+        assertEquals(120, chunks.size)
+        assertTrue(chunks.all { it.recordingMillis == kept.epochMillis })
+        assertEquals(kept.sampleCount, chunks.sumOf { it.microvolts.size })
     }
 
     @Test
