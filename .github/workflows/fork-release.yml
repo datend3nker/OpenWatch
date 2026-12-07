@@ -60,18 +60,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           last="$(gh release list --limit 50 --json tagName --jq '[.[] | select(.tagName | startswith("fork-"))][0].tagName // empty')"
-          range="${last:+$last..}HEAD"
           {
             echo "Test build of the fork's \`review\` at ${GITHUB_SHA::8}: phone and watch as the ci build"
             echo "(\`tech.mmarca.openwatch.ci\`), installs next to the Play app and over the last fork release."
             echo
             echo "**Merged since ${last:-the first release}:**"
-            prs="$(git log --first-parent --merges --format=%s "$range" | sed -n 's/^Merge pull request #\([0-9]*\).*/\1/p')"
-            if [ -z "$prs" ]; then echo "- nothing through a pull request"; fi
-            for n in $prs; do
-              gh pr view "$n" --json number,title,labels,url \
-                --jq '"- #\(.number) \(.title) [\([.labels[].name] | join(", "))]"'
+            # The fork's own PRs into review whose merge is in this release and not in the last.
+            gh pr list --base review --state merged --limit 200 --json number,title,labels,mergeCommit > prs.json
+            found=0
+            for row in $(jq -r '.[] | "\(.number):\(.mergeCommit.oid)"' prs.json); do
+              n="${row%%:*}"; sha="${row#*:}"
+              git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
+              if [ -n "$last" ] && git merge-base --is-ancestor "$sha" "$last" 2>/dev/null; then continue; fi
+              jq -r --argjson n "$n" '.[] | select(.number == $n) | "- #\(.number) \(.title) [\([.labels[].name] | join(", "))]"' prs.json
+              found=1
             done
+            if [ "$found" = 0 ]; then echo "- no pull request"; fi
             echo
             echo "Testing is tracked in each PR's checklist: label \`tested\` once it is done."
           } > notes.md
