@@ -41,13 +41,16 @@ OpenWatch seams noted.
 - UI stack: Jetpack Compose + Material 3 + Navigation Compose + `ViewModel` + coroutines.
 - Health data backend: the Health Connect AndroidX client, behind
   [`HealthConnectGateway`](../../core/health/src/main/kotlin/tech/mmarca/openwatch/healthconnect/HealthConnectGateway.kt).
-- Room is at version 3, with six tables: `devices` (the registry) and `device_state` (what an
+- Room is at version 4, with eight tables: `devices` (the registry) and `device_state` (what an
   integration keeps per device, gone with its device), and `garmin_wellness_samples`,
   `garmin_sleep_minutes`, `scale_weigh_ins`, each keyed by the device's id salt as well
   (`OpenWatchMigrations.MIGRATION_1_2`; a family's first device has the empty salt, so the rows
   from before belong to it), and `run_dynamics_minutes` (`MIGRATION_2_3`): a Wear OS run's
   dynamics a minute each, keyed by the device's id and the minute and gone with its device,
   which no Health Connect type holds and OpenLink hands on (`link/LinkRunDynamics`).
+  Since `MIGRATION_3_4`, `ecg_recordings` and `ecg_trace_chunks`: a Wear OS watch's ECGs and their
+  traces in microvolts, keyed by the device's id and the first sample and gone with the device,
+  which no Health Connect type holds either.
 
 ### Top-Level Package Map
 

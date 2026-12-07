@@ -158,6 +158,7 @@ class WearOsWatchSyncServiceTest {
                 WearLinkProtocol.CAP_ENTRIES -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 // As are a run's dynamics (WearOsRunDynamicsSyncTest).
                 WearLinkProtocol.CAP_RUN_DYNAMICS -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
+                WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 else -> error("no such series: $series")
             }
             return page as WearOsSeriesPage<T>?
@@ -556,7 +557,7 @@ class WearOsWatchSyncServiceTest {
         assertEquals(synced(), service().sync(WATCH, SyncTrigger.REQUESTED, null))
         assertEquals((20_727L..20_733L).toList(), pushedDays.map { it.epochDay })
         assertEquals(312, pushedDays.last().activeKcal)
-        assertEquals(WearLinkProtocol.CAP_RUN_DYNAMICS, asked.last().first)
+        assertEquals(WearLinkProtocol.CAP_ECG, asked.last().first)
 
         pushedDays.clear()
         coEvery { healthConnect.readsOtherAppsDataNow() } returns false
@@ -840,7 +841,7 @@ class WearOsWatchSyncServiceTest {
         assertTrue(insertedOf<SkinTemperatureRecord>().isEmpty())
         assertEquals(before, cursors.skinCursor(WATCH.id))
         // The pulls after it still came.
-        assertEquals(WearLinkProtocol.CAP_RUN_DYNAMICS, asked.last().first)
+        assertEquals(WearLinkProtocol.CAP_ECG, asked.last().first)
     }
 
     @Test
