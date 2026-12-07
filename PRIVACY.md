@@ -224,7 +224,7 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   ends, its summary: the time in each heart rate zone with the zones' bounds, its training load
   (TRIMP) and how far your heart rate fell one and two minutes after the stop. The route itself
   goes to Health Connect only, never to the app. And your runs' dynamics, the figures above a
-  minute each, which the app may read for the last 90 days.
+  minute each, which the app may read for the last 90 days. And, as a permission of its own, the ECGs you recorded on your Wear OS watch with their traces, heart rate and rhythm description, for the last 90 days.
 - A connected app can also be allowed to hand OpenWatch its elevation tiles: public terrain
   data, heights on a grid, which OpenVitals holds if you imported some there. OpenWatch keeps a
   copy in its own storage and replaces the altitudes a Garmin watch recorded with the tiles'
