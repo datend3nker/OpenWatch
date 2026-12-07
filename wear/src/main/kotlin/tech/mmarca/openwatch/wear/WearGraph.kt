@@ -363,6 +363,7 @@ internal class WearGraph(private val app: Application) {
             additionalGranted = { platformSpotsPermission?.let { WearPermissions.isGranted(app, it) } == true },
             heartRateGranted = { WearPermissions.hasHeartRate(app) },
             entries = entries,
+            keepEcg = { recording, chunks -> store.putAll(WearMetrics.ECG_TRACE, chunks) && store.put(WearMetrics.ECG, recording) },
             debug = debug,
         )
     }

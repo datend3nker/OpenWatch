@@ -23,6 +23,9 @@ import tech.mmarca.openwatch.wear.sources.HrvWindowSource
 import tech.mmarca.openwatch.wear.sources.SourceFailure
 import tech.mmarca.openwatch.wear.sources.Spo2Reading
 import tech.mmarca.openwatch.wear.sources.SpotSource
+import tech.mmarca.openwatch.wearlink.WearLinkEcg
+import tech.mmarca.openwatch.wearlink.WearLinkEcgChunk
+import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 
 /**
@@ -66,6 +69,8 @@ internal class SpotMeasurements(
     private val additionalGranted: () -> Boolean = { false },
     private val heartRateGranted: () -> Boolean,
     private val entries: EntryLog,
+    /** Keeps an ECG for the phone, its trace before the recording; false when the write failed. */
+    private val keepEcg: (WearLinkEcgRecording, List<WearLinkEcgChunk>) -> Boolean = { _, _ -> false },
     /**
      * Whether the paired phone may know the lean mass and body water entries: false only for a phone whose hello
      * said it does not (an unknown phone is taken to, as it skips what it does not know); such a phone is not
@@ -318,9 +323,11 @@ internal class SpotMeasurements(
                 false
             } == true
             if (!complete) return SpotEvent.Failed(failureOf(errored))
-            val result = EcgHeartRate.of(recording.samples())
+            val samples = recording.samples()
+            val result = EcgHeartRate.of(samples)
             debug.event(TAG, "ecg", "beats" to result?.beatCount, "rhythm" to result?.rhythm?.name)
-            return result?.let { SpotEvent.Result(it.bpm.toDouble(), ecg = it) } ?: SpotEvent.Failed(SpotFailure.NO_SIGNAL)
+            val trace = EcgTrace(System.currentTimeMillis() - samples.size * MILLIS_PER_SECOND / EcgHeartRate.SAMPLE_RATE_HZ, EcgHeartRate.SAMPLE_RATE_HZ, samples)
+            return result?.let { SpotEvent.Result(it.bpm.toDouble(), ecg = it, trace = trace) } ?: SpotEvent.Failed(SpotFailure.NO_SIGNAL)
         } finally {
             handler.post { source.stop() }
             worker.quitSafely()
@@ -402,8 +409,8 @@ internal class SpotMeasurements(
 
     /**
      * A heart rate, an HRV or a blood oxygen goes to the entries, measured on the watch, and a body
-     * composition as its body fat, lean mass and body water; the air pressure is a reading of the
-     * moment, and an ECG has no record to go to.
+     * composition as its body fat, lean mass and body water, an ECG to its own series with its trace
+     * ([WearLinkEcg]); the air pressure is a reading of the moment.
      */
     private fun keep(kind: SpotKind, result: SpotEvent.Result) {
         val type = when (kind) {
@@ -411,9 +418,16 @@ internal class SpotMeasurements(
             SpotKind.HRV -> WearLinkEntry.Type.HRV
             SpotKind.SPO2 -> WearLinkEntry.Type.BLOOD_OXYGEN
             SpotKind.BODY_COMPOSITION -> return keepBody(result.body ?: return)
-            SpotKind.AIR_PRESSURE, SpotKind.ECG -> return
+            SpotKind.ECG -> return keepEcg(result)
+            SpotKind.AIR_PRESSURE -> return
         }
         if (!entries.log(type, result.value, measured = true)) debug.count("spot_unlogged")
+    }
+
+    private fun keepEcg(result: SpotEvent.Result) {
+        val trace = result.trace ?: return
+        val (recording, chunks) = WearLinkEcg.of(trace.startMillis, trace.sampleRateHz, trace.millivolts, result.ecg)
+        if (!keepEcg(recording, chunks)) debug.count("spot_ecg_unkept")
     }
 
     private fun keepBody(body: BodyComposition) {
