@@ -1,0 +1,24 @@
+package tech.mmarca.openwatch.data.local.wearos
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface EcgDao {
+
+    @Upsert
+    suspend fun upsertRecordings(recordings: List<EcgRecordingEntity>)
+
+    @Upsert
+    suspend fun upsertChunks(chunks: List<EcgTraceChunkEntity>)
+
+    /** The ECGs recorded at [sinceMillis] or later, newest first. */
+    @Query("SELECT * FROM ecg_recordings WHERE start_millis >= :sinceMillis ORDER BY start_millis DESC, device_id")
+    fun observeSince(sinceMillis: Long): Flow<List<EcgRecordingEntity>>
+
+    /** A recording's trace, its chunks in order. */
+    @Query("SELECT * FROM ecg_trace_chunks WHERE device_id = :deviceId AND recording_millis = :recordingMillis ORDER BY chunk_millis")
+    suspend fun chunksOf(deviceId: String, recordingMillis: Long): List<EcgTraceChunkEntity>
+}

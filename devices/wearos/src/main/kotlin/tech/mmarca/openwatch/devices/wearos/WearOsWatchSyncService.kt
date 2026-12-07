@@ -32,6 +32,7 @@ import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.data.repository.contract.WearOsEcgRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.data.repository.insertNewer
@@ -90,7 +91,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkSince
  *
  * Then the entries made on the watch, by hand or by a spot measurement
  * ([WearOsEntrySync]), each type written where its grant is in, a run's
- * dynamics into the app's database ([WearOsRunDynamicsSync]), and the
+ * dynamics and the ECGs into the app's database ([WearOsKeptSeriesSync]), and the
  * workouts last. After them the watch gets what the phone knows: the heart
  * rate zones' basis ([WearOsZoneSync]) and the last week's figures
  * ([WearOsDaySync]), neither of which can fail the sync.
@@ -128,6 +129,8 @@ class WearOsWatchSyncService(
     private val goals: suspend () -> List<Pair<String, String>> = { emptyList() },
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
+    /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
+    ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
 ) : DeviceSyncPort {
 
     @Inject
@@ -142,6 +145,7 @@ class WearOsWatchSyncService(
         preferences: WearOsSyncPreferences,
         sharedGoals: SharedGoals,
         runDynamicsRepository: WearOsRunDynamicsRepository,
+        ecgRepository: WearOsEcgRepository,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -153,6 +157,7 @@ class WearOsWatchSyncService(
         { bodyProfile.declared() },
         { WatchGoals.tokens(sharedGoals.current()) },
         runDynamicsRepository,
+        ecgRepository,
     )
 
     private val syncMutex = Mutex()
@@ -186,7 +191,11 @@ class WearOsWatchSyncService(
 
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone)
 
-    private val runDynamics = WearOsRunDynamicsSync(runDynamicsRepository, cursors)
+    private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
+
+    // The trace before its recording: a recording on the phone has its trace.
+    private val ecgTraces = WearOsKeptSeriesSync(WearOsSeries.ECG_TRACE, cursors, ecgRepository::storeChunks)
+    private val ecgRecordings = WearOsKeptSeriesSync(WearOsSeries.ECG, cursors, ecgRepository::storeRecordings)
 
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
 
@@ -235,6 +244,8 @@ class WearOsWatchSyncService(
                 val logged = entries.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 if (logged.withheld.isNotEmpty()) progress.withheld(HealthSeries.RECORDS, logged.withheld)
                 runDynamics.sync(device, reader) { progress.page() } ?: return notPaired(device)
+                ecgTraces.sync(device, reader) { progress.page() } ?: return notPaired(device)
+                ecgRecordings.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 // The workouts stay the last pull: the watch counts a phone's pull by them.
                 if (!pullWorkouts(device, progress)) return notPaired(device)
                 zones.sync(device, linkRetry)

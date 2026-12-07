@@ -57,6 +57,25 @@ class OpenWatchDatabaseMigrationTest {
     }
 
     @Test
+    fun `version 3 becomes 4 with empty ECG tables and every row kept`() {
+        helper.createDatabase(DB, 3).apply {
+            execSQL(
+                "INSERT INTO scale_weigh_ins (scale_timestamp, profile, time_millis, updated_millis, device_salt) " +
+                    "VALUES (1700000000, 1, 1700000000000, 1700000000000, 'a')",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 4, true, OpenWatchMigrations.MIGRATION_3_4)
+
+        fun count(table: String): Int = db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); it.getInt(0) }
+        assertEquals(1, count("scale_weigh_ins"))
+        assertEquals(0, count("ecg_recordings"))
+        assertEquals(0, count("ecg_trace_chunks"))
+        db.close()
+    }
+
+    @Test
     fun `version 2 becomes 3 with an empty run dynamics table and every row kept`() {
         helper.createDatabase(DB, 2).apply {
             execSQL(
