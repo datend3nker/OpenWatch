@@ -1,0 +1,88 @@
+# The fork's test releases (FORK.md). Every push to review builds the phone and the watch
+# app as the ci type (tech.mmarca.openwatch.ci, next to the Play app and the debug build)
+# and publishes them as a GitHub prerelease fork-N, with the pull requests merged into
+# review since the last one. Each one names its PRs' test checklists, where the testing
+# is tracked.
+#
+# Signed with the fork's debug key (the FORK_DEBUG_KEYSTORE_B64 secret, the keystore the
+# local builds sign with), so a release installs over the last one and over a local ci
+# build, keeping the watch's data.
+name: fork-release
+
+on:
+  push:
+    branches: [review]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    if: github.repository != 'Hale-MTU/OpenWatch'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          submodules: true
+          fetch-depth: 0
+      - name: The fork's signing key
+        env:
+          KEYSTORE: ${{ secrets.FORK_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "::error::FORK_DEBUG_KEYSTORE_B64 is not set (FORK.md)"; exit 1; fi
+          mkdir -p ~/.android
+          printf '%s' "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+      - name: Version
+        id: version
+        run: |
+          n="${GITHUB_RUN_NUMBER}"
+          base="$(sed -n 's/^openwatch.versionName=//p' gradle.properties)"
+          name="${base}-fork.${n}"
+          echo "tag=fork-${n}" >> "$GITHUB_OUTPUT"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          echo "OPENWATCH_VERSION_NAME=${name}" >> "$GITHUB_ENV"
+          echo "OPENWATCH_WEAR_VERSION_NAME=${name}" >> "$GITHUB_ENV"
+      - run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-user-home" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - run: scripts/ci-android-gradle.sh :app:assembleCi :wear:assembleCi
+      - name: Notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="$(gh release list --limit 50 --json tagName --jq '[.[] | select(.tagName | startswith("fork-"))][0].tagName // empty')"
+          range="${last:+$last..}HEAD"
+          {
+            echo "Test build of the fork's \`review\` at ${GITHUB_SHA::8}: phone and watch as the ci build"
+            echo "(\`tech.mmarca.openwatch.ci\`), installs next to the Play app and over the last fork release."
+            echo
+            echo "**Merged since ${last:-the first release}:**"
+            prs="$(git log --first-parent --merges --format=%s "$range" | sed -n 's/^Merge pull request #\([0-9]*\).*/\1/p')"
+            if [ -z "$prs" ]; then echo "- nothing through a pull request"; fi
+            for n in $prs; do
+              gh pr view "$n" --json number,title,labels,url \
+                --jq '"- #\(.number) \(.title) [\([.labels[].name] | join(", "))]"'
+            done
+            echo
+            echo "Testing is tracked in each PR's checklist: label \`tested\` once it is done."
+          } > notes.md
+          cat notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/ci/*.apk "out/openwatch-phone-${{ steps.version.outputs.name }}.apk"
+          cp wear/build/outputs/apk/ci/*.apk "out/openwatch-watch-${{ steps.version.outputs.name }}.apk"
+          gh release create "${{ steps.version.outputs.tag }}" out/*.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "${{ steps.version.outputs.name }}" --notes-file notes.md
