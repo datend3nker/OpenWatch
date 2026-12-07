@@ -1,13 +1,23 @@
 package tech.mmarca.openwatch.wear
 
 import java.time.LocalDate
+import java.util.Locale
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import tech.mmarca.openwatch.wearlink.DaySummary
 
 class SkinVariationTest {
 
     private val today = LocalDate.of(2026, 11, 27)
+    private val locale = Locale.getDefault()
+
+    @Before
+    fun english() = Locale.setDefault(Locale.US)
+
+    @After
+    fun restore() = Locale.setDefault(locale)
 
     private fun day(date: LocalDate, delta100: Int? = null, needed: Int? = null) =
         date.toEpochDay() to DaySummary(date.toEpochDay(), skinDelta100 = delta100, skinNightsNeeded = needed)
@@ -40,5 +50,11 @@ class SkinVariationTest {
         assertEquals("−0.1°", SkinVariation.formatDelta(-0.1, UnitSystem.METRIC))
         assertEquals("0.0°", SkinVariation.formatDelta(0.01, UnitSystem.METRIC))
         assertEquals("+0.2°", SkinVariation.formatDelta(0.1, UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun `the decimal mark is the locale's`() {
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("+0,3°", SkinVariation.formatDelta(0.25, UnitSystem.METRIC))
     }
 }
