@@ -33,6 +33,8 @@ defaults:
 
 jobs:
   sync:
+    # The wiki is the upstream repository's.
+    if: github.repository == 'Hale-MTU/OpenWatch'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
