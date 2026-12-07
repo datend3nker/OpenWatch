@@ -19,6 +19,7 @@
     <string name="connected_apps_capability_live">Receive your watch\'s heart rate and steps while it records</string>
     <string name="connected_apps_capability_settings">Share your daily goals (steps, active energy, water) with OpenWatch, both ways, and set the units OpenWatch shows and the drink sizes a Garmin watch offers</string>
     <string name="connected_apps_capability_elevation">Hand its elevation tiles to OpenWatch, which keeps a copy and corrects the altitude of the activities a Garmin watch records with them</string>
+    <string name="connected_apps_capability_ecg">Read the ECGs you recorded on your watch, with their traces</string>
     <string name="connected_apps_capability_dynamics">Read your runs\' dynamics the watch works out from its motion sensors (cadence, estimated ground contact, impact, arm swing)</string>
     <string name="connected_apps_in_use">In use now</string>
     <string name="connected_apps_last_connected">Last connected %1$s</string>
