@@ -52,8 +52,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
 import tech.mmarca.openwatch.wear.BodyComposition
-import tech.mmarca.openwatch.wear.EcgHeartRate
 import tech.mmarca.openwatch.wear.EcgRecording
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.R
@@ -62,7 +62,6 @@ import tech.mmarca.openwatch.wear.SpotFailure
 import tech.mmarca.openwatch.wear.SpotHint
 import tech.mmarca.openwatch.wear.SpotKind
 import tech.mmarca.openwatch.wear.UnitSystem
-import tech.mmarca.openwatch.wear.wearGraph
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.ambient.AmbientAware
@@ -73,6 +72,7 @@ import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.Emphasis
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
+import tech.mmarca.openwatch.wear.wearGraph
 
 /**
  * The destination of one spot measurement. [supported] is null while the
