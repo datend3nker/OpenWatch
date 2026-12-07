@@ -321,7 +321,7 @@
     <string name="ecg_rhythm_regular">Battiti regolari; nessuna onda P individuata</string>
     <string name="ecg_rhythm_irregular">Irregolare: l\'intervallo tra i battiti salta</string>
     <string name="ecg_rhythm_unclear">Ritmo non chiaro da questo tracciato</string>
-    <string name="ecg_not_medical">Una descrizione di questo tracciato, non verificata su registrazioni cliniche. Non è un reperto medico e non viene salvata.</string>
+    <string name="ecg_not_medical">Una descrizione di questo tracciato, non verificata su registrazioni cliniche. Non è un reperto medico.</string>
     <string name="measure_body_composition">Composizione corporea</string>
     <string name="measure_body_composition_description">Circa 15 secondi, due dita sui tasti</string>
     <string name="measure_instruction_body_composition">Tieni il medio e l\'anulare dell\'altra mano sui due tasti, braccia lontane dal corpo</string>

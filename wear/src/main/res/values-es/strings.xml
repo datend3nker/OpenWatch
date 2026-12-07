@@ -310,7 +310,7 @@
     <string name="ecg_rhythm_regular">Latidos regulares; no se distingue ninguna onda P</string>
     <string name="ecg_rhythm_irregular">Irregular: el tiempo entre latidos varía a saltos</string>
     <string name="ecg_rhythm_unclear">Ritmo poco claro en este trazado</string>
-    <string name="ecg_not_medical">Una descripción de este trazado, no contrastada con registros clínicos. No es un hallazgo médico y no se guarda.</string>
+    <string name="ecg_not_medical">Una descripción de este trazado, no contrastada con registros clínicos. No es un hallazgo médico.</string>
     <string name="measure_body_composition">Composición corporal</string>
     <string name="measure_body_composition_description">Unos 15 segundos, dos dedos en los botones</string>
     <string name="measure_instruction_body_composition">Mantén los dedos corazón y anular de la otra mano en los dos botones, con los brazos separados del cuerpo</string>

@@ -339,7 +339,7 @@
     <string name="ecg_rhythm_regular">نبضات منتظمة؛ لم تُتبيَّن موجة P</string>
     <string name="ecg_rhythm_irregular">غير منتظمة: يتقلّب الزمن بين النبضات</string>
     <string name="ecg_rhythm_unclear">النظم غير واضح من هذا التخطيط</string>
-    <string name="ecg_not_medical">وصف لهذا التخطيط، لم تتم مقارنته بتسجيلات سريرية. ليس نتيجة طبية، ولا يُحفظ.</string>
+    <string name="ecg_not_medical">وصف لهذا التخطيط، لم تتم مقارنته بتسجيلات سريرية. ليس نتيجة طبية.</string>
     <string name="measure_body_composition">تكوين الجسم</string>
     <string name="measure_body_composition_description">نحو 15 ثانية، مع وضع إصبعين على الزرّين</string>
     <string name="measure_instruction_body_composition">ضع الإصبعين الأوسط والبنصر من اليد الأخرى على الزرّين، مع إبعاد الذراعين عن الجسم</string>

@@ -18,6 +18,10 @@ interface EcgDao {
     @Query("SELECT * FROM ecg_recordings WHERE start_millis >= :sinceMillis ORDER BY start_millis DESC, device_id")
     fun observeSince(sinceMillis: Long): Flow<List<EcgRecordingEntity>>
 
+    /** One device's ECGs, newest first. */
+    @Query("SELECT * FROM ecg_recordings WHERE device_id = :deviceId ORDER BY start_millis DESC")
+    fun observeOf(deviceId: String): Flow<List<EcgRecordingEntity>>
+
     /** A recording's trace, its chunks in order. */
     @Query("SELECT * FROM ecg_trace_chunks WHERE device_id = :deviceId AND recording_millis = :recordingMillis ORDER BY chunk_millis")
     suspend fun chunksOf(deviceId: String, recordingMillis: Long): List<EcgTraceChunkEntity>

@@ -316,7 +316,7 @@
     <string name="ecg_rhythm_regular">Równe uderzenia; nie rozpoznano załamka P</string>
     <string name="ecg_rhythm_irregular">Nierówne: odstęp między uderzeniami skacze</string>
     <string name="ecg_rhythm_unclear">Rytm niejasny na podstawie tego zapisu</string>
-    <string name="ecg_not_medical">Opis tego zapisu, niesprawdzony z zapisami klinicznymi. To nie jest wynik medyczny i nie jest przechowywany.</string>
+    <string name="ecg_not_medical">Opis tego zapisu, niesprawdzony z zapisami klinicznymi. To nie jest wynik medyczny.</string>
     <string name="measure_body_composition">Skład ciała</string>
     <string name="measure_body_composition_description">Około 15 sekund, dwa palce na przyciskach</string>
     <string name="measure_instruction_body_composition">Trzymaj palec środkowy i serdeczny drugiej ręki na obu przyciskach, ręce z dala od ciała</string>

@@ -315,7 +315,7 @@
     <string name="ecg_rhythm_regular">Ühtlased löögid; P-lainet ei eristatud</string>
     <string name="ecg_rhythm_irregular">Ebaühtlane: löökidevaheline aeg hüppab</string>
     <string name="ecg_rhythm_unclear">Selle kõvera põhjal on rütm ebaselge</string>
-    <string name="ecg_not_medical">Selle kõvera kirjeldus, mida pole kliiniliste salvestistega võrreldud. See ei ole meditsiiniline leid ja seda ei salvestata.</string>
+    <string name="ecg_not_medical">Selle kõvera kirjeldus, mida pole kliiniliste salvestistega võrreldud. See ei ole meditsiiniline leid.</string>
     <string name="measure_body_composition">Keha koostis</string>
     <string name="measure_body_composition_description">Umbes 15 sekundit, kaks sõrme nuppudel</string>
     <string name="measure_instruction_body_composition">Hoia teise käe kesk- ja sõrmusesõrme kahel nupul, käed kehast eemal</string>

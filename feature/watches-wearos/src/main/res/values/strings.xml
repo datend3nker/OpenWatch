@@ -43,4 +43,14 @@
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
     </plurals>
+    <string name="settings_watch_wearos_ecg_section">ECG recordings</string>
+    <plurals name="settings_watch_wearos_ecg_bpm">
+        <item quantity="one">%1$d bpm · %2$s</item>
+        <item quantity="other">%1$d bpm · %2$s</item>
+    </plurals>
+    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Even beats with a P wave before them, as in a sinus rhythm</string>
+    <string name="settings_watch_wearos_ecg_rhythm_regular">Even beats; no P wave made out</string>
+    <string name="settings_watch_wearos_ecg_rhythm_irregular">Uneven: the time between beats jumps</string>
+    <string name="settings_watch_wearos_ecg_rhythm_unclear">Rhythm unclear from this trace</string>
+    <string name="settings_watch_wearos_ecg_note">A single-lead trace from the watch, drawn at 25 mm/s and 10 mm/mV. The description is the watch\'s, not checked against clinical recordings, and not a medical finding.</string>
 </resources>
