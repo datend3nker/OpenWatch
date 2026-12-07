@@ -310,7 +310,7 @@
     <string name="ecg_rhythm_regular">Batimentos regulares; não se distingue nenhuma onda P</string>
     <string name="ecg_rhythm_irregular">Irregular: o tempo entre batimentos varia aos saltos</string>
     <string name="ecg_rhythm_unclear">Ritmo pouco claro neste traçado</string>
-    <string name="ecg_not_medical">Uma descrição deste traçado, não comparada com registos clínicos. Não é um achado médico e não é guardada.</string>
+    <string name="ecg_not_medical">Uma descrição deste traçado, não comparada com registos clínicos. Não é um achado médico.</string>
     <string name="measure_body_composition">Composição corporal</string>
     <string name="measure_body_composition_description">Cerca de 15 segundos, dois dedos nos botões</string>
     <string name="measure_instruction_body_composition">Mantenha os dedos médio e anelar da outra mão nos dois botões, com os braços afastados do corpo</string>
