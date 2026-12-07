@@ -39,7 +39,7 @@ object ActivityDetector {
     /** Steps a minute, the median over the run, from which it is a run and not a walk. */
     const val RUN_CADENCE = 140
 
-    /** Minutes the activity must have lasted before the watch offers it; Samsung waits ten as well. */
+    /** Minutes a walk, or a ride on the heart rate alone, must have lasted before the watch offers it. */
     const val MIN_MINUTES = 10
 
     /** Minutes a run must have lasted before the watch offers it: a run is told sooner than a walk, by its cadence. */
@@ -58,6 +58,17 @@ object ActivityDetector {
      * one only on a watch without the movement's minutes.
      */
     const val RIDE_MAX_STOP_MINUTES = 3
+
+    /**
+     * Minutes a ride must have lasted when the wrist shook like a ride's for at least [RIDE_BACKED_SHARE] of them:
+     * the movement tells a ride on its own, so it is offered as soon as Samsung Health offers one. On the heart rate
+     * alone a ride waits [MIN_MINUTES]: a raised heart rate while sitting (an evening on the sofa, a sauna) lasts a few
+     * minutes often enough.
+     */
+    const val RIDE_BACKED_MINUTES = 3
+
+    /** The share of a ride's minutes whose movement was a ride's, from which [RIDE_BACKED_MINUTES] is enough. */
+    const val RIDE_BACKED_SHARE = 2.0 / 3
 
     private fun kinds(movement: List<MovementMinute>, newest: Long): Map<Long, MovementRhythm.Kind> =
         movement.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.kind }
@@ -237,8 +248,9 @@ object ActivityDetector {
             minute = before
         }
         val minutes = ((last - first) / MINUTE_MILLIS).toInt() + 1
-        if (minutes < MIN_MINUTES) return null
         val span = first..last step MINUTE_MILLIS
+        val backed = span.count { kindBy[it] == MovementRhythm.Kind.RIDE } >= RIDE_BACKED_SHARE * minutes
+        if (minutes < if (backed) RIDE_BACKED_MINUTES else MIN_MINUTES) return null
         val rates = span.filter(::riding).map { bpmBy.getValue(it) }.sorted()
         return Detection(WorkoutSport.BIKING, first, minutes, span.sumOf { stepsBy[it] ?: 0 }, rates[rates.size / 2])
     }

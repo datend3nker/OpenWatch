@@ -69,6 +69,17 @@ class ActivityDetectionMonitorTest {
     }
 
     @Test
+    fun `a look is due once a minute by the wall clock, and again after the clock was set back`() {
+        assertTrue(monitor.due())
+        now += 59_000L
+        assertFalse(monitor.due())
+        now += 1_000L
+        assertTrue(monitor.due())
+        now -= 3_600_000L
+        assertTrue(monitor.due())
+    }
+
+    @Test
     fun `switched off, nothing is offered`() {
         settings = SETTINGS.copy(autoDetect = false)
         walk(t0 + 60_000L, 15)

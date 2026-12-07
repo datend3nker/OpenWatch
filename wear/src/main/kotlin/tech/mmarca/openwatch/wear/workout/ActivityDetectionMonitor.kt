@@ -12,8 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.merge
@@ -71,6 +69,10 @@ internal class ActivityDetectionMonitor(
     @Volatile
     private var autoStarted: Started? = null
 
+    /** When [due] last let a look through. IO dispatcher. */
+    @Volatile
+    private var lastLook = 0L
+
     private data class Started(val sport: WorkoutSport, val at: Long)
 
     /** Looks from now on, at each write of steps. Main thread. */
@@ -88,11 +90,20 @@ internal class ActivityDetectionMonitor(
             store.updates(WearMetrics.HEART_RATE).drop(1).filter { heartRateWakes() },
         )
         looking.launch {
-            writes.conflate().collect {
-                check()
-                delay(CHECK_MILLIS)
-            }
+            writes.collect { if (due()) check() }
         }
+    }
+
+    /**
+     * Whether a write comes a [CHECK_MILLIS] after the last look, by the wall clock. A coroutine's `delay` counts
+     * only the time the CPU is awake: in Doze, with the heart rate delivered in batches, its minute ran for many
+     * real ones and a ride was over before the next look. IO dispatcher.
+     */
+    internal fun due(): Boolean {
+        val now = clock()
+        if (now - lastLook < CHECK_MILLIS && now >= lastLook) return false
+        lastLook = now
+        return true
     }
 
     fun stop() {
