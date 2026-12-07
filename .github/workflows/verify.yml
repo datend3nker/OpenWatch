@@ -51,10 +51,6 @@ jobs:
           # The OpenLink and health-calculations libraries are submodules the apps build from.
           submodules: true
           fetch-depth: 0
-      # The wiki is built from the Markdown (wiki.yml); a relative link to a
-      # file that does not exist would be a 404 there, so it fails here.
-      - name: Check the docs' links
-        run: python3 scripts/sync-wiki.py --repo "$GITHUB_REPOSITORY" --check
       # The submodules are composite builds with catalogs of their own; a shared version that
       # drifted would surface as a plugin conflict or a silent upgrade.
       - name: Check the versions shared with the submodules

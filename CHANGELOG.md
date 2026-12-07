@@ -1,5 +1,121 @@
 # Changelog
 
+## 0.7.0 - 2026-12-06
+
+### English
+
+- **Pool swims on a Wear OS watch,** with the water lock on: the watch finds each length, its stroke and its strokes, and Pool length (25 or 50 m) gives the distance. Health Connect gets the lengths and laps, and notes such as "40 lengths, 1000 m, 720 strokes, SWOLF 45".
+- **Water lock:** hold a watch button for 1.5 seconds during a workout to lock or unlock the screen; a short press turns the page. Not on a Pixel Watch, which has no button the app can read.
+- **Sport analysis:** after a run the watch works out cadence, step time variation, estimated ground contact and flight time, impact, arm swing, forearm angle and the two feet's difference. OpenVitals 2.20.0 shows them on the run's detail.
+- **A run's analysis** in its Health Connect notes: cadence, stride, estimated power, best kilometre, halves and aerobic decoupling.
+- **Start workouts by itself:** a detected walk, run or ride is recorded without asking and ends by itself after five minutes stopped. Off by default.
+- **Move reminder** after 50 minutes of sitting by day, on by default.
+- **Skin temperature tile and complication** with last night's variation against your baseline.
+- **Sweat loss** for a run or a walk where the Samsung Health Platform offers it, off by default and not yet tried on a watch.
+- **Garmin altitudes** corrected with the elevation tiles imported in OpenVitals, while its altitude correction is on.
+- **At night:** SpO2 every five minutes while you sleep still, a switch for night HRV, and a note in Health Connect on what the watch recorded behind the sleep estimate.
+- **Settings in pages** on the watch; the phone groups its settings into areas with info buttons and shows the settings the watch describes, so a new watch setting needs no phone update.
+- **Sleep is found more reliably:** a Samsung watch's late heart rate fills its minute, the platform's movement is read while the watch sleeps, the detection waits for a settled pulse and ignores a desk and a look at the phone, a sparse night falls back on the heart rate, and a OnePlus Watch 2R reads sensors that keep more readings.
+- **Workout detection reads the arm's swing** on a Samsung watch, finds rides more surely and offers a pool swim.
+- **Heart rate zones** use the resting heart rate measured at night when none is entered, so workouts get a VO2max and a training load.
+- **Every screen in every language;** the new translations are not reviewed yet.
+- **Fixes:** OpenVitals from Google Play is trusted without waiting for approval; a Garmin hydration widget keeps its own container sizes unless OpenVitals chose them; a workout stopped from another app measures its heart rate recovery; a chosen source comes back after the charger.
+
+### Espanol
+
+- **Natacion en piscina en un reloj Wear OS,** con el bloqueo de agua activado: el reloj detecta cada largo, su estilo y sus brazadas, y la Longitud de la piscina (25 o 50 m) da la distancia. Health Connect recibe los largos y las vueltas, y notas como "40 lengths, 1000 m, 720 strokes, SWOLF 45".
+- **Bloqueo de agua:** durante un entrenamiento, manten pulsado un boton del reloj 1,5 segundos para bloquear o desbloquear la pantalla; una pulsacion corta cambia de pagina. No en un Pixel Watch, que no tiene ningun boton que la app pueda leer.
+- **Analisis deportivo:** tras una carrera el reloj calcula la cadencia, la variabilidad del tiempo de paso, el contacto con el suelo y el tiempo de vuelo estimados, el impacto, el balanceo del brazo, el angulo del antebrazo y la diferencia entre los dos pies. OpenVitals 2.20.0 los muestra en el detalle de la carrera.
+- **El analisis de una carrera** en sus notas de Health Connect: cadencia, zancada, potencia estimada, mejor kilometro, las dos mitades y el desacoplamiento aerobico.
+- **Iniciar entrenamientos automaticamente:** una caminata, una carrera o un paseo en bici detectados se graban sin preguntar y terminan solos tras cinco minutos parado. Desactivado por defecto.
+- **Recordatorio para moverse** tras 50 minutos sentado durante el dia, activado por defecto.
+- **Tarjeta y complicacion de temperatura de la piel** con la variacion de anoche frente a tu referencia.
+- **Perdida de sudor** en una carrera o una caminata donde la Samsung Health Platform la ofrece, desactivada por defecto y aun sin probar en un reloj.
+- **Altitudes de Garmin** corregidas con las teselas de elevacion importadas en OpenVitals, mientras su correccion de altitud esta activada.
+- **Por la noche:** SpO2 cada cinco minutos mientras duermes quieto, un interruptor para la VFC nocturna y una nota en Health Connect sobre lo que el reloj registro detras de la estimacion del sueno.
+- **Ajustes en paginas** en el reloj; el telefono agrupa sus ajustes en areas con botones de informacion y muestra los ajustes que describe el reloj, asi un ajuste nuevo del reloj no necesita actualizar el telefono.
+- **El sueno se detecta con mas fiabilidad:** la frecuencia cardiaca que un reloj Samsung entrega tarde rellena su minuto, el movimiento de la plataforma se lee mientras el reloj duerme, la deteccion espera a un pulso estable y ya no se deja enganar por un escritorio ni por una mirada al telefono, una noche con pocos datos recurre a la frecuencia cardiaca, y un OnePlus Watch 2R lee sensores que guardan mas lecturas.
+- **La deteccion de entrenamientos lee el balanceo del brazo** en un reloj Samsung, reconoce los paseos en bici con mas seguridad y propone natacion en piscina.
+- **Las zonas de frecuencia cardiaca** usan la frecuencia cardiaca en reposo medida por la noche cuando no hay ninguna introducida, asi los entrenamientos obtienen un VO2max y una carga de entrenamiento.
+- **Todas las pantallas en todos los idiomas;** las traducciones nuevas aun no estan revisadas.
+- **Correcciones:** OpenVitals instalado desde Google Play es de confianza sin esperar aprobacion; el widget de hidratacion de Garmin conserva sus propios tamanos de recipiente salvo que OpenVitals los haya elegido; un entrenamiento detenido desde otra app mide su recuperacion de la frecuencia cardiaca; una fuente elegida vuelve a usarse despues de cargar el reloj.
+
+### Deutsch
+
+- **Schwimmen im Becken auf einer Wear-OS-Uhr,** mit eingeschalteter Wassersperre: die Uhr erkennt jede Bahn, ihre Lage und ihre Zuege, und die Beckenlaenge (25 oder 50 m) ergibt die Strecke. Health Connect erhaelt die Bahnen und Runden sowie Notizen wie "40 lengths, 1000 m, 720 strokes, SWOLF 45".
+- **Wassersperre:** waehrend eines Trainings eine Taste der Uhr 1,5 Sekunden halten, um den Bildschirm zu sperren oder zu entsperren; ein kurzer Druck blaettert weiter. Nicht auf einer Pixel Watch, die keine Taste hat, die die App lesen kann.
+- **Sportanalyse:** nach einem Lauf berechnet die Uhr Kadenz, Variabilitaet der Schrittzeit, geschaetzte Bodenkontakt- und Flugzeit, Aufprall, Armschwung, Unterarmwinkel und den Unterschied zwischen beiden Fuessen. OpenVitals 2.20.0 zeigt sie in den Details des Laufs.
+- **Die Analyse eines Laufs** in seinen Notizen in Health Connect: Kadenz, Schrittlaenge, geschaetzte Leistung, schnellster Kilometer, beide Haelften im Vergleich und aerobe Entkopplung.
+- **Trainings selbst starten:** ein erkannter Spaziergang, Lauf oder eine erkannte Radfahrt wird ohne Nachfrage aufgezeichnet und endet nach fuenf Minuten Stillstand von selbst. Standardmaessig aus.
+- **Bewegungserinnerung** nach 50 Minuten Sitzen am Tag, standardmaessig an.
+- **Kachel und Komplikation fuer die Hauttemperatur** mit der Abweichung der letzten Nacht von deinem Ausgangswert.
+- **Schweissverlust** fuer einen Lauf oder Spaziergang, wo die Samsung Health Platform ihn anbietet, standardmaessig aus und noch auf keiner Uhr erprobt.
+- **Garmin-Hoehen** mit den in OpenVitals importierten Hoehenkacheln korrigiert, solange dessen Hoehenkorrektur an ist.
+- **In der Nacht:** SpO2 alle fuenf Minuten, solange du ruhig schlaefst, ein Schalter fuer HRV in der Nacht und eine Notiz in Health Connect dazu, was die Uhr hinter der Schlafschaetzung aufgezeichnet hat.
+- **Einstellungen in Seiten** auf der Uhr; das Telefon ordnet seine Einstellungen in Bereiche mit Info-Schaltflaechen und zeigt die Einstellungen, die die Uhr beschreibt, sodass eine neue Uhreneinstellung kein Telefon-Update braucht.
+- **Schlaf wird zuverlaessiger erkannt:** ein verspaeteter Puls einer Samsung-Uhr fuellt seine Minute, die Bewegung der Plattform wird gelesen, waehrend die Uhr schlaeft, die Erkennung wartet auf einen ruhigen Puls und laesst sich weder vom Schreibtisch noch von einem Blick aufs Telefon taeuschen, eine Nacht mit duennen Daten greift auf die Herzfrequenz zurueck, und eine OnePlus Watch 2R liest Sensoren, die mehr Messwerte behalten.
+- **Die Trainingserkennung liest den Armschwung** auf einer Samsung-Uhr, erkennt Radfahrten sicherer und bietet Schwimmen im Becken an.
+- **Herzfrequenzzonen** nutzen die nachts gemessene Ruheherzfrequenz, wenn keine eingetragen ist, sodass Trainings eine VO2max und eine Trainingslast erhalten.
+- **Jeder Bildschirm in jeder Sprache;** die neuen Uebersetzungen sind noch nicht geprueft.
+- **Korrekturen:** OpenVitals aus Google Play gilt ohne Freigabe als vertrauenswuerdig; Garmins Trink-Widget behaelt seine eigenen Behaeltergroessen, ausser OpenVitals hat sie gewaehlt; ein aus einer anderen App beendetes Training misst seine Herzfrequenzerholung; eine gewaehlte Quelle wird nach dem Laden wieder genutzt.
+
+### Italiano
+
+- **Nuoto in piscina su un orologio Wear OS,** con il blocco acqua attivo: l'orologio riconosce ogni vasca, il suo stile e le sue bracciate, e la Lunghezza della vasca (25 o 50 m) da la distanza. Health Connect riceve le vasche e i giri, e note come "40 lengths, 1000 m, 720 strokes, SWOLF 45".
+- **Blocco acqua:** durante un allenamento tieni premuto un tasto dell'orologio per 1,5 secondi per bloccare o sbloccare lo schermo; una pressione breve cambia pagina. Non su un Pixel Watch, che non ha tasti che l'app possa leggere.
+- **Analisi sportiva:** dopo una corsa l'orologio calcola cadenza, variabilita del tempo del passo, contatto al suolo e tempo di volo stimati, impatto, oscillazione del braccio, angolo dell'avambraccio e la differenza tra i due piedi. OpenVitals 2.20.0 li mostra nel dettaglio della corsa.
+- **L'analisi di una corsa** nelle sue note di Health Connect: cadenza, falcata, potenza stimata, miglior chilometro, prima e seconda meta e disaccoppiamento aerobico.
+- **Avvia gli allenamenti da solo:** una camminata, una corsa o un giro in bici rilevati vengono registrati senza chiedere e finiscono da soli dopo cinque minuti di sosta. Disattivato per impostazione predefinita.
+- **Promemoria movimento** dopo 50 minuti seduti durante il giorno, attivo per impostazione predefinita.
+- **Riquadro e complicazione della temperatura cutanea** con la variazione della notte scorsa rispetto al tuo riferimento.
+- **Perdita di sudore** per una corsa o una camminata dove la Samsung Health Platform la offre, disattivata per impostazione predefinita e non ancora provata su un orologio.
+- **Altitudini Garmin** corrette con i riquadri di elevazione importati in OpenVitals, finche la sua correzione dell'altitudine e attiva.
+- **Di notte:** SpO2 ogni cinque minuti mentre dormi immobile, un interruttore per l'HRV notturna e una nota in Health Connect su cio che l'orologio ha registrato dietro la stima del sonno.
+- **Impostazioni in pagine** sull'orologio; il telefono raggruppa le sue impostazioni in aree con pulsanti informativi e mostra le impostazioni che l'orologio descrive, cosi una nuova impostazione dell'orologio non richiede un aggiornamento del telefono.
+- **Il sonno viene rilevato in modo piu affidabile:** la frequenza cardiaca in ritardo di un orologio Samsung riempie il suo minuto, il movimento della piattaforma viene letto mentre l'orologio dorme, il rilevamento aspetta un battito stabilizzato e non si lascia ingannare da una scrivania o da uno sguardo al telefono, una notte con pochi dati ripiega sulla frequenza cardiaca, e un OnePlus Watch 2R legge sensori che conservano piu letture.
+- **Il rilevamento degli allenamenti legge l'oscillazione del braccio** su un orologio Samsung, riconosce i giri in bici con piu sicurezza e propone il nuoto in piscina.
+- **Le zone di frequenza cardiaca** usano la frequenza cardiaca a riposo misurata di notte quando non ne e inserita una, cosi gli allenamenti ottengono un VO2max e un carico di allenamento.
+- **Ogni schermata in ogni lingua;** le nuove traduzioni non sono ancora state revisionate.
+- **Correzioni:** OpenVitals installato da Google Play e considerato attendibile senza attendere l'approvazione; il widget idratazione di Garmin mantiene le proprie dimensioni dei contenitori, a meno che non le abbia scelte OpenVitals; un allenamento fermato da un'altra app misura il recupero della frequenza cardiaca; una sorgente scelta torna in uso dopo la ricarica.
+
+### Eesti
+
+- **Basseiniujumine Wear OS-i kellal,** sisselulitatud veelukuga: kell leiab iga basseinipikkuse, selle ujumisviisi ja tommed, ning Basseini pikkus (25 voi 50 m) annab distantsi. Health Connect saab basseinipikkused ja ringid ning markmed nagu "40 lengths, 1000 m, 720 strokes, SWOLF 45".
+- **Veelukk:** hoia treeningu ajal kella nuppu 1,5 sekundit all, et ekraan lukustada voi avada; luhike vajutus poorab lehte. Pole saadaval Pixel Watchil, millel pole nuppu, mida rakendus saaks lugeda.
+- **Spordianaluus:** parast jooksu arvutab kell sammusageduse, sammuaja varieeruvuse, hinnangulise maakontakti ja lennuaja, loogi, kae ootsumise, kasivarre nurga ja kahe jala erinevuse. OpenVitals 2.20.0 naitab neid jooksu detailvaates.
+- **Jooksu analuus** selle Health Connecti markmetes: sammusagedus, sammupikkus, hinnanguline voimsus, parim kilomeeter, poolte vordlus ja aeroobne lahknemine.
+- **Alustab treeninguid ise:** tuvastatud kond, jooks voi rattasoit salvestatakse kusimata ja lopeb ise parast viit minutit seismist. Vaikimisi valjas.
+- **Liikumise meeldetuletus** parast 50 minutit paevast istumist, vaikimisi sees.
+- **Nahatemperatuuri paan ja tusistus** eelmise oo muutusega sinu lahtetaseme suhtes.
+- **Higikadu** jooksul voi konnil, kus Samsung Health Platform seda pakub, vaikimisi valjas ja veel uhelgi kellal proovimata.
+- **Garmini korgused** parandatakse OpenVitalsisse imporditud korguspaanidega, kui selle korguse parandus on sees.
+- **Oosel:** SpO2 iga viie minuti jarel, kui magad liikumatult, luliti oise HRV jaoks ja markus Health Connectis selle kohta, mida kell une hinnangu taga salvestas.
+- **Seaded lehtedena** kellal; telefon ruhmitab oma seaded infonuppudega aladeks ja naitab seadeid, mida kell ise kirjeldab, nii et uus kellaseade ei vaja telefoni uuendust.
+- **Und tuvastatakse usaldusvaarsemalt:** Samsungi kella hilja saabunud pulss taidab oma minuti, platvormi liikumist loetakse ka siis, kui kell magab, tuvastus ootab rahunenud pulssi ega lase end eksitada kirjutuslauast ega pilgust telefonile, horedate andmetega oo toetub pulsile ning OnePlus Watch 2R loeb andureid, mis hoiavad rohkem mootmisi.
+- **Treeningu tuvastus loeb kae ootsumist** Samsungi kellal, leiab rattasoidud kindlamalt ja pakub basseiniujumist.
+- **Pulsitsoonid** kasutavad oosel moodetud puhkeoleku pulssi, kui seda pole sisestatud, nii et treeningud saavad VO2max-i ja treeningukoormuse.
+- **Iga ekraan igas keeles;** uusi tolkeid pole veel ule vaadatud.
+- **Parandused:** Google Playst paigaldatud OpenVitalsit usaldatakse heakskiitu ootamata; Garmini joomisvidin hoiab oma anumate suurusi, kui OpenVitals neid pole valinud; teisest rakendusest lopetatud treening moodab oma pulsi taastumise; valitud allikas voetakse parast laadimist uuesti kasutusele.
+
+### Portugues
+
+- **Natacao em piscina num relogio Wear OS,** com o bloqueio de agua ativado: o relogio deteta cada comprimento, o seu estilo e as suas bracadas, e o Comprimento da piscina (25 ou 50 m) da a distancia. O Health Connect recebe os comprimentos e as voltas, e notas como "40 lengths, 1000 m, 720 strokes, SWOLF 45".
+- **Bloqueio de agua:** durante um treino, mantenha premido um botao do relogio durante 1,5 segundos para bloquear ou desbloquear o ecra; premir brevemente muda de pagina. Nao num Pixel Watch, que nao tem nenhum botao que a app consiga ler.
+- **Analise desportiva:** depois de uma corrida o relogio calcula a cadencia, a variabilidade do tempo de passo, o contacto com o solo e o tempo de voo estimados, o impacto, o balanco do braco, o angulo do antebraco e a diferenca entre os dois pes. O OpenVitals 2.20.0 mostra-os no detalhe da corrida.
+- **A analise de uma corrida** nas suas notas do Health Connect: cadencia, passada, potencia estimada, melhor quilometro, as duas metades e o desacoplamento aerobio.
+- **Iniciar treinos automaticamente:** uma caminhada, uma corrida ou um passeio de bicicleta detetados sao gravados sem perguntar e terminam sozinhos apos cinco minutos parado. Desativado por predefinicao.
+- **Lembrete para se mexer** apos 50 minutos sentado durante o dia, ativado por predefinicao.
+- **Mosaico e complicacao de temperatura da pele** com a variacao da noite passada face a sua referencia.
+- **Perda de suor** numa corrida ou caminhada onde a Samsung Health Platform a oferece, desativada por predefinicao e ainda nao testada num relogio.
+- **Altitudes da Garmin** corrigidas com os mosaicos de elevacao importados no OpenVitals, enquanto a sua correcao de altitude estiver ativada.
+- **A noite:** SpO2 a cada cinco minutos enquanto dorme imovel, um interruptor para a VFC noturna e uma nota no Health Connect sobre o que o relogio registou por tras da estimativa do sono.
+- **Definicoes em paginas** no relogio; o telemovel agrupa as suas definicoes em areas com botoes de informacao e mostra as definicoes que o relogio descreve, pelo que uma nova definicao do relogio nao precisa de uma atualizacao do telemovel.
+- **O sono e detetado de forma mais fiavel:** a frequencia cardiaca que um relogio Samsung entrega tarde preenche o seu minuto, o movimento da plataforma e lido enquanto o relogio dorme, a detecao espera por um pulso estabilizado e nao se deixa enganar por uma secretaria nem por um olhar para o telemovel, uma noite com poucos dados recorre a frequencia cardiaca, e um OnePlus Watch 2R le sensores que guardam mais leituras.
+- **A detecao de treinos le o balanco do braco** num relogio Samsung, reconhece passeios de bicicleta com mais seguranca e propoe natacao em piscina.
+- **As zonas de frequencia cardiaca** usam a frequencia cardiaca em repouso medida a noite quando nenhuma foi introduzida, pelo que os treinos obtem um VO2max e uma carga de treino.
+- **Todos os ecras em todos os idiomas;** as novas traducoes ainda nao foram revistas.
+- **Correcoes:** o OpenVitals instalado a partir do Google Play e considerado fiavel sem esperar por aprovacao; o widget de hidratacao da Garmin mantem os seus proprios tamanhos de recipiente, exceto se o OpenVitals os tiver escolhido; um treino parado a partir de outra app mede a sua recuperacao da frequencia cardiaca; uma fonte escolhida volta a ser usada depois de carregar o relogio.
+
 ## 0.6.0 - 2026-12-02
 
 ### English

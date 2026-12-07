@@ -45,9 +45,10 @@ notes, and pushes in one motion.
   `verifyTranslations` only enforces 70%. The thirteen shipping locales are at
   100% since 2026-11-10 (0.3.0 shipped with the screens OpenWatch added after
   the split still in English). Translate the keys the release adds, or say in
-  the notes which screen is English-only. A locale under 70% (Arabic
-  `values-ar` and Hebrew `values-iw`) is not in the picker and must not be
-  announced as a language.
+  the notes which screen is English-only. Arabic (`values-ar`) and Hebrew
+  (`values-iw`) were at 92% at 0.6.0 and every locale is at 100% since 0.7.0,
+  the 2,098 entries of 2026-12-06 not yet reviewed; neither has been announced
+  as a language. A locale under 70% must not be.
 - `gh` is installed and logged in on this laptop. `gh issue view` has printed
   nothing before; `curl` against
   `https://api.github.com/repos/Hale-MTU/OpenWatch/...` (anonymous, 60 calls
@@ -263,6 +264,12 @@ well on its own and front-load it.
   needs Play Console's App content, Foreground service permissions
   declaration before the production run. Afterwards `gh run rerun <run>
   --failed` is safe: a lane skips a track that already holds the version.
+- A new Health Connect permission in either manifest
+  (`git diff vLAST..HEAD -- '*AndroidManifest.xml' | grep 'health\.'`) needs
+  Play Console's health apps declaration updated before the production run,
+  with a line on why the app needs it. 0.5.0 added eight and was held on
+  `OPENWATCH_PLAY_PAUSED` until the declaration was in; OpenVitals 2.20.0
+  added `WRITE_SKIN_TEMPERATURE`.
 - OpenVitals 2.17.0's push was refused by a ruleset without a bypass list;
   the commit and the tag waited locally until it was disabled, then
   `git push --atomic origin main vX.Y.Z` finished what the script started.

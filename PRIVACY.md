@@ -61,8 +61,6 @@ Background reading is used only for a scheduled sync.
 
 The complete list, by Health Connect permission. The app shows the same list under Settings, "What OpenWatch reads and writes", and Health Connect opens it from its own permission page.
 
-<!-- health-data:begin (generated from HealthDataCatalog; HealthPermissionsTest checks it) -->
-
 **Written from a Garmin watch**
 
 | Permission | When, or what for |
@@ -160,8 +158,6 @@ The complete list, by Health Connect permission. The app shows the same list und
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
 | `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
-
-<!-- health-data:end -->
 
 ## Watch Features On The Phone
 

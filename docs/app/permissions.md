@@ -76,9 +76,8 @@ samples, but no estimate that depends on another app's data.
 
 The list the app itself shows (Settings, "What OpenWatch reads and writes"). It is
 `healthconnect/HealthDataCatalog`; a manifest that declares a health permission missing from
-it fails `HealthPermissionsTest`.
-
-<!-- health-data:begin (generated from HealthDataCatalog; HealthPermissionsTest checks it) -->
+it fails `HealthPermissionsTest`. This table is a copy of the catalog kept by hand: change it,
+and the one in `PRIVACY.md`, in the commit that changes the catalog.
 
 **Written from a Garmin watch**
 
@@ -177,8 +176,6 @@ it fails `HealthPermissionsTest`.
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
 | `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
-
-<!-- health-data:end -->
 
 ## The Watch App's Permissions
 

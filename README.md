@@ -29,8 +29,12 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   each figure opens its own day, week and last night; a quick log for water, weight, blood
   pressure and other values entered on the wrist; spot measurements of heart rate, HRV, air
   pressure and, on a Samsung watch, blood oxygen, an ECG and a body composition; and workouts with heart rate zones,
-  auto-pause, a recovery measurement and a summary that matches what the phone writes. It
-  offers five tiles and three watch face complications, shows the sleep, energy and distance
+  auto-pause, a recovery measurement and a summary that matches what the phone writes. A
+  run's dynamics (cadence, estimated ground contact, impact, arm swing) and a pool swim's
+  lengths and strokes are worked out on the watch from its motion sensors, a water lock keeps
+  wet glass from changing a workout, a detected walk, run or ride can start and end by itself,
+  and a reminder to move comes after fifty minutes of sitting. It
+  offers six tiles and four watch face complications, shows the sleep, energy and distance
   the phone knows, and its settings and daily goals can be changed from the phone. With a
   watch's switch on, it shows the phone's notifications, and a dismissal, a button, a reply or
   a call's answer on the wrist reaches the phone.
@@ -46,7 +50,8 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   apps, the paired watches and the scale with battery and last sync, when and which kinds of data
   OpenWatch wrote to Health Connect (never a value), a sync on request, and a
   watch's live heart rate while the other app records an activity, or a workout the watch
-  records for it. OpenVitals connects
+  records for it; a run's dynamics from a Wear OS watch; and, from OpenVitals, the elevation
+  tiles that correct a Garmin activity's altitudes. OpenVitals connects
   without a prompt; any other app waits for your answer on the Connected apps screen, where
   each thing an app may do has its own switch.
 
@@ -118,8 +123,9 @@ to know:
 
 OpenVitals and OpenWatch talk over [OpenLink](https://github.com/Hale-MTU/OpenLink) on the
 phone: the body profile, the paired watches for OpenVitals' dashboard tile, a watch's live
-heart rate while OpenVitals records an activity, and the elevation tiles imported into
-OpenVitals, which OpenWatch corrects a Garmin activity's altitudes with. OpenWatch asks before it answers an app it
+heart rate while OpenVitals records an activity, a run's dynamics from a Wear OS watch for
+OpenVitals' run detail, and the elevation tiles imported into OpenVitals, which OpenWatch
+corrects a Garmin activity's altitudes with. OpenWatch asks before it answers an app it
 does not know, on its Connected apps screen.
 
 ## Privacy

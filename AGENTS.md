@@ -203,6 +203,11 @@ Do not break these without an explicit decision.
   the watch app and `:wear:recording-core` too, `WearPackageDirectionTest` holds the watch
   app's package direction and `WearVendorNamesRatchetTest` where it may name a watch vendor.
   When one fails, fix the code, not the test.
+- **Tests test the app's code, and only that.** No test, CI job or script check reads the
+  docs, `PRIVACY.md`, `AGENTS.md` or any other Markdown, compares them with the code, or fails
+  on a link; never add one. When code changes what a doc says (the health data table in
+  `PRIVACY.md` and `docs/app/permissions.md`, a package, a module), fix the doc by hand in the
+  same commit.
 - **A watch vendor is a package, and a sensor's quirk is a fact.** What only one Wear OS vendor
   has (a private service, a vendor sensor type, a vendor settings key, a vendor permission) is
   reached from `wear/.../vendor/<name>` and handed back as a contract of `wear/.../sources`; no
