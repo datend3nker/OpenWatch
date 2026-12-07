@@ -19,8 +19,8 @@ interface WorkoutRows {
     fun pauses(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.Pause>
 
     /** False when the write failed. */
-    fun putLengths(lengths: List<WearLinkWorkout.SwimLength>): Boolean
-    fun lengths(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.SwimLength>
+    fun putSegments(segments: List<WearLinkWorkout.Segment>): Boolean
+    fun segments(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.Segment>
 
     /** False when the write failed. A header already stored at its start stays. */
     fun putHeader(workout: WearLinkWorkout): Boolean
@@ -106,13 +106,13 @@ class WorkoutStore(private val rows: WorkoutRows) {
     }
 
     /**
-     * Adds a pool swim's [lengths] to the workout that began at [startMillis], and the [distanceMetres]
-     * they make with a pool's length to its header, rewritten in place. False when no such workout is
-     * stored or a write failed.
+     * Adds the [segments] the sport analysis found (a pool swim's lengths, a machine's minutes) to the
+     * workout that began at [startMillis], and a swim's [distanceMetres] to its header, rewritten in
+     * place. False when no such workout is stored or a write failed.
      */
-    fun setSwim(startMillis: Long, lengths: List<WearLinkWorkout.SwimLength>, distanceMetres: Int?): Boolean {
+    fun setSegments(startMillis: Long, segments: List<WearLinkWorkout.Segment>, distanceMetres: Int? = null): Boolean {
         val header = rows.headers(startMillis - 1, 1).items.firstOrNull()?.takeIf { it.startMillis == startMillis } ?: return false
-        if (!rows.putLengths(lengths.take(WearLinkWorkoutLines.MAX_LENGTHS))) return false
+        if (!rows.putSegments(segments.take(WearLinkWorkoutLines.MAX_SEGMENTS))) return false
         return rows.replaceHeader(header.copy(distanceMetres = distanceMetres ?: header.distanceMetres, pauses = emptyList(), route = emptyList()))
     }
 
@@ -120,7 +120,7 @@ class WorkoutStore(private val rows: WorkoutRows) {
     fun pointsSince(startMillis: Long, untilMillis: Long): List<WearLinkWorkout.RoutePoint> = rows.points(startMillis, untilMillis)
 
     /**
-     * What `WO_SINCE` answers: whole workouts, each with its pauses, its pool lengths and its
+     * What `WO_SINCE` answers: whole workouts, each with its pauses, its analysed segments and its
      * route, thinned to what the link carries ([WorkoutTracker.thinned]). The page ends before the
      * workout that began at [heldFromMillis], whose header is still to be completed: the phone's
      * cursor moves past every workout it is handed, so that one and those after it wait.
@@ -131,7 +131,7 @@ class WorkoutStore(private val rows: WorkoutRows) {
         val page = shown.map { header ->
             header.copy(
                 pauses = rows.pauses(header.startMillis, header.endMillis),
-                lengths = rows.lengths(header.startMillis, header.endMillis),
+                segments = rows.segments(header.startMillis, header.endMillis),
                 route = WorkoutTracker.thinned(rows.points(header.startMillis, header.endMillis)),
             )
         }

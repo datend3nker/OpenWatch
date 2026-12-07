@@ -168,8 +168,8 @@ class WearLinkServer(
             }
             is WearLinkProtocol.Request.WorkoutsSince -> {
                 val page = handler.workoutsSince(request.sinceEpochMillis, request.limit)
-                val withLengths = WearLinkProtocol.CAP_SWIM_LENGTHS in phoneCapabilities
-                for (workout in page.items) for (line in WearLinkWorkoutLines.lines(workout, withLengths)) writer.line(line)
+                val withSegments = WearLinkProtocol.CAP_SEGMENTS in phoneCapabilities
+                for (workout in page.items) for (line in WearLinkWorkoutLines.lines(workout, withSegments)) writer.line(line)
                 writer.line(WearLinkProtocol.formatEnd(page.items.size, page.more))
             }
             is WearLinkProtocol.Request.PutDay -> {

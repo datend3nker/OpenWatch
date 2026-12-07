@@ -25,10 +25,10 @@ class MetricStoreWorkoutRows(private val store: MetricStore) : WorkoutRows {
     override fun pauses(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.Pause> =
         store.since(WearMetrics.WORKOUT_PAUSES, fromMillis - 1, WearLinkWorkoutLines.MAX_PAUSES, toMillis + 1)
 
-    override fun putLengths(lengths: List<WearLinkWorkout.SwimLength>): Boolean = store.putAll(WearMetrics.WORKOUT_LENGTHS, lengths)
+    override fun putSegments(segments: List<WearLinkWorkout.Segment>): Boolean = store.putAll(WearMetrics.WORKOUT_SEGMENTS, segments)
 
-    override fun lengths(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.SwimLength> =
-        store.since(WearMetrics.WORKOUT_LENGTHS, fromMillis - 1, WearLinkWorkoutLines.MAX_LENGTHS, toMillis + 1)
+    override fun segments(fromMillis: Long, toMillis: Long): List<WearLinkWorkout.Segment> =
+        store.since(WearMetrics.WORKOUT_SEGMENTS, fromMillis - 1, WearLinkWorkoutLines.MAX_SEGMENTS, toMillis + 1)
 
     override fun putHeader(workout: WearLinkWorkout): Boolean = store.put(WearMetrics.WORKOUTS, workout)
 
@@ -50,7 +50,7 @@ class MetricStoreWorkoutRows(private val store: MetricStore) : WorkoutRows {
         store.prune(WearMetrics.WORKOUTS, nowMillis)
         store.prune(WearMetrics.WORKOUT_PAUSES, nowMillis)
         store.prune(WearMetrics.WORKOUT_POINTS, nowMillis)
-        store.prune(WearMetrics.WORKOUT_LENGTHS, nowMillis)
+        store.prune(WearMetrics.WORKOUT_SEGMENTS, nowMillis)
     }
 
     private companion object {

@@ -196,7 +196,7 @@ asked on the wrist:
   has the Samsung Health Platform, which checks it for that tracker.
 - `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` and `FOREGROUND_SERVICE_LOCATION`: a
   workout recorded with GPS on the watch, and only while it runs.
-- None for the sport analysis: the accelerometer and gyroscope a run or a swim records at 50 Hz need no
+- None for the sport analysis: the accelerometer and gyroscope a run, a swim or a machine records at 50 Hz need no
   grant (`HIGH_SAMPLING_RATE_SENSORS` is for rates above 200 Hz).
 - `BLUETOOTH_CONNECT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`,
   `FOREGROUND_SERVICE_HEALTH`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`,

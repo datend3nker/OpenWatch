@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.devices.wearos
 
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseLap
+import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Device
 import androidx.health.connect.client.records.metadata.Metadata
@@ -10,8 +11,14 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import tech.mmarca.healthcalculations.insights.CardioMachine
 import tech.mmarca.healthcalculations.insights.RunAnalysis
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
+import tech.mmarca.healthcalculations.insights.MachineMinute
+import tech.mmarca.healthcalculations.insights.MachineSummary
+import tech.mmarca.healthcalculations.insights.StrengthAnalysis
+import tech.mmarca.healthcalculations.insights.StrengthSet
+import tech.mmarca.healthcalculations.insights.StrengthSummary
 import tech.mmarca.healthcalculations.insights.SwimLength
 import tech.mmarca.healthcalculations.insights.SwimStyle
 import tech.mmarca.healthcalculations.insights.SwimSummary
@@ -65,9 +72,9 @@ internal object WearOsWorkoutMetrics {
      * else the splits as laps of a kilometre each; every one inside the session as Health Connect requires.
      */
     fun laps(workout: WearOsWorkout, summary: WorkoutMetrics.Summary?): List<ExerciseLap> {
-        val lengths = WearOsWorkoutImport.swimLengths(workout)
+        val lengths = WearOsWorkoutImport.analysedSegments(workout).takeIf { workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL }.orEmpty()
         val laps = if (lengths.isNotEmpty()) {
-            val pool = workout.distanceMetres?.takeIf { it > 0 }?.let { it.toDouble() / workout.lengths.size }
+            val pool = workout.distanceMetres?.takeIf { it > 0 }?.let { it.toDouble() / workout.segments.size }
             lengths.map { ExerciseLap(it.start, it.end, pool?.let(Length::meters)) }
         } else {
             summary?.splits.orEmpty().map { ExerciseLap(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), Length.meters(METRES_PER_KM)) }
@@ -81,9 +88,9 @@ internal object WearOsWorkoutMetrics {
      * on the watch. Null for any other workout.
      */
     fun swimNote(workout: WearOsWorkout): String? {
-        val lengths = WearOsWorkoutImport.swimLengths(workout).mapNotNull { length ->
+        val lengths = WearOsWorkoutImport.analysedSegments(workout).mapNotNull { length ->
             SwimStyle.ofSegmentType(length.segmentType)?.let {
-                SwimLength(seconds(workout.start, length.start), seconds(workout.start, length.end), it, length.strokes)
+                SwimLength(seconds(workout.start, length.start), seconds(workout.start, length.end), it, length.repetitions)
             }
         }
         val swim = SwimSummary.of(lengths).takeIf { lengths.isNotEmpty() } ?: return null
@@ -96,6 +103,37 @@ internal object WearOsWorkoutMetrics {
         }.joinToString(", ")
     }
 
+    /**
+     * A rowing machine's, an elliptical's or a stepper's line for the notes: its strokes or steps and
+     * their rate over the moving minutes, as health-calculations' [MachineSummary] counts them on the
+     * watch. Null for any other workout.
+     */
+    fun machineNote(workout: WearOsWorkout): String? {
+        val machine = CardioMachine.ofExerciseType(workout.exerciseType) ?: return null
+        val minutes = WearOsWorkoutImport.analysedSegments(workout).map {
+            MachineMinute(seconds(workout.start, it.start), seconds(workout.start, it.end), 0.0, it.repetitions ?: 0)
+        }
+        val summary = MachineSummary(machine, minutes).takeIf { minutes.isNotEmpty() } ?: return null
+        val unit = if (machine == CardioMachine.ROWING_MACHINE) "strokes" else "steps"
+        return buildList {
+            add("${summary.count} $unit")
+            summary.meanRate?.let { add("${it.roundToInt()} $unit/min") }
+        }.joinToString(", ")
+    }
+
+    /**
+     * A strength workout's line for the notes: its sets and their repetitions, as health-calculations'
+     * [StrengthAnalysis] counts them on the watch. Null for any other workout.
+     */
+    fun strengthNote(workout: WearOsWorkout): String? {
+        if (workout.exerciseType !in StrengthAnalysis.EXERCISE_TYPES) return null
+        val sets = WearOsWorkoutImport.analysedSegments(workout).map {
+            StrengthSet(seconds(workout.start, it.start), seconds(workout.start, it.end), it.repetitions ?: 0)
+        }
+        val summary = StrengthSummary(sets).takeIf { sets.isNotEmpty() } ?: return null
+        return "${sets.size} sets, ${summary.repetitions} reps (" + sets.joinToString("/") { it.repetitions.toString() } + ")"
+    }
+
     private fun seconds(from: Instant, to: Instant): Double = Duration.between(from, to).toMillis() / 1000.0
 
     /**
@@ -103,11 +141,11 @@ internal object WearOsWorkoutMetrics {
      * text: the mean and highest heart rate, the minutes per zone (zone 1 first), the TRIMP and
      * the heart rate's fall after the stop, with the reading's verdict where it is less than
      * clean, as the watch's summary says it, then the sweat loss the watch estimated ([sweatLossMl]),
-     * which comes without figures too, and a pool swim's line ([swimNote]) first. Null with nothing to say.
+     * which comes without figures too, and the sport analysis' line ([swimNote], [machineNote], [strengthNote]) first. Null with nothing to say.
      */
-    fun notes(summary: WorkoutMetrics.Summary?, sweatLossMl: Int? = null, swim: String? = null): String? {
+    fun notes(summary: WorkoutMetrics.Summary?, sweatLossMl: Int? = null, analysis: String? = null): String? {
         val parts = buildList {
-            swim?.let(::add)
+            analysis?.let(::add)
             if (summary != null) addAll(figureNotes(summary))
             sweatLossMl?.takeIf { it > 0 }?.let { add("Sweat loss $it ml") }
         }

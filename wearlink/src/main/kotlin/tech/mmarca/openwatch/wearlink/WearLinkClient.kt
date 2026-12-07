@@ -87,13 +87,13 @@ class WearLinkSession internal constructor(
         var current: WearLinkWorkout? = null
         val pauses = ArrayList<WearLinkWorkout.Pause>()
         val points = ArrayList<WearLinkWorkout.RoutePoint>()
-        val lengths = ArrayList<WearLinkWorkout.SwimLength>()
+        val segments = ArrayList<WearLinkWorkout.Segment>()
         fun finish() {
-            current?.let { items += it.copy(pauses = pauses.toList(), route = points.toList(), lengths = lengths.toList()) }
+            current?.let { items += it.copy(pauses = pauses.toList(), route = points.toList(), segments = segments.toList()) }
             current = null
             pauses.clear()
             points.clear()
-            lengths.clear()
+            segments.clear()
         }
         return exchange(WearLinkProtocol.Request.WorkoutsSince(sinceEpochMillis, limit)) { line ->
             if (line.startsWith("${WearLinkWorkoutLines.WORKOUT} ")) {
@@ -104,7 +104,7 @@ class WearLinkSession internal constructor(
             if (current != null) {
                 WearLinkWorkoutLines.parsePause(line)?.let { if (pauses.size < WearLinkWorkoutLines.MAX_PAUSES) pauses += it; return@exchange Reply.More }
                 WearLinkWorkoutLines.parsePoint(line)?.let { if (points.size < WearLinkWorkoutLines.MAX_POINTS) points += it; return@exchange Reply.More }
-                WearLinkWorkoutLines.parseLength(line)?.let { if (lengths.size < WearLinkWorkoutLines.MAX_LENGTHS) lengths += it; return@exchange Reply.More }
+                WearLinkWorkoutLines.parseSegment(line)?.let { if (segments.size < WearLinkWorkoutLines.MAX_SEGMENTS) segments += it; return@exchange Reply.More }
             }
             WearLinkProtocol.parseEnd(line)?.let {
                 finish()

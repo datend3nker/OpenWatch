@@ -310,7 +310,7 @@ class BluetoothWearOsNodePort internal constructor(
             val wrist = if (wristListening()) setOf(WearLinkProtocol.CAP_WRIST_ACTIONS) else emptySet()
             val hello = WearLinkProtocol.Hello(
                 version = WearLinkProtocol.VERSION,
-                capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_SWIM_LENGTHS) + wrist,
+                capabilities = setOf(WearLinkProtocol.CAP_CLOCK, WearLinkProtocol.CAP_BODY_COMPOSITION, WearLinkProtocol.CAP_SEGMENTS) + wrist,
                 token = linkStore.tokenFor(registeredAddress, match.address),
                 name = radio.localName(),
             )
@@ -463,5 +463,5 @@ private fun WearLinkWorkout.toPortWorkout() = WearOsWorkout(
         )
     },
     sweatLossMl = sweatLossMl,
-    lengths = lengths.map { WearOsSwimLength(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), it.segmentType, it.strokes) },
+    segments = segments.map { WearOsSegment(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), it.segmentType, it.repetitions) },
 )
