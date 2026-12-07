@@ -12,9 +12,15 @@ workflow exist only here.
   through a pull request into `review`, never straight.
 - Upstream's `main` comes into `review` by a merge (`git merge upstream/main`), not a rebase,
   so the fork releases stay on one line.
-- `health-calculations` comes from the fork's own `review`
-  ([datend3nker/health-calculations](https://github.com/datend3nker/health-calculations)),
-  which runs the same way.
+- The submodules come from the forks' own `review` branches
+  ([datend3nker/health-calculations](https://github.com/datend3nker/health-calculations),
+  [datend3nker/OpenLink](https://github.com/datend3nker/OpenLink)), which run the same way, as
+  does the OpenVitals fork ([datend3nker/OpenVitals-Wearos](https://github.com/datend3nker/OpenVitals-Wearos)).
+  `submodule-pointers` (verify) holds each pointer to a commit on that `review`; a change that
+  needs a library change lands it in the library fork's `review` first.
+- A branch that goes upstream keeps upstream's `.gitmodules` and a pointer upstream has; when it
+  needs the fork's pointer, a `review-in/<branch>` branch merges it into `review` and moves the
+  pointer there. An upstream PR opened before testing stays a draft.
 
 ## A change, start to end
 
