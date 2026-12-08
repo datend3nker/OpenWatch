@@ -70,8 +70,6 @@
     <string name="workout_pause">Pozastavit</string>
     <string name="workout_resume">Pokračovat</string>
     <string name="workout_stop">Ukončit</string>
-    <string name="workout_water_lock">Zámek vody</string>
-    <string name="workout_water_locked">Zamčeno. Odemknete podržením tlačítka; stisk přepne stránku.</string>
     <string name="workout_saved">Trénink uložen</string>
     <string name="workout_done">Hotovo</string>
     <string name="workout_steps">%1$d kroků</string>

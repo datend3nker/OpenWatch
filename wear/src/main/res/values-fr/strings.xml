@@ -70,8 +70,6 @@
     <string name="workout_pause">Pause</string>
     <string name="workout_resume">Reprendre</string>
     <string name="workout_stop">Arrêter</string>
-    <string name="workout_water_lock">Verrouillage eau</string>
-    <string name="workout_water_locked">Verrouillé. Maintenez un bouton pour déverrouiller ; un appui change de page.</string>
     <string name="workout_saved">Entraînement enregistré</string>
     <string name="workout_done">Terminé</string>
     <string name="workout_steps">%1$d pas</string>

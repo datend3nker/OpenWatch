@@ -93,8 +93,6 @@
     <string name="workout_pause">Pause</string>
     <string name="workout_resume">Weiter</string>
     <string name="workout_stop">Beenden</string>
-    <string name="workout_water_lock">Wassersperre</string>
-    <string name="workout_water_locked">Gesperrt. Taste halten zum Entsperren; kurz drücken blättert.</string>
     <string name="workout_saved">Training gespeichert</string>
     <string name="workout_done">Fertig</string>
     <string name="workout_steps">%1$d Schritte</string>

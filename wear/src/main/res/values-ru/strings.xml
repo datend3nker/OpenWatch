@@ -70,8 +70,6 @@
     <string name="workout_pause">Пауза</string>
     <string name="workout_resume">Продолжить</string>
     <string name="workout_stop">Завершить</string>
-    <string name="workout_water_lock">Блокировка воды</string>
-    <string name="workout_water_locked">Заблокировано. Удерживайте кнопку, чтобы разблокировать; нажатие листает страницу.</string>
     <string name="workout_saved">Тренировка сохранена</string>
     <string name="workout_done">Готово</string>
     <string name="workout_steps">Шаги: %1$d</string>

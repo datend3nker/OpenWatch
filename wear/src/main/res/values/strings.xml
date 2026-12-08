@@ -70,8 +70,6 @@
     <string name="workout_pause">Pause</string>
     <string name="workout_resume">Resume</string>
     <string name="workout_stop">Stop</string>
-    <string name="workout_water_lock">Water lock</string>
-    <string name="workout_water_locked">Locked. Hold a button to unlock; a press turns the page.</string>
     <string name="workout_saved">Workout saved</string>
     <string name="workout_done">Done</string>
     <string name="workout_steps">%1$d steps</string>

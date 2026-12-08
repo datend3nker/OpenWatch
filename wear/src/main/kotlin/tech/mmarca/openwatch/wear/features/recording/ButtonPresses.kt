@@ -49,7 +49,7 @@ internal class ButtonPresses {
     }
 
     companion object {
-        /** About as long as the watch's own water lock asks the button to be held. */
+        /** A button held this long was no tap: the watch's own long-press shortcuts start about here. */
         const val LONG_PRESS_MILLIS = 1_500L
 
         val BUTTONS = setOf(

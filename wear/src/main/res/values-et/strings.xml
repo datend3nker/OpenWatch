@@ -69,8 +69,6 @@
     <string name="workout_pause">Paus</string>
     <string name="workout_resume">Jätka</string>
     <string name="workout_stop">Lõpeta</string>
-    <string name="workout_water_lock">Veelukk</string>
-    <string name="workout_water_locked">Lukustatud. Avamiseks hoia nuppu all; vajutus pöörab lehte.</string>
     <string name="workout_saved">Treening salvestatud</string>
     <string name="workout_done">Valmis</string>
     <string name="workout_steps">%1$d sammu</string>
