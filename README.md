@@ -31,9 +31,9 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   pressure and, on a Samsung watch, blood oxygen, an ECG and a body composition; and workouts with heart rate zones,
   auto-pause, a recovery measurement and a summary that matches what the phone writes. A
   run's dynamics (cadence, estimated ground contact, impact, arm swing) and a pool swim's
-  lengths and strokes are worked out on the watch from its motion sensors, a water lock keeps
-  wet glass from changing a workout, a detected walk, run or ride can start and end by itself,
-  and a reminder to move comes after fifty minutes of sitting. It
+  lengths and strokes are worked out on the watch from its motion sensors, a detected walk,
+  run or ride can start and end by itself, and a reminder to move comes after fifty minutes
+  of sitting. It
   offers six tiles and four watch face complications, shows the sleep, energy and distance
   the phone knows, and its settings and daily goals can be changed from the phone. With a
   watch's switch on, it shows the phone's notifications, and a dismissal, a button, a reply or

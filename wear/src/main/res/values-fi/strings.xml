@@ -69,8 +69,6 @@
     <string name="workout_pause">Tauko</string>
     <string name="workout_resume">Jatka</string>
     <string name="workout_stop">Lopeta</string>
-    <string name="workout_water_lock">Vesilukko</string>
-    <string name="workout_water_locked">Lukittu. Avaa pitämällä painiketta painettuna; painallus vaihtaa sivua.</string>
     <string name="workout_saved">Treeni tallennettu</string>
     <string name="workout_done">Valmis</string>
     <string name="workout_steps">%1$d askelta</string>

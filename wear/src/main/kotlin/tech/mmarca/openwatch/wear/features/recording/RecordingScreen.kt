@@ -2,7 +2,6 @@ package tech.mmarca.openwatch.wear.features.recording
 
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,10 +21,8 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Terrain
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -43,7 +40,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.pager.HorizontalPager
@@ -184,58 +180,27 @@ fun RecordingScreen(
         title = { Text(stringResource(R.string.recording_stop_confirm)) },
     )
     RecoveryQuestion(screenState, onStop)
-    if (LocalWorkoutButtons.current.locked) WaterLockOverlay()
 }
 
 /**
- * While a workout's screen shows, a short press of a button turns to the next page and a long one
- * switches the water lock (`WorkoutButtons`). Called above the ambient layout, so a press works there too.
- * A swim ([lockAtStart]) starts locked, as water reaches the screen with the first stroke.
+ * While a workout's screen shows, a short press of a button turns to the next page (`WorkoutButtons`).
+ * Called above the ambient layout, so a press works there too.
  */
 @Composable
-internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, lockAtStartOf: Long? = null) {
+internal fun WorkoutButtonsEffect(screenState: RecordingScreenState) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
-    // The screen state changes as the fields do; the lock a wearer set must outlive that.
+    // The screen state changes as the fields do; the listener must read the one on screen.
     val current by rememberUpdatedState(screenState)
-    LaunchedEffect(buttons, lockAtStartOf) { lockAtStartOf?.let(buttons::lockAtStart) }
     DisposableEffect(buttons) {
-        buttons.listener = { press ->
-            when (press) {
-                ButtonPresses.Press.SHORT -> scope.launch {
-                    val pager = current.pagerState
-                    pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount)
-                }
-                ButtonPresses.Press.LONG -> buttons.lock(!buttons.locked)
-            }
+        buttons.listener = {
+            val pager = current.pagerState
+            scope.launch { pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount) }
         }
-        onDispose {
-            buttons.listener = null
-            buttons.lock(false)
-        }
+        onDispose { buttons.listener = null }
     }
 }
 
-/** Over the pages while the water lock is on: what is locked, and how to unlock it. The touches never reach it. */
-@Composable
-private fun WaterLockOverlay() {
-    Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 24.dp)) {
-            Icon(Icons.Outlined.WaterDrop, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(
-                text = stringResource(R.string.workout_water_locked),
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.width(140.dp),
-            )
-        }
-    }
-}
-
-/** After "End workout?": whether the heart rate recovery is measured. The workout ends either way, a swipe away too. */
 @Composable
 private fun RecoveryQuestion(screenState: RecordingScreenState, onStop: (RecoveryAtStop) -> Unit) {
     val answer = { measure: Boolean ->
@@ -412,14 +377,6 @@ private fun ControlsPage(state: RecordingUiState, onTogglePause: () -> Unit, onS
                     Icon(Icons.Outlined.Stop, contentDescription = stopLabel)
                 }
                 Text(text = stopLabel, style = MaterialTheme.typography.labelSmall, modifier = Modifier.clearAndSetSemantics { })
-            }
-        }
-        val buttons = LocalWorkoutButtons.current
-        // Only where a button can unlock it again.
-        if (buttons.hasButton) {
-            val lockLabel = stringResource(R.string.workout_water_lock)
-            FilledTonalIconButton(onClick = { buttons.lock(true) }, modifier = Modifier.padding(top = 8.dp).size(40.dp)) {
-                Icon(Icons.Outlined.WaterDrop, contentDescription = lockLabel)
             }
         }
     }
