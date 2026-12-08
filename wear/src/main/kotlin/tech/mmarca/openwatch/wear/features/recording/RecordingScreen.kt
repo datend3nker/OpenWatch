@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear.features.recording
 
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -35,9 +37,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -45,9 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.foundation.pager.rememberPagerState
-import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
-import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
-import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.AppScaffold
@@ -59,6 +62,7 @@ import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
+import kotlin.math.sign
 import kotlinx.coroutines.launch
 import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.openwatch.wear.MetricTile
@@ -124,7 +128,8 @@ fun rememberRecordingScreenState(fields: Set<WorkoutField>): RecordingScreenStat
 /**
  * A running workout, laid out like the watch makers' own: the overview in
  * the middle, controls one swipe to the left, heart rate zones and pace to
- * the right. Only pages and values the workout reports in [fields] are shown.
+ * the right; the crown or the bezel turns the pages too. Only pages and
+ * values the workout reports in [fields] are shown.
  * The zones are those of [zoneBasis], the maximum and resting rate the phone
  * sent; without one no zone is drawn. Stop asks "End workout?", then, where
  * [recoveryAtStop] says a recovery is worth asking about
@@ -152,7 +157,11 @@ fun RecordingScreen(
     val pagerState = screenState.pagerState
 
     HorizontalPagerScaffold(pagerState = pagerState) {
-        HorizontalPager(state = pagerState) { page ->
+        HorizontalPager(
+            state = pagerState,
+            // Back on the pages once a dialog has closed, which took the focus the crown's input goes to.
+            modifier = Modifier.turnsPagesWithRotary(pagerState, refocusWhen = !screenState.confirmStop && !screenState.askRecovery),
+        ) { page ->
             when (pages[page]) {
                 WorkoutPage.CONTROLS -> ControlsPage(state, onTogglePause, onStop = { screenState.confirmStop = true })
                 WorkoutPage.OVERVIEW -> OverviewPage(state, fields, unitSystem, zoneBasis)
@@ -183,20 +192,63 @@ fun RecordingScreen(
 }
 
 /**
- * While a workout's screen shows, a short press of a button turns to the next page (`WorkoutButtons`).
- * Called above the ambient layout, so a press works there too.
+ * The crown or the bezel turns one page a step, as in the watch makers' own workout apps. A bezel's
+ * click is one event, a crown sends many in a turn: a page turns at the first and the rest of the turn
+ * is let go until [PAGE_TURN_MILLIS] have passed and the page has settled, so a turn is a page either way.
  */
 @Composable
-internal fun WorkoutButtonsEffect(screenState: RecordingScreenState) {
+private fun Modifier.turnsPagesWithRotary(pagerState: PagerState, refocusWhen: Boolean): Modifier {
+    val focusRequester = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+    val lastTurn = remember { longArrayOf(Long.MIN_VALUE / 2) }
+    LaunchedEffect(refocusWhen) { if (refocusWhen) focusRequester.requestFocus() }
+    return onRotaryScrollEvent { event ->
+        val step = event.verticalScrollPixels.sign.toInt()
+        if (step != 0 && !pagerState.isScrollInProgress && event.uptimeMillis - lastTurn[0] >= PAGE_TURN_MILLIS) {
+            lastTurn[0] = event.uptimeMillis
+            val target = (pagerState.currentPage + step).coerceIn(0, pagerState.pageCount - 1)
+            scope.launch { pagerState.animateScrollToPage(target) }
+        }
+        true
+    }
+        .focusRequester(focusRequester)
+        .focusable()
+}
+
+/** How long after one page turns the crown's turn is let go, about one deliberate step. */
+private const val PAGE_TURN_MILLIS = 350L
+
+/**
+ * While a workout's screen shows, the watch's buttons work as in Samsung Health (`WorkoutButtons`): the
+ * back key pauses or resumes, with a buzz, and turns to the overview, which says which it did; a stem
+ * key turns to the next page. While "End workout?" or the recovery question is open, the back key is
+ * the system's again and closes it. Called above the ambient layout, so a press works there too.
+ */
+@Composable
+internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, onTogglePause: () -> Unit) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
     // The screen state changes as the fields do; the listener must read the one on screen.
     val current by rememberUpdatedState(screenState)
-    DisposableEffect(buttons) {
-        buttons.listener = {
+    val togglePause by rememberUpdatedState(onTogglePause)
+    val dialogOpen = screenState.confirmStop || screenState.askRecovery
+    DisposableEffect(buttons, dialogOpen) {
+        buttons.listener = { button: WorkoutButtons.Button ->
             val pager = current.pagerState
-            scope.launch { pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount) }
-        }
+            when (button) {
+                WorkoutButtons.Button.BACK -> {
+                    togglePause()
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    val overview = current.pages.indexOf(WorkoutPage.OVERVIEW)
+                    scope.launch { pager.animateScrollToPage(overview) }
+                }
+                WorkoutButtons.Button.STEM -> {
+                    scope.launch { pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount) }
+                }
+            }
+            Unit
+        }.takeUnless { dialogOpen }
         onDispose { buttons.listener = null }
     }
 }
@@ -389,24 +441,17 @@ private fun ControlsPage(state: RecordingUiState, onTogglePause: () -> Unit, onS
  * takes the scaffold's padding above and below, so its first row starts
  * under the time and its last one clears the screen's curve.
  *
- * The pager owns the horizontal drag and this column the vertical one, and
- * only the page in view has the focus the crown's input goes to (the pager
- * keeps each page in a focus group of its own), so the two do not compete.
+ * The pager owns the horizontal drag and this column the vertical one; the
+ * crown turns the pages (`turnsPagesWithRotary`), so a page too tall scrolls
+ * by touch.
  */
 @Composable
 private fun PageColumn(content: @Composable () -> Unit) {
     val scrollState = rememberScrollState()
-    val focusRequester = remember { FocusRequester() }
     ScreenScaffold(scrollState = scrollState) { contentPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .requestFocusOnHierarchyActive()
-                .rotaryScrollable(
-                    // A page that fits has nothing to scroll: the crown then stays silent, as before.
-                    behavior = RotaryScrollableDefaults.behavior(scrollState, hapticFeedbackEnabled = scrollState.maxValue > 0),
-                    focusRequester = focusRequester,
-                )
                 .verticalScroll(scrollState)
                 .paddingWhenTallerThanTheScreen(contentPadding.calculateTopPadding(), contentPadding.calculateBottomPadding())
                 .padding(horizontal = 16.dp),

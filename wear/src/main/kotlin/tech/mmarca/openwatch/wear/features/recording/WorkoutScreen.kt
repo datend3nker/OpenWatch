@@ -73,7 +73,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             val fields = workoutFieldsOf(sport, state.gps, sensors)
             // Remembered here, above the ambient layout: the page and an open "End workout?" outlive it.
             val screenState = rememberRecordingScreenState(fields)
-            WorkoutButtonsEffect(screenState)
+            WorkoutButtonsEffect(screenState, onTogglePause = viewModel::togglePause)
             RunningWorkout(sport, snapshot, unitSystem) {
                 RecordingScreen(
                     state = snapshot.toRecordingState(sport, sportName(sport)),
