@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -228,7 +229,11 @@ private fun MeasurementBody(
     unitSystem: UnitSystem,
     onOpenSettings: () -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // The screen stays on while a measurement runs: an arm that dims the watch lifts the electrodes or the sensor, and it ends the measurement.
+    Box(
+        modifier = Modifier.fillMaxSize().then(if (state is MeasureUiState.Running) Modifier.keepScreenOn() else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
         if (state is MeasureUiState.Running) {
             EdgeProgress(
                 progress = state.progress,

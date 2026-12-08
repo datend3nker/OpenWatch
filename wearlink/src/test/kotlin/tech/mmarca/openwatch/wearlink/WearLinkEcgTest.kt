@@ -43,13 +43,19 @@ class WearLinkEcgTest {
             assertEquals(chunk, WearLinkEcg.parseChunk(line))
         }
         assertNull("a missing sample stays missing", chunks[0].microvolts[7])
-        assertEquals(-2_000, chunks[0].microvolts[0])
+        assertEquals("the trace is scaled around its median", -975, chunks[0].microvolts[0])
     }
 
     @Test
-    fun `a sample past the 16-bit range is clipped, never taken for a missing one`() {
-        val (_, chunks) = WearLinkEcg.of(start, 500, floatArrayOf(-40f, 40f), null)
-        assertEquals(listOf(-32_767, 32_767), WearLinkEcg.parseChunk(WearLinkEcg.format(chunks.single()))?.microvolts)
+    fun `a trace on the watch's offset and scale is kept around zero, a millivolt at its peaks`() {
+        // The Samsung platform's samples: a swing of about 12 on an offset of about 190, as recorded.
+        val raw = FloatArray(1_000) { 190f + if (it % 100 == 50) 12f else (it % 7) * 0.2f }
+        val (_, chunks) = WearLinkEcg.of(start, 500, raw, null)
+        val kept = chunks.flatMap { it.microvolts }.filterNotNull()
+
+        assertTrue("no sample is clipped", kept.none { it == 32_767 || it == -32_767 })
+        assertEquals("the beats reach a millivolt", 1_000, kept.max())
+        assertTrue("the baseline sits near zero", kept.sorted()[kept.size / 2] in -50..50)
     }
 
     @Test
