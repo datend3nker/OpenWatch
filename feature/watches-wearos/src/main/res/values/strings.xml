@@ -53,4 +53,21 @@
     <string name="settings_watch_wearos_ecg_rhythm_irregular">Uneven: the time between beats jumps</string>
     <string name="settings_watch_wearos_ecg_rhythm_unclear">Rhythm unclear from this trace</string>
     <string name="settings_watch_wearos_ecg_note">A single-lead trace from the watch, drawn at 25 mm/s and 10 mm/mV. The description is the watch\'s, not checked against clinical recordings, and not a medical finding.</string>
+    <string name="settings_watch_wearos_dynamics_section">Running dynamics</string>
+    <string name="settings_watch_wearos_dynamics_summary">%1$d min · %2$d steps/min</string>
+    <string name="settings_watch_wearos_dynamics_note">Estimated by the watch from its motion sensors on the wrist, minute by minute. The line is each minute; the thin line is the run\'s mean. Not lab measurements.</string>
+    <string name="settings_watch_wearos_dynamics_cadence">Cadence</string>
+    <string name="settings_watch_wearos_dynamics_contact">Ground contact time</string>
+    <string name="settings_watch_wearos_dynamics_flight">Flight time</string>
+    <string name="settings_watch_wearos_dynamics_impact">Impact</string>
+    <string name="settings_watch_wearos_dynamics_variation">Step time variation</string>
+    <string name="settings_watch_wearos_dynamics_swing">Arm swing</string>
+    <string name="settings_watch_wearos_dynamics_tilt">Carriage (tilt)</string>
+    <string name="settings_watch_wearos_dynamics_contact_asymmetry">Contact time, left vs right</string>
+    <string name="settings_watch_wearos_dynamics_impact_asymmetry">Impact, left vs right</string>
+    <string name="settings_watch_wearos_dynamics_unit_spm">steps/min</string>
+    <string name="settings_watch_wearos_dynamics_unit_ms">ms</string>
+    <string name="settings_watch_wearos_dynamics_unit_g">g</string>
+    <string name="settings_watch_wearos_dynamics_unit_percent">%</string>
+    <string name="settings_watch_wearos_dynamics_unit_degrees">°</string>
 </resources>

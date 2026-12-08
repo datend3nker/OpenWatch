@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.data.repository.contract
 
+import kotlinx.coroutines.flow.Flow
 import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
 
 /**
@@ -8,4 +9,10 @@ import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
  */
 fun interface WearOsRunDynamicsRepository {
     suspend fun store(deviceId: String, minutes: List<WearLinkDynamicsMinute>)
+}
+
+/** What the watch's panel reads of the run dynamics [WearOsRunDynamicsRepository] keeps. */
+fun interface WearOsRunDynamicsSource {
+    /** This watch's minutes of the runs that started at [sinceMillis] or later, in order. */
+    fun observe(deviceId: String, sinceMillis: Long): Flow<List<WearLinkDynamicsMinute>>
 }
