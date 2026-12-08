@@ -301,7 +301,18 @@ private fun OverviewPage(
             style = MaterialTheme.typography.numeralMedium.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (state.paused) Emphasis.disabled else 1f),
         )
-        state.goalPercent?.let { percent ->
+        state.phase?.takeUnless { it.done }?.let { phase ->
+            Text(
+                text = stringResource(
+                    if (phase.work) R.string.workout_interval_work else R.string.workout_interval_rest,
+                    phase.round,
+                    DateUtils.formatElapsedTime(phase.remainingSeconds.toLong()),
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                color = if (phase.work) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        state.goalPercent?.takeIf { state.phase == null || state.phase.done }?.let { percent ->
             Text(
                 text = stringResource(if (percent >= 100) R.string.workout_goal_done else R.string.workout_goal_progress, percent),
                 style = MaterialTheme.typography.labelSmall,

@@ -59,6 +59,18 @@ class WorkoutGoalTest {
     }
 
     @Test
+    fun `an interval goal walks through work and rest and ends on the last work period`() {
+        val goal = WorkoutGoal.Interval(workSeconds = 60, restSeconds = 30, rounds = 2)
+        assertEquals(150, goal.totalSeconds)
+        assertEquals(WorkoutGoal.Interval.Phase(true, 1, 60, false), goal.phaseAt(0))
+        assertEquals(WorkoutGoal.Interval.Phase(false, 1, 30, false), goal.phaseAt(60))
+        assertEquals(WorkoutGoal.Interval.Phase(true, 2, 60, false), goal.phaseAt(90))
+        assertTrue(goal.phaseAt(150).done)
+        assertEquals(goal, WorkoutGoal.fromId(goal.id))
+        assertEquals(WorkoutGoal.Open, WorkoutGoal.fromId("interval:60:0:2"))
+    }
+
+    @Test
     fun `no heart rate gives no nudge`() {
         assertNull(ZoneGuard(120, 140).check(100_000, null))
     }

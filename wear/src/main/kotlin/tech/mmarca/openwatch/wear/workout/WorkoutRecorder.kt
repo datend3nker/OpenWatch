@@ -95,6 +95,8 @@ class WorkoutRecorder internal constructor(
     private var motionLog: MotionLog? = null
     private var goalWatch: GoalWatch? = null
     private var zoneGuard: ZoneGuard? = null
+    private var intervalGoal: WorkoutGoal.Interval? = null
+    private var lastPhase: WorkoutGoal.Interval.Phase? = null
 
     private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
         val basis = prefs.zoneBasis() ?: return null
@@ -142,6 +144,8 @@ class WorkoutRecorder internal constructor(
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
         tracker = t
         goalWatch = GoalWatch(goal)
+        lastPhase = null
+        intervalGoal = goal as? WorkoutGoal.Interval
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
@@ -293,6 +297,14 @@ class WorkoutRecorder internal constructor(
             if (goalWatch?.reachedAt(snapshot) == true) {
                 state.update { it.copy(goalReached = true) }
                 Haptics.play(context, HapticCue.GOAL_REACHED)
+            }
+            intervalGoal?.let { goal ->
+                val phase = goal.phaseAt(snapshot.activeSeconds)
+                val before = lastPhase
+                if (!phase.done && (before == null || before.work != phase.work)) {
+                    Haptics.play(context, if (phase.work) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+                }
+                lastPhase = phase
             }
             when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused })) {
                 ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)

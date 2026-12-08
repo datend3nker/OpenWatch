@@ -95,6 +95,9 @@
     <string name="workout_goal_km">%1$d km</string>
     <string name="workout_goal_zone">In Zone %1$d bleiben</string>
     <string name="workout_goal_progress">Ziel %1$d%%</string>
+    <string name="workout_goal_interval">%1$d × %2$s schnell, %3$s locker</string>
+    <string name="workout_interval_work">Schnell %1$d · %2$s</string>
+    <string name="workout_interval_rest">Locker %1$d · %2$s</string>
     <string name="workout_goal_done">Ziel erreicht</string>
     <string name="workout_waiting_for_gps">Warte auf GPS …</string>
     <string name="workout_pause">Pause</string>

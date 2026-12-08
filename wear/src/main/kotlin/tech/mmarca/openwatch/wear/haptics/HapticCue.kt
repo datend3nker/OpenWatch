@@ -20,6 +20,12 @@ enum class HapticCue(
     /** A goal is reached: a long pulse, a short one, a long one. */
     GOAL_REACHED(longArrayOf(0, 250, 120, 80, 120, 250)),
 
+    /** An interval's hard part begins: two sharp pulses. */
+    INTERVAL_WORK(longArrayOf(0, 120, 80, 120)),
+
+    /** An interval's easy part begins: one long, soft pulse. */
+    INTERVAL_REST(longArrayOf(0, 500)),
+
     /** The heart rate left its zone upwards: ease off. Three quick pulses. */
     ZONE_HIGH(longArrayOf(0, 60, 80, 60, 80, 60)),
 

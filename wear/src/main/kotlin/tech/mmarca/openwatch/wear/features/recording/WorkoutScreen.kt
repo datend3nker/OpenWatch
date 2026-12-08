@@ -80,7 +80,10 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             WorkoutButtonsEffect(screenState, onTogglePause = viewModel::togglePause)
             RunningWorkout(sport, snapshot, unitSystem) {
                 RecordingScreen(
-                    state = snapshot.toRecordingState(sport, sportName(sport)).copy(goalPercent = goalPercentOf(state.goal, snapshot, state.goalReached)),
+                    state = snapshot.toRecordingState(sport, sportName(sport)).copy(
+                        goalPercent = goalPercentOf(state.goal, snapshot, state.goalReached),
+                        phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
+                    ),
                     fields = fields,
                     unitSystem = unitSystem,
                     zoneBasis = zoneBasis,
@@ -148,8 +151,13 @@ internal fun goalsFor(sport: WorkoutSport): List<WorkoutGoal> = buildList {
     add(WorkoutGoal.Open)
     listOf(20, 30, 45, 60).forEach { add(WorkoutGoal.Time(it * 60L)) }
     if (sport.gps) listOf(3, 5, 10).forEach { add(WorkoutGoal.Distance(it * 1000)) }
+    add(WorkoutGoal.Interval(workSeconds = 60, restSeconds = 60, rounds = 8))
+    add(WorkoutGoal.Interval(workSeconds = 240, restSeconds = 180, rounds = 4))
+    add(WorkoutGoal.Interval(workSeconds = 30, restSeconds = 90, rounds = 10))
     if (activityTypeOf(sport) != ActivityType.WORKOUT || sport.gps) listOf(2, 3).forEach { add(WorkoutGoal.Zone(it)) }
 }
+
+private fun intervalLength(seconds: Int): String = if (seconds % 60 == 0) "${seconds / 60}m" else "${seconds}s"
 
 internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached: Boolean): Int? =
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
@@ -172,6 +180,7 @@ private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBac
                         is WorkoutGoal.Time -> stringResource(R.string.workout_goal_minutes, (goal.seconds / 60).toInt())
                         is WorkoutGoal.Distance -> stringResource(R.string.workout_goal_km, goal.metres / 1000)
                         is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
+                        is WorkoutGoal.Interval -> stringResource(R.string.workout_goal_interval, goal.rounds, intervalLength(goal.workSeconds), intervalLength(goal.restSeconds))
                     }
                     Button(
                         onClick = { onPick(goal) },

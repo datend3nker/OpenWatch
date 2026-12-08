@@ -35,10 +35,39 @@ sealed interface WorkoutGoal {
         override val id get() = "zone:$zone"
     }
 
+    /**
+     * [rounds] rounds of [workSeconds] hard, then [restSeconds] easy, counted in active time: no warm-up, the
+     * first round starts with the workout. [phaseAt] says where the wearer is, which the recorder cues on.
+     */
+    data class Interval(val workSeconds: Int, val restSeconds: Int, val rounds: Int) : WorkoutGoal {
+        val totalSeconds: Int get() = (workSeconds + restSeconds) * rounds - restSeconds
+
+        override fun progress(snapshot: WorkoutSnapshot): Double = snapshot.activeSeconds.toDouble() / totalSeconds
+        override val id get() = "interval:$workSeconds:$restSeconds:$rounds"
+
+        /** The phase [activeSeconds] into the workout; [Phase.done] after the last work period. */
+        fun phaseAt(activeSeconds: Long): Phase {
+            if (activeSeconds >= totalSeconds) return Phase(work = false, round = rounds, remainingSeconds = 0, done = true)
+            val cycle = workSeconds + restSeconds
+            val round = (activeSeconds / cycle).toInt()
+            val into = (activeSeconds % cycle).toInt()
+            return if (into < workSeconds) Phase(true, round + 1, workSeconds - into, false)
+            else Phase(false, round + 1, cycle - into, false)
+        }
+
+        data class Phase(val work: Boolean, val round: Int, val remainingSeconds: Int, val done: Boolean)
+    }
+
     companion object {
         /** The goal [id] names; [Open] for anything unknown, so a stale intent never fails a start. */
         fun fromId(id: String?): WorkoutGoal {
-            val (kind, value) = id?.split(':', limit = 2)?.let { it[0] to it.getOrNull(1)?.toLongOrNull() } ?: return Open
+            val parts = id?.split(':') ?: return Open
+            if (parts[0] == "interval") {
+                val n = parts.drop(1).map { it.toIntOrNull() ?: return Open }
+                return if (n.size == 3 && n.all { it > 0 }) Interval(n[0], n[1], n[2]) else Open
+            }
+            val kind = parts[0]
+            val value = parts.getOrNull(1)?.toLongOrNull()
             return when {
                 value == null || value <= 0 -> Open
                 kind == "time" -> Time(value)
