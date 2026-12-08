@@ -68,8 +68,6 @@
     <string name="workout_pause">一時停止</string>
     <string name="workout_resume">再開</string>
     <string name="workout_stop">終了</string>
-    <string name="workout_water_lock">ウォーターロック</string>
-    <string name="workout_water_locked">ロック中。ボタンを長押しで解除、押すとページを切り替えます。</string>
     <string name="workout_saved">ワークアウトを保存しました</string>
     <string name="workout_done">完了</string>
     <string name="workout_steps">%1$d 歩</string>

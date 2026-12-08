@@ -73,8 +73,6 @@
     <string name="workout_pause">إيقاف مؤقت</string>
     <string name="workout_resume">استئناف</string>
     <string name="workout_stop">إنهاء</string>
-    <string name="workout_water_lock">قفل الماء</string>
-    <string name="workout_water_locked">مقفل. اضغط مطولًا على زر لإلغاء القفل؛ والضغطة القصيرة تقلب الصفحة.</string>
     <string name="workout_saved">تم حفظ التمرين</string>
     <string name="workout_done">تم</string>
     <string name="workout_steps">%1$d خطوة</string>

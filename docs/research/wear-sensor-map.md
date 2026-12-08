@@ -1,7 +1,7 @@
 # Research: which Galaxy Watch7 sensors an app can read without the Samsung SDK
 
 **Status: research record, moved here from the OpenVitals repository with the watch app; the metric table is updated to what OpenWatch builds.** Companion to
-[wear-ppg-hrv.md](wear-ppg-hrv.md). Answers the question "which raw sensors can an
+[wear-ppg-hrv.md](wear-ppg-hrv.md); the same for a Pixel Watch 5 is [pixel-watch-sensor-map.md](pixel-watch-sensor-map.md). Answers the question "which raw sensors can an
 ordinary app read on the watch?" The other two ways to read the watch, Health
 Services and the Samsung Health Platform, are in
 [samsung-health-and-privacy.md](../engineering/samsung-health-and-privacy.md).

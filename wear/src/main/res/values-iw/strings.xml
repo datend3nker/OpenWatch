@@ -70,8 +70,6 @@
     <string name="workout_pause">השהיה</string>
     <string name="workout_resume">המשך</string>
     <string name="workout_stop">עצירה</string>
-    <string name="workout_water_lock">נעילת מים</string>
-    <string name="workout_water_locked">נעול. לחיצה ארוכה על כפתור מבטלת את הנעילה; לחיצה רגילה מעבירה עמוד.</string>
     <string name="workout_saved">האימון נשמר</string>
     <string name="workout_done">סיום</string>
     <string name="workout_steps">%1$d צעדים</string>

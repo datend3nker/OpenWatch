@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
-import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,7 +43,7 @@ class MainActivity : ComponentActivity() {
     /** The screen a tile asked for, until the navigation has opened it. */
     private var deepLink by mutableStateOf<String?>(null)
 
-    /** The buttons and the water lock of a running workout's screen. */
+    /** The buttons of a running workout's screen. */
     private val workoutButtons = WorkoutButtons()
 
     /** What the screens ask of the activity. */
@@ -97,14 +96,9 @@ class MainActivity : ComponentActivity() {
     // Activity.dispatchKeyEvent is public; lint flags it only because ComponentActivity's own override
     // is marked restricted. The buttons must be read here, before the back key reaches the back stack.
     // From API 36 predictive back keeps the back key from this method: the manifest turns it off for
-    // this activity (enableOnBackInvokedCallback="false"), or a watch's lower button could not unlock.
+    // this activity (enableOnBackInvokedCallback="false"), or a watch's lower button could not pause.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = workoutButtons.onKey(event) || super.dispatchKeyEvent(event)
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean = workoutButtons.swallows(event) || super.dispatchTouchEvent(event)
-
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
-        workoutButtons.swallows(event) || super.dispatchGenericMotionEvent(event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

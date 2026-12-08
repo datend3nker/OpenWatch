@@ -68,8 +68,6 @@
     <string name="workout_pause">暂停</string>
     <string name="workout_resume">继续</string>
     <string name="workout_stop">结束</string>
-    <string name="workout_water_lock">防水锁定</string>
-    <string name="workout_water_locked">已锁定。长按按钮可解锁；按一下可翻页。</string>
     <string name="workout_saved">锻炼已保存</string>
     <string name="workout_done">完成</string>
     <string name="workout_steps">%1$d 步</string>

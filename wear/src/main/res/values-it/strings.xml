@@ -70,8 +70,6 @@
     <string name="workout_pause">Pausa</string>
     <string name="workout_resume">Riprendi</string>
     <string name="workout_stop">Termina</string>
-    <string name="workout_water_lock">Blocco acqua</string>
-    <string name="workout_water_locked">Bloccato. Tieni premuto un tasto per sbloccare; una pressione cambia pagina.</string>
     <string name="workout_saved">Allenamento salvato</string>
     <string name="workout_done">Fatto</string>
     <string name="workout_steps">%1$d passi</string>
