@@ -86,14 +86,12 @@ fun WearOsWatchPanelRoute(
     viewModel: WearOsWatchPanelViewModel = hiltViewModel(),
     notificationsViewModel: WearOsNotificationsViewModel = hiltViewModel(),
     ecgViewModel: WearOsEcgViewModel = hiltViewModel(),
-    dynamicsViewModel: WearOsRunDynamicsViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRateBpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
     val notifications by notificationsViewModel.uiState.collectAsStateWithLifecycle()
     val ecg by ecgViewModel.uiState.collectAsStateWithLifecycle()
-    val dynamics by dynamicsViewModel.uiState.collectAsStateWithLifecycle()
 
     // Notification access and the global switch change on other screens, so they are read again on the way back.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
@@ -125,7 +123,6 @@ fun WearOsWatchPanelRoute(
             sync = sync,
             notifications = notifications,
             ecg = ecg,
-            dynamics = dynamics,
             actions = WearOsWatchPanelActions(
                 onSync = onSync,
                 onAllowSyncGrants = onAllowSyncGrants,
@@ -139,7 +136,6 @@ fun WearOsWatchPanelRoute(
                 onNotificationsChange = notificationsViewModel::setOn,
                 onOpenNotifications = onOpenNotifications,
                 onToggleEcg = ecgViewModel::toggle,
-                onToggleRun = dynamicsViewModel::toggle,
             ),
         ),
     )
@@ -160,7 +156,6 @@ class WearOsWatchPanelActions(
     val onNotificationsChange: (Boolean) -> Unit = {},
     val onOpenNotifications: () -> Unit = {},
     val onToggleEcg: (Long) -> Unit = {},
-    val onToggleRun: (Long) -> Unit = {},
 )
 
 /**
@@ -176,7 +171,6 @@ internal fun wearOsWatchPanel(
     actions: WearOsWatchPanelActions,
     notifications: WearOsNotificationsUiState = WearOsNotificationsUiState(),
     ecg: WearOsEcgUiState = WearOsEcgUiState(),
-    dynamics: WearOsRunDynamicsUiState = WearOsRunDynamicsUiState(),
 ): WatchDevicePanel = WatchDevicePanel(
     afterHeader = {
         SectionHeader(stringResource(R.string.settings_watch_wearos_status_section))
@@ -192,7 +186,6 @@ internal fun wearOsWatchPanel(
         SectionHeader(stringResource(R.string.settings_watch_wearos_sync_section))
         WearOsSyncCard(device, sync, state.skinNightsToGo, onSync = actions.onSync, onAllowGrants = actions.onAllowSyncGrants)
         WearOsEcgSection(ecg, actions.onToggleEcg)
-        WearOsRunDynamicsSection(dynamics, actions.onToggleRun)
     },
     afterLiveSensors = {
         SectionHeader(stringResource(R.string.watch_settings_section))

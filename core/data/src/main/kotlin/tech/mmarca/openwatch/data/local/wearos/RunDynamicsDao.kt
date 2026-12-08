@@ -17,11 +17,4 @@ interface RunDynamicsDao {
             "ORDER BY workout_start_millis, device_id, minute_millis",
     )
     fun observeSince(sinceMillis: Long): Flow<List<RunDynamicsMinuteEntity>>
-
-    /** One watch's minutes of the runs that started at [sinceMillis] or later, in order. */
-    @Query(
-        "SELECT * FROM run_dynamics_minutes WHERE device_id = :deviceId AND workout_start_millis >= :sinceMillis " +
-            "ORDER BY workout_start_millis, minute_millis",
-    )
-    fun observeOf(deviceId: String, sinceMillis: Long): Flow<List<RunDynamicsMinuteEntity>>
 }

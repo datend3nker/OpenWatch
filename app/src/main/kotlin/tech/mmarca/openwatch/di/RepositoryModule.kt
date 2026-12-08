@@ -26,7 +26,6 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminActivityPreferences
 import tech.mmarca.openwatch.data.repository.contract.WearOsEcgRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepository
-import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsSource
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminSleepMinuteRepository
@@ -89,11 +88,6 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindWearOsRunDynamicsRepository(impl: WearOsRunDynamicsRepositoryImpl): WearOsRunDynamicsRepository
-
-    /** What the Wear OS watch's panel reads of them (:feature:watches-wearos). */
-    @Binds
-    @Singleton
-    abstract fun bindWearOsRunDynamicsSource(impl: WearOsRunDynamicsRepositoryImpl): WearOsRunDynamicsSource
 
     /** Where the Wear OS sync keeps a watch's ECGs (:devices:wearos), on ecg_recordings and ecg_trace_chunks. */
     @Binds
