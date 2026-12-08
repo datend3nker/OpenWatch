@@ -463,5 +463,6 @@ private fun WearLinkWorkout.toPortWorkout() = WearOsWorkout(
         )
     },
     sweatLossMl = sweatLossMl,
+    goal = goal,
     segments = segments.map { WearOsSegment(Instant.ofEpochMilli(it.startMillis), Instant.ofEpochMilli(it.endMillis), it.segmentType, it.repetitions) },
 )

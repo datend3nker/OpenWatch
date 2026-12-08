@@ -100,6 +100,8 @@ data class WearOsWorkout(
     val pauses: List<ClosedRange<Instant>>,
     val route: List<WearOsWorkoutPoint>,
     val sweatLossMl: Int? = null,
+    /** The goal the wearer set before the start, as the watch names it, `!` after it when reached. */
+    val goal: String? = null,
     val segments: List<WearOsSegment> = emptyList(),
 )
 

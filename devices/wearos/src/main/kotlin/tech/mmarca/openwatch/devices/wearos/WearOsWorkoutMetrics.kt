@@ -152,6 +152,22 @@ internal object WearOsWorkoutMetrics {
         return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
     }
 
+    /** The goal the wearer set, as a sentence: "Goal 30 min, reached". Null for none or a name this side does not know. */
+    fun goalNote(goal: String?): String? {
+        val reached = goal?.endsWith("!") == true
+        val parts = goal?.removeSuffix("!")?.split(':') ?: return null
+        val n = parts.drop(1).map { it.toIntOrNull() ?: return null }
+        val what = when (parts[0]) {
+            "time" -> n.singleOrNull()?.let { "${it / 60} min" }
+            "distance" -> n.singleOrNull()?.let { "${it / 1000} km" }
+            "calories" -> n.singleOrNull()?.let { "$it kcal" }
+            "zone" -> n.singleOrNull()?.let { "stay in zone $it" }
+            "interval" -> n.takeIf { it.size == 3 }?.let { "${it[2]} x ${it[0]} s hard, ${it[1]} s easy" }
+            else -> null
+        } ?: return null
+        return "Goal $what, ${if (reached) "reached" else "not reached"}"
+    }
+
     private fun figureNotes(summary: WorkoutMetrics.Summary): List<String> =
         buildList {
             if (summary.averageBpm != null && summary.maxBpm != null) add("Heart rate avg ${summary.averageBpm}, max ${summary.maxBpm} bpm")

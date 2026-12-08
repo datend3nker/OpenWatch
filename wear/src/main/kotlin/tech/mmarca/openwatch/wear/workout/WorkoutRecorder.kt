@@ -394,7 +394,8 @@ class WorkoutRecorder internal constructor(
         val end = endMillis?.coerceIn(t.startMillis, now) ?: now
         // As of the stop: the screen chose it from a snapshot of a second ago.
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
-        val workout = t.finish(end)
+        val reached = goalWatch?.reached == true
+        val workout = t.finish(end).copy(goal = goal.takeIf { it != WorkoutGoal.Open }?.let { it.id + if (reached) "!" else "" })
         sweatLoss.expect(workout.startMillis)
         // Held from the phone before it is stored, as the sweat loss is: its lengths come with the analysis.
         val swimAnalysed = t.sport == WorkoutSport.SWIMMING_POOL && motionLog != null && settings().runningDynamics

@@ -5,7 +5,10 @@ package tech.mmarca.openwatch.wearlink
  * then its `WP` pauses and `WR` route points, oldest first. Every number is
  * an integer so a value reads back the same on both sides, and `-` is none.
  *
- * - `WO <startMillis> <endMillis> <exerciseType> <steps|-> <distanceMetres|-> <ascentDecimetres|-> [<sweatLossMl|->]`
+ * - `WO <startMillis> <endMillis> <exerciseType> <steps|-> <distanceMetres|-> <ascentDecimetres|-> [<sweatLossMl|-> [<goal>]]`
+ *   `goal`, the goal the wearer set before the start (`time:1800`, `distance:5000`, `calories:400`,
+ *   `zone:2`, `interval:60:60:8`), with a trailing `!` once it was reached; written only for a workout
+ *   that had one, so an older side reads the eight fields it knows and ignores it.
  *   `exerciseType` is the Health Connect `EXERCISE_TYPE_*` value. `steps`
  *   and `ascentDecimetres` are what the watch counted over the session,
  *   `distanceMetres` is from GPS, or for a pool swim its lengths times the pool's, and `-` for a
@@ -40,6 +43,8 @@ data class WearLinkWorkout(
     val route: List<RoutePoint> = emptyList(),
     val sweatLossMl: Int? = null,
     val segments: List<Segment> = emptyList(),
+    /** The goal the wearer set, as the watch names it ([WearLinkWorkoutLines] describes it), `!` after it when reached. */
+    val goal: String? = null,
 ) {
     data class Pause(val startMillis: Long, val endMillis: Long)
 
@@ -89,11 +94,13 @@ object WearLinkWorkoutLines {
     private const val MAX_ACCURACY_DECIMETRES = 100_000
     private const val MAX_EXERCISE_TYPE = 1000
     private const val NO_VALUE = "-"
+    private val GOAL_PATTERN = Regex("[a-z]{1,12}(:[0-9]{1,6}){0,3}!?")
 
     fun formatHeader(workout: WearLinkWorkout): String =
         "$WORKOUT ${workout.startMillis} ${workout.endMillis} ${workout.exerciseType} " +
             "${workout.steps ?: NO_VALUE} ${workout.distanceMetres ?: NO_VALUE} ${workout.ascentDecimetres ?: NO_VALUE}" +
-            (workout.sweatLossMl?.let { " $it" } ?: "")
+            (if (workout.sweatLossMl != null || workout.goal != null) " ${workout.sweatLossMl ?: NO_VALUE}" else "") +
+            (workout.goal?.let { " $it" } ?: "")
 
     /** A header carries no pauses or points; they follow on their own lines. */
     fun parseHeader(line: String): WearLinkWorkout? {
@@ -106,8 +113,9 @@ object WearLinkWorkoutLines {
         val distance = optional(f[5], MAX_DISTANCE_METRES) ?: return null
         val ascent = optional(f[6], MAX_ASCENT_DECIMETRES) ?: return null
         val sweatLoss = f.getOrNull(7)?.let { optional(it, MAX_SWEAT_LOSS_ML) ?: return null }
+        val goal = f.getOrNull(8)?.takeIf { GOAL_PATTERN.matches(it) }
         if (start <= 0 || end <= start || end - start > MAX_DURATION_MILLIS || type !in 0..MAX_EXERCISE_TYPE) return null
-        return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value, sweatLossMl = sweatLoss?.value)
+        return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value, sweatLossMl = sweatLoss?.value, goal = goal)
     }
 
     fun formatPause(pause: WearLinkWorkout.Pause): String = "$PAUSE ${pause.startMillis} ${pause.endMillis}"

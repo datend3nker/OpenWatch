@@ -107,4 +107,18 @@ class WearLinkWorkoutLinesTest {
         assertEquals("WL", WearLinkWorkoutLines.lines(workout, withSegments = true).last().substringBefore(' '))
         assertTrue(WearLinkWorkoutLines.lines(workout).none { it.startsWith("WL ") })
     }
+
+    @org.junit.Test
+    fun `a goal rides on the header, with or without a sweat loss`() {
+        val base = WearLinkWorkout(1_000, 2_000_000, 56, 10, 5000, null)
+        for (goal in listOf("time:1800", "zone:2!", "interval:60:60:8!")) {
+            val back = WearLinkWorkoutLines.parseHeader(WearLinkWorkoutLines.formatHeader(base.copy(goal = goal)))
+            org.junit.Assert.assertEquals(goal, back?.goal)
+            org.junit.Assert.assertNull(back?.sweatLossMl)
+        }
+        val both = WearLinkWorkoutLines.parseHeader(WearLinkWorkoutLines.formatHeader(base.copy(sweatLossMl = 300, goal = "time:60")))
+        org.junit.Assert.assertEquals(300, both?.sweatLossMl)
+        org.junit.Assert.assertNull(WearLinkWorkoutLines.parseHeader(WearLinkWorkoutLines.formatHeader(base))?.goal)
+        org.junit.Assert.assertNull(WearLinkWorkoutLines.parseHeader("WO 1000 2000000 56 10 5000 - - BAD GOAL")?.goal)
+    }
 }
