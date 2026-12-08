@@ -314,7 +314,7 @@
     <string name="ecg_rhythm_regular">Ровные удары; зубец P не распознан</string>
     <string name="ecg_rhythm_irregular">Неровные: интервал между ударами скачет</string>
     <string name="ecg_rhythm_unclear">Ритм по этой записи неясен</string>
-    <string name="ecg_not_medical">Описание этой записи, не сверенное с клиническими записями. Не медицинское заключение и не сохраняется.</string>
+    <string name="ecg_not_medical">Описание этой записи, не сверенное с клиническими записями. Не медицинское заключение.</string>
     <string name="measure_body_composition">Состав тела</string>
     <string name="measure_body_composition_description">Около 15 секунд, два пальца на кнопках</string>
     <string name="measure_instruction_body_composition">Держите средний и безымянный пальцы другой руки на двух кнопках, руки отведены от тела</string>

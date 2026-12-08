@@ -7,6 +7,9 @@ import tech.mmarca.healthcalculations.model.WearSleepMinute
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
+import tech.mmarca.openwatch.wearlink.WearLinkEcg
+import tech.mmarca.openwatch.wearlink.WearLinkEcgChunk
+import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
@@ -132,7 +135,7 @@ object WearOsSeries {
     /**
      * A run's dynamics, a minute each, worked out on the watch from its motion sensors
      * ([WearLinkDynamics]): no Health Connect type holds them, so a pass of their own keeps them
-     * in the phone's database ([WearOsRunDynamicsSync]) for OpenLink.
+     * in the phone's database ([WearOsKeptSeriesSync]) for OpenLink.
      */
     val RUN_DYNAMICS = WearSeries<WearLinkDynamicsMinute>(
         key = WearLinkProtocol.CAP_RUN_DYNAMICS,
@@ -141,5 +144,25 @@ object WearOsSeries {
         lineBytes = 80,
     )
 
-    val ALL: List<WearSeries<*>> = listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS)
+    /**
+     * An ECG's trace, a line a quarter second ([WearLinkEcg]); kept in the phone's database before its
+     * recording ([ECG]), as the watch writes it ([WearOsKeptSeriesSync]).
+     */
+    val ECG_TRACE = WearSeries<WearLinkEcgChunk>(
+        key = WearLinkProtocol.CAP_ECG_TRACE,
+        parse = WearLinkEcg::parseChunk,
+        timeOf = { Instant.ofEpochMilli(it.epochMillis) },
+        lineBytes = 380,
+    )
+
+    /** An ECG recorded on the watch: its time, rate, heart rate and rhythm ([WearLinkEcg]). */
+    val ECG = WearSeries<WearLinkEcgRecording>(
+        key = WearLinkProtocol.CAP_ECG,
+        parse = WearLinkEcg::parseRecording,
+        timeOf = { Instant.ofEpochMilli(it.epochMillis) },
+        lineBytes = 50,
+    )
+
+    val ALL: List<WearSeries<*>> =
+        listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS, ECG_TRACE, ECG)
 }

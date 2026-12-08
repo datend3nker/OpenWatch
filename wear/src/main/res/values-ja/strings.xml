@@ -307,7 +307,7 @@
     <string name="ecg_rhythm_regular">規則的な拍動。P 波は判別できません</string>
     <string name="ecg_rhythm_irregular">不規則: 拍動の間隔が大きく変わります</string>
     <string name="ecg_rhythm_unclear">この波形からはリズムを判別できません</string>
-    <string name="ecg_not_medical">この波形の説明であり、臨床記録との照合は行っていません。医学的な所見ではなく、保存もされません。</string>
+    <string name="ecg_not_medical">この波形の説明であり、臨床記録との照合は行っていません。医学的な所見ではありません。</string>
     <string name="measure_body_composition">体組成</string>
     <string name="measure_body_composition_description">約 15 秒、2 本の指をボタンに置く</string>
     <string name="measure_instruction_body_composition">反対の手の中指と薬指を 2 つのボタンに当て、腕を体から離してください</string>

@@ -69,7 +69,29 @@ object OpenWatchMigrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /** Version 4. A Wear OS watch's ECGs and their traces, empty here. */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `ecg_recordings` (`device_id` TEXT NOT NULL, `start_millis` INTEGER NOT NULL, " +
+                    "`sample_rate_hz` INTEGER NOT NULL, `sample_count` INTEGER NOT NULL, `bpm` INTEGER, `rhythm` TEXT, " +
+                    "`irregularity1000` INTEGER, `p_wave` INTEGER, PRIMARY KEY(`device_id`, `start_millis`), " +
+                    "FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ecg_recordings_start_millis` ON `ecg_recordings` (`start_millis`)")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `ecg_trace_chunks` (`device_id` TEXT NOT NULL, `chunk_millis` INTEGER NOT NULL, " +
+                    "`recording_millis` INTEGER NOT NULL, `microvolts` BLOB NOT NULL, PRIMARY KEY(`device_id`, `chunk_millis`), " +
+                    "FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_ecg_trace_chunks_device_id_recording_millis` " +
+                    "ON `ecg_trace_chunks` (`device_id`, `recording_millis`)",
+            )
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
     /** A key cannot change in place in SQLite: a new table, the rows copied, the old one dropped. */
     private fun SupportSQLiteDatabase.rebuild(table: String, create: String, columns: String) {

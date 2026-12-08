@@ -319,7 +319,7 @@
     <string name="ecg_rhythm_regular">פעימות סדירות; לא זוהה גל P</string>
     <string name="ecg_rhythm_irregular">לא סדירות: הזמן בין הפעימות קופץ</string>
     <string name="ecg_rhythm_unclear">הקצב לא ברור מהרישום הזה</string>
-    <string name="ecg_not_medical">תיאור של הרישום הזה, שלא נבדק מול רישומים קליניים. זה לא ממצא רפואי, והוא לא נשמר.</string>
+    <string name="ecg_not_medical">תיאור של הרישום הזה, שלא נבדק מול רישומים קליניים. זה לא ממצא רפואי.</string>
     <string name="measure_body_composition">הרכב הגוף</string>
     <string name="measure_body_composition_description">כ-15 שניות, שתי אצבעות על הכפתורים</string>
     <string name="measure_instruction_body_composition">יש להחזיק את האמה והקמיצה של היד השנייה על שני הכפתורים, כשהזרועות רחוקות מהגוף</string>

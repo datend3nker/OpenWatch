@@ -313,7 +313,7 @@
     <string name="ecg_rhythm_regular">Tasaiset lyönnit; P-aaltoa ei erotettu</string>
     <string name="ecg_rhythm_irregular">Epätasainen: lyöntien väli hyppii</string>
     <string name="ecg_rhythm_unclear">Rytmi on epäselvä tästä käyrästä</string>
-    <string name="ecg_not_medical">Tämän käyrän kuvaus, jota ei ole verrattu kliinisiin tallenteisiin. Ei lääketieteellinen löydös, eikä sitä tallenneta.</string>
+    <string name="ecg_not_medical">Tämän käyrän kuvaus, jota ei ole verrattu kliinisiin tallenteisiin. Ei lääketieteellinen löydös.</string>
     <string name="measure_body_composition">Kehonkoostumus</string>
     <string name="measure_body_composition_description">Noin 15 sekuntia, kaksi sormea painikkeilla</string>
     <string name="measure_instruction_body_composition">Pidä toisen käden keski- ja nimetöntä sormea kahdella painikkeella, kädet irti vartalosta</string>

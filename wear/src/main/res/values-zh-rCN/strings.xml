@@ -307,7 +307,7 @@
     <string name="ecg_rhythm_regular">心跳均匀；未辨认出 P 波</string>
     <string name="ecg_rhythm_irregular">不均匀：心跳间隔忽长忽短</string>
     <string name="ecg_rhythm_unclear">无法从此波形判断节律</string>
-    <string name="ecg_not_medical">这是对此波形的描述，未与临床记录进行比对。不是医学结论，也不会被保存。</string>
+    <string name="ecg_not_medical">这是对此波形的描述，未与临床记录进行比对。不是医学结论。</string>
     <string name="measure_body_composition">身体成分</string>
     <string name="measure_body_composition_description">约 15 秒，两根手指放在按钮上</string>
     <string name="measure_instruction_body_composition">将另一只手的中指和无名指按在两个按钮上，手臂远离身体</string>

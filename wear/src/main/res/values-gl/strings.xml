@@ -313,7 +313,7 @@
     <string name="ecg_rhythm_regular">Latexos regulares; non se distingue ningunha onda P</string>
     <string name="ecg_rhythm_irregular">Irregular: o tempo entre latexos varía a saltos</string>
     <string name="ecg_rhythm_unclear">Ritmo pouco claro neste trazado</string>
-    <string name="ecg_not_medical">Unha descrición deste trazado, non contrastada con rexistros clínicos. Non é un achado médico e non se garda.</string>
+    <string name="ecg_not_medical">Unha descrición deste trazado, non contrastada con rexistros clínicos. Non é un achado médico.</string>
     <string name="measure_body_composition">Composición corporal</string>
     <string name="measure_body_composition_description">Uns 15 segundos, dous dedos nos botóns</string>
     <string name="measure_instruction_body_composition">Mantén os dedos medio e anular da outra man nos dous botóns, cos brazos separados do corpo</string>

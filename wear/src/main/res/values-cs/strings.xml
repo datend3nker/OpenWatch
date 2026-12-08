@@ -314,7 +314,7 @@
     <string name="ecg_rhythm_regular">Pravidelné údery; vlna P nerozpoznána</string>
     <string name="ecg_rhythm_irregular">Nepravidelné: interval mezi údery skáče</string>
     <string name="ecg_rhythm_unclear">Rytmus z tohoto záznamu nejasný</string>
-    <string name="ecg_not_medical">Popis tohoto záznamu, neověřený proti klinickým záznamům. Nejde o lékařský nález a neukládá se.</string>
+    <string name="ecg_not_medical">Popis tohoto záznamu, neověřený proti klinickým záznamům. Nejde o lékařský nález.</string>
     <string name="measure_body_composition">Složení těla</string>
     <string name="measure_body_composition_description">Asi 15 sekund, dva prsty na tlačítkách</string>
     <string name="measure_instruction_body_composition">Držte prostředníček a prsteníček druhé ruky na obou tlačítkách, paže od těla</string>

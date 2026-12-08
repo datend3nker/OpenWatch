@@ -85,11 +85,13 @@ fun WearOsWatchPanelRoute(
     onOpenNotifications: () -> Unit,
     viewModel: WearOsWatchPanelViewModel = hiltViewModel(),
     notificationsViewModel: WearOsNotificationsViewModel = hiltViewModel(),
+    ecgViewModel: WearOsEcgViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRateBpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
     val notifications by notificationsViewModel.uiState.collectAsStateWithLifecycle()
+    val ecg by ecgViewModel.uiState.collectAsStateWithLifecycle()
 
     // Notification access and the global switch change on other screens, so they are read again on the way back.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
@@ -120,6 +122,7 @@ fun WearOsWatchPanelRoute(
             liveHeartRateBpm = liveHeartRateBpm,
             sync = sync,
             notifications = notifications,
+            ecg = ecg,
             actions = WearOsWatchPanelActions(
                 onSync = onSync,
                 onAllowSyncGrants = onAllowSyncGrants,
@@ -132,6 +135,7 @@ fun WearOsWatchPanelRoute(
                 onDismissHardwareReport = viewModel::dismissHardwareReport,
                 onNotificationsChange = notificationsViewModel::setOn,
                 onOpenNotifications = onOpenNotifications,
+                onToggleEcg = ecgViewModel::toggle,
             ),
         ),
     )
@@ -151,12 +155,13 @@ class WearOsWatchPanelActions(
     val onDismissHardwareReport: () -> Unit = {},
     val onNotificationsChange: (Boolean) -> Unit = {},
     val onOpenNotifications: () -> Unit = {},
+    val onToggleEcg: (Long) -> Unit = {},
 )
 
 /**
  * A Wear OS watch's panel: under the header the link's status and the watch's own sync card,
- * which words the sync itself; before the Device section the watch's own settings; after the
- * schedule the phone's notifications on the watch.
+ * which words the sync itself, and the ECGs it brought; before the Device section the watch's own
+ * settings; after the schedule the phone's notifications on the watch.
  */
 internal fun wearOsWatchPanel(
     device: BleSensorDevice,
@@ -165,6 +170,7 @@ internal fun wearOsWatchPanel(
     sync: DeviceSyncUiState,
     actions: WearOsWatchPanelActions,
     notifications: WearOsNotificationsUiState = WearOsNotificationsUiState(),
+    ecg: WearOsEcgUiState = WearOsEcgUiState(),
 ): WatchDevicePanel = WatchDevicePanel(
     afterHeader = {
         SectionHeader(stringResource(R.string.settings_watch_wearos_status_section))
@@ -179,6 +185,7 @@ internal fun wearOsWatchPanel(
         )
         SectionHeader(stringResource(R.string.settings_watch_wearos_sync_section))
         WearOsSyncCard(device, sync, state.skinNightsToGo, onSync = actions.onSync, onAllowGrants = actions.onAllowSyncGrants)
+        WearOsEcgSection(ecg, actions.onToggleEcg)
     },
     afterLiveSensors = {
         SectionHeader(stringResource(R.string.watch_settings_section))

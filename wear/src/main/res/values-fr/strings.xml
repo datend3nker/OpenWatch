@@ -319,7 +319,7 @@
     <string name="ecg_rhythm_regular">Battements réguliers ; aucune onde P distinguée</string>
     <string name="ecg_rhythm_irregular">Irrégulier : l\'écart entre les battements fait des sauts</string>
     <string name="ecg_rhythm_unclear">Rythme incertain sur ce tracé</string>
-    <string name="ecg_not_medical">Une description de ce tracé, non vérifiée sur des enregistrements cliniques. Pas un constat médical, et non conservée.</string>
+    <string name="ecg_not_medical">Une description de ce tracé, non vérifiée sur des enregistrements cliniques. Pas un constat médical.</string>
     <string name="measure_body_composition">Composition corporelle</string>
     <string name="measure_body_composition_description">Environ 15 secondes, deux doigts sur les boutons</string>
     <string name="measure_instruction_body_composition">Posez le majeur et l\'annulaire de l\'autre main sur les deux boutons, bras écartés du corps</string>

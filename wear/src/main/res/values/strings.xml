@@ -315,7 +315,7 @@
     <string name="ecg_rhythm_regular">Even beats; no P wave made out</string>
     <string name="ecg_rhythm_irregular">Uneven: the time between beats jumps</string>
     <string name="ecg_rhythm_unclear">Rhythm unclear from this trace</string>
-    <string name="ecg_not_medical">A description of this trace, not checked against clinical recordings. Not a medical finding, and not stored.</string>
+    <string name="ecg_not_medical">A description of this trace, not checked against clinical recordings. Not a medical finding.</string>
     <string name="measure_body_composition">Body composition</string>
     <string name="measure_body_composition_description">About 15 seconds, two fingers on the buttons</string>
     <string name="measure_instruction_body_composition">Hold the middle and ring finger of the other hand on the two buttons, arms away from the body</string>
