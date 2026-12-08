@@ -79,6 +79,15 @@ class WorkoutGoalTest {
     }
 
     @Test
+    fun `a pace goal says how far ahead or behind the plan the wearer is`() {
+        val goal = WorkoutGoal.Pace(metres = 10_000, seconds = 3_000)
+        assertEquals(30, goal.aheadSeconds(snapshot(seconds = 270, metres = 1_000)))
+        assertEquals(-30, goal.aheadSeconds(snapshot(seconds = 330, metres = 1_000)))
+        assertNull(goal.aheadSeconds(snapshot(seconds = 60)))
+        assertEquals(goal, WorkoutGoal.fromId(goal.id))
+    }
+
+    @Test
     fun `no heart rate gives no nudge`() {
         assertNull(ZoneGuard(120, 140).check(100_000, null))
     }

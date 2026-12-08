@@ -312,6 +312,14 @@ private fun OverviewPage(
                 color = if (phase.work) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        state.aheadSeconds?.let { ahead ->
+            val clock = DateUtils.formatElapsedTime(kotlin.math.abs(ahead).toLong())
+            Text(
+                text = stringResource(if (ahead >= 0) R.string.workout_pace_ahead else R.string.workout_pace_behind, clock),
+                style = MaterialTheme.typography.titleSmall,
+                color = if (ahead >= 0) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         state.goalPercent?.takeIf { state.phase == null || state.phase.done }?.let { percent ->
             Text(
                 text = stringResource(if (percent >= 100) R.string.workout_goal_done else R.string.workout_goal_progress, percent),

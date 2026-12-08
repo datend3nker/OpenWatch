@@ -161,6 +161,7 @@ internal object WearOsWorkoutMetrics {
             "time" -> n.singleOrNull()?.let { "${it / 60} min" }
             "distance" -> n.singleOrNull()?.let { "${it / 1000} km" }
             "calories" -> n.singleOrNull()?.let { "$it kcal" }
+            "pace" -> n.takeIf { it.size == 2 }?.let { "${it[0] / 1000} km in ${it[1] / 60} min" }
             "zone" -> n.singleOrNull()?.let { "stay in zone $it" }
             "interval" -> n.takeIf { it.size == 3 }?.let { "${it[2]} x ${it[0]} s hard, ${it[1]} s easy" }
             else -> null

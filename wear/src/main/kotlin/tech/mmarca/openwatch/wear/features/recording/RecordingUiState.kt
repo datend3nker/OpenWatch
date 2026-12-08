@@ -22,6 +22,8 @@ data class RecordingUiState(
     val waitingForFix: Boolean = false,
     /** How far the workout's goal is, in percent, up to 100; null for a workout with no goal that measures progress. */
     val goalPercent: Int? = null,
+    /** Seconds ahead of (positive) or behind a pace goal's plan; null for any other goal. */
+    val aheadSeconds: Int? = null,
     /** Where an interval workout is: hard or easy, the round and the seconds left in it. */
     val phase: tech.mmarca.openwatch.wear.workout.WorkoutGoal.Interval.Phase? = null,
 )

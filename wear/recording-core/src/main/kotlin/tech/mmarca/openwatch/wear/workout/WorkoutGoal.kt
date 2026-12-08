@@ -35,6 +35,19 @@ sealed interface WorkoutGoal {
         override val id get() = "calories:$kcal"
     }
 
+    /** [metres] in [seconds]: a target time for a distance. Progress is the distance; [aheadSeconds] is the plan's gap. */
+    data class Pace(val metres: Int, val seconds: Int) : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double? = snapshot.distanceMetres?.let { it.toDouble() / metres }
+        override val id get() = "pace:$metres:$seconds"
+
+        /**
+         * Seconds ahead of the plan (positive) or behind (negative): the time the plan would have needed for the
+         * distance covered, less the active time taken. Null without a distance.
+         */
+        fun aheadSeconds(snapshot: WorkoutSnapshot): Int? =
+            snapshot.distanceMetres?.let { (it.toDouble() * seconds / metres - snapshot.activeSeconds).toInt() }
+    }
+
     /** Stay in heart rate zone [zone] (1 to 5): no progress, the recorder nudges when the rate leaves it. */
     data class Zone(val zone: Int) : WorkoutGoal {
         override fun progress(snapshot: WorkoutSnapshot): Double? = null
@@ -71,6 +84,10 @@ sealed interface WorkoutGoal {
             if (parts[0] == "interval") {
                 val n = parts.drop(1).map { it.toIntOrNull() ?: return Open }
                 return if (n.size == 3 && n.all { it > 0 }) Interval(n[0], n[1], n[2]) else Open
+            }
+            if (parts[0] == "pace") {
+                val n = parts.drop(1).map { it.toIntOrNull() ?: return Open }
+                return if (n.size == 2 && n.all { it > 0 }) Pace(n[0], n[1]) else Open
             }
             val kind = parts[0]
             val value = parts.getOrNull(1)?.toLongOrNull()

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -81,6 +82,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             RunningWorkout(sport, snapshot, unitSystem) {
                 RecordingScreen(
                     state = snapshot.toRecordingState(sport, sportName(sport)).copy(
+                        aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
                         goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
                     ),
@@ -147,11 +149,18 @@ private fun SportPicker(onPick: (WorkoutSport) -> Unit, onBack: () -> Unit) {
 }
 
 /** The goals offered for a sport: none, a time, a distance where the sport covers one, a heart rate zone to hold. */
-internal fun goalsFor(sport: WorkoutSport): List<WorkoutGoal> = buildList {
+internal fun goalsFor(sport: WorkoutSport, lastInterval: WorkoutGoal.Interval? = null): List<WorkoutGoal> = buildList {
     add(WorkoutGoal.Open)
     listOf(20, 30, 45, 60).forEach { add(WorkoutGoal.Time(it * 60L)) }
     if (sport.gps) listOf(3, 5, 10).forEach { add(WorkoutGoal.Distance(it * 1000)) }
+    if (sport.gps) {
+        add(WorkoutGoal.Pace(5_000, 25 * 60))
+        add(WorkoutGoal.Pace(5_000, 30 * 60))
+        add(WorkoutGoal.Pace(10_000, 50 * 60))
+        add(WorkoutGoal.Pace(10_000, 60 * 60))
+    }
     listOf(200, 400, 600).forEach { add(WorkoutGoal.Calories(it)) }
+    lastInterval?.let { add(it) }
     add(WorkoutGoal.Interval(workSeconds = 60, restSeconds = 60, rounds = 8))
     add(WorkoutGoal.Interval(workSeconds = 240, restSeconds = 180, rounds = 4))
     add(WorkoutGoal.Interval(workSeconds = 30, restSeconds = 90, rounds = 10))
@@ -165,6 +174,20 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
 
 @Composable
 private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var editing by rememberSaveable { mutableStateOf(false) }
+    val last = remember { IntervalTemplate.read(context) }
+    if (editing) {
+        IntervalEditor(
+            start = last ?: WorkoutGoal.Interval(60, 60, 6),
+            onStart = { goal ->
+                IntervalTemplate.write(context, goal)
+                onPick(goal)
+            },
+            onBack = { editing = false },
+        )
+        return
+    }
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
     ScreenScaffold(scrollState = listState) { contentPadding ->
@@ -174,7 +197,7 @@ private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBac
                     Text(stringResource(R.string.workout_goal_pick))
                 }
             }
-            for (goal in goalsFor(sport)) {
+            for (goal in goalsFor(sport, last)) {
                 item {
                     val label = when (goal) {
                         WorkoutGoal.Open -> stringResource(R.string.workout_goal_open)
@@ -182,6 +205,7 @@ private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBac
                         is WorkoutGoal.Distance -> stringResource(R.string.workout_goal_km, goal.metres / 1000)
                         is WorkoutGoal.Calories -> stringResource(R.string.workout_goal_kcal, goal.kcal)
                         is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
+                        is WorkoutGoal.Pace -> stringResource(R.string.workout_goal_pace, goal.metres / 1000, goal.seconds / 60)
                         is WorkoutGoal.Interval -> stringResource(R.string.workout_goal_interval, goal.rounds, intervalLength(goal.workSeconds), intervalLength(goal.restSeconds))
                     }
                     Button(
@@ -193,6 +217,7 @@ private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBac
                     )
                 }
             }
+            workoutButton(spec, R.string.workout_goal_custom_interval, tonal = true) { editing = true }
             workoutButton(spec, R.string.workout_back, tonal = true, onClick = onBack)
         }
     }
