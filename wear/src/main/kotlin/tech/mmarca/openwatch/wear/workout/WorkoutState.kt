@@ -24,6 +24,8 @@ data class WorkoutUiState(
     val goal: WorkoutGoal = WorkoutGoal.Open,
     /** True from the moment the goal was reached. */
     val goalReached: Boolean = false,
+    /** Energy above rest so far for a calorie goal, kcal; null for any other. */
+    val activeKcal: Double? = null,
 )
 
 /**

@@ -29,6 +29,12 @@ sealed interface WorkoutGoal {
         override val id get() = "distance:$metres"
     }
 
+    /** [kcal] of energy above rest, which the recorder estimates as the workout goes ([WorkoutSnapshot.activeKcal]). */
+    data class Calories(val kcal: Int) : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double? = snapshot.activeKcal?.let { it / kcal }
+        override val id get() = "calories:$kcal"
+    }
+
     /** Stay in heart rate zone [zone] (1 to 5): no progress, the recorder nudges when the rate leaves it. */
     data class Zone(val zone: Int) : WorkoutGoal {
         override fun progress(snapshot: WorkoutSnapshot): Double? = null
@@ -72,6 +78,7 @@ sealed interface WorkoutGoal {
                 value == null || value <= 0 -> Open
                 kind == "time" -> Time(value)
                 kind == "distance" -> Distance(value.toInt())
+                kind == "calories" -> Calories(value.toInt())
                 kind == "zone" && value in 1L..5L -> Zone(value.toInt())
                 else -> Open
             }

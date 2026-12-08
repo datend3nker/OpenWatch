@@ -71,6 +71,14 @@ class WorkoutGoalTest {
     }
 
     @Test
+    fun `a calorie goal reads the estimate and has none before it`() {
+        val goal = WorkoutGoal.Calories(400)
+        assertNull(goal.progress(snapshot()))
+        assertEquals(0.5, goal.progress(snapshot().copy(activeKcal = 200.0))!!, 1e-9)
+        assertEquals(goal, WorkoutGoal.fromId(goal.id))
+    }
+
+    @Test
     fun `no heart rate gives no nudge`() {
         assertNull(ZoneGuard(120, 140).check(100_000, null))
     }

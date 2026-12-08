@@ -81,7 +81,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             RunningWorkout(sport, snapshot, unitSystem) {
                 RecordingScreen(
                     state = snapshot.toRecordingState(sport, sportName(sport)).copy(
-                        goalPercent = goalPercentOf(state.goal, snapshot, state.goalReached),
+                        goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
                     ),
                     fields = fields,
@@ -151,6 +151,7 @@ internal fun goalsFor(sport: WorkoutSport): List<WorkoutGoal> = buildList {
     add(WorkoutGoal.Open)
     listOf(20, 30, 45, 60).forEach { add(WorkoutGoal.Time(it * 60L)) }
     if (sport.gps) listOf(3, 5, 10).forEach { add(WorkoutGoal.Distance(it * 1000)) }
+    listOf(200, 400, 600).forEach { add(WorkoutGoal.Calories(it)) }
     add(WorkoutGoal.Interval(workSeconds = 60, restSeconds = 60, rounds = 8))
     add(WorkoutGoal.Interval(workSeconds = 240, restSeconds = 180, rounds = 4))
     add(WorkoutGoal.Interval(workSeconds = 30, restSeconds = 90, rounds = 10))
@@ -179,6 +180,7 @@ private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBac
                         WorkoutGoal.Open -> stringResource(R.string.workout_goal_open)
                         is WorkoutGoal.Time -> stringResource(R.string.workout_goal_minutes, (goal.seconds / 60).toInt())
                         is WorkoutGoal.Distance -> stringResource(R.string.workout_goal_km, goal.metres / 1000)
+                        is WorkoutGoal.Calories -> stringResource(R.string.workout_goal_kcal, goal.kcal)
                         is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
                         is WorkoutGoal.Interval -> stringResource(R.string.workout_goal_interval, goal.rounds, intervalLength(goal.workSeconds), intervalLength(goal.restSeconds))
                     }

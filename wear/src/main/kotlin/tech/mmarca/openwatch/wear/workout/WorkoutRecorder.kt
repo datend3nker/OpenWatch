@@ -17,6 +17,8 @@ import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.sqrt
 import tech.mmarca.openwatch.wearlink.WorkoutSport
+import tech.mmarca.healthcalculations.insights.WorkoutEnergyResult
+import tech.mmarca.healthcalculations.insights.estimateWorkoutEnergy
 import tech.mmarca.openwatch.wear.AscentMinuteCounter
 import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.MetricStore
@@ -95,6 +97,21 @@ class WorkoutRecorder internal constructor(
     private var motionLog: MotionLog? = null
     private var goalWatch: GoalWatch? = null
     private var zoneGuard: ZoneGuard? = null
+    private var goal: WorkoutGoal = WorkoutGoal.Open
+
+    /** Energy above rest so far, by health-calculations' one estimate; null without a body weight in the settings. */
+    private fun activeKcalOf(snapshot: WorkoutSnapshot): Double? {
+        val sport = tracker?.sport ?: return null
+        val result = estimateWorkoutEnergy(
+            exerciseType = sport.exerciseType,
+            durationMinutes = snapshot.activeSeconds / 60.0,
+            meanHeartRateBpm = snapshot.averageHeartRateBpm?.toDouble(),
+            profile = settings().bodyProfile(),
+            today = java.time.LocalDate.now(),
+            distanceMeters = snapshot.distanceMetres?.toDouble(),
+        )
+        return (result as? WorkoutEnergyResult.Estimate)?.activeKcal
+    }
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null
 
@@ -144,6 +161,7 @@ class WorkoutRecorder internal constructor(
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
         tracker = t
         goalWatch = GoalWatch(goal)
+        this.goal = goal
         lastPhase = null
         intervalGoal = goal as? WorkoutGoal.Interval
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
@@ -293,7 +311,14 @@ class WorkoutRecorder internal constructor(
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
                 Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
             }
-            val snapshot = publish(t, now)
+            val published = publish(t, now)
+            val snapshot = if (goal is WorkoutGoal.Calories) {
+                val kcal = activeKcalOf(published)
+                state.update { it.copy(activeKcal = kcal) }
+                published.copy(activeKcal = kcal)
+            } else {
+                published
+            }
             if (goalWatch?.reachedAt(snapshot) == true) {
                 state.update { it.copy(goalReached = true) }
                 Haptics.play(context, HapticCue.GOAL_REACHED)

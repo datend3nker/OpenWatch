@@ -42,6 +42,8 @@ data class WorkoutSnapshot(
     val rest: RestRecovery? = null,
     /** The workout is paused because the wearer stopped ([AutoPause]), not by a tap. */
     val autoPaused: Boolean = false,
+    /** Energy above rest so far, kcal, where the recorder estimated it for a calorie goal; the tracker leaves it null. */
+    val activeKcal: Double? = null,
 )
 
 /**
