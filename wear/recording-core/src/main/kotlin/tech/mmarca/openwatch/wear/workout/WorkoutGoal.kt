@@ -1,0 +1,100 @@
+package tech.mmarca.openwatch.wear.workout
+
+/**
+ * What the wearer set out to do in a workout, chosen before the start. Pure, so it is testable off the
+ * watch: [WorkoutRecorder] asks it of each snapshot, and the screens show what it answers.
+ */
+sealed interface WorkoutGoal {
+    /** How far along, from 0.0; at 1.0 or more the goal is reached. Null where this snapshot has no reading for it. */
+    fun progress(snapshot: WorkoutSnapshot): Double?
+
+    /** The id the service's intent carries; [fromId] reads it back. */
+    val id: String
+
+    /** No goal: the workout runs until it is stopped. */
+    data object Open : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double? = null
+        override val id = "open"
+    }
+
+    /** [seconds] of active time. */
+    data class Time(val seconds: Long) : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double = snapshot.activeSeconds.toDouble() / seconds
+        override val id get() = "time:$seconds"
+    }
+
+    /** [metres] covered, for a sport that measures a distance. */
+    data class Distance(val metres: Int) : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double? = snapshot.distanceMetres?.let { it.toDouble() / metres }
+        override val id get() = "distance:$metres"
+    }
+
+    /** Stay in heart rate zone [zone] (1 to 5): no progress, the recorder nudges when the rate leaves it. */
+    data class Zone(val zone: Int) : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double? = null
+        override val id get() = "zone:$zone"
+    }
+
+    companion object {
+        /** The goal [id] names; [Open] for anything unknown, so a stale intent never fails a start. */
+        fun fromId(id: String?): WorkoutGoal {
+            val (kind, value) = id?.split(':', limit = 2)?.let { it[0] to it.getOrNull(1)?.toLongOrNull() } ?: return Open
+            return when {
+                value == null || value <= 0 -> Open
+                kind == "time" -> Time(value)
+                kind == "distance" -> Distance(value.toInt())
+                kind == "zone" && value in 1L..5L -> Zone(value.toInt())
+                else -> Open
+            }
+        }
+    }
+}
+
+/** The goal is met once, at the first snapshot that has it at 1.0: the cue plays then and not again. */
+class GoalWatch(private val goal: WorkoutGoal) {
+    var reached = false
+        private set
+
+    /** True exactly once: at the snapshot that reaches the goal. */
+    fun reachedAt(snapshot: WorkoutSnapshot): Boolean {
+        if (reached) return false
+        val progress = goal.progress(snapshot) ?: return false
+        if (progress < 1.0) return false
+        reached = true
+        return true
+    }
+}
+
+/**
+ * A heart rate zone to stay in ([lowerBpm] to [upperBpm]). [check] says when to nudge the wearer: after
+ * [SETTLE_SECONDS] outside the zone, once, and again only after the wearer was back inside, so a rate that
+ * hovers on the edge does not buzz every second.
+ */
+class ZoneGuard(private val lowerBpm: Int, private val upperBpm: Int) {
+    enum class Drift { TOO_LOW, TOO_HIGH }
+
+    private var outsideSince: Long? = null
+    private var nudged = false
+
+    fun check(nowMillis: Long, bpm: Int?): Drift? {
+        if (bpm == null) return null
+        val drift = when {
+            bpm < lowerBpm -> Drift.TOO_LOW
+            bpm > upperBpm -> Drift.TOO_HIGH
+            else -> null
+        }
+        if (drift == null) {
+            outsideSince = null
+            nudged = false
+            return null
+        }
+        val since = outsideSince ?: nowMillis.also { outsideSince = it }
+        if (nudged || nowMillis - since < SETTLE_SECONDS * 1000) return null
+        nudged = true
+        return drift
+    }
+
+    companion object {
+        const val SETTLE_SECONDS = 15L
+    }
+}

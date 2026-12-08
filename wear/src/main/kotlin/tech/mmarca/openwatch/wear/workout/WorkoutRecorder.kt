@@ -93,6 +93,16 @@ class WorkoutRecorder internal constructor(
     private var ascent: AscentMinuteCounter? = null
     private var lastCheckpointAt = 0L
     private var motionLog: MotionLog? = null
+    private var goalWatch: GoalWatch? = null
+    private var zoneGuard: ZoneGuard? = null
+
+    private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
+        val basis = prefs.zoneBasis() ?: return null
+        val bounds = basis.boundsBpm
+        val lower = bounds.getOrNull(goal.zone - 1) ?: return null
+        val upper = bounds.getOrNull(goal.zone)?.minus(1) ?: basis.maxBpm
+        return ZoneGuard(lower, upper)
+    }
 
     @Volatile
     var isActive: Boolean = false
@@ -116,7 +126,7 @@ class WorkoutRecorder internal constructor(
      * in the past begins it then, at most [MAX_CREDIT_MILLIS] back: a walk or run the watch saw.
      * False if one is already running.
      */
-    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null): Boolean {
+    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open): Boolean {
         if (isActive) return false
         // A new workout ends a recovery still running: its two minutes are no longer a rest.
         cancelRecovery()
@@ -128,8 +138,11 @@ class WorkoutRecorder internal constructor(
         handler = h
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
-        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = settings().autoPause)
+        val prefs = settings()
+        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
         tracker = t
+        goalWatch = GoalWatch(goal)
+        zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -143,7 +156,7 @@ class WorkoutRecorder internal constructor(
         // After the registration, which may replace the tracker, and before its first reading: the counter's steps go on top.
         if (begin < now - CREDIT_AFTER_MILLIS) h.post { tracker?.let { creditEarlier(it, now) } }
         h.post(tick)
-        state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin) }
+        state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = goal) }
         onActiveChange()
         return true
     }
@@ -277,6 +290,15 @@ class WorkoutRecorder internal constructor(
                 Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
             }
             val snapshot = publish(t, now)
+            if (goalWatch?.reachedAt(snapshot) == true) {
+                state.update { it.copy(goalReached = true) }
+                Haptics.play(context, HapticCue.GOAL_REACHED)
+            }
+            when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused })) {
+                ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
+                ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+                null -> Unit
+            }
             sweatLoss.onTick(now, snapshot.steps, snapshot.paused)
             if (now - wakeLockRenewedAt >= WAKE_LOCK_RENEW_MILLIS) {
                 wakeLockRenewedAt = now

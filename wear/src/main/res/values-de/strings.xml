@@ -89,6 +89,13 @@
     <string name="tile_not_granted">in der Uhr-App erlauben</string>
     <string name="workout_pick">Training starten</string>
     <string name="workout_back">Zurück</string>
+    <string name="workout_goal_pick">Ziel setzen</string>
+    <string name="workout_goal_open">Kein Ziel</string>
+    <string name="workout_goal_minutes">%1$d Min.</string>
+    <string name="workout_goal_km">%1$d km</string>
+    <string name="workout_goal_zone">In Zone %1$d bleiben</string>
+    <string name="workout_goal_progress">Ziel %1$d%%</string>
+    <string name="workout_goal_done">Ziel erreicht</string>
     <string name="workout_waiting_for_gps">Warte auf GPS …</string>
     <string name="workout_pause">Pause</string>
     <string name="workout_resume">Weiter</string>

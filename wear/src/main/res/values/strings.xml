@@ -66,6 +66,13 @@
     <string name="tile_heart_rate_caption_now">bpm · just now</string>
     <string name="workout_pick">Start a workout</string>
     <string name="workout_back">Back</string>
+    <string name="workout_goal_pick">Set a goal</string>
+    <string name="workout_goal_open">No goal</string>
+    <string name="workout_goal_minutes">%1$d min</string>
+    <string name="workout_goal_km">%1$d km</string>
+    <string name="workout_goal_zone">Stay in zone %1$d</string>
+    <string name="workout_goal_progress">Goal %1$d%%</string>
+    <string name="workout_goal_done">Goal reached</string>
     <string name="workout_waiting_for_gps">Waiting for GPS…</string>
     <string name="workout_pause">Pause</string>
     <string name="workout_resume">Resume</string>

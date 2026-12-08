@@ -30,7 +30,7 @@ internal interface WorkoutControl {
     /** Whether the location grant is in, which a sport with a route asks for first. */
     fun hasLocation(): Boolean
 
-    fun start(sport: WorkoutSport, gps: Boolean)
+    fun start(sport: WorkoutSport, gps: Boolean, goal: WorkoutGoal)
 
     fun pause()
 
@@ -96,7 +96,8 @@ internal class WorkoutViewModel(
      * Starts [sport]; [gps] is false when the wearer declined location, and
      * the workout then has no route, as on a watch without a GPS receiver.
      */
-    fun start(sport: WorkoutSport, gps: Boolean = sport.gps) = control.start(sport, gps && recordsRoute(sport))
+    fun start(sport: WorkoutSport, gps: Boolean = sport.gps, goal: WorkoutGoal = WorkoutGoal.Open) =
+        control.start(sport, gps && recordsRoute(sport), goal)
 
     /** A watch whose sensors are not read yet is taken to have a GPS receiver: the recorder finds out. */
     private fun recordsRoute(sport: WorkoutSport): Boolean = sport.gps && sensors.value?.gps != false
@@ -148,7 +149,7 @@ internal class WorkoutViewModel(
 private class ServiceWorkoutControl(private val context: Context) : WorkoutControl {
     override fun hasLocation(): Boolean = WearPermissions.hasLocation(context)
 
-    override fun start(sport: WorkoutSport, gps: Boolean) = WearAppService.startWorkout(context, sport, gps)
+    override fun start(sport: WorkoutSport, gps: Boolean, goal: WorkoutGoal) = WearAppService.startWorkout(context, sport, gps, goal = goal)
 
     override fun pause() = WearAppService.pauseWorkout(context)
 

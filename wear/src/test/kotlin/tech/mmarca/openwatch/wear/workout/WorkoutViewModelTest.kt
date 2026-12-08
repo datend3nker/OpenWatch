@@ -179,7 +179,7 @@ class WorkoutViewModelTest {
 
         override fun hasLocation(): Boolean = location
 
-        override fun start(sport: WorkoutSport, gps: Boolean) {
+        override fun start(sport: WorkoutSport, gps: Boolean, goal: WorkoutGoal) {
             calls += "start ${sport.id} $gps"
         }
 

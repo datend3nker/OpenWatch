@@ -10,6 +10,21 @@ enum class HapticCue(
 
     /** Two short pulses: a measurement failed, or a workout went on by itself. */
     DOUBLE_PULSE(longArrayOf(0, 80, 120, 80)),
+
+    /**
+     * A workout began by itself: three pulses that grow, then a pause the notifications' single buzz never has,
+     * so it is felt as the watch starting and not as a message.
+     */
+    AUTO_START(longArrayOf(0, 40, 90, 80, 90, 160)),
+
+    /** A goal is reached: a long pulse, a short one, a long one. */
+    GOAL_REACHED(longArrayOf(0, 250, 120, 80, 120, 250)),
+
+    /** The heart rate left its zone upwards: ease off. Three quick pulses. */
+    ZONE_HIGH(longArrayOf(0, 60, 80, 60, 80, 60)),
+
+    /** The heart rate fell below its zone: one long, low pulse. */
+    ZONE_LOW(longArrayOf(0, 400)),
 }
 
 /** The cue for the end of a workout: a pulse when it was saved, nothing for a slip that was dropped. */

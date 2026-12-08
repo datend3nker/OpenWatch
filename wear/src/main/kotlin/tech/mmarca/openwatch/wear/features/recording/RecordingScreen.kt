@@ -301,6 +301,13 @@ private fun OverviewPage(
             style = MaterialTheme.typography.numeralMedium.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (state.paused) Emphasis.disabled else 1f),
         )
+        state.goalPercent?.let { percent ->
+            Text(
+                text = stringResource(if (percent >= 100) R.string.workout_goal_done else R.string.workout_goal_progress, percent),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (percent >= 100) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (state.waitingForFix) {
             Text(
                 text = stringResource(R.string.workout_waiting_for_gps),

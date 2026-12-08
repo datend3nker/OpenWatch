@@ -30,6 +30,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
 import tech.mmarca.openwatch.wear.workout.WorkoutPillKey
 import tech.mmarca.openwatch.wear.workout.pillKey
@@ -152,7 +153,10 @@ class WearAppService : Service(), WearGraph.Host {
             ACTION_WORKOUT_START -> {
                 val sport = WorkoutSport.fromId(intent.getStringExtra(EXTRA_SPORT)) ?: return START_STICKY
                 val gps = intent.getBooleanExtra(EXTRA_GPS, false) && WearPermissions.hasLocation(this)
-                graph.workout.start(sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L })
+                graph.workout.start(
+                    sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L },
+                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL)),
+                )
                 return START_STICKY
             }
             ACTION_WORKOUT_PAUSE -> { graph.workout.pause(); return START_STICKY }
@@ -451,6 +455,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val EXTRA_SPORT = "sport"
         private const val EXTRA_GPS = "gps"
         private const val EXTRA_START = "start"
+        private const val EXTRA_GOAL = "goal"
         private const val EXTRA_RECOVERY = "recovery"
         private const val EXTRA_END = "end"
 
@@ -459,11 +464,12 @@ class WearAppService : Service(), WearGraph.Host {
          * foreground app, or from the offer of a walk or run the watch saw, which begins it at
          * [startMillis], in the past, and credits it with what the watch kept since.
          */
-        fun startWorkout(context: Context, sport: WorkoutSport, gps: Boolean, startMillis: Long? = null) = sendWorkout(
+        fun startWorkout(context: Context, sport: WorkoutSport, gps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open) = sendWorkout(
             context,
             Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_START)
                 .putExtra(EXTRA_SPORT, sport.id)
                 .putExtra(EXTRA_GPS, gps)
+                .putExtra(EXTRA_GOAL, goal.id)
                 .apply { startMillis?.let { putExtra(EXTRA_START, it) } },
         )
 

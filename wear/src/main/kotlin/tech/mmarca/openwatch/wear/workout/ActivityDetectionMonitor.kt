@@ -26,6 +26,8 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearAppService
 import tech.mmarca.openwatch.wear.WearMetrics
+import tech.mmarca.openwatch.wear.haptics.HapticCue
+import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wearlink.WorkoutSport
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
@@ -121,6 +123,8 @@ internal class ActivityDetectionMonitor(
             autoStarted = Started(found.sport, clock())
             debug.event("Workout", "autoStart", "sport" to found.sport.id)
             WearAppService.startWorkout(context, found.sport, gps = false, startMillis = found.startMillis)
+            // A pattern of its own, so it is felt as the watch starting a workout and not as a message.
+            Haptics.play(context, HapticCue.AUTO_START)
             return
         }
         // Without the notification grant nothing can be offered; the activity counts as offered all the same.

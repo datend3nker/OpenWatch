@@ -33,6 +33,8 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
+import tech.mmarca.openwatch.wear.workout.WorkoutGoal
+import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
 import tech.mmarca.openwatch.wear.workout.WorkoutViewModel
 import tech.mmarca.openwatch.wear.workout.sportName
 import tech.mmarca.openwatch.wearlink.WorkoutSport
@@ -60,10 +62,12 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
     val sensors by viewModel.sensors.collectAsStateWithLifecycle()
     val figures by viewModel.figures.collectAsStateWithLifecycle()
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingGoal by rememberSaveable { mutableStateOf(WorkoutGoal.Open.id) }
+    var choosing by rememberSaveable { mutableStateOf<String?>(null) }
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val sport = WorkoutSport.fromId(pending) ?: return@rememberLauncherForActivityResult
         pending = null
-        viewModel.start(sport, gps = result[Manifest.permission.ACCESS_FINE_LOCATION] == true)
+        viewModel.start(sport, gps = result[Manifest.permission.ACCESS_FINE_LOCATION] == true, goal = WorkoutGoal.fromId(pendingGoal))
     }
 
     val snapshot = state.snapshot
@@ -76,7 +80,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             WorkoutButtonsEffect(screenState, onTogglePause = viewModel::togglePause)
             RunningWorkout(sport, snapshot, unitSystem) {
                 RecordingScreen(
-                    state = snapshot.toRecordingState(sport, sportName(sport)),
+                    state = snapshot.toRecordingState(sport, sportName(sport)).copy(goalPercent = goalPercentOf(state.goal, snapshot, state.goalReached)),
                     fields = fields,
                     unitSystem = unitSystem,
                     zoneBasis = zoneBasis,
@@ -99,17 +103,24 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             figures = figures,
             recovery = state.recovery?.falls,
         )
-        else -> SportPicker(
-            onPick = { choice ->
-                if (viewModel.needsLocation(choice)) {
-                    pending = choice.id
-                    askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                } else {
-                    viewModel.start(choice)
-                }
-            },
-            onBack = onClose,
-        )
+        choosing != null -> {
+            val choice = WorkoutSport.fromId(choosing)
+            if (choice == null) choosing = null else GoalPicker(
+                sport = choice,
+                onPick = { goal ->
+                    choosing = null
+                    if (viewModel.needsLocation(choice)) {
+                        pending = choice.id
+                        pendingGoal = goal.id
+                        askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    } else {
+                        viewModel.start(choice, goal = goal)
+                    }
+                },
+                onBack = { choosing = null },
+            )
+        }
+        else -> SportPicker(onPick = { choosing = it.id }, onBack = onClose)
     }
 }
 
@@ -126,6 +137,50 @@ private fun SportPicker(onPick: (WorkoutSport) -> Unit, onBack: () -> Unit) {
             }
             for (choice in WorkoutSport.entries) {
                 workoutButton(spec, sportName(choice), icon = activityTypeOf(choice).icon) { onPick(choice) }
+            }
+            workoutButton(spec, R.string.workout_back, tonal = true, onClick = onBack)
+        }
+    }
+}
+
+/** The goals offered for a sport: none, a time, a distance where the sport covers one, a heart rate zone to hold. */
+internal fun goalsFor(sport: WorkoutSport): List<WorkoutGoal> = buildList {
+    add(WorkoutGoal.Open)
+    listOf(20, 30, 45, 60).forEach { add(WorkoutGoal.Time(it * 60L)) }
+    if (sport.gps) listOf(3, 5, 10).forEach { add(WorkoutGoal.Distance(it * 1000)) }
+    if (activityTypeOf(sport) != ActivityType.WORKOUT || sport.gps) listOf(2, 3).forEach { add(WorkoutGoal.Zone(it)) }
+}
+
+internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached: Boolean): Int? =
+    goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
+
+@Composable
+private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
+    val listState = rememberTransformingLazyColumnState()
+    val spec = rememberTransformationSpec()
+    ScreenScaffold(scrollState = listState) { contentPadding ->
+        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
+            item {
+                ListHeader(modifier = Modifier.fillMaxWidth().transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) {
+                    Text(stringResource(R.string.workout_goal_pick))
+                }
+            }
+            for (goal in goalsFor(sport)) {
+                item {
+                    val label = when (goal) {
+                        WorkoutGoal.Open -> stringResource(R.string.workout_goal_open)
+                        is WorkoutGoal.Time -> stringResource(R.string.workout_goal_minutes, (goal.seconds / 60).toInt())
+                        is WorkoutGoal.Distance -> stringResource(R.string.workout_goal_km, goal.metres / 1000)
+                        is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
+                    }
+                    Button(
+                        onClick = { onPick(goal) },
+                        label = { Text(label) },
+                        colors = if (goal == WorkoutGoal.Open) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
+                }
             }
             workoutButton(spec, R.string.workout_back, tonal = true, onClick = onBack)
         }
