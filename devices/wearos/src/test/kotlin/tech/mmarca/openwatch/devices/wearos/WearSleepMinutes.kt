@@ -6,7 +6,11 @@ import tech.mmarca.healthcalculations.model.SleepMinuteKind
 import tech.mmarca.healthcalculations.model.WearMinuteFlags
 import tech.mmarca.healthcalculations.model.WearSleepMinute
 
-/** Builders for worn, well-recorded minutes, so tests only name what they vary. */
+/**
+ * Builders for worn, well-recorded minutes, so tests only name what they vary. A moving minute's
+ * accelerometer spread and arm angle follow its movement, as on a Galaxy Watch7 (a movement of 3
+ * to 8 spreads about 0.3 g per axis and turns the arm about 9°); a still one barely moves.
+ */
 object WearSleepMinutes {
 
     fun minute(
@@ -16,8 +20,8 @@ object WearSleepMinutes {
         zone: ZoneOffset,
         kind: SleepMinuteKind = SleepMinuteKind.RAW,
         flags: Int = WearMinuteFlags.HR_RECORDING,
-        sdG: Float = 0.003f,
-        zAngleDelta: Float? = 0.3f,
+        sdG: Float = if (movement >= 0.5f) 0.1f + 0.03f * movement else 0.003f,
+        zAngleDelta: Float? = if (movement >= 0.5f) 1.5f * movement else 0.3f,
     ): WearSleepMinute = WearSleepMinute(
         time = time,
         zoneOffset = zone,
