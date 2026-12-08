@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
+
 /**
  * One ECG recording as the Samsung platform's tracker hands it over: [seconds] of unbroken
  * contact, at [EcgHeartRate.SAMPLE_RATE_HZ]. A lifted finger starts it over. Pure, so the rule is

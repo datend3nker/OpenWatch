@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
+
 /**
  * What this watch has to measure with, read once from its sensor list and
  * its features: the facts the screens go by to offer a metric, a workout's

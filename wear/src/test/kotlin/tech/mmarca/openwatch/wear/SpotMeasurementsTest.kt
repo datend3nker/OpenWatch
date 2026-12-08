@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowPowerManager
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
 import tech.mmarca.openwatch.wear.sources.BodyCompositionReading
 import tech.mmarca.openwatch.wear.sources.EcgSample
 import tech.mmarca.openwatch.wear.sources.SourceFailure

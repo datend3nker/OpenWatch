@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
 import tech.mmarca.healthcalculations.signal.HrvRmssd
 import tech.mmarca.healthcalculations.signal.HrvWindowResult
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
