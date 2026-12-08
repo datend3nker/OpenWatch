@@ -216,6 +216,18 @@ class ActivityDetectorTest {
         assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, emptyList(), stopLight, nowAfter(15), light))
     }
 
+    @Test fun `a ride ends when the wearer walks off the bike with the heart rate still up`() {
+        val up = heartRate(*IntArray(15) { 130 })
+        val walking = rows(*IntArray(10) { 0 }, *IntArray(5) { 60 })
+        assertTrue(ActivityDetector.ended(WorkoutSport.BIKING, walking, up, nowAfter(15), light))
+        // A few steps at a light, or a bumpy road, are not a walk.
+        val bumpy = rows(*IntArray(10) { 0 }, *IntArray(5) { 10 })
+        assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, bumpy, up, nowAfter(15), light))
+        // One walking minute among riding ones does not end it.
+        val oneWalk = rows(*IntArray(12) { 0 }, 60, 0, 0)
+        assertFalse(ActivityDetector.ended(WorkoutSport.BIKING, oneWalk, up, nowAfter(15), light))
+    }
+
     @Test fun `minutes of strokes with rests at the edge are a swim, offered after ten`() {
         val kinds = Array(12) { MovementRhythm.Kind.SWIM }.also { it[4] = MovementRhythm.Kind.OTHER; it[5] = MovementRhythm.Kind.OTHER }
         val found = ActivityDetector.detectSwim(movement(*kinds), nowAfter(12))!!

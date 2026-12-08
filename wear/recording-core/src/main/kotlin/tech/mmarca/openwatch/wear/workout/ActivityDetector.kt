@@ -148,7 +148,7 @@ object ActivityDetector {
     /**
      * Whether the wearer has stopped the [sport] the watch started by itself: for [END_MINUTES] whole minutes up to [nowMillis]
      * no step minute reaches [DIP_FLOOR] steps (a walk or a run), or no minute's median heart rate reaches [ridingBpm]
-     * (a ride, which has no steps; without a [ridingBpm] it never ends by itself), or no minute's stroke was a swim's
+     * (a ride, whose minutes also have fewer than [DIP_FLOOR] steps and no walking rhythm: walking off the bike ends it; without a [ridingBpm] it never ends by itself), or no minute's stroke was a swim's
      * (a pool swim). A minute without a row is no sign of it. Pure.
      */
     fun ended(
@@ -166,9 +166,12 @@ object ActivityDetector {
             val bpmBy = medianPerMinute(heartRate, newest)
             val still = still(movement)
             val kindBy = kinds(movement, newest)
+            val stepsBy = steps.associate { it.epochMillis to it.steps }
             // The allowance a ride was found with keeps it going too, or a ride found by it would end after five minutes.
             fun floor(minute: Long) = if (kindBy[minute] == MovementRhythm.Kind.RIDE) threshold - RIDE_SHAKE_BPM_ALLOWANCE else threshold
-            return minutes.none { (bpmBy[it] ?: 0) >= floor(it) && it !in still }
+            // Walking off the bike keeps the heart rate up: a minute on foot is no minute of a ride, as in [detectRide].
+            fun onFootNow(minute: Long) = (stepsBy[minute] ?: 0) >= DIP_FLOOR || kindBy[minute].onFoot()
+            return minutes.none { (bpmBy[it] ?: 0) >= floor(it) && it !in still && !onFootNow(it) }
         }
         if (sport == WorkoutSport.SWIMMING_POOL) {
             val kindBy = kinds(movement, newest)
