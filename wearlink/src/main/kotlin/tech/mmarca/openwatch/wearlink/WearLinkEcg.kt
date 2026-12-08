@@ -73,8 +73,8 @@ object WearLinkEcg {
      * [startMillis], with what [result] read from them (null when it read nothing). The watch's
      * samples carry an offset of their own (the Samsung platform's sit near 190 with a swing of
      * about 12, which no millivolt scale fits, so the trace clipped flat at the 16-bit limit):
-     * the trace is kept without it and scaled so the recording's [PEAK_PERCENTILE] peak is one
-     * millivolt, so its shape is the recording's and its height is relative, not calibrated.
+     * the trace is kept without it and scaled so the recording's [PEAK_PERCENTILE] peak is [PEAK_MILLIVOLTS]
+     * millivolts, half a row of the phone's paper, so its shape is the recording's and its height is relative, not calibrated.
      * A sample past the 16-bit range is clipped to it.
      */
     fun of(startMillis: Long, sampleRateHz: Int, rawMillivolts: FloatArray, result: EcgHeartRate.Result?): Pair<WearLinkEcgRecording, List<WearLinkEcgChunk>> {
@@ -100,7 +100,7 @@ object WearLinkEcg {
         return recording to chunks
     }
 
-    /** [samples] less their median, scaled so the [PEAK_PERCENTILE] of their size is one; NaN stays NaN. */
+    /** [samples] less their median, scaled so the [PEAK_PERCENTILE] of their size is [PEAK_MILLIVOLTS]; NaN stays NaN. */
     private fun normalised(samples: FloatArray): FloatArray {
         val known = samples.filter { !it.isNaN() }.sorted()
         if (known.isEmpty()) return samples
@@ -108,11 +108,12 @@ object WearLinkEcg {
         val sizes = known.map { abs(it - offset) }.sorted()
         val peak = sizes[((sizes.size - 1) * PEAK_PERCENTILE).toInt()]
         // A flat recording has no shape to scale.
-        val gain = if (peak > 0f) 1f / peak else 1f
+        val gain = if (peak > 0f) PEAK_MILLIVOLTS / peak else 1f
         return FloatArray(samples.size) { (samples[it] - offset) * gain }
     }
 
     private const val PEAK_PERCENTILE = 0.999f
+    private const val PEAK_MILLIVOLTS = 1.5f
 
     private fun microvolts(millivolts: Float): Int =
         (millivolts * MICROVOLTS_PER_MILLIVOLT).roundToInt().coerceIn(NO_SAMPLE + 1, Short.MAX_VALUE.toInt())
