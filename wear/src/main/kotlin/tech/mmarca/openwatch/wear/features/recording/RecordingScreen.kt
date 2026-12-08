@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -128,7 +129,9 @@ fun rememberRecordingScreenState(fields: Set<WorkoutField>): RecordingScreenStat
 /**
  * A running workout, laid out like the watch makers' own: the overview in
  * the middle, controls one swipe to the left, heart rate zones and pace to
- * the right. Only pages and values the workout reports in [fields] are shown.
+ * the right. Each page's values fill the screen, in the large numerals a
+ * glance on the move can read. Only pages and values the workout reports in
+ * [fields] are shown.
  * The zones are those of [zoneBasis], the maximum and resting rate the phone
  * sent; without one no zone is drawn. Stop asks "End workout?", then, where
  * [recoveryAtStop] says a recovery is worth asking about
@@ -260,19 +263,26 @@ private fun OverviewPage(
     zoneBasis: HeartRateZones.Basis?,
 ) {
     val zone = zoneBasis?.let { basis -> state.heartRateBpm?.let { HeartZoneDisplay.zoneOf(it, basis) } }
+    // The round screen narrows towards its edge: with three rows under the time, the last one is a size smaller.
+    val rows = listOf(WorkoutField.HEART_RATE, WorkoutField.DISTANCE, WorkoutField.STEPS).filter { it in fields }
+    val typography = MaterialTheme.typography
+    val rowStyle = { field: WorkoutField ->
+        if (rows.size > 2 && field == rows.last()) typography.numeralExtraSmall else typography.numeralSmall
+    }
     PageColumn {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(state.activityType.icon, null, tint = WorkoutColor, modifier = Modifier.size(16.dp))
+            Icon(state.activityType.icon, null, tint = WorkoutColor, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
+            // A pause is said where the eye goes first, and stands out.
             Text(
                 text = stringResource(if (state.paused) R.string.recording_paused else state.title ?: state.activityType.label),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = if (state.paused) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,
+                color = if (state.paused) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Text(
             text = DateUtils.formatElapsedTime(state.elapsedSeconds),
-            style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+            style = MaterialTheme.typography.numeralMedium.copy(fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (state.paused) Emphasis.disabled else 1f),
         )
         if (state.waitingForFix) {
@@ -288,6 +298,7 @@ private fun OverviewPage(
                 color = zone?.let { HeartZoneColors[it] } ?: HeartColor,
                 value = state.heartRateBpm?.toString(),
                 unit = stringResource(R.string.unit_bpm),
+                style = rowStyle(WorkoutField.HEART_RATE),
             )
         }
         if (WorkoutField.DISTANCE in fields) {
@@ -296,6 +307,7 @@ private fun OverviewPage(
                 color = DistanceColor,
                 value = state.distanceMeters?.let { formatWorkoutDistance(it, unitSystem) },
                 unit = stringResource(metricUnitLabel(MetricTile.DISTANCE, unitSystem)),
+                style = rowStyle(WorkoutField.DISTANCE),
             )
         }
         if (WorkoutField.STEPS in fields) {
@@ -304,6 +316,7 @@ private fun OverviewPage(
                 color = StepsColor,
                 value = state.steps?.let(::formatCount),
                 unit = stringResource(R.string.unit_steps),
+                style = rowStyle(WorkoutField.STEPS),
             )
         }
     }
@@ -325,12 +338,12 @@ private fun HeartPage(state: RecordingUiState, zoneBasis: HeartRateZones.Basis?)
                 Icons.Outlined.Favorite,
                 contentDescription = null,
                 tint = zone?.let { HeartZoneColors[it] } ?: HeartColor,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(24.dp),
             )
             MetricValueRow(
                 value = state.heartRateBpm?.toString(),
                 unit = stringResource(R.string.unit_bpm),
-                valueStyle = MaterialTheme.typography.displayMedium,
+                valueStyle = MaterialTheme.typography.numeralLarge,
             )
             // Without a reading there is no zone to name, not even "below zone 1".
             if (bpm != null) {
@@ -338,8 +351,8 @@ private fun HeartPage(state: RecordingUiState, zoneBasis: HeartRateZones.Basis?)
                     text = zone?.let {
                         stringResource(R.string.zone_label, it + 1, stringResource(HeartZoneDisplay.labels[it]))
                     } ?: stringResource(R.string.zone_below),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = zone?.let { HeartZoneColors[it] } ?: MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -370,6 +383,7 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                     formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem)
                 },
                 unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
             )
         }
     }
@@ -481,18 +495,18 @@ internal fun scrollPadding(contentHeight: Int, screenHeight: Int, top: Int, bott
     if (contentHeight > screenHeight) ScrollPadding(top, bottom) else ScrollPadding(0, 0)
 
 @Composable
-private fun FieldRow(icon: ImageVector, color: Color, value: String?, unit: String) {
+private fun FieldRow(icon: ImageVector, color: Color, value: String?, unit: String, style: TextStyle) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(4.dp))
-        MetricValueRow(value = value, unit = unit, valueStyle = MaterialTheme.typography.titleMedium)
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(6.dp))
+        MetricValueRow(value = value, unit = unit, valueStyle = style)
     }
 }
 
 @Composable
 private fun BigValue(label: String, value: String?, unit: String) {
     Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    MetricValueRow(value = value, unit = unit, valueStyle = MaterialTheme.typography.displaySmall)
+    MetricValueRow(value = value, unit = unit, valueStyle = MaterialTheme.typography.numeralLarge)
 }
 
 @WearPreviews

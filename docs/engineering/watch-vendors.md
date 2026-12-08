@@ -63,6 +63,8 @@ Package `vendor/google`. Checked on a Pixel Watch 5 (2026-11-28).
 
 The sensor reports only a change, in steps of 0.2 °C, and can stay silent for 50 minutes: its last reading stands for up to 90 (`SkinSource.holdLastMillis`). It comes before the Samsung platform's tracker in `Vendors.kt`. The watch has no raw PPG, so no night HRV; bedtime mode is read from Do Not Disturb.
 
+Standard sensors, as seen (the sensor list and what is closed: [pixel-watch-sensor-map.md](../research/pixel-watch-sensor-map.md)): every sensor has a waking and a non-waking variant, and nearly all buffer 3000 events (the rotation vectors 100, the light sensor 50). Under `hub-40s` the heart rate's waking batches come about every 25 seconds in doze, sooner than asked, and none was lost over a day; the accelerometer runs the 5 Hz request at 6.25 Hz and, like the Galaxy hub's, hands over fewer readings while the arm is still. The vendor's own health stack reading the heart rate at the same time freezes neither reader. The raw PPG, the ECG and the skin conductance sensor are behind Google's signature permission, there is no `heart_beat` sensor and no SpO2 sensor, and Health Services lists no SpO2, HRV or breathing rate type, so those stay off on this watch.
+
 ## OnePlus (Watch 2R)
 
 No package: nothing of the vendor's is reachable. Its own tracker (`com.heytap.wearable.mculinkservice`) is behind a `signature|privileged` permission, and Health Services, whose implementation there is OnePlus's own, is not a dependency. Reported by a wearer (issues #104 and #115); not on the test rig.
@@ -87,6 +89,6 @@ The sensors in those tests are the facts written on this page, not a watch's who
 
 ## What is not known yet
 
-- Sensor lists of any watch but the Watch7 and Watch8: buffer sizes and waking variants on a Pixel Watch, on a Galaxy Watch 5 or 6.
-- Whether the 40-second latency suits a watch without the Samsung hub (`refactor-backlog.md`, 4.11).
+- Sensor lists of any watch but the Watch7, the Watch8 and the Pixel Watch 5: buffer sizes and waking variants on a Galaxy Watch 5 or 6, or an older Pixel Watch.
+- Whether the 40-second latency suits a watch without the Samsung hub (`refactor-backlog.md`, 4.11). It does on the Pixel Watch 5 (above).
 - Whether the hold's 30-second flush gives whole minutes on a watch whose heart rate sensor has only a non-waking variant (the OnePlus Watch 2R, above), and what would give its days whole minutes: nothing registered wakes it, and its accelerometer's buffer is 76 seconds. Its `linear_acceleration` and `gravity` sensors buffer 40960 events and run at 5 Hz, which together are the accelerometer's reading: the sleep minutes read that pair there (above), not yet tried on the watch, where the question is whether the hub hands the pair's buffers over on a flush and at a wake-up.
