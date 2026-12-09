@@ -112,6 +112,41 @@ object WearLinkEcg {
         return FloatArray(samples.size) { (samples[it] - offset) * gain }
     }
 
+    /**
+     * [millivolts] for showing: the slow drift of the electrodes' contact taken off (each sample less
+     * the mean of the [BASELINE_SECONDS] around it) and the gain set so a typical beat, the median of
+     * each second's largest swing, is [BEAT_MILLIVOLTS] tall. The stored trace is scaled by its
+     * 99.9th percentile, which a drift or a start-up swing sets, and the beats then draw tiny. NaN stays NaN.
+     */
+    fun flattened(millivolts: FloatArray, sampleRateHz: Int): FloatArray {
+        val n = millivolts.size
+        if (n == 0 || sampleRateHz <= 0) return millivolts
+        val sums = DoubleArray(n + 1)
+        val counts = IntArray(n + 1)
+        for (i in 0 until n) {
+            val known = !millivolts[i].isNaN()
+            sums[i + 1] = sums[i] + if (known) millivolts[i] else 0f
+            counts[i + 1] = counts[i] + if (known) 1 else 0
+        }
+        val half = maxOf(1, (BASELINE_SECONDS * sampleRateHz / 2).toInt())
+        val flat = FloatArray(n) { i ->
+            if (millivolts[i].isNaN()) return@FloatArray Float.NaN
+            val from = maxOf(0, i - half)
+            val to = minOf(n, i + half + 1)
+            millivolts[i] - (sums[to] - sums[from]).toFloat() / (counts[to] - counts[from])
+        }
+        val swings = (0 until n step sampleRateHz).mapNotNull { from ->
+            (from until minOf(from + sampleRateHz, n)).maxOfOrNull { i -> if (flat[i].isNaN()) 0f else abs(flat[i]) }
+        }.sorted()
+        val beat = swings.getOrNull(swings.size / 2) ?: 0f
+        if (beat <= 0f) return flat
+        val gain = BEAT_MILLIVOLTS / beat
+        return FloatArray(n) { flat[it] * gain }
+    }
+
+    private const val BASELINE_SECONDS = 0.8f
+    private const val BEAT_MILLIVOLTS = 1.2f
+
     private const val PEAK_PERCENTILE = 0.999f
     private const val PEAK_MILLIVOLTS = 1.5f
 
