@@ -31,6 +31,9 @@ enum class HapticCue(
 
     /** The heart rate fell below its zone: one long, low pulse. */
     ZONE_LOW(longArrayOf(0, 400)),
+
+    /** Time to get up after sitting: two firm pulses and a long one, felt as a nudge and not as a message. */
+    MOVE_REMINDER(longArrayOf(0, 200, 150, 200, 150, 450)),
 }
 
 /** The cue for the end of a workout: a pulse when it was saved, nothing for a slip that was dropped. */

@@ -3,9 +3,7 @@ package tech.mmarca.openwatch.wear
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,10 +11,16 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import tech.mmarca.openwatch.wear.haptics.HapticCue
+import tech.mmarca.openwatch.wear.haptics.Haptics
 
 /**
- * Reminds the wearer to move after sitting ([MoveReminder]): a notification, which vibrates as the
- * watch's notifications do and which Do Not Disturb and bedtime mode silence. It looks each time the
+ * Reminds the wearer to move after sitting ([MoveReminder]): the watch buzzes by itself
+ * ([HapticCue.MOVE_REMINDER]) and [MoveReminderActivity] opens over the screen, which closes when the
+ * wearer walks. Android only opens an activity from the background through a notification's full-screen
+ * intent, so there is one, silent and taken down as the screen shows; where full-screen intents are not
+ * granted it stays as a heads-up, a tap opens the screen, and it is taken down on the first walking minute
+ * the monitor sees, or after [TIMEOUT_MILLIS]. It looks each time the
  * sleep minute recorder writes its minutes, at most once a minute of wall time, on the IO dispatcher:
  * it runs no timer and wakes nothing. Not while sleep is held, nor while a workout runs, and the
  * sitting is counted again from the end of either (a night or a ride is no sitting); off with the
@@ -70,43 +74,56 @@ internal class MoveReminderMonitor(
         val now = clock()
         if (sleepHolding() || workoutRunning()) {
             lastReminded = now
+            notifications()?.cancel(NOTIFICATION_ID)
             return
         }
         // The window ends a minute before a row up to FRESH_MILLIS old.
         val from = now - (MoveReminder.SITTING_MINUTES + 1) * 60_000L - MoveReminder.FRESH_MILLIS
         val minutes = store.since(WearMetrics.SLEEP_MINUTES, from, ROWS)
         val steps = store.since(WearMetrics.STEPS, from, ROWS)
+        // Walking since the reminder takes its notification down: the wearer got up.
+        val remindedMinute = lastReminded - Math.floorMod(lastReminded, 60_000L)
+        if (steps.any { it.epochMillis >= remindedMinute && it.steps >= MoveReminder.ACTIVE_STEPS }) notifications()?.cancel(NOTIFICATION_ID)
         if (!MoveReminder.due(minutes, steps, now, lastReminded)) return
         lastReminded = now
         debug.event("MoveReminder", "due")
-        val notifications = context.getSystemService(NotificationManager::class.java) ?: return
-        if (!notifications.areNotificationsEnabled()) return
-        notifications.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.move_reminder_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        val manager = notifications() ?: return
+        Haptics.play(context, HapticCue.MOVE_REMINDER)
+        if (!manager.areNotificationsEnabled()) return
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, context.getString(R.string.move_reminder_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+                // The buzz is the monitor's own, not the notification's: it plays whatever the notification does.
+                enableVibration(false)
+                setSound(null, null)
+            },
         )
-        val open = PendingIntent.getActivity(context, NOTIFICATION_ID, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        notifications.notify(
+        val open = MoveReminderActivity.pendingIntent(context, MoveReminder.SITTING_MINUTES)
+        manager.notify(
             NOTIFICATION_ID,
             Notification.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(context.getString(R.string.move_reminder_title))
                 .setContentText(context.getString(R.string.move_reminder_body, MoveReminder.SITTING_MINUTES))
+                .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
+                .setFullScreenIntent(open, true)
                 .setAutoCancel(true)
                 .setTimeoutAfter(TIMEOUT_MILLIS)
                 .build(),
         )
     }
 
-    private companion object {
-        const val CHANNEL_ID = "move_reminder"
+    private fun notifications(): NotificationManager? = context.getSystemService(NotificationManager::class.java)
+
+    companion object {
+        private const val CHANNEL_ID = "move_reminder"
 
         // 1 is the link's, 2 WearPhoneRequests', 3 the workout's, 4 SyncReminder's, 5 ActivityDetectionMonitor's.
         const val NOTIFICATION_ID = 6
-        const val CHECK_MILLIS = 60_000L
-        const val ROWS = 120
+        private const val CHECK_MILLIS = 60_000L
+        private const val ROWS = 120
 
-        /** A reminder left unread is gone before the next one could come. */
-        const val TIMEOUT_MILLIS = 30 * 60_000L
+        /** A heads-up left unread is gone after this. */
+        private const val TIMEOUT_MILLIS = 10 * 60_000L
     }
 }

@@ -455,6 +455,7 @@
     <string name="move_reminder_channel">Bewegungserinnerung</string>
     <string name="move_reminder_title">Zeit für Bewegung</string>
     <string name="move_reminder_body">%1$d min gesessen. Steh auf und geh ein paar Schritte.</string>
+    <string name="move_reminder_dismiss">Verstanden</string>
     <string name="settings_toggle_running_dynamics">Sportanalyse</string>
     <string name="settings_toggle_record_motion">Bewegungsdaten</string>
     <string name="settings_toggle_platform_motion">Bewegung von Plattform</string>

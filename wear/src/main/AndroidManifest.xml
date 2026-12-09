@@ -126,6 +126,17 @@
             android:taskAffinity="${applicationId}.call"
             android:turnScreenOn="true" />
 
+        <!-- The move reminder's screen (MoveReminderMonitor): over the lock screen, gone when the wearer walks. -->
+        <activity
+            android:name=".MoveReminderActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="${applicationId}.move"
+            android:turnScreenOn="true" />
+
         <!-- Record from the offer of a walk or run the watch saw; see ActivityDetectionMonitor. -->
         <receiver
             android:name=".workout.ActivityDetectionReceiver"
