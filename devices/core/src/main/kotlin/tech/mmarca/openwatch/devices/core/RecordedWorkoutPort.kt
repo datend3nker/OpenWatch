@@ -56,7 +56,7 @@ interface RecordedWorkoutPort {
 
     /**
      * Sends [command] for [sessionId] ([exerciseType], Health Connect's, for a start; [known], the
-     * phase the host was last told, for a watch) and returns the state after it; null when the
+     * phase the host was last told, for a watch; [goal], the wearer's goal, for a start) and returns the state after it; null when the
      * device could not be reached. A [background] ask (a watch of the state) lets every other
      * request on the device's link go first.
      */
@@ -67,5 +67,6 @@ interface RecordedWorkoutPort {
         exerciseType: Int = 0,
         background: Boolean = false,
         known: RecordedWorkoutPhase? = null,
+        goal: String? = null,
     ): RecordedWorkoutState?
 }

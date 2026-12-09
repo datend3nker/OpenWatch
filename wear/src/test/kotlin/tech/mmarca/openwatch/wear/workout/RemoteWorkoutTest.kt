@@ -22,7 +22,7 @@ class RemoteWorkoutTest {
     }
 
     private val controls = object : RemoteWorkout.Controls {
-        override fun start(sport: WorkoutSport) { commands += "start ${sport.name}" }
+        override fun start(sport: WorkoutSport, goal: WorkoutGoal) { commands += "start ${sport.name}" }
         override fun pause() { commands += "pause" }
         override fun resume() { commands += "resume" }
         override fun stop() { commands += "stop" }

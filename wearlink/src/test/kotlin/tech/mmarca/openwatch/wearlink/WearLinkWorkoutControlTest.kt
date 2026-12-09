@@ -64,4 +64,14 @@ class WearLinkWorkoutControlTest {
         assertEquals(watch, WearLinkWorkoutControl.parseControl(WearLinkWorkoutControl.formatControl(watch)))
         assertEquals(null, WearLinkWorkoutControl.parseControl("WO_CTL watch cmlkZS0x"))
     }
+
+    @org.junit.Test
+    fun `a start carries a goal and an older line without one still reads`() {
+        val control = WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.START, "s1", 56, goal = "pace:10000:3300")
+        val line = WearLinkWorkoutControl.formatControl(control)
+        org.junit.Assert.assertEquals(control, WearLinkWorkoutControl.parseControl(line))
+        val plain = WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.START, "s1", 56)
+        org.junit.Assert.assertEquals(plain, WearLinkWorkoutControl.parseControl(WearLinkWorkoutControl.formatControl(plain)))
+        org.junit.Assert.assertNull(WearLinkWorkoutControl.parseControl("$line BAD GOAL!"))
+    }
 }

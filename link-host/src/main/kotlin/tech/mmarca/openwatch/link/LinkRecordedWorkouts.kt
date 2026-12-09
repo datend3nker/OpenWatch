@@ -79,7 +79,8 @@ class LinkRecordedWorkouts internal constructor(
                 exerciseType: Int,
                 background: Boolean,
                 known: RecordedWorkoutPhase?,
-            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known)
+                goal: String?,
+            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal)
         },
         // A client that went away while it was told cannot be told otherwise.
         publish = { state, owner -> runCatching { host.get().publishRecordingState(state, owner) } },
@@ -150,10 +151,11 @@ class LinkRecordedWorkouts internal constructor(
             exerciseType: Int,
             background: Boolean,
             known: RecordedWorkoutPhase? = null,
+            goal: String? = null,
         ): RecordedWorkoutState?
     }
 
-    private class Workout(val owner: String, val device: BleSensorDevice, val exerciseType: Int) {
+    private class Workout(val owner: String, val device: BleSensorDevice, val exerciseType: Int, val goal: String? = null) {
         val lock = Mutex()
         var poll: Job? = null
         var last: RecordedWorkoutPhase? = null
@@ -212,7 +214,7 @@ class LinkRecordedWorkouts internal constructor(
         val held = held(sessionId)
         // Another app's session is not taken over; the same app starting again is a repeat.
         if (held != null && held.owner != owner) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_BUSY), owner)
-        val workout = held ?: Workout(owner, device, request.exerciseType).also {
+        val workout = held ?: Workout(owner, device, request.exerciseType, request.goal).also {
             workouts[sessionId] = it
             kept.put(sessionId, Session(owner, device.id, request.exerciseType))
         }
@@ -250,6 +252,7 @@ class LinkRecordedWorkouts internal constructor(
         workout.device, command, sessionId, workout.exerciseType,
         background = command == RecordedWorkoutCommand.STATE || command == RecordedWorkoutCommand.WATCH,
         known = known,
+        goal = workout.goal.takeIf { command == RecordedWorkoutCommand.START },
     )
 
     /** Tells the owner what the watch said; a workout that is over is let go and synced. */

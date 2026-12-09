@@ -27,7 +27,7 @@ internal class RemoteWorkout(
 ) {
     /** What starts and steers the watch's workout; each hands its command to the service and returns. */
     interface Controls {
-        fun start(sport: WorkoutSport)
+        fun start(sport: WorkoutSport, goal: WorkoutGoal = WorkoutGoal.Open)
         fun pause()
         fun resume()
         fun stop()
@@ -61,7 +61,7 @@ internal class RemoteWorkout(
                 else -> {
                     val sport = WorkoutSport.fromExerciseType(control.exerciseType)
                         ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)
-                    controls.start(sport)
+                    controls.start(sport, goal = WorkoutGoal.fromId(control.goal))
                     keep(Held(control.sessionId, Phase.RECORDING, clock())).state()
                 }
             }

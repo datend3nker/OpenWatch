@@ -37,6 +37,7 @@ class LinkRecordedWorkoutsTest {
     private class FakeWatch(val devices: List<BleSensorDevice>) : LinkRecordedWorkouts.Watch {
         val commands = mutableListOf<RecordedWorkoutCommand>()
         val backgrounds = mutableListOf<Boolean>()
+        val goals = mutableListOf<Pair<RecordedWorkoutCommand, String?>>()
         var phase = RecordedWorkoutPhase.NONE
         var reason: String? = null
         var reachable = true
@@ -56,9 +57,11 @@ class LinkRecordedWorkoutsTest {
             exerciseType: Int,
             background: Boolean,
             known: RecordedWorkoutPhase?,
+            goal: String?,
         ): RecordedWorkoutState? {
             if (!reachable) return null
             commands += command
+            goals += command to goal
             backgrounds += background
             if (command == RecordedWorkoutCommand.WATCH) {
                 val decidedAt = RecordedWorkoutState(phase, 0L, reason, summary.takeIf { phase == RecordedWorkoutPhase.STOPPED })
@@ -99,6 +102,18 @@ class LinkRecordedWorkoutsTest {
             phases,
         )
         assertTrue(watch.commands.isEmpty())
+    }
+
+    @Test
+    fun `the goal goes with the start and with nothing else`() = runTest {
+        val recorded = recorded()
+        recorded.start(request().copy(goal = "pace:10000:3300"), owner)
+        runCurrent()
+        recorded.pause("ride-1")
+        runCurrent()
+
+        assertEquals(RecordedWorkoutCommand.START to "pace:10000:3300", watch.goals.first())
+        assertEquals(RecordedWorkoutCommand.PAUSE to null, watch.goals.first { it.first == RecordedWorkoutCommand.PAUSE })
     }
 
     @Test

@@ -8,7 +8,7 @@ import java.util.Base64
  * the watch, since the watch never speaks first. Only a watch announcing [CAPABILITY] serves it.
  *
  * - `WO_CTL <command> <session> [<exerciseType>|<knownPhase>]` → one `WS` line. The command is `start`
- *   (with the Health Connect exercise type), `pause`, `resume`, `stop`, `state`, or `watch` (with the
+ *   (with the Health Connect exercise type, and optionally the wearer's goal as the watch names it), `pause`, `resume`, `stop`, `state`, or `watch` (with the
  *   phase the phone knows: the watch answers once the phase differs, or after [MAX_WATCH_SECONDS]);
  *   the session is the app's id, as base64url of its UTF-8, so it holds no space.
  * - `WS <session|-> <phase> <atMillis> <reason|-> [<zoneSeconds> <zoneBounds> <trimp> <recovery1> <recovery2>]`:
@@ -36,6 +36,8 @@ object WearLinkWorkoutControl {
 
     /** The app's id is OpenLink's: at most 128 characters. */
     const val MAX_SESSION_LENGTH: Int = 128
+
+    private val GOAL_PATTERN = Regex("[a-z]{1,12}(:[0-9]{1,6}){0,3}")
 
     const val REASON_BUSY: String = "busy"
     const val REASON_UNSUPPORTED: String = "unsupported"
@@ -71,7 +73,7 @@ object WearLinkWorkoutControl {
     }
 
     /** [exerciseType] is read for [Command.START] only, [known] (the phase the phone was last told) for [Command.WATCH] only. */
-    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null)
+    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null)
 
     data class State(val sessionId: String?, val phase: Phase, val atMillis: Long, val reason: String? = null, val summary: Summary? = null)
 
@@ -87,7 +89,7 @@ object WearLinkWorkoutControl {
     fun formatControl(control: Control): String {
         val head = "$REQUEST ${control.command.word} ${encode(control.sessionId)}"
         return when (control.command) {
-            Command.START -> "$head ${control.exerciseType}"
+            Command.START -> "$head ${control.exerciseType}" + (control.goal?.let { " $it" } ?: "")
             Command.WATCH -> "$head ${(control.known ?: Phase.NONE).word}"
             else -> head
         }
@@ -96,12 +98,14 @@ object WearLinkWorkoutControl {
     /** Null unless [line] is a well-formed control with a session of at most [MAX_SESSION_LENGTH]. */
     fun parseControl(line: String): Control? {
         val fields = line.trim().split(' ')
-        if (fields.size !in 3..4 || fields[0] != REQUEST) return null
+        if (fields.size !in 3..5 || fields[0] != REQUEST) return null
         val command = Command.fromWord(fields[1]) ?: return null
         val session = decode(fields[2]) ?: return null
         if (command == Command.START) {
             val type = fields.getOrNull(3)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
-            return Control(command, session, type)
+            val goal = fields.getOrNull(4)?.takeIf { GOAL_PATTERN.matches(it) }
+            if (fields.size == 5 && goal == null) return null
+            return Control(command, session, type, goal = goal)
         }
         if (command == Command.WATCH) {
             val known = fields.getOrNull(3)?.let(Phase::fromWord) ?: return null

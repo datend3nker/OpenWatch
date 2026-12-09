@@ -31,6 +31,7 @@ import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
 import tech.mmarca.openwatch.wear.workout.RecoveryPlan
 import tech.mmarca.openwatch.wear.workout.RemoteWorkout
 import tech.mmarca.openwatch.wear.workout.WorkoutFigures
+import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 import tech.mmarca.openwatch.wear.workout.WorkoutRecorder
 import tech.mmarca.openwatch.wear.workout.WorkoutState
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
@@ -444,7 +445,7 @@ internal class WearGraph(private val app: Application) {
             RemoteWorkout.Stored(store),
             object : RemoteWorkout.Controls {
                 // A route only where the watch has a receiver, as a start on the wrist decides it.
-                override fun start(sport: WorkoutSport) = WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps)
+                override fun start(sport: WorkoutSport, goal: WorkoutGoal) = WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps, goal = goal)
                 override fun pause() = WearAppService.pauseWorkout(app)
                 override fun resume() = WearAppService.resumeWorkout(app)
                 // The recovery as the workout screen chooses it; a live one is measured without asking, as no one
