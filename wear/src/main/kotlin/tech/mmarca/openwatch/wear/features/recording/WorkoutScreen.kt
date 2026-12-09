@@ -203,7 +203,7 @@ private fun GoalPicker(sport: WorkoutSport, onPick: (WorkoutGoal) -> Unit, onBac
                         WorkoutGoal.Open -> stringResource(R.string.workout_goal_open)
                         is WorkoutGoal.Time -> stringResource(R.string.workout_goal_minutes, (goal.seconds / 60).toInt())
                         is WorkoutGoal.Distance -> stringResource(R.string.workout_goal_km, goal.metres / 1000)
-                        is WorkoutGoal.Calories -> stringResource(R.string.workout_goal_kcal, goal.kcal)
+                        is WorkoutGoal.Calories -> stringResource(R.string.workout_goal_kcal, goal.kcal.toString())
                         is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
                         is WorkoutGoal.Pace -> stringResource(R.string.workout_goal_pace, goal.metres / 1000, goal.seconds / 60)
                         is WorkoutGoal.Interval -> stringResource(R.string.workout_goal_interval, goal.rounds, intervalLength(goal.workSeconds), intervalLength(goal.restSeconds))

@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wear.features.recording
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,7 +36,7 @@ internal object IntervalTemplate {
         WorkoutGoal.fromId(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)) as? WorkoutGoal.Interval
 
     fun write(context: Context, goal: WorkoutGoal.Interval) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, goal.id).apply()
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putString(KEY, goal.id) }
     }
 }
 
@@ -59,7 +60,7 @@ internal fun IntervalEditor(start: WorkoutGoal.Interval, onStart: (WorkoutGoal.I
             }
             item { Stepper(stringResource(R.string.workout_interval_hard, work), { work = (work - WORK_STEP).coerceAtLeast(WORK_STEP) }, { work = (work + WORK_STEP).coerceAtMost(1800) }) }
             item { Stepper(stringResource(R.string.workout_interval_easy, rest), { rest = (rest - REST_STEP).coerceAtLeast(REST_STEP) }, { rest = (rest + REST_STEP).coerceAtMost(1800) }) }
-            item { Stepper(stringResource(R.string.workout_interval_rounds, rounds), { rounds = (rounds - 1).coerceAtLeast(1) }, { rounds = (rounds + 1).coerceAtMost(30) }) }
+            item { Stepper(stringResource(R.string.workout_interval_rounds, rounds.toString()), { rounds = (rounds - 1).coerceAtLeast(1) }, { rounds = (rounds + 1).coerceAtMost(30) }) }
             item {
                 Button(
                     onClick = { onStart(WorkoutGoal.Interval(work, rest, rounds)) },

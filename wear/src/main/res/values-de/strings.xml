@@ -98,12 +98,12 @@
     <string name="workout_goal_interval">%1$d × %2$s schnell, %3$s locker</string>
     <string name="workout_interval_work">Schnell %1$d · %2$s</string>
     <string name="workout_interval_rest">Locker %1$d · %2$s</string>
-    <string name="workout_goal_kcal">%1$d kcal</string>
+    <string name="workout_goal_kcal">%1$s kcal</string>
     <string name="workout_goal_pace">%1$d km in %2$d Min.</string>
     <string name="workout_goal_custom_interval">Eigenes Intervall</string>
     <string name="workout_interval_hard">Schnell %1$d s</string>
     <string name="workout_interval_easy">Locker %1$d s</string>
-    <string name="workout_interval_rounds">%1$d Runden</string>
+    <string name="workout_interval_rounds">%1$s Runden</string>
     <string name="workout_interval_go">Start</string>
     <string name="workout_pace_ahead">%1$s voraus</string>
     <string name="workout_pace_behind">%1$s zurück</string>
