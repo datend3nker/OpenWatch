@@ -11,6 +11,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,7 @@ import tech.mmarca.healthcalculations.signal.EcgHeartRate
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.theme.Spacing
+import tech.mmarca.openwatch.wearlink.WearLinkEcg
 import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 
 /**
@@ -91,11 +93,12 @@ private val EcgHeartRate.Rhythm?.label: Int
     }
 
 /**
- * A trace on ECG paper, [EcgPaper.SECONDS_PER_ROW] a row, at the clinical ratio of 25 mm/s to
- * 10 mm/mV: a small square is 40 ms by 0.1 mV, a large one 200 ms by 0.5 mV.
+ * A trace on ECG paper, [EcgPaper.SECONDS_PER_ROW] a row, at 25 mm/s: a small square is 40 ms wide, a
+ * large one 200 ms. The trace is flattened and scaled to a typical beat, so its height is relative.
  */
 @Composable
-internal fun EcgStrip(millivolts: FloatArray, sampleRateHz: Int, modifier: Modifier = Modifier) {
+internal fun EcgStrip(recorded: FloatArray, sampleRateHz: Int, modifier: Modifier = Modifier) {
+    val millivolts = remember(recorded, sampleRateHz) { WearLinkEcg.flattened(recorded, sampleRateHz) }
     val perRow = EcgPaper.SECONDS_PER_ROW * sampleRateHz
     val rows = (millivolts.size + perRow - 1) / perRow
     val grid = MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
