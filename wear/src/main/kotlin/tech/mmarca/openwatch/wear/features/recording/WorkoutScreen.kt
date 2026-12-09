@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -30,8 +30,6 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
@@ -163,90 +161,27 @@ private fun SportPicker(onPick: (WorkoutSport) -> Unit, onBack: () -> Unit) {
  */
 internal data class GoalMeasures(val route: Boolean, val weight: Boolean, val zones: Boolean)
 
-private val IntervalPresets = listOf(
-    WorkoutGoal.Interval(workSeconds = 60, restSeconds = 60, rounds = 8),
-    WorkoutGoal.Interval(workSeconds = 240, restSeconds = 180, rounds = 4),
-    WorkoutGoal.Interval(workSeconds = 30, restSeconds = 90, rounds = 10),
-)
-
-/** The goals offered for a sport: none, a time, a distance where it is measured, energy, intervals, a zone to hold. */
-internal fun goalsFor(sport: WorkoutSport, measures: GoalMeasures, lastInterval: WorkoutGoal.Interval? = null): List<WorkoutGoal> = buildList {
-    add(WorkoutGoal.Open)
-    listOf(20, 30, 45, 60).forEach { add(WorkoutGoal.Time(it * 60L)) }
-    if (sport.gps && measures.route) {
-        listOf(3, 5, 10).forEach { add(WorkoutGoal.Distance(it * 1000)) }
-        add(WorkoutGoal.Pace(5_000, 25 * 60))
-        add(WorkoutGoal.Pace(5_000, 30 * 60))
-        add(WorkoutGoal.Pace(10_000, 50 * 60))
-        add(WorkoutGoal.Pace(10_000, 60 * 60))
-    }
-    if (measures.weight) listOf(200, 400, 600).forEach { add(WorkoutGoal.Calories(it)) }
-    lastInterval?.takeIf { it !in IntervalPresets }?.let { add(it) }
-    addAll(IntervalPresets)
-    if (measures.zones && (activityTypeOf(sport) != ActivityType.WORKOUT || sport.gps)) listOf(2, 3).forEach { add(WorkoutGoal.Zone(it)) }
-}
-
-@Composable
-private fun intervalLength(seconds: Int): String =
-    if (seconds % 60 == 0) {
-        stringResource(R.string.workout_interval_minutes, seconds / 60)
-    } else {
-        stringResource(R.string.workout_interval_seconds, seconds)
-    }
-
 internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached: Boolean): Int? =
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
 
+/** The goal screen: "no goal" and each kind the sport offers, cycled by a tap, its numbers set below, from what the wearer set last. */
 @Composable
 private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    var editing by rememberSaveable { mutableStateOf(false) }
-    // Read off the main thread: the first read of the file waits on the disk.
-    val last by produceState<WorkoutGoal.Interval?>(null) { value = withContext(Dispatchers.IO) { IntervalTemplate.read(context) } }
-    if (editing) {
-        IntervalEditor(
-            start = last ?: WorkoutGoal.Interval(60, 60, 6),
-            onStart = { goal ->
-                IntervalTemplate.write(context, goal)
-                onPick(goal)
-            },
-            onBack = { editing = false },
-        )
-        return
-    }
-    val listState = rememberTransformingLazyColumnState()
-    val spec = rememberTransformationSpec()
-    ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
-            item {
-                ListHeader(modifier = Modifier.fillMaxWidth().transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) {
-                    Text(stringResource(R.string.workout_goal_pick))
-                }
-            }
-            for (goal in goalsFor(sport, measures, last)) {
-                item {
-                    val label = when (goal) {
-                        WorkoutGoal.Open -> stringResource(R.string.workout_goal_open)
-                        is WorkoutGoal.Time -> stringResource(R.string.workout_goal_minutes, (goal.seconds / 60).toInt())
-                        is WorkoutGoal.Distance -> stringResource(R.string.workout_goal_km, goal.metres / 1000)
-                        is WorkoutGoal.Calories -> stringResource(R.string.workout_goal_kcal, goal.kcal.toString())
-                        is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
-                        is WorkoutGoal.Pace -> stringResource(R.string.workout_goal_pace, goal.metres / 1000, goal.seconds / 60)
-                        is WorkoutGoal.Interval -> stringResource(R.string.workout_goal_interval, goal.rounds, intervalLength(goal.workSeconds), intervalLength(goal.restSeconds))
-                    }
-                    Button(
-                        onClick = { onPick(goal) },
-                        label = { Text(label) },
-                        colors = if (goal == WorkoutGoal.Open) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                        transformation = SurfaceTransformation(spec),
-                    )
-                }
-            }
-            workoutButton(spec, R.string.workout_goal_custom_interval, tonal = true) { editing = true }
-            workoutButton(spec, R.string.workout_back, tonal = true, onClick = onBack)
-        }
-    }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
+    val templates = remember(sport) { kinds.associateWith { GoalTemplates.read(context, it) } }
+    val kind = kinds.firstOrNull { it.name == selected }
+    GoalEditor(
+        kind = kind,
+        start = kind?.let { templates.getValue(it) } ?: WorkoutGoal.Open,
+        onCycle = { selected = kinds.getOrNull(kinds.indexOf(kind) + 1)?.name },
+        onStart = { goal ->
+            GoalTemplates.write(context, goal)
+            onPick(goal)
+        },
+        onBack = onBack,
+    )
 }
 
 private fun TransformingLazyColumnScope.workoutButton(
