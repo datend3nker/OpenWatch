@@ -1,18 +1,18 @@
 package tech.mmarca.openwatch.wear.features.recording
 
 import android.content.Context
-import androidx.core.content.edit
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.edit
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
@@ -27,43 +27,67 @@ import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 
-/** The interval the wearer built last, kept so it is offered again as a template. */
-internal object IntervalTemplate {
+/** The goal the wearer set last for each kind, offered again as that kind's starting point. */
+internal object GoalTemplates {
     private const val FILE = "goal_templates"
-    private const val KEY = "interval"
 
-    fun read(context: Context): WorkoutGoal.Interval? =
-        WorkoutGoal.fromId(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)) as? WorkoutGoal.Interval
+    fun read(context: Context, kind: GoalKind): WorkoutGoal {
+        val saved = WorkoutGoal.fromId(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(kind.name, null))
+        return if (kind.valuesOf(saved) != null) saved else kind.default
+    }
 
-    fun write(context: Context, goal: WorkoutGoal.Interval) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putString(KEY, goal.id) }
+    fun write(context: Context, goal: WorkoutGoal) {
+        val kind = GoalKind.of(goal) ?: return
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit { putString(kind.name, goal.id) }
     }
 }
 
-private const val WORK_STEP = 15
-private const val REST_STEP = 15
-
-/** Builds an interval: the hard seconds, the easy seconds and the rounds, each with a minus and a plus. */
+/**
+ * The goal screen in one: a button that cycles through "no goal" and the kinds on a tap, the numbers of the kind
+ * shown as steppers below it, then the start. [kind] null is no goal.
+ */
 @Composable
-internal fun IntervalEditor(start: WorkoutGoal.Interval, onStart: (WorkoutGoal.Interval) -> Unit, onBack: () -> Unit) {
-    var work by rememberSaveable { mutableStateOf(start.workSeconds) }
-    var rest by rememberSaveable { mutableStateOf(start.restSeconds) }
-    var rounds by rememberSaveable { mutableStateOf(start.rounds) }
+internal fun GoalEditor(
+    kind: GoalKind?,
+    start: WorkoutGoal,
+    onCycle: () -> Unit,
+    onStart: (WorkoutGoal) -> Unit,
+    onBack: () -> Unit,
+) {
+    val values = rememberSaveable(kind, saver = listSaver(
+        save = { it.toList() },
+        restore = { it.toMutableStateList() },
+    )) { (kind?.valuesOf(start) ?: emptyList()).toMutableStateList() }
     val listState = rememberTransformingLazyColumnState()
     val spec = rememberTransformationSpec()
     ScreenScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 ListHeader(modifier = Modifier.fillMaxWidth().transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) {
-                    Text(stringResource(R.string.workout_goal_custom_interval))
+                    Text(stringResource(R.string.workout_goal_pick))
                 }
             }
-            item { Stepper(stringResource(R.string.workout_interval_hard, work), { work = (work - WORK_STEP).coerceAtLeast(WORK_STEP) }, { work = (work + WORK_STEP).coerceAtMost(1800) }) }
-            item { Stepper(stringResource(R.string.workout_interval_easy, rest), { rest = (rest - REST_STEP).coerceAtLeast(REST_STEP) }, { rest = (rest + REST_STEP).coerceAtMost(1800) }) }
-            item { Stepper(stringResource(R.string.workout_interval_rounds, rounds.toString()), { rounds = (rounds - 1).coerceAtLeast(1) }, { rounds = (rounds + 1).coerceAtMost(30) }) }
             item {
                 Button(
-                    onClick = { onStart(WorkoutGoal.Interval(work, rest, rounds)) },
+                    onClick = onCycle,
+                    label = { Text(stringResource(kind?.label ?: R.string.workout_goal_open)) },
+                    colors = if (kind == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                    transformation = SurfaceTransformation(spec),
+                )
+            }
+            kind?.fields?.forEachIndexed { index, field ->
+                item {
+                    Stepper(
+                        label = stringResource(field.label, field.text(values[index])),
+                        onMinus = { values[index] = (values[index] - field.step).coerceAtLeast(field.min) },
+                        onPlus = { values[index] = (values[index] + field.step).coerceAtMost(field.max) },
+                    )
+                }
+            }
+            item {
+                Button(
+                    onClick = { onStart(kind?.goalOf(values.toList()) ?: WorkoutGoal.Open) },
                     label = { Text(stringResource(R.string.workout_interval_go)) },
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
