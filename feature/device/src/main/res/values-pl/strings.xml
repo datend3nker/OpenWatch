@@ -35,8 +35,8 @@
     <string name="settings_watch_point_failed_busy">Zegarek jest zajęty. Spróbuj ponownie za chwilę.</string>
     <string name="settings_watch_section_device">Urządzenie</string>
     <string name="settings_watch_enabled">Włączony</string>
-    <string name="settings_watch_rename">Zmień nazwę zegarka</string>
-    <string name="settings_watch_remove">Usuń zegarek</string>
+    <string name="settings_watch_rename">Zmień nazwę urządzenia</string>
+    <string name="settings_watch_remove">Usuń urządzenie</string>
     <string name="settings_device_remove_confirm_title">Usunąć %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch rozparuje zegarek i zapomni, które pliki już skopiował, więc przyszłe parowanie zacznie od zera. Dane już zapisane w Health Connect zostają.</string>
     <string name="settings_watch_remove_delete_history">Usuń też historię stresu, Body Battery i wyników, którą ma tylko ten telefon</string>
@@ -52,6 +52,12 @@
     <string name="sync_failed_unreachable">Urządzenie nie odpowiedziało. Trzymaj je blisko, z włączonym Bluetooth, i spróbuj ponownie.</string>
     <string name="sync_failed_rate_limited">Health Connect poprosił OpenWatch o zwolnienie. To, co dotarło, zostało zapisane; następna synchronizacja zacznie od tego miejsca.</string>
     <string name="sync_failed_not_saved">Nie udało się zapisać niektórych rekordów w Health Connect. Następna synchronizacja spróbuje ponownie.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">Zsynchronizowano %1$d odczyt</item>
+        <item quantity="few">Zsynchronizowano %1$d odczyty</item>
+        <item quantity="many">Zsynchronizowano %1$d odczytów</item>
+        <item quantity="other">Zsynchronizowano %1$d odczytu</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">Zsynchronizowano %1$d plik</item>
         <item quantity="few">Zsynchronizowano %1$d pliki</item>
@@ -60,6 +66,8 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">Brak nowych danych na zegarku</string>
     <string name="settings_watch_garmin_needs_weight">Nie oszacowano kalorii z treningu: dodaj swoją wagę w Profilu ciała lub zapisz ją w Health Connect.</string>
+    <string name="sync_workouts_unreadable">Nie zapisano treningów: aplikacja nie mogła odczytać pliku z zegarka. Telefon przechowuje go przez 30 dni i ponawia próbę przy każdej synchronizacji.</string>
+    <string name="sync_files_not_transferred">Nie odebrano niektórych plików: zegarek je wymienił, a potem ich nie przekazał. Zostają w zegarku, a następna synchronizacja poprosi o nie ponownie.</string>
     <string name="settings_watch_wearos_needs_weight">Nie oszacowano kalorii z chodzenia: dodaj swoją wagę w Profilu ciała lub zapisz ją w Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Nie oszacowano kalorii z chodzenia: dodaj swoją wagę w Profilu ciała lub zezwól OpenWatch na odczyt wagi w Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Nie zapisano kroków: zezwól OpenWatch na zapisywanie kroków w Health Connect, a następnie zsynchronizuj ponownie.</string>
@@ -101,6 +109,7 @@
     <string name="devices_pair_refused">Parowanie nie zostało ukończone. Zaakceptuj prośbę Androida o sparowanie, aby je dokończyć.</string>
     <string name="devices_pair_unreachable">Nie udało się połączyć z urządzeniem. Wybudź je, trzymaj blisko i spróbuj ponownie.</string>
     <string name="devices_pair_not_associated">Zezwól OpenWatch w oknie Androida: dzięki temu telefon usłyszy urządzenie, gdy będzie miało odczyt.</string>
+    <string name="devices_pair_not_pairing_mode">Urządzenie nie jest w trybie parowania. Przytrzymaj jego przycisk Bluetooth, aż pokaże, że się paruje (na ciśnieniomierzu Omron miga -P-), i sparuj je w tym czasie.</string>
     <string name="devices_last_reading">Ostatni odczyt %1$s</string>
     <string name="devices_no_reading">Brak odczytu</string>
     <string name="device_live_section">Na żywo</string>

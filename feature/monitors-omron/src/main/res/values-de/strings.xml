@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Die Synchronisierung liest die Messungen, die das Messgerät seit der letzten gemacht hat, und schreibt jede mit ihrem Puls in Health Connect.</string>
+    <string name="omron_automatic_title">Synchronisieren, wenn gemessen wird</string>
+    <string name="omron_automatic_body">Das Telefon lauscht auf das Messgerät und liest eine neue Messung kurz nach dem Messen, auch bei geschlossener App. Ausgeschaltet werden Messungen gelesen, wenn du auf „Messgerät synchronisieren“ tippst; das Messgerät behält dreißig.</string>
+    <string name="omron_sync_now">Messgerät synchronisieren</string>
+    <string name="omron_syncing">Messgerät wird synchronisiert…</string>
+    <string name="omron_readings_section">Letzte Messungen</string>
+    <string name="omron_readings_empty">Noch keine Messungen im Speicher des Messgeräts.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Zeit unbekannt</string>
+    <string name="omron_reading_before_pairing">Aus der Zeit vor dem Hinzufügen des Messgeräts: nicht in Health Connect geschrieben.</string>
+    <string name="omron_earlier_body">Messungen aus der Zeit, bevor du das Messgerät hinzugefügt hast, werden bei einer Synchronisierung nicht gespeichert. Die, denen das Messgerät ein Datum gegeben hat, können jetzt in Health Connect gespeichert werden, so wie das Messgerät sie datiert hat.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">%1$d frühere Messung speichern</item>
+        <item quantity="other">%1$d frühere Messungen speichern</item>
+    </plurals>
+    <string name="omron_reading_undated">Das Messgerät kannte die Uhrzeit nicht: nicht in Health Connect geschrieben.</string>
+    <string name="omron_flag_irregular_pulse">Unregelmäßiger Puls</string>
+    <string name="omron_flag_body_movement">Bewegung während der Messung</string>
+    <string name="omron_flag_cuff_loose">Manschette zu locker</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Synchronizacja pobiera odczyty wykonane przez ciśnieniomierz od poprzedniej i zapisuje każdy w Health Connect, razem z pulsem.</string>
+    <string name="omron_automatic_title">Synchronizuj po wykonaniu odczytu</string>
+    <string name="omron_automatic_body">Telefon nasłuchuje ciśnieniomierza i pobiera nowy odczyt wkrótce po jego wykonaniu, także przy zamkniętej aplikacji. Gdy wyłączone, odczyty są pobierane po stuknięciu Synchronizuj ciśnieniomierz; ciśnieniomierz przechowuje trzydzieści.</string>
+    <string name="omron_sync_now">Synchronizuj ciśnieniomierz</string>
+    <string name="omron_syncing">Synchronizowanie ciśnieniomierza…</string>
+    <string name="omron_readings_section">Ostatnie odczyty</string>
+    <string name="omron_readings_empty">W pamięci ciśnieniomierza nie ma jeszcze odczytów.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Czas nieznany</string>
+    <string name="omron_reading_before_pairing">Sprzed dodania ciśnieniomierza: nie zapisano w Health Connect.</string>
+    <string name="omron_earlier_body">Odczyty sprzed dodania ciśnieniomierza nie są zapisywane podczas synchronizacji. Te, którym ciśnieniomierz nadał datę, można teraz zapisać w Health Connect, z datą nadaną przez ciśnieniomierz.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Zapisz %1$d wcześniejszy odczyt</item>
+        <item quantity="few">Zapisz %1$d wcześniejsze odczyty</item>
+        <item quantity="many">Zapisz %1$d wcześniejszych odczytów</item>
+        <item quantity="other">Zapisz %1$d wcześniejszego odczytu</item>
+    </plurals>
+    <string name="omron_reading_undated">Ciśnieniomierz nie znał czasu: nie zapisano w Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">Nieregularny puls</string>
+    <string name="omron_flag_body_movement">Ruch podczas pomiaru</string>
+    <string name="omron_flag_cuff_loose">Mankiet zbyt luźny</string>
+</resources>

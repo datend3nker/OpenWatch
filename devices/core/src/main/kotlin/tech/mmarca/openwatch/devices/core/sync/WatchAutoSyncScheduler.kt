@@ -1,11 +1,13 @@
 package tech.mmarca.openwatch.devices.core.sync
 
 import android.content.Context
+import android.os.Build
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -79,6 +81,7 @@ class WatchAutoSyncScheduler @Inject constructor(
     fun cancel(deviceId: String) {
         workManager.cancelUniqueWork(uniqueWorkName(deviceId))
         workManager.cancelUniqueWork(continuationWorkName(deviceId))
+        workManager.cancelUniqueWork(announcedWorkName(deviceId))
         workManager.cancelUniqueWork(legacyWorkName(deviceId))
     }
 
@@ -92,6 +95,32 @@ class WatchAutoSyncScheduler @Inject constructor(
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .build()
         workManager.enqueueUniqueWork(continuationWorkName(deviceId), ExistingWorkPolicy.KEEP, request)
+    }
+
+    /**
+     * A device said it holds something new: one run, now, whatever its interval, as a one-time
+     * job, so the system keeps the app running for it. KEEP, so a device that goes on saying so
+     * while the run waits adds nothing.
+     *
+     * The one expedited job the app asks for, where the system has them (Android 12): someone
+     * just used the device, and with the phone idle beside it a plain job waits for the system
+     * to next let jobs run, which can be hours. Such a job is no foreground service and shows
+     * nothing; it takes no battery constraint, and past the app's share of them it runs as a
+     * plain job. Before Android 12 an expedited request is a foreground service, which no
+     * unasked-for sync takes: there it is a plain job, with the battery constraint the others have.
+     */
+    fun syncAnnounced(deviceId: String) {
+        val request = OneTimeWorkRequestBuilder<WatchAutoSyncWorker>()
+            .setInputData(WatchAutoSyncWorker.inputData(deviceId, announced = true))
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                } else {
+                    setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+                }
+            }
+            .build()
+        workManager.enqueueUniqueWork(announcedWorkName(deviceId), ExistingWorkPolicy.KEEP, request)
     }
 
     /** Removal: the schedule goes with the watch, and so does the choice. */
@@ -125,6 +154,8 @@ class WatchAutoSyncScheduler @Inject constructor(
         fun uniqueWorkName(deviceId: String): String = "device-auto-sync-$deviceId"
 
         private fun continuationWorkName(deviceId: String): String = "device-auto-sync-more-$deviceId"
+
+        private fun announcedWorkName(deviceId: String): String = "device-announced-sync-$deviceId"
 
         /** What [uniqueWorkName] was while the worker lived in `features/watches`. */
         private fun legacyWorkName(deviceId: String): String = "watch-auto-sync-$deviceId"

@@ -15,6 +15,11 @@ data class WatchPreferences(
     val syncedSleepHold: Boolean,
     val skinTemperature: Boolean,
     val spo2AtNight: Boolean,
+    /**
+     * With [skinTemperature] on, it records all day while the watch is worn, where the source can
+     * ([WatchAbilities.skinAllDay]); the daytime readings stay on the watch. Off until the wearer switches it on.
+     */
+    val skinAllDay: Boolean = false,
     /** The zones' maximum and resting heart rate from the phone; null for none. */
     val maxHeartRate: Int? = null,
     val restingHeartRate: Int? = null,
@@ -115,6 +120,8 @@ data class WatchAbilities(
     val spo2: Boolean = false,
     /** The skin temperature's source is a sensor of the watch itself, not a vendor's platform. */
     val skinSensor: Boolean = false,
+    /** The skin temperature's source can record all day on the wrist, not only asleep. */
+    val skinAllDay: Boolean = false,
     val skinGranted: Boolean = false,
     val spo2Granted: Boolean = false,
 )
@@ -131,6 +138,7 @@ object WearPreferenceCodec {
         Preferences.HRV_SOURCE to source(preferences.hrvSource),
         Preferences.SLEEP_HOLD to if (preferences.syncedSleepHold) Preferences.SYNCED else Preferences.LOCK,
         Preferences.SKIN_TEMPERATURE to flag(preferences.skinTemperature),
+        Preferences.SKIN_ALL_DAY to flag(preferences.skinAllDay),
         Preferences.SPO2 to flag(preferences.spo2AtNight),
         Preferences.HEART_RATE_MAX to (preferences.maxHeartRate ?: 0).toString(),
         Preferences.HEART_RATE_REST to (preferences.restingHeartRate ?: 0).toString(),
@@ -175,6 +183,7 @@ object WearPreferenceCodec {
             else -> null
         }
         Preferences.SKIN_TEMPERATURE -> flag(value)?.takeIf { !it || abilities.skin }?.let { preferences.copy(skinTemperature = it) }
+        Preferences.SKIN_ALL_DAY -> flag(value)?.takeIf { !it || abilities.skinAllDay }?.let { preferences.copy(skinAllDay = it) }
         Preferences.SPO2 -> flag(value)?.takeIf { !it || abilities.spo2 }?.let { preferences.copy(spo2AtNight = it) }
         Preferences.HEART_RATE_MAX -> bpm(value, MAX_HEART_RATE_RANGE)?.let { preferences.copy(maxHeartRate = it.takeIf { bpm -> bpm > 0 }) }
         Preferences.HEART_RATE_REST -> bpm(value, RESTING_HEART_RATE_RANGE)?.let { preferences.copy(restingHeartRate = it.takeIf { bpm -> bpm > 0 }) }

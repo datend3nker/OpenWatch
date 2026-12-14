@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">La montre est occupée. Réessayez dans un instant.</string>
     <string name="settings_watch_section_device">Appareil</string>
     <string name="settings_watch_enabled">Activée</string>
-    <string name="settings_watch_rename">Renommer la montre</string>
-    <string name="settings_watch_remove">Supprimer la montre</string>
+    <string name="settings_watch_rename">Renommer l\'appareil</string>
+    <string name="settings_watch_remove">Supprimer l\'appareil</string>
     <string name="settings_device_remove_confirm_title">Supprimer %1$s ?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch va dissocier la montre et oublier les fichiers déjà copiés, afin qu\'un futur appairage reparte de zéro. Les données déjà enregistrées dans Santé Connect sont conservées.</string>
     <string name="settings_bike_live_sensor_section">Capteur en direct</string>
@@ -50,6 +50,11 @@
     <string name="sync_failed_unreachable">L\'appareil n\'a pas répondu. Gardez-le à proximité, avec le Bluetooth activé, puis réessayez.</string>
     <string name="sync_failed_rate_limited">Santé Connect a demandé à OpenWatch de ralentir. Ce qui est arrivé a été enregistré ; la prochaine synchronisation reprendra à partir de là.</string>
     <string name="sync_failed_not_saved">Certains enregistrements n\'ont pas pu être écrits dans Santé Connect. La prochaine synchronisation réessaiera.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d mesure synchronisée</item>
+        <item quantity="many">%1$d mesures synchronisées</item>
+        <item quantity="other">%1$d mesures synchronisées</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d fichier synchronisé</item>
         <item quantity="many">%1$d fichiers synchronisés</item>
@@ -57,6 +62,8 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">Rien de nouveau sur la montre</string>
     <string name="settings_watch_garmin_needs_weight">Calories d\'entraînement non estimées : ajoutez votre poids dans Profil corporel ou enregistrez-le dans Santé Connect.</string>
+    <string name="sync_workouts_unreadable">Entraînements non enregistrés : l\'app n\'a pas pu lire le fichier de la montre. Le téléphone le conserve 30 jours et réessaie à chaque synchronisation.</string>
+    <string name="sync_files_not_transferred">Certains fichiers n\'ont pas été reçus : la montre les a listés puis ne les a pas transmis. Ils restent sur la montre, et la prochaine synchronisation les redemande.</string>
     <string name="settings_watch_wearos_needs_weight">Calories de marche non estimées : ajoutez votre poids dans Profil corporel ou enregistrez-le dans Santé Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Calories de marche non estimées : ajoutez votre poids dans Profil corporel ou autorisez OpenWatch à lire votre poids dans Santé Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Pas non écrits : autorisez OpenWatch à écrire les pas dans Santé Connect, puis synchronisez à nouveau.</string>
@@ -97,6 +104,7 @@
     <string name="devices_pair_refused">L\'appairage n\'a pas abouti. Acceptez la demande d\'appairage d\'Android pour terminer.</string>
     <string name="devices_pair_unreachable">Impossible de joindre l\'appareil. Réveillez-le et gardez-le à proximité, puis réessayez.</string>
     <string name="devices_pair_not_associated">Autorisez OpenWatch dans la boîte de dialogue d\'Android : c\'est ainsi que le téléphone entend l\'appareil quand il a une mesure.</string>
+    <string name="devices_pair_not_pairing_mode">L\'appareil n\'est pas en mode d\'appairage. Maintenez son bouton Bluetooth jusqu\'à ce qu\'il indique l\'appairage (un tensiomètre Omron fait clignoter -P-), puis appairez-le pendant ce temps.</string>
     <string name="devices_last_reading">Dernière mesure %1$s</string>
     <string name="devices_no_reading">Aucune mesure pour l\'instant</string>
     <string name="device_live_section">En direct</string>

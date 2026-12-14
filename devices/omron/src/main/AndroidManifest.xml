@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into the app's manifest. The scan grant this component needs is declared there,
+     with the reasons the privacy documents give. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Where the system delivers a monitor's advertisement once it has a new reading,
+             with the app open or not (OmronReadingScan.kt). Reached only through this app's
+             own explicit PendingIntent. -->
+        <receiver
+            android:name="tech.mmarca.openwatch.devices.omron.OmronReadingReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

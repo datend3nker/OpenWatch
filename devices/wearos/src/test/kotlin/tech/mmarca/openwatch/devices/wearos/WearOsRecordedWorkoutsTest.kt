@@ -53,6 +53,21 @@ class WearOsRecordedWorkoutsTest {
     }
 
     @Test
+    fun `a goal goes only to a watch that announced it takes one`() = runTest {
+        val sent = mutableListOf<WearLinkWorkoutControl.Control>()
+        coEvery { manager.controlWorkout(any(), any(), capture(sent), any()) } returns
+            WearLinkWorkoutControl.State("s", WearLinkWorkoutControl.Phase.RECORDING, 5L)
+
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY))
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, goal = "time:1800")
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_GOAL))
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, goal = "time:1800")
+
+        // A watch app from before goals would refuse the start with one.
+        assertEquals(listOf(null, "time:1800"), sent.map { it.goal })
+    }
+
+    @Test
     fun `a start the watch could not carry out is unsupported in OpenLink's words`() = runTest {
         coEvery { manager.controlWorkout(any(), any(), any(), any()) } returns
             WearLinkWorkoutControl.State("s", WearLinkWorkoutControl.Phase.FAILED, 5L, WearLinkWorkoutControl.REASON_NOT_STARTED)

@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Kirjutatakse Garmini kellast</string>
     <string name="health_data_section_wearos">Kirjutatakse Wear OS kellast</string>
     <string name="health_data_section_scale">Kirjutatakse kaalust</string>
+    <string name="health_data_section_omron">Kirjutatakse Omroni vererõhumõõtjast</string>
+    <string name="health_data_note_omron_blood_pressure">Iga näit, mis on võetud pärast mõõtja lisamist, kui sa seda sünkroonid.</string>
+    <string name="health_data_note_omron_heart_rate">Pulss, mille mõõtja iga näiduga mõõtis.</string>
     <string name="health_data_section_standard">Kirjutatakse standardse Bluetoothi profiiliga seadmest</string>
     <string name="health_data_note_standard_heart_rate">Pulsivööst, kui selle ekraan on avatud või mõni sinu lubatud rakendus sellega salvestab: üks kirje minutis.</string>
     <string name="health_data_note_standard_blood_pressure">Vererõhumõõtjast: iga näit, mille see ärgates edastab; mõõdetud pulss kirjutatakse pulsikirjena.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">Ajastatud sünkroonimine, kui rakendus on suletud, näeb teise rakenduse kehakaalu ja treeninguid ainult selle loaga.</string>
     <string name="health_data_watch_heart_rate">Kella pulsiandur: pulss, öine südame löögisageduse varieeruvus ja une hinnang.</string>
     <string name="health_data_watch_background">Et salvestamine jätkuks, kui kella ekraan on väljas.</string>
-    <string name="health_data_watch_skin">Ainult Samsungi kellas või Pixel Watchis ja ainult siis, kui lülitad sisse naha temperatuuri öösel.</string>
+    <string name="health_data_watch_skin">Ainult Samsungi kellas või Pixel Watchis ja ainult siis, kui lülitad sisse naha temperatuuri öösel; Pixel Watchis ka päeval, kui lülitad sisse naha temperatuuri kogu päeva.</string>
     <string name="health_data_note_wearos_breathing_logged">Öösel ainult siis, kui Seadetes on „Hingamissagedus kellalt“ sisse lülitatud; ning kellas sisestatud hingamissagedus.</string>
     <string name="health_data_note_wearos_spo2_measured">Öösel ainult Samsungi kellast, kui selle kella jaoks on „SpO2 iga tund öösel“ sisse lülitatud; ning vere hapnikusisaldus, mille kellas sisestad või mõõdad.</string>
     <string name="health_data_note_wearos_vo2">Hinnang kellas marsruudiga salvestatud kõnnist või jooksust, kui sinu kehaprofiilis on puhkeoleku pulss.</string>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">Tlakoměr už tento telefon nepřijímá. Podržte jeho tlačítko Bluetooth, dokud nezačne blikat -P-, a pak ho přidejte znovu.</string>
+</resources>

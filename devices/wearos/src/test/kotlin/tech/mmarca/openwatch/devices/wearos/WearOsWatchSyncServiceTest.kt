@@ -219,7 +219,8 @@ class WearOsWatchSyncServiceTest {
     private var weight: Double? = 70.0
 
     init {
-        coEvery { healthConnect.grantedPermissions() } returns setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_READ, RESTING_HR_WRITE)
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_READ, RESTING_HR_WRITE, SLEEP_WRITE)
         coEvery { healthConnect.readsOtherAppsDataNow() } returns true
         coEvery { healthConnect.readDayTotals(any(), any()) } returns emptyMap()
         coEvery { importRepository.insertImportedRecords(any()) } answers {
@@ -647,7 +648,7 @@ class WearOsWatchSyncServiceTest {
 
     @Test
     fun `without the grant to write steps, the steps stay on the watch and sleep still syncs`() = runTest {
-        coEvery { healthConnect.grantedPermissions() } returns setOf(RESTING_HR_READ, RESTING_HR_WRITE)
+        coEvery { healthConnect.grantedPermissions() } returns setOf(RESTING_HR_READ, RESTING_HR_WRITE, SLEEP_WRITE)
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         watchSteps += WearOsStepMinute(t0, 40)
         sleepPages += WearOsSleepMinutePage(nightMinutes(), hasMore = false)
@@ -1022,6 +1023,39 @@ class WearOsWatchSyncServiceTest {
     }
 
     @Test
+    fun `without the grant to write sleep the night stays out and its resting heart rate and the rest still sync`() = runTest {
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_READ, RESTING_HR_WRITE)
+        val minutes = nightMinutes()
+
+        val result = syncNight(minutes)
+
+        assertEquals(
+            synced(skipped = setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(SLEEP_WRITE)))),
+            result,
+        )
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertEquals("wearos_rhr_est_2026-10-08", insertedOf<RestingHeartRateRecord>().single().metadata.clientRecordId)
+        // The night's HRV comes after sleep; a refused sleep write used to end the sync before it (OpenWatch#152).
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+        assertEquals(minutes.last().time, cursors.sleepCursor(WATCH.id))
+    }
+
+    @Test
+    fun `a sleep write refused after the grant check is the same as a missing grant`() = runTest {
+        refused = { it is SleepSessionRecord }
+
+        val result = syncNight()
+
+        assertEquals(
+            synced(skipped = setOf(SkippedSeries(HealthSeries.RECORDS, SkipReason.PERMISSION, setOf(SLEEP_WRITE)))),
+            result,
+        )
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+    }
+
+    @Test
     fun `the next sleep pull restarts at the night's window so the night is re-estimated whole`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         cursors.setSleepCursor(WATCH.id, Instant.parse("2026-10-08T01:00:00Z"))
@@ -1099,6 +1133,106 @@ class WearOsWatchSyncServiceTest {
         service().sync(WATCH, SyncTrigger.REQUESTED, null)
 
         assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+    }
+
+    /** The sleep sessions Health Connect holds in any window read, by `clientRecordId`. */
+    private fun holdSleepSessions(vararg clientIds: String) {
+        val held = clientIds.map { id ->
+            mockk<SleepSessionRecord> { every { metadata } returns Metadata.manualEntry(clientRecordId = id) }
+        }
+        coEvery { healthConnect.forEachSyncRecordPage(SleepSessionRecord::class, any(), any(), any()) } coAnswers {
+            arg<suspend (List<androidx.health.connect.client.records.Record>) -> Unit>(3).invoke(held)
+        }
+    }
+
+    @Test
+    fun `with the switch off our night gives way once another app has saved its own`() = runTest {
+        // An overnight sync wrote ours; Sleep as Android saved the night in the morning (OpenWatch#152).
+        sleepBesideOthers = false
+        holdSleepSessions("sleep_as_android_1", "wearos_sleep_est_2026-10-08")
+
+        val result = syncNight()
+
+        assertEquals(synced(), result)
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_sleep_est_2026-10-08")) }
+    }
+
+    @Test
+    fun `with the switch off another app's night with none of ours deletes nothing`() = runTest {
+        sleepBesideOthers = false
+        holdSleepSessions("sleep_as_android_1")
+
+        syncNight()
+
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        coVerify(exactly = 0) {
+            importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, match { it.isNotEmpty() })
+        }
+    }
+
+    @Test
+    fun `with the switch off our nap gives way to another app's session`() = runTest {
+        sleepBesideOthers = false
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        holdSleepSessions("samsung_sleep_1", "wearos_nap_1")
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_nap_1")) }
+    }
+
+    @Test
+    fun `with the switch off our nap gives way and another watch's nap stays`() = runTest {
+        sleepBesideOthers = false
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        holdSleepSessions("samsung_sleep_1", "wearos_nap_1", "wearos_nap_1@ab12cd34")
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_nap_1")) }
+        coVerify(exactly = 0) {
+            importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, match { "wearos_nap_1@ab12cd34" in it })
+        }
+    }
+
+    @Test
+    fun `with the switch off a background sync blind to other apps writes no session, and the rest syncs`() = runTest {
+        // It would see only ours, and put back the estimate a foreground sync removed for Sleep as Android's night (#153).
+        sleepBesideOthers = false
+        coEvery { healthConnect.readsOtherAppsDataNow() } returns false
+        val minutes = nightMinutes() + napDayMinutes()
+
+        val result = syncNight(minutes)
+
+        assertEquals(synced(), result)
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
+        assertEquals(minutes.maxOf { it.time }, cursors.sleepCursor(WATCH.id))
+    }
+
+    @Test
+    fun `with the switch on a background sync blind to other apps still writes the night`() = runTest {
+        coEvery { healthConnect.readsOtherAppsDataNow() } returns false
+
+        syncNight()
+
+        assertEquals(1, insertedOf<SleepSessionRecord>().size)
+    }
+
+    @Test
+    fun `a failed delete of our superseded night is logged and the sync goes on`() = runTest {
+        sleepBesideOthers = false
+        holdSleepSessions("sleep_as_android_1", "wearos_sleep_est_2026-10-08")
+        coEvery { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, any()) } throws IllegalStateException("busy")
+
+        val result = syncNight()
+
+        assertEquals(synced(), result)
+        assertTrue(asked.any { it.first == WearLinkProtocol.CAP_HRV })
     }
 
     @Test
@@ -1224,7 +1358,8 @@ class WearOsWatchSyncServiceTest {
 
     @Test
     fun `without the grants for resting heart rate none is written and the card is told`() = runTest {
-        coEvery { healthConnect.grantedPermissions() } returns setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_WRITE)
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, WEIGHT_READ, RESTING_HR_WRITE, SLEEP_WRITE)
 
         val result = syncNight()
 
@@ -1593,6 +1728,7 @@ class WearOsWatchSyncServiceTest {
         val RESTING_HR_READ = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
         val RESTING_HR_WRITE = HealthPermission.getWritePermission(RestingHeartRateRecord::class)
         val STEPS_WRITE = HealthPermission.getWritePermission(StepsRecord::class)
+        val SLEEP_WRITE = HealthPermission.getWritePermission(SleepSessionRecord::class)
         val CALORIES_WRITE = HealthPermission.getWritePermission(ActiveCaloriesBurnedRecord::class)
         val EXERCISE_READ = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
         val WEIGHT_READ = HealthPermission.getReadPermission(androidx.health.connect.client.records.WeightRecord::class)

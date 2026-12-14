@@ -36,8 +36,8 @@
     <string name="settings_watch_point_failed_busy">The watch is busy. Try again in a moment.</string>
     <string name="settings_watch_section_device">Device</string>
     <string name="settings_watch_enabled">Enabled</string>
-    <string name="settings_watch_rename">Rename watch</string>
-    <string name="settings_watch_remove">Remove watch</string>
+    <string name="settings_watch_rename">Rename device</string>
+    <string name="settings_watch_remove">Remove device</string>
     <string name="settings_device_remove_confirm_title">Remove %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch will unpair the watch and forget which files it has already copied, so a future pairing starts fresh. Data already saved to Health Connect is kept.</string>
     <string name="settings_watch_remove_delete_history">Also delete the stress, Body Battery and score history that only this phone holds</string>
@@ -53,12 +53,18 @@
     <string name="sync_failed_unreachable">The device did not answer. Keep it close, with Bluetooth on, and try again.</string>
     <string name="sync_failed_rate_limited">Health Connect asked OpenWatch to slow down. What arrived was saved; the next sync goes on from there.</string>
     <string name="sync_failed_not_saved">Some records could not be saved to Health Connect. The next sync tries them again.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d reading synced</item>
+        <item quantity="other">%1$d readings synced</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d file synced</item>
         <item quantity="other">%1$d files synced</item>
     </plurals>
     <string name="settings_watch_wearos_synced_none">Nothing new on the watch</string>
     <string name="settings_watch_garmin_needs_weight">Workout calories not estimated: add your weight in Body profile or record one in Health Connect.</string>
+    <string name="sync_workouts_unreadable">Workouts not written: the app could not read the watch\'s file. The phone keeps it for 30 days and tries it again at each sync.</string>
+    <string name="sync_files_not_transferred">Some files not received: the watch listed them and then did not hand them over. They stay on the watch, and the next sync asks for them again.</string>
     <string name="settings_watch_wearos_needs_weight">Walking calories not estimated: add your weight in Body profile or record one in Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Walking calories not estimated: add your weight in Body profile, or allow OpenWatch to read your weight in Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Steps not written: allow OpenWatch to write steps in Health Connect, then sync again.</string>
@@ -94,6 +100,7 @@
     <string name="devices_pair_refused">Pairing was not completed. Accept Android\'s pairing request to finish.</string>
     <string name="devices_pair_unreachable">Could not reach the device. Wake it up and keep it close, then try again.</string>
     <string name="devices_pair_not_associated">Allow OpenWatch in Android\'s dialog: it is how the phone hears the device when it has a reading.</string>
+    <string name="devices_pair_not_pairing_mode">The device is not in pairing mode. Hold its Bluetooth button until it shows that it is pairing (an Omron monitor blinks -P-), then pair while it does.</string>
     <string name="devices_last_reading">Last reading %1$s</string>
     <string name="devices_no_reading">No reading yet</string>
     <string name="device_live_section">Live</string>

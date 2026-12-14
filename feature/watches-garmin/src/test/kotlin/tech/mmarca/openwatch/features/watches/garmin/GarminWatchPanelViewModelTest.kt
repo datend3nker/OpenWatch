@@ -31,6 +31,8 @@ import tech.mmarca.openwatch.devices.garmin.GarminCapability
 import tech.mmarca.openwatch.devices.garmin.GarminDeviceStateStore
 import tech.mmarca.openwatch.devices.garmin.GarminNotificationBridge
 import tech.mmarca.openwatch.devices.garmin.GarminRealtimeStore
+import tech.mmarca.openwatch.devices.garmin.GarminSyncTrace
+import tech.mmarca.openwatch.devices.garmin.GarminSyncTraces
 import tech.mmarca.openwatch.devices.garmin.GarminWatchOptions
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -55,6 +57,7 @@ class GarminWatchPanelViewModelTest {
     private val stateStore = GarminDeviceStateStore(testDeviceStateStore(), FakeSharedPreferences())
     private val notificationsGateway = mockk<WatchNotificationsGateway>(relaxed = true)
     private val notificationBridge = mockk<GarminNotificationBridge>(relaxed = true)
+    private val traces = GarminSyncTraces()
 
     private fun addWatch(): BleSensorDevice = repo.addDevice(
         displayName = "vívoactive 5",
@@ -77,6 +80,7 @@ class GarminWatchPanelViewModelTest {
             coMaps = mockk(relaxed = true),
             guidanceFeed = CoMapsGuidanceFeed(mockk(relaxed = true), CoroutineScope(SupervisorJob())),
             realtime = GarminRealtimeStore(),
+            traces = traces,
         ),
         agpsStore = mockk<GarminAgpsStore>(relaxed = true).also {
             every { it.agps } returns MutableStateFlow(GarminAgpsState())
@@ -86,7 +90,31 @@ class GarminWatchPanelViewModelTest {
         },
         notificationsGateway = notificationsGateway,
         dispatchers = mainDispatcherRule.dispatcherProvider,
+        versionName = "1.2.3",
     )
+
+    @Test
+    fun `the sync details are this watch's steps, read on a tap and gone when closed`() = runTest {
+        val watch = addWatch()
+        traces.of(watch.address).add(GarminSyncTrace.SYNC, "complete files=3 notTransferred=0")
+        traces.of("00:11:22:33:44:55").add(GarminSyncTrace.SYNC, "complete files=9 notTransferred=0")
+        val vm = viewModel(watch.id)
+        backgroundScope.launch { vm.uiState.collect { } }
+        runCurrent()
+        assertEquals(null, vm.uiState.value.syncDetails)
+
+        vm.showSyncDetails()
+        runCurrent()
+
+        val details = vm.uiState.value.syncDetails.orEmpty()
+        assertEquals(1, details.size)
+        assertTrue(details.single().endsWith("sync complete files=3 notTransferred=0"))
+        assertEquals("1.2.3", vm.uiState.value.appVersion)
+
+        vm.dismissSyncDetails()
+        runCurrent()
+        assertEquals(null, vm.uiState.value.syncDetails)
+    }
 
     @Test
     fun `switching music controls on without notification access shows the disclosure first`() = runTest {

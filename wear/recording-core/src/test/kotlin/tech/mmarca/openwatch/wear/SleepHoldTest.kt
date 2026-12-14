@@ -205,6 +205,32 @@ class SleepHoldTest {
     }
 
     @Test
+    fun `a hold started at night knows where its quiet run began, until it ends`() {
+        val hold = SleepHold()
+        hold.day()
+        val runStart = start + 60_000L * next
+
+        hold.falling(10)
+
+        assertTrue(hold.isHolding)
+        assertEquals(runStart, hold.nightQuietRunStart)
+        repeat(5) { hold.onMinute(minute(screen = true)) }
+        assertFalse(hold.isHolding)
+        assertEquals(null, hold.nightQuietRunStart)
+    }
+
+    @Test
+    fun `a hold started by day has no quiet run to reach back to`() {
+        val hold = SleepHold()
+        hold.day()
+
+        repeat(20) { index -> hold.onMinute(minute(bpm = 70 - index / 2, daytime = true)) }
+
+        assertTrue(hold.isHolding)
+        assertEquals(null, hold.nightQuietRunStart)
+    }
+
+    @Test
     fun `by day the quiet run must be twenty minutes`() {
         val hold = SleepHold()
         hold.day()

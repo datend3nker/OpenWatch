@@ -10,8 +10,14 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /** What a registered device can do: asked of its family, never decided by naming a vendor. */
 enum class DeviceFeature {
-    /** Pulled and written to Health Connect on a tap, over OpenLink, and on a schedule. */
+    /** Pulled and written to Health Connect on a tap and over OpenLink. */
     SYNC,
+
+    /**
+     * Synced on a schedule the user picks, too: a device that must be asked for what it holds.
+     * Not one that says itself when it holds something new, and is synced then.
+     */
+    SCHEDULED_SYNC,
 
     /** Made to ring or vibrate from the phone. */
     FIND,

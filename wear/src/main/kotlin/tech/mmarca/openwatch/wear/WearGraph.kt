@@ -195,7 +195,10 @@ internal class WearGraph(private val app: Application) {
             isHeartRateRecording = { heartRate.isDense },
             stepsInMinute = ::stepsInMinute,
             // The heart rate runs at full rate while sleep is held; the plan reads it.
-            onSleepHoldChange = { tellHost { replan() } },
+            onSleepHoldChange = { holding, quietRunStart ->
+                skinTemperature.onHoldChange(holding, System.currentTimeMillis(), quietRunStart)
+                tellHost { replan() }
+            },
             wakeSync = wakeSync,
             // A synced hold rests on the heart rate's batches waking the watch: only a waking sensor's do.
             syncedHold = { heartRate.isDense && batching.heartRate?.wakeUp == true && WearSettings.syncedSleepHold(app) },
@@ -225,9 +228,19 @@ internal class WearGraph(private val app: Application) {
     }
 
     val skinTemperature: SkinTemperatureRecorder by lazy {
-        // A source that reports only a change says how long its last reading stands.
-        SkinTemperatureRecorder(store, vendor.skin?.source ?: SpotSource.absent(), debug, holdLastMillis = vendor.skin?.holdLastMillis ?: 0L, wakeSync = wakeSync)
+        // A source that reports only a change says how long its last reading stands. Whether it
+        // records all day, the plan says (RecorderPlan.Plan.skinAllDay).
+        SkinTemperatureRecorder(
+            store,
+            vendor.skin?.source ?: SpotSource.absent(),
+            debug,
+            holdLastMillis = vendor.skin?.holdLastMillis ?: 0L,
+            wakeSync = wakeSync,
+        )
     }
+
+    /** Whether the watch's skin source can record all day on the wrist ([tech.mmarca.openwatch.wear.sources.SkinSource.allDay]); the wearer chooses. */
+    val skinAllDay: Boolean get() = vendor.skin?.allDay == true
 
     val spo2: Spo2Recorder by lazy {
         Spo2Recorder(app, store, vendor.nightSpo2 ?: SpotSource.absent(), debug, isHolding = { linkState.state.value.sleepHoldActive }, claim = spo2Claim, hrvBusy = { hrvClaim.holder != null })
@@ -292,6 +305,7 @@ internal class WearGraph(private val app: Application) {
             barometer = AscentRecorder.hasBarometer(app),
             gps = app.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
             spo2 = vendor.spotSpo2?.isAvailable == true,
+            skinAllDay = skinAllDay,
         )
     }
 
@@ -427,6 +441,7 @@ internal class WearGraph(private val app: Application) {
                     abilities(),
                     vendor.choices,
                     skinAvailable = vendor.skin?.source?.isAvailable == true,
+                    skinAllDay = skinAllDay,
                     spo2Available = vendor.spotSpo2?.isAvailable == true,
                     sweatLossListed = vendor.sweatLoss?.isListed == true,
                     platformMotionAvailable = vendor.motion != null,
@@ -499,6 +514,7 @@ internal class WearGraph(private val app: Application) {
         spo2 = vendor.nightSpo2 != null,
         // A sensor of the watch itself: a platform's tracker is not the skin_sensor the phone asks about.
         skinSensor = vendor.skin?.isWatchSensor == true,
+        skinAllDay = skinAllDay,
         skinGranted = WearPermissions.hasSkinTemperature(app),
         spo2Granted = WearPermissions.hasOxygenSaturation(app),
     )

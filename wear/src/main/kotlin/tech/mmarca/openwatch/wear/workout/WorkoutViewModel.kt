@@ -69,6 +69,10 @@ internal class WorkoutViewModel(
     val zoneBasis: StateFlow<HeartRateZones.Basis?> =
         settings.map { it.zoneBasis() }.stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** Whether the settings hold a body weight, without which an energy goal has no estimate to follow. */
+    val hasWeight: StateFlow<Boolean> =
+        settings.map { it.bodyProfile().weightKg != null }.stateIn(scope, SharingStarted.Eagerly, false)
+
     /**
      * What the watch has to measure with: the fields a workout shows follow
      * it. Null until read, and the screen then shows every field the sport has.

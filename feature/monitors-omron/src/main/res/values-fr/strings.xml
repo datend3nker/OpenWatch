@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">La synchronisation lit les mesures que le tensiomètre a prises depuis la dernière et écrit chacune dans Santé Connect, avec son pouls.</string>
+    <string name="omron_automatic_title">Synchroniser à chaque mesure</string>
+    <string name="omron_automatic_body">Le téléphone écoute le tensiomètre et lit une nouvelle mesure peu après la prise, même avec l\'app fermée. Désactivé, les mesures sont lues quand vous touchez Synchroniser le tensiomètre ; le tensiomètre en garde trente.</string>
+    <string name="omron_sync_now">Synchroniser le tensiomètre</string>
+    <string name="omron_syncing">Synchronisation du tensiomètre…</string>
+    <string name="omron_readings_section">Dernières mesures</string>
+    <string name="omron_readings_empty">Aucune mesure dans la mémoire du tensiomètre pour l\'instant.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Heure inconnue</string>
+    <string name="omron_reading_before_pairing">Date d\'avant l\'ajout du tensiomètre : non écrite dans Santé Connect.</string>
+    <string name="omron_earlier_body">Les mesures d\'avant l\'ajout du tensiomètre ne sont pas enregistrées lors d\'une synchronisation. Celles que le tensiomètre a datées peuvent être enregistrées dans Santé Connect maintenant, à la date qu\'il leur a donnée.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Enregistrer %1$d mesure antérieure</item>
+        <item quantity="many">Enregistrer %1$d mesures antérieures</item>
+        <item quantity="other">Enregistrer %1$d mesures antérieures</item>
+    </plurals>
+    <string name="omron_reading_undated">Le tensiomètre ne connaissait pas l\'heure : non écrite dans Santé Connect.</string>
+    <string name="omron_flag_irregular_pulse">Pouls irrégulier</string>
+    <string name="omron_flag_body_movement">Mouvement pendant la mesure</string>
+    <string name="omron_flag_cuff_loose">Brassard trop lâche</string>
+</resources>

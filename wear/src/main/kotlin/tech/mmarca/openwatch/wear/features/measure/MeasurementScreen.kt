@@ -26,16 +26,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -183,12 +189,19 @@ fun MeasurementScreen(
         is MeasureUiState.Running -> null
     }
 
+    // The text scrolls up to the edge button's top, so its last lines can be read above it.
+    var edgeButtonHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
     val layout = @Composable {
         ScreenScaffold {
             Box(modifier = Modifier.fillMaxSize()) {
-                MeasurementBody(measurement, state, unitSystem, onOpenSettings)
+                MeasurementBody(measurement, state, unitSystem, onOpenSettings, bottomClearance = edgeButtonHeight)
                 if (edgeButton != null) {
-                    Box(modifier = Modifier.align(Alignment.BottomCenter)) { edgeButton() }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { edgeButtonHeight = with(density) { it.height.toDp() } },
+                    ) { edgeButton() }
                 }
             }
         }
@@ -228,6 +241,7 @@ private fun MeasurementBody(
     state: MeasureUiState,
     unitSystem: UnitSystem,
     onOpenSettings: () -> Unit,
+    bottomClearance: Dp,
 ) {
     // The screen stays on while a measurement runs: an arm that dims the watch lifts the electrodes or the sensor, and it ends the measurement.
     Box(
@@ -250,7 +264,7 @@ private fun MeasurementBody(
                 // of the time above. A running measurement is short and stays centred inside its ring.
                 .then(if (state !is MeasureUiState.Running) Modifier.verticalScroll(rememberScrollState()).padding(top = 28.dp) else Modifier)
                 .padding(horizontal = 24.dp)
-                .padding(bottom = if (state is MeasureUiState.Running) 0.dp else 36.dp),
+                .padding(bottom = if (state is MeasureUiState.Running) 0.dp else bottomClearance + 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

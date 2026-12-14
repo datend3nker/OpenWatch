@@ -108,7 +108,7 @@ class WorkoutRecorder internal constructor(
             meanHeartRateBpm = snapshot.averageHeartRateBpm?.toDouble(),
             profile = settings().bodyProfile(),
             today = java.time.LocalDate.now(),
-            distanceMeters = snapshot.distanceMetres?.toDouble(),
+            distanceMeters = snapshot.distanceMetres?.takeIf { it > 0 }?.toDouble(),
         )
         return (result as? WorkoutEnergyResult.Estimate)?.activeKcal
     }
@@ -160,11 +160,21 @@ class WorkoutRecorder internal constructor(
         val prefs = settings()
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
         tracker = t
-        goalWatch = GoalWatch(goal)
-        this.goal = goal
-        lastPhase = null
-        intervalGoal = goal as? WorkoutGoal.Interval
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
+        // A goal this watch cannot measure (a distance without GPS, energy without a weight, a zone without a
+        // maximum) is dropped: it would only be saved as missed. A start from the phone can carry any.
+        val kept = goal.takeIf {
+            when (it) {
+                is WorkoutGoal.Distance, is WorkoutGoal.Pace -> usesGps
+                is WorkoutGoal.Calories -> prefs.bodyProfile().weightKg != null
+                is WorkoutGoal.Zone -> zoneGuard != null
+                else -> true
+            }
+        } ?: WorkoutGoal.Open
+        goalWatch = GoalWatch(kept)
+        this.goal = kept
+        lastPhase = null
+        intervalGoal = kept as? WorkoutGoal.Interval
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -178,7 +188,7 @@ class WorkoutRecorder internal constructor(
         // After the registration, which may replace the tracker, and before its first reading: the counter's steps go on top.
         if (begin < now - CREDIT_AFTER_MILLIS) h.post { tracker?.let { creditEarlier(it, now) } }
         h.post(tick)
-        state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = goal) }
+        state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = kept) }
         onActiveChange()
         return true
     }
@@ -290,6 +300,12 @@ class WorkoutRecorder internal constructor(
                 Log.w(TAG, "Location refused", e)
                 usesGps = false
                 tracker = tracker?.let { WorkoutTracker(it.sport, it.startMillis, useGps = false) }
+                // Nor with a distance to reach.
+                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace) {
+                    goal = WorkoutGoal.Open
+                    goalWatch = GoalWatch(WorkoutGoal.Open)
+                    state.update { it.copy(goal = WorkoutGoal.Open) }
+                }
             } catch (e: IllegalArgumentException) {
                 Log.w(TAG, "No GPS provider", e)
             }
@@ -331,7 +347,7 @@ class WorkoutRecorder internal constructor(
                 }
                 lastPhase = phase
             }
-            when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused })) {
+            when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
                 ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
                 ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
                 null -> Unit
@@ -343,7 +359,7 @@ class WorkoutRecorder internal constructor(
             }
             if (now - lastCheckpointAt >= CHECKPOINT_MILLIS) {
                 lastCheckpointAt = now
-                store.saveCheckpoint(t.checkpoint(now))
+                store.saveCheckpoint(t.checkpoint(now).copy(goal = goalWatch?.header()))
             }
             handler?.postDelayed(this, 1_000)
         }
@@ -394,8 +410,7 @@ class WorkoutRecorder internal constructor(
         val end = endMillis?.coerceIn(t.startMillis, now) ?: now
         // As of the stop: the screen chose it from a snapshot of a second ago.
         val rest = t.restRecovery(end).takeIf { atStop == RecoveryAtStop.FROM_REST }
-        val reached = goalWatch?.reached == true
-        val workout = t.finish(end).copy(goal = goal.takeIf { it != WorkoutGoal.Open }?.let { it.id + if (reached) "!" else "" })
+        val workout = t.finish(end).copy(goal = goalWatch?.header())
         sweatLoss.expect(workout.startMillis)
         // Held from the phone before it is stored, as the sweat loss is: its lengths come with the analysis.
         val swimAnalysed = t.sport == WorkoutSport.SWIMMING_POOL && motionLog != null && settings().runningDynamics

@@ -175,3 +175,36 @@ class SkinMinuteBufferTest {
         assertEquals(listOf(minute + 5 * 60_000), buffer.flush(minute + 9 * 60_000).map { it.epochMillis })
     }
 }
+
+class SkinHoldWindowsTest {
+
+    private val t = 1_794_100_020_000L - 1_794_100_020_000L % 60_000L
+
+    @Test
+    fun `a minute inside a hold is held, one before or after it is not`() {
+        val windows = SkinHoldWindows()
+        windows.onHoldChange(holding = true, atMillis = t + 10 * 60_000)
+        windows.onHoldChange(holding = false, atMillis = t + 20 * 60_000)
+        assertEquals(false, windows.isHeld(t + 9 * 60_000))
+        assertEquals(true, windows.isHeld(t + 10 * 60_000))
+        assertEquals(true, windows.isHeld(t + 19 * 60_000))
+        assertEquals(false, windows.isHeld(t + 20 * 60_000))
+    }
+
+    @Test
+    fun `an open hold holds every minute from its start`() {
+        val windows = SkinHoldWindows()
+        windows.onHoldChange(holding = true, atMillis = t)
+        assertEquals(true, windows.isHeld(t + 600 * 60_000))
+        assertEquals(false, windows.isHeld(t - 60_000))
+    }
+
+    @Test
+    fun `a night-only source writes the night series whatever the hold`() {
+        val windows = SkinHoldWindows()
+        assertEquals(WearMetrics.SKIN_TEMPERATURE, SkinTemperatureRecorder.metricFor(t, allDay = false, windows))
+        assertEquals(WearMetrics.SKIN_TEMPERATURE_DAY, SkinTemperatureRecorder.metricFor(t, allDay = true, windows))
+        windows.onHoldChange(holding = true, atMillis = t)
+        assertEquals(WearMetrics.SKIN_TEMPERATURE, SkinTemperatureRecorder.metricFor(t, allDay = true, windows))
+    }
+}

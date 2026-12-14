@@ -1,5 +1,149 @@
 # Changelog
 
+## 0.9.0 - 2026-12-14
+
+### English
+
+- **Omron X2+ Connect and M2+ Connect blood pressure monitors:** add one from Home, Other devices, Add, with -P- blinking on its display. Each reading taken since then reaches Health Connect with its pulse soon after you take it, with the app closed too; the monitor's screen shows its last readings with what it flagged (an irregular pulse, movement, a loose cuff) and can save the dated readings from before. Pairing and a sync checked on an X2+ Connect.
+- **Garmin sync details:** a card at the end of the watch's screen lists what the last syncs did, step by step, with no readings, dates or names, to copy into a report when a sync leaves something out.
+- **A Garmin sync waits for the watch's announcement:** a sync started on the phone waits six seconds for the watch to announce a workout recorded away from the phone, and lists its files again when it does. The likely cause, not a confirmed one, of such workouts not arriving from a Fenix 6X.
+- **A file a Garmin watch did not hand over** is said by the sync ("Some files not received") instead of passing unseen; it stays on the watch for the next sync.
+- **Fixes:** the device screen says "Remove device" and "Rename device" for a scale or a monitor too; a long measurement text on a Wear OS watch scrolls clear of its button; the new screens are translated into every language (not yet reviewed).
+
+### Espanol
+
+- **Tensiometros Omron X2+ Connect y M2+ Connect:** anade uno desde la pantalla de inicio, con -P- parpadeando en su pantalla. Cada lectura tomada desde entonces llega a Health Connect con su pulso poco despues de tomarla, tambien con la app cerrada; la pantalla del tensiometro muestra sus ultimas lecturas con lo que marco (pulso irregular, movimiento, manguito flojo) y puede guardar las lecturas anteriores que tengan fecha. Emparejamiento y sincronizacion comprobados en un X2+ Connect.
+- **Detalles de sincronizacion de Garmin:** una tarjeta al final de la pantalla del reloj enumera, paso a paso, lo que hicieron las ultimas sincronizaciones, sin lecturas, fechas ni nombres, para copiarlo en un informe cuando una sincronizacion se deje algo.
+- **Una sincronizacion de Garmin espera el anuncio del reloj:** la sincronizacion iniciada en el telefono espera seis segundos a que el reloj anuncie un entrenamiento grabado lejos del telefono y vuelve a pedir la lista de archivos cuando lo hace. Es la causa probable, no confirmada, de que esos entrenamientos no llegaran desde un Fenix 6X.
+- **Un archivo que un reloj Garmin no entrego** lo indica la sincronizacion ("Algunos archivos no se recibieron") en lugar de pasar inadvertido; sigue en el reloj para la siguiente.
+- **Correcciones:** la pantalla del dispositivo dice "Quitar dispositivo" y "Renombrar dispositivo" tambien para una bascula o un tensiometro; un texto largo de una medicion en un reloj Wear OS se desplaza hasta quedar libre de su boton; las pantallas nuevas estan traducidas a todos los idiomas (aun sin revisar).
+
+### Deutsch
+
+- **Omron-Blutdruckmessgeraete X2+ Connect und M2+ Connect:** fuege eines ueber den Startbildschirm hinzu, waehrend -P- auf seinem Display blinkt. Jede Messung seitdem gelangt mit ihrem Puls kurz nach dem Messen zu Health Connect, auch bei geschlossener App; der Bildschirm des Messgeraets zeigt seine letzten Messungen mit dem, was es markiert hat (unregelmaessiger Puls, Bewegung, lockere Manschette), und kann die datierten Messungen von davor speichern. Kopplung und Synchronisierung an einem X2+ Connect geprueft.
+- **Garmin-Synchronisierungsdetails:** eine Karte am Ende des Uhrenbildschirms listet Schritt fuer Schritt, was die letzten Synchronisierungen getan haben, ohne Messwerte, Datumsangaben oder Namen, zum Kopieren in einen Bericht, wenn eine Synchronisierung etwas auslaesst.
+- **Eine Garmin-Synchronisierung wartet auf die Ankuendigung der Uhr:** eine am Telefon gestartete Synchronisierung wartet sechs Sekunden darauf, dass die Uhr ein fern vom Telefon aufgezeichnetes Training ankuendigt, und fragt die Dateiliste dann erneut ab. Die wahrscheinliche, nicht bestaetigte Ursache dafuer, dass solche Trainings von einer Fenix 6X nicht ankamen.
+- **Eine Datei, die eine Garmin-Uhr nicht uebergeben hat,** nennt die Synchronisierung ("Einige Dateien nicht erhalten"), statt sie zu uebergehen; sie bleibt fuer die naechste auf der Uhr.
+- **Korrekturen:** der Geraetebildschirm sagt "Geraet entfernen" und "Geraet umbenennen", auch fuer eine Waage oder ein Messgeraet; ein langer Messtext auf einer Wear-OS-Uhr scrollt ueber seine Taste hinaus; die neuen Bildschirme sind in jede Sprache uebersetzt (noch nicht geprueft).
+
+### Italiano
+
+- **Misuratori di pressione Omron X2+ Connect e M2+ Connect:** aggiungine uno dalla schermata iniziale, con -P- che lampeggia sul suo display. Ogni lettura effettuata da allora arriva a Health Connect con il suo battito poco dopo averla effettuata, anche con l'app chiusa; la schermata del misuratore mostra le ultime letture con cio che ha segnalato (battito irregolare, movimento, bracciale allentato) e puo salvare le letture precedenti che hanno una data. Associazione e sincronizzazione verificate su un X2+ Connect.
+- **Dettagli della sincronizzazione Garmin:** una scheda in fondo alla schermata dell'orologio elenca passo per passo cosa hanno fatto le ultime sincronizzazioni, senza letture, date o nomi, da copiare in una segnalazione quando una sincronizzazione tralascia qualcosa.
+- **Una sincronizzazione Garmin attende l'annuncio dell'orologio:** la sincronizzazione avviata dal telefono attende sei secondi che l'orologio annunci un allenamento registrato lontano dal telefono e, quando lo fa, richiede di nuovo l'elenco dei file. E la causa probabile, non confermata, degli allenamenti che non arrivavano da un Fenix 6X.
+- **Un file che un orologio Garmin non ha consegnato** viene segnalato dalla sincronizzazione ("Alcuni file non ricevuti") invece di passare inosservato; resta sull'orologio per la prossima.
+- **Correzioni:** la schermata del dispositivo dice "Rimuovi dispositivo" e "Rinomina dispositivo" anche per una bilancia o un misuratore; un testo lungo di una misurazione su un orologio Wear OS scorre oltre il suo pulsante; le nuove schermate sono tradotte in ogni lingua (non ancora revisionate).
+
+### Eesti
+
+- **Omroni vererohumootjad X2+ Connect ja M2+ Connect:** lisa mootja avakuvalt, kui selle ekraanil vilgub -P-. Iga parast seda voetud nait jouab koos pulsiga Health Connecti varsti parast mootmist, ka suletud rakendusega; mootja kuva naitab viimaseid naite koos sellega, mida mootja margistas (ebaregulaarne pulss, liikumine, lodev mansett), ja saab salvestada varasemad kuupaevaga naidud. Sidumine ja sunkroonimine on kontrollitud X2+ Connectiga.
+- **Garmini sunkroonimise uksikasjad:** kaart kella kuva lopus loetleb samm-sammult, mida viimased sunkroonimised tegid, ilma naitude, kuupaevade ja nimedeta, et need veateatesse kopeerida, kui sunkroonimine midagi valja jatab.
+- **Garmini sunkroonimine ootab kella teadet:** telefonist kaivitatud sunkroonimine ootab kuus sekundit, et kell teataks telefonist eemal salvestatud treeningust, ja kusib siis faililoendit uuesti. See on toenaoline, kuid kinnitamata pohjus, miks sellised treeningud Fenix 6X-ist kohale ei joudnud.
+- **Faili, mida Garmini kell ule ei andnud,** nimetab sunkroonimine ("Monda faili ei saadud katte"), selle asemel et see markamatult mooda lasta; fail jaab kella jargmiseks korraks.
+- **Parandused:** seadme kuva utleb "Eemalda seade" ja "Nimeta seade umber" ka kaalu voi mootja puhul; Wear OS-i kellal saab pika mootmisteksti nupu tagant valja kerida; uued kuvad on tolgitud koigisse keeltesse (veel ule vaatamata).
+
+### Portugues
+
+- **Medidores de tensao arterial Omron X2+ Connect e M2+ Connect:** adicione um a partir do ecra inicial, com -P- a piscar no visor do medidor. Cada leitura feita desde entao chega ao Health Connect com a pulsacao pouco depois de a fazer, mesmo com a app fechada; o ecra do medidor mostra as ultimas leituras com o que ele assinalou (pulsacao irregular, movimento, bracadeira larga) e pode guardar as leituras anteriores que tenham data. Emparelhamento e sincronizacao verificados num X2+ Connect.
+- **Detalhes da sincronizacao Garmin:** um cartao no fim do ecra do relogio lista, passo a passo, o que as ultimas sincronizacoes fizeram, sem leituras, datas ou nomes, para copiar para um relatorio quando uma sincronizacao deixar algo de fora.
+- **Uma sincronizacao Garmin espera pelo anuncio do relogio:** a sincronizacao iniciada no telefone espera seis segundos que o relogio anuncie um treino gravado longe do telefone e volta a pedir a lista de ficheiros quando o faz. E a causa provavel, nao confirmada, de esses treinos nao chegarem de um Fenix 6X.
+- **Um ficheiro que um relogio Garmin nao entregou** e indicado pela sincronizacao ("Alguns ficheiros nao foram recebidos") em vez de passar despercebido; fica no relogio para a proxima.
+- **Correcoes:** o ecra do dispositivo diz "Remover dispositivo" e "Mudar o nome do dispositivo" tambem para uma balanca ou um medidor; um texto longo de uma medicao num relogio Wear OS desliza para fora do botao; os novos ecras estao traduzidos em todos os idiomas (ainda por rever).
+
+## 0.8.1 - 2026-12-13
+
+### English
+
+- **Fixes:** on a Wear OS watch, a setting changed on the watch or from the phone, such as the heart rate or HRV source, the step goal or the units, shows at once again. Since 0.5.0 it was saved and used for recording, but a while after the app started the watch kept showing the old value on its screens, its tile and the step goal complication until the app restarted.
+
+### Espanol
+
+- **Correcciones:** en un reloj Wear OS, un ajuste cambiado en el reloj o desde el telefono, como la fuente del pulso o de la VFC, el objetivo de pasos o las unidades, vuelve a verse al momento. Desde la 0.5.0 se guardaba y se usaba al registrar, pero un rato despues de abrir la app el reloj seguia mostrando el valor anterior hasta reiniciar la app.
+
+### Deutsch
+
+- **Korrekturen:** auf einer Wear-OS-Uhr ist eine Einstellung, die auf der Uhr oder vom Telefon aus geaendert wird, etwa die Quelle fuer Puls oder HRV, das Schrittziel oder die Einheiten, wieder sofort zu sehen. Seit 0.5.0 wurde sie gespeichert und beim Aufzeichnen genutzt, aber eine Weile nach dem Start der App zeigte die Uhr den alten Wert, bis die App neu startete.
+
+### Italiano
+
+- **Correzioni:** su un orologio Wear OS, un'impostazione cambiata sull'orologio o dal telefono, come la fonte del battito o dell'HRV, l'obiettivo di passi o le unita, si vede di nuovo subito. Dalla 0.5.0 veniva salvata e usata per la registrazione, ma poco dopo l'avvio dell'app l'orologio mostrava il valore precedente fino al riavvio dell'app.
+
+### Eesti
+
+- **Parandused:** Wear OS-i kellal on kellal voi telefonist muudetud seade, nagu pulsi voi HRV allikas, sammueesmark voi uhikud, jalle kohe naha. Alates versioonist 0.5.0 see salvestati ja seda kasutati salvestamisel, kuid moni aeg parast rakenduse kaivitamist naitas kell vana vaartust, kuni rakendus uuesti kaivitati.
+
+### Portugues
+
+- **Correcoes:** num relogio Wear OS, uma definicao alterada no relogio ou a partir do telefone, como a fonte da pulsacao ou da VFC, o objetivo de passos ou as unidades, volta a ver-se de imediato. Desde a 0.5.0 era guardada e usada no registo, mas pouco depois de abrir a app o relogio continuava a mostrar o valor anterior ate reiniciar a app.
+
+## 0.8.0 - 2026-12-13
+
+### English
+
+- **Workout goals on a Wear OS watch:** before the start, set a time, a distance, a distance in a time, energy, intervals or staying in heart rate zone 2 or 3. The watch shows the progress, buzzes when the goal is reached, and Health Connect gets "Goal 30 min, reached" in the session's notes.
+- **Large numerals** fill the screen during a workout.
+- **Rowing machine, elliptical and stepper:** the sport analysis counts the strokes or steps of each minute. **Strength training:** it finds the sets and repetitions. Both reach Health Connect as segments, not yet tried on a watch.
+- **Skin temperature all day** on a Pixel Watch, off by default, for the new Skin temp now card; only the nights reach the phone.
+- **Ride detection:** a ride the watch started ends when you walk off the bike, and one the wrist's movement backs is offered after three minutes.
+- **Garmin notifications** keep arriving after the phone's Bluetooth is turned off and on, and a notification is sent over the next link when one fails.
+- **A Garmin workout OpenWatch cannot read** is kept on the phone for 30 days and tried again at each sync, and the sync says so, instead of being dropped.
+- **Fixes:** a Wear OS sync without the sleep permission writes everything else; with "Write the watch's sleep beside other apps" off, another app's night replaces the watch's estimate; the new screens are translated into every language (not yet reviewed).
+
+### Espanol
+
+- **Objetivos de entrenamiento en un reloj Wear OS:** antes de empezar, fija un tiempo, una distancia, una distancia en un tiempo, energia, intervalos o mantenerte en la zona de frecuencia cardiaca 2 o 3. El reloj muestra el progreso, vibra al alcanzar el objetivo y Health Connect recibe "Goal 30 min, reached" en las notas de la sesion.
+- **Cifras grandes** llenan la pantalla durante un entrenamiento.
+- **Maquina de remo, eliptica y escaladora:** el analisis deportivo cuenta las paladas o los pasos de cada minuto. **Entrenamiento de fuerza:** encuentra las series y las repeticiones. Ambos llegan a Health Connect como segmentos, aun sin probar en un reloj.
+- **Temperatura de la piel todo el dia** en un Pixel Watch, desactivada por defecto, para la nueva tarjeta de temperatura de la piel actual; solo las noches llegan al telefono.
+- **Deteccion de paseos en bici:** un paseo que el reloj inicio termina cuando te bajas de la bici y echas a andar, y uno que respalda el movimiento de la muneca se propone a los tres minutos.
+- **Las notificaciones de Garmin** siguen llegando despues de apagar y encender el Bluetooth del telefono, y una notificacion que falla se envia por la siguiente conexion.
+- **Un entrenamiento de Garmin que OpenWatch no puede leer** se guarda en el telefono 30 dias y se reintenta en cada sincronizacion, que lo indica, en lugar de perderse.
+- **Correcciones:** una sincronizacion de Wear OS sin el permiso de sueno escribe todo lo demas; con "Escribir el sueno del reloj junto al de otras apps" desactivado, la noche de otra app sustituye a la estimacion del reloj; las pantallas nuevas estan traducidas a todos los idiomas (aun sin revisar).
+
+### Deutsch
+
+- **Trainingsziele auf einer Wear-OS-Uhr:** vor dem Start eine Zeit, eine Strecke, eine Strecke in einer Zeit, Energie, Intervalle oder das Halten von Herzfrequenzzone 2 oder 3 setzen. Die Uhr zeigt den Fortschritt, vibriert beim Erreichen des Ziels, und Health Connect erhaelt "Goal 30 min, reached" in den Notizen der Einheit.
+- **Grosse Ziffern** fuellen den Bildschirm waehrend eines Trainings.
+- **Rudergeraet, Crosstrainer und Stepper:** die Sportanalyse zaehlt die Zuege oder Schritte jeder Minute. **Krafttraining:** sie findet die Saetze und Wiederholungen. Beides gelangt als Segmente zu Health Connect, noch auf keiner Uhr erprobt.
+- **Hauttemperatur den ganzen Tag** auf einer Pixel Watch, standardmaessig aus, fuer die neue Karte mit der aktuellen Hauttemperatur; nur die Naechte gehen ans Telefon.
+- **Radfahrterkennung:** eine von der Uhr gestartete Radfahrt endet, wenn du vom Rad steigst und gehst, und eine, die die Bewegung des Handgelenks stuetzt, wird nach drei Minuten angeboten.
+- **Garmin-Benachrichtigungen** kommen weiter an, nachdem das Bluetooth des Telefons aus- und wieder eingeschaltet wurde, und eine fehlgeschlagene Benachrichtigung geht ueber die naechste Verbindung.
+- **Ein Garmin-Training, das OpenWatch nicht lesen kann,** bleibt 30 Tage auf dem Telefon, wird bei jeder Synchronisierung erneut versucht und von ihr genannt, statt verloren zu gehen.
+- **Korrekturen:** eine Wear-OS-Synchronisierung ohne die Schlafberechtigung schreibt alles andere; mit ausgeschaltetem "Schlaf der Uhr neben anderen Apps schreiben" ersetzt die Nacht einer anderen App die Schaetzung der Uhr; die neuen Bildschirme sind in jede Sprache uebersetzt (noch nicht geprueft).
+
+### Italiano
+
+- **Obiettivi di allenamento su un orologio Wear OS:** prima dell'inizio, imposta un tempo, una distanza, una distanza in un tempo, l'energia, gli intervalli o il restare nella zona di frequenza cardiaca 2 o 3. L'orologio mostra l'avanzamento, vibra quando l'obiettivo e raggiunto e Health Connect riceve "Goal 30 min, reached" nelle note della sessione.
+- **Cifre grandi** riempiono lo schermo durante un allenamento.
+- **Vogatore, ellittica e stepper:** l'analisi sportiva conta le remate o i passi di ogni minuto. **Allenamento di forza:** trova le serie e le ripetizioni. Entrambi arrivano a Health Connect come segmenti, non ancora provati su un orologio.
+- **Temperatura cutanea tutto il giorno** su un Pixel Watch, disattivata per impostazione predefinita, per la nuova scheda della temperatura cutanea attuale; solo le notti arrivano al telefono.
+- **Rilevamento dei giri in bici:** un giro avviato dall'orologio finisce quando scendi dalla bici e cammini, e uno confermato dal movimento del polso viene proposto dopo tre minuti.
+- **Le notifiche Garmin** continuano ad arrivare dopo aver spento e riacceso il Bluetooth del telefono, e una notifica non riuscita passa dalla connessione successiva.
+- **Un allenamento Garmin che OpenWatch non riesce a leggere** resta sul telefono per 30 giorni e viene riprovato a ogni sincronizzazione, che lo segnala, invece di andare perso.
+- **Correzioni:** una sincronizzazione Wear OS senza il permesso del sonno scrive tutto il resto; con "Scrivi il sonno dell'orologio accanto alle altre app" disattivato, la notte di un'altra app sostituisce la stima dell'orologio; le nuove schermate sono tradotte in ogni lingua (non ancora revisionate).
+
+### Eesti
+
+- **Treeningueesmargid Wear OS-i kellal:** enne algust maara aeg, distants, distants ajas, energia, intervallid voi pulsitsoonis 2 voi 3 puusimine. Kell naitab edenemist, vabiseb eesmargi saavutamisel ja Health Connect saab sessiooni markmetesse "Goal 30 min, reached".
+- **Suured numbrid** taidavad treeningu ajal ekraani.
+- **Soudeergomeeter, elliptiline trenazoor ja stepper:** spordianaluus loeb iga minuti tommed voi sammud. **Joutreening:** see leiab seeriad ja kordused. Molemad joudavad Health Connecti segmentidena, veel uhelgi kellal proovimata.
+- **Nahatemperatuur kogu paeva** Pixel Watchil, vaikimisi valjas, uue praeguse nahatemperatuuri kaardi jaoks; telefoni joudavad ainult ood.
+- **Rattasoidu tuvastus:** kella alustatud rattasoit lopeb, kui astud rattalt maha ja kond, ning soit, mida randme liikumine toetab, pakutakse valja kolme minuti parast.
+- **Garmini teavitused** saabuvad edasi ka parast telefoni Bluetoothi valja- ja sisselulitamist ning ebaonnestunud teavitus saadetakse jargmise uhenduse kaudu.
+- **Garmini treening, mida OpenWatch lugeda ei suuda,** jaab telefoni 30 paevaks, seda proovitakse igal sunkroonimisel uuesti ja sunkroonimine utleb seda, selle asemel et see kaoks.
+- **Parandused:** Wear OS-i sunkroonimine ilma uneloata kirjutab koik muu; kui "Kirjuta kella uni teiste rakenduste korvale" on valjas, asendab teise rakenduse oo kella hinnangu; uued ekraanid on tolgitud igasse keelde (veel ule vaatamata).
+
+### Portugues
+
+- **Objetivos de treino num relogio Wear OS:** antes de comecar, defina um tempo, uma distancia, uma distancia num tempo, energia, intervalos ou manter-se na zona de frequencia cardiaca 2 ou 3. O relogio mostra o progresso, vibra quando o objetivo e atingido e o Health Connect recebe "Goal 30 min, reached" nas notas da sessao.
+- **Numeros grandes** enchem o ecra durante um treino.
+- **Maquina de remo, eliptica e stepper:** a analise desportiva conta as remadas ou os passos de cada minuto. **Treino de forca:** encontra as series e as repeticoes. Ambos chegam ao Health Connect como segmentos, ainda nao testados num relogio.
+- **Temperatura da pele todo o dia** num Pixel Watch, desativada por predefinicao, para o novo cartao da temperatura da pele atual; so as noites chegam ao telemovel.
+- **Detecao de passeios de bicicleta:** um passeio que o relogio iniciou termina quando desce da bicicleta e caminha, e um que o movimento do pulso confirma e proposto apos tres minutos.
+- **As notificacoes da Garmin** continuam a chegar depois de desligar e ligar o Bluetooth do telemovel, e uma notificacao que falha segue pela ligacao seguinte.
+- **Um treino da Garmin que o OpenWatch nao consegue ler** fica no telemovel durante 30 dias e e tentado de novo a cada sincronizacao, que o indica, em vez de se perder.
+- **Correcoes:** uma sincronizacao Wear OS sem a permissao de sono escreve tudo o resto; com "Gravar o sono do relogio ao lado do de outras apps" desativado, a noite de outra app substitui a estimativa do relogio; os novos ecras estao traduzidos em todos os idiomas (ainda nao revistos).
+
 ## 0.7.0 - 2026-12-06
 
 ### English

@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Kirjoitetaan Garmin-kellosta</string>
     <string name="health_data_section_wearos">Kirjoitetaan Wear OS -kellosta</string>
     <string name="health_data_section_scale">Kirjoitetaan vaa\'asta</string>
+    <string name="health_data_section_omron">Kirjoitetaan Omron-verenpainemittarista</string>
+    <string name="health_data_note_omron_blood_pressure">Jokainen lukema, joka on otettu mittarin lisäämisen jälkeen, kun synkronoit sen.</string>
+    <string name="health_data_note_omron_heart_rate">Pulssi, jonka mittari mittasi kunkin lukeman yhteydessä.</string>
     <string name="health_data_section_standard">Kirjoitetaan vakio-Bluetooth-profiilia käyttävästä laitteesta</string>
     <string name="health_data_note_standard_heart_rate">Sykevyöstä, kun sen näkymä on auki tai sallimasi sovellus tallentaa sillä: yksi tietue minuutissa.</string>
     <string name="health_data_note_standard_blood_pressure">Verenpainemittarista jokainen lukema, jonka se luovuttaa herätessään; sen mittaama pulssi kirjoitetaan sykkeenä.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">Ajastettu synkronointi sovelluksen ollessa suljettuna näkee muiden sovellusten painot ja harjoitukset vain tällä luvalla.</string>
     <string name="health_data_watch_heart_rate">Kellon sykeanturi: syke, yön sykevälivaihtelu ja uniarvio.</string>
     <string name="health_data_watch_background">Jotta tallennus jatkuu kellon näytön ollessa pois päältä.</string>
-    <string name="health_data_watch_skin">Vain Samsung-kellossa tai Pixel Watchissa ja vain, kun kytket ihon lämpötilan mittauksen päälle yöksi.</string>
+    <string name="health_data_watch_skin">Vain Samsung-kellossa tai Pixel Watchissa ja vain, kun kytket ihon lämpötilan mittauksen päälle yöksi; Pixel Watchissa myös päivällä, jos kytket ihon lämpötilan mittauksen päälle koko päiväksi.</string>
     <string name="health_data_note_wearos_breathing_logged">Yöllä vain, kun ”Hengitystiheys kellosta” on kytketty päälle Asetuksissa; sekä kellossa kirjaamasi hengitystiheys.</string>
     <string name="health_data_note_wearos_spo2_measured">Yöllä vain Samsung-kellosta, kun ”SpO2 tunnin välein yöllä” on kytketty päälle kyseiselle kellolle; sekä veren happipitoisuus, jonka kirjaat tai mittaat kellossa.</string>
     <string name="health_data_note_wearos_vo2">Arvio kellolla reitin kanssa tallentamastasi kävelystä tai juoksusta, kun kehoprofiilissasi on leposyke.</string>

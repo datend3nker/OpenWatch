@@ -422,18 +422,91 @@ class GarminMlTransportTest {
         transport.handleInbound(closeResponse(handle = 3))
         written.clear()
 
-        transport.reopenGfdi()
+        val reopening = async { transport.reopenGfdi() }
+        runCurrent()
 
         // Registration only: a CLOSE_ALL here would tear down whatever else the watch is running.
         assertEquals(1, written.size)
         assertEquals(0, written.single()[1].toInt()) // REGISTER_ML_REQ
 
         transport.handleInbound(registerResponse(handle = 7))
+        reopening.await()
         assertTrue(transport.isReady)
 
         // Frames flow again, prefixed with the NEW handle.
         transport.sendFrame(GarminGfdiFrame.build(5001, b(1)))
         assertEquals(7, written.last()[0].toInt())
+    }
+
+    @Test
+    fun `a refused reopen fails as an error, so the link can be given up`() = runTest {
+        openChannel(handle = 3)
+        transport.handleInbound(closeResponse(handle = 3))
+
+        val reopening = async { runCatching { transport.reopenGfdi() } }
+        runCurrent()
+        transport.handleInbound(registerResponse(handle = 0, status = 1))
+
+        assertTrue(reopening.await().exceptionOrNull() is IllegalStateException)
+        assertFalse(transport.isReady)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `an unanswered reopen fails, and so does the frame that waited on it`() = runTest {
+        openChannel(handle = 3)
+        transport.handleInbound(closeResponse(handle = 3))
+
+        val reopening = async { runCatching { transport.reopenGfdi() } }
+        runCurrent()
+        val sending = async { runCatching { transport.sendFrame(GarminGfdiFrame.build(5001, b(1))) } }
+        runCurrent()
+        assertFalse("the frame waits for the reopen", sending.isCompleted)
+
+        // One second past SERVICE_OPEN_TIMEOUT.
+        advanceTimeBy(11.seconds)
+        runCurrent()
+
+        assertTrue(reopening.await().exceptionOrNull() is IllegalStateException)
+        // An error, not a cancellation: the forwarder keeps the notification for the next link.
+        assertTrue(sending.await().exceptionOrNull() is IllegalStateException)
+    }
+
+    @Test
+    fun `a frame sent while the reopen is in flight goes out on the new handle`() = runTest {
+        openChannel(handle = 3)
+        transport.handleInbound(closeResponse(handle = 3))
+        val reopening = async { transport.reopenGfdi() }
+        runCurrent()
+        written.clear()
+
+        val sending = async { transport.sendFrame(GarminGfdiFrame.build(5001, b(1))) }
+        runCurrent()
+        assertTrue("nothing goes out on no handle", written.isEmpty())
+
+        transport.handleInbound(registerResponse(handle = 7))
+        reopening.await()
+        sending.await()
+
+        assertEquals(7, written.last()[0].toInt())
+    }
+
+    @Test
+    fun `a frame the close cut off does not swallow the first one on the new handle`() = runTest {
+        openChannel(handle = 3)
+        val cutOff = inboundPackets(GarminGfdiFrame.build(5004, ByteArray(40) { it.toByte() }), 3, 15)
+        transport.handleInbound(cutOff.first())
+        transport.handleInbound(closeResponse(handle = 3))
+        val reopening = async { transport.reopenGfdi() }
+        runCurrent()
+        transport.handleInbound(registerResponse(handle = 7))
+        reopening.await()
+
+        for (packet in inboundPackets(GarminGfdiFrame.build(5024, b(1)), 7, 64)) {
+            transport.handleInbound(packet)
+        }
+
+        assertEquals(listOf(5024), frames.map { it.messageType })
     }
 
     @Test

@@ -27,7 +27,7 @@ class WearOsFamily @Inject constructor(
     override fun owns(device: BleSensorDevice): Boolean = device.isWearOs
 
     override fun features(device: BleSensorDevice): Set<DeviceFeature> =
-        setOf(DeviceFeature.SYNC, DeviceFeature.LIVE_HEART_RATE)
+        setOf(DeviceFeature.SYNC, DeviceFeature.SCHEDULED_SYNC, DeviceFeature.LIVE_HEART_RATE)
 
     /** The watch app's heart rate stream, stamped as it arrives. */
     override fun liveReadings(device: BleSensorDevice): Flow<LiveReading> =

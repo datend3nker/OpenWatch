@@ -13,7 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
@@ -75,8 +77,14 @@ class GarminGattClient(
         onNotification = ::handleNotification,
     )
 
-    /** Fires when the link drops mid-session, so the caller can abort cleanly. */
-    val onDisconnected: SharedFlow<String> = link.onDisconnected
+    /** The watch closed the GFDI channel and never gave it back: the link is up but deaf. */
+    private val gfdiLost = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /**
+     * Fires when the link drops mid-session, or goes deaf, so the caller can abort cleanly
+     * and a held link's owner dials again.
+     */
+    val onDisconnected: Flow<String> = merge(link.onDisconnected, gfdiLost)
 
     private fun log(message: String) {
         GarminLog.log(message)
@@ -148,10 +156,15 @@ class GarminGattClient(
                 }
             },
             onGfdiClosed = {
-                // Re-register rather than tear down: on a held link this is recoverable.
+                // Re-register rather than tear down: on a held link this is usually recoverable.
+                // When it is not, the link is reported gone. Kept, it stayed up but deaf, and
+                // every notification sent into it was lost until the watch walked away.
                 healScope.launch {
                     runSuspendCatching { ml?.reopenGfdi() }
-                        .onFailure { log("[GARMIN-BLE] GFDI reopen failed: $it") }
+                        .onFailure { error ->
+                            log("[GARMIN-BLE] GFDI reopen failed: $error; giving the link up")
+                            gfdiLost.tryEmit("GFDI channel not reopened")
+                        }
                 }
             },
             onControlPacket = { packet ->

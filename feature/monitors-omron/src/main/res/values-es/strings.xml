@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">La sincronización lee las lecturas que el tensiómetro tomó desde la última y escribe cada una en Health Connect, con su pulso.</string>
+    <string name="omron_automatic_title">Sincronizar al tomar una lectura</string>
+    <string name="omron_automatic_body">El teléfono escucha al tensiómetro y lee una lectura nueva poco después de tomarla, también con la app cerrada. Desactivado, las lecturas se leen cuando tocas Sincronizar tensiómetro; el tensiómetro guarda treinta.</string>
+    <string name="omron_sync_now">Sincronizar tensiómetro</string>
+    <string name="omron_syncing">Sincronizando tensiómetro…</string>
+    <string name="omron_readings_section">Últimas lecturas</string>
+    <string name="omron_readings_empty">Aún no hay lecturas en la memoria del tensiómetro.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d ppm</string>
+    <string name="omron_reading_time_unknown">Hora desconocida</string>
+    <string name="omron_reading_before_pairing">De antes de añadir el tensiómetro: no se escribió en Health Connect.</string>
+    <string name="omron_earlier_body">Las lecturas de antes de añadir el tensiómetro no se guardan en una sincronización. Las que el tensiómetro fechó se pueden guardar ahora en Health Connect, con la fecha que les puso.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Guardar %1$d lectura anterior</item>
+        <item quantity="many">Guardar %1$d lecturas anteriores</item>
+        <item quantity="other">Guardar %1$d lecturas anteriores</item>
+    </plurals>
+    <string name="omron_reading_undated">El tensiómetro no sabía la hora: no se escribió en Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">Pulso irregular</string>
+    <string name="omron_flag_body_movement">Movimiento durante la medición</string>
+    <string name="omron_flag_cuff_loose">Manguito demasiado flojo</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">لم يعد جهاز القياس يقبل هذا الهاتف. اضغط مطولًا على زر Bluetooth فيه حتى يومض -P-، ثم أضفه من جديد.</string>
+</resources>

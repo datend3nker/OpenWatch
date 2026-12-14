@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">تقرأ المزامنة القراءات التي أخذها جهاز القياس منذ آخر مزامنة وتكتب كل واحدة في Health Connect مع نبضها.</string>
+    <string name="omron_automatic_title">المزامنة عند أخذ قراءة</string>
+    <string name="omron_automatic_body">يستمع الهاتف إلى جهاز القياس ويقرأ القراءة الجديدة بعد أخذها بقليل، حتى والتطبيق مغلق. عند الإيقاف، تُقرأ القراءات عندما تنقر على «مزامنة جهاز القياس»؛ ويحتفظ جهاز القياس بثلاثين قراءة.</string>
+    <string name="omron_sync_now">مزامنة جهاز القياس</string>
+    <string name="omron_syncing">جارٍ مزامنة جهاز القياس…</string>
+    <string name="omron_readings_section">آخر القراءات</string>
+    <string name="omron_readings_empty">لا توجد قراءات في ذاكرة جهاز القياس بعد.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d ملم زئبق</string>
+    <string name="omron_reading_pulse">%1$d نبضة/دقيقة</string>
+    <string name="omron_reading_time_unknown">الوقت غير معروف</string>
+    <string name="omron_reading_before_pairing">من قبل إضافة جهاز القياس: لم تُكتب في Health Connect.</string>
+    <string name="omron_earlier_body">القراءات التي تعود إلى ما قبل إضافة جهاز القياس لا تُحفظ عند المزامنة. يمكن الآن حفظ ما أرّخه جهاز القياس منها في Health Connect، بالتاريخ الذي وضعه.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="zero">حفظ %1$d قراءة سابقة</item>
+        <item quantity="one">حفظ %1$d قراءة سابقة</item>
+        <item quantity="two">حفظ %1$d قراءة سابقة</item>
+        <item quantity="few">حفظ %1$d قراءات سابقة</item>
+        <item quantity="many">حفظ %1$d قراءةً سابقة</item>
+        <item quantity="other">حفظ %1$d قراءة سابقة</item>
+    </plurals>
+    <string name="omron_reading_undated">لم يكن جهاز القياس يعرف الوقت: لم تُكتب في Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">نبض غير منتظم</string>
+    <string name="omron_flag_body_movement">حركة أثناء القياس</string>
+    <string name="omron_flag_cuff_loose">الكُفّة مرتخية جدًا</string>
+</resources>

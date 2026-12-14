@@ -40,6 +40,8 @@ object RecorderPlan {
          * step counter hands its steps over at once, so the screens follow them as they come.
          */
         val interactive: Boolean = false,
+        /** The skin source can run all day on the wrist, not only in a sleep hold (`SkinSource.allDay`); the wearer chooses ([WatchPreferences.skinAllDay]). */
+        val skinAllDay: Boolean = false,
     )
 
     data class Plan(
@@ -72,6 +74,8 @@ object RecorderPlan {
         /** The night HRV windows may run; each window still waits for a still arm in a sleep hold. */
         val nightHrv: Boolean,
         val skinTemperature: Boolean,
+        /** Skin temperature records all day on the wrist, not only in a sleep hold: the source can, and the wearer switched it on. */
+        val skinAllDay: Boolean = false,
         /** SpO2 spot measurements may run; each one still waits for a sleep hold. */
         val spo2: Boolean,
     )
@@ -94,8 +98,10 @@ object RecorderPlan {
         } else {
             HeartRateInterval.OFF
         }
-        // Skin temperature is a night's measurement: only while sleep is held on the wrist.
+        // Skin temperature while sleep is held on the wrist; all day, where the source can and the wearer chose it, whenever it is worn.
         val night = granted && inputs.worn && inputs.sleepHolding
+        val skin = settings.skinTemperature && inputs.skinTemperatureGranted
+        val skinAllDay = skin && inputs.skinAllDay && settings.skinAllDay
         val live = heartRate != HeartRateInterval.OFF && active
         val steps = inputs.stepsGranted && inputs.hasStepCounter
         return Plan(
@@ -112,7 +118,8 @@ object RecorderPlan {
             ascent = inputs.hasBarometer,
             // The raw PPG sits under the heart rate grant.
             nightHrv = granted && settings.nightHrv,
-            skinTemperature = night && settings.skinTemperature && inputs.skinTemperatureGranted,
+            skinTemperature = skin && (night || (skinAllDay && inputs.worn)),
+            skinAllDay = skinAllDay,
             spo2 = granted && settings.spo2AtNight && inputs.oxygenSaturationGranted,
         )
     }

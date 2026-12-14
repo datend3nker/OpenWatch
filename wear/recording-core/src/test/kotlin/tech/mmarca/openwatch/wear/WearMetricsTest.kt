@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wear
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,4 +93,14 @@ class WearMetricsTest {
     }
 
     private fun <T> roundTrip(metric: WearMetric<T>, value: T): T? = metric.decode(metric.encode(value))
+
+    @Test
+    fun `daytime skin minutes stay on the watch`() {
+        assertFalse(WearMetrics.SKIN_TEMPERATURE_DAY.key in WearMetrics.ALL.map { it.key })
+    }
+
+    @Test
+    fun `the day skin series keeps the week the skin now card charts`() {
+        assertTrue(WearMetrics.SKIN_TEMPERATURE_DAY.retentionMillis >= WearMetric.WEEK_MILLIS)
+    }
 }

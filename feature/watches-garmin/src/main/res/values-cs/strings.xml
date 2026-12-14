@@ -30,6 +30,13 @@
     <string name="settings_watch_stay_connected_body">Udržuje spojení s hodinkami, kdykoli jsou v dosahu. Hodinky pak mohou stahovat počasí, najít tento telefon a předat nové záznamy hned, jak skončí — za cenu vyšší spotřeby baterie hodinek i telefonu.</string>
     <string name="settings_watch_high_mtu">Velké Bluetooth pakety</string>
     <string name="settings_watch_high_mtu_body">Žádá hodinky o větší Bluetooth pakety, díky čemuž je synchronizace mnohem rychlejší. Vypněte, pokud hodinky stále ztrácejí spojení nebo se synchronizace nikdy nerozběhne.</string>
+    <string name="settings_watch_sync_details_title">Podrobnosti synchronizace</string>
+    <string name="settings_watch_sync_details_body">Co udělaly poslední synchronizace, krok za krokem: co hodinky ohlásily a uvedly v seznamu a které soubory dorazily, podle kódu typu a čísla. Žádná měření, žádné datumy a nic, co by uvádělo vaše jméno nebo název hodinek. Pošlete je s hlášením, když synchronizace něco vynechá.</string>
+    <string name="settings_watch_sync_details_show">Zobrazit</string>
+    <string name="settings_watch_sync_details_none">Zatím nic. Synchronizujte hodinky a pak toto otevřete znovu. Podrobnosti se uchovávají jen po dobu běhu aplikace.</string>
+    <string name="settings_watch_sync_details_copy">Kopírovat</string>
+    <string name="settings_watch_sync_details_share">Sdílet</string>
+    <string name="settings_watch_sync_details_close">Zavřít</string>
     <string name="dashboard_summary_today">Dnes</string>
     <string name="settings_watch_pair_title">Spárovat tyto hodinky</string>
     <string name="settings_watch_pair_body">OpenWatch se s hodinkami spáruje a pak zkopíruje jejich zaznamenané soubory s aktivitou, spánkem a zdravím. Až se objeví kód na hodinkách, potvrďte ho.</string>

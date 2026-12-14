@@ -80,6 +80,8 @@ internal class RecordingSettingsActions(
     /** Switches skin temperature on or off; on asks for its grant first. */
     val onSkinTemperature: (Boolean) -> Unit,
     val onSpo2AtNight: (Boolean) -> Unit,
+    /** Skin temperature all day as well as asleep, where the source can; it follows the skin switch's grant. */
+    val onSkinAllDay: (Boolean) -> Unit = {},
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
@@ -139,6 +141,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onSpo2AtNight = { on ->
                 if (on && !WearPermissions.hasOxygenSaturation(context)) askSpo2.launch(WearPermissions.oxygenSaturation) else viewModel.setSpo2AtNight(on)
             },
+            onSkinAllDay = viewModel::setSkinAllDay,
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
@@ -243,6 +246,10 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
                 if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
+                // All day follows the skin switch, where the source can.
+                if (state.skin && state.skinAllDay && settings.skinTemperature) {
+                    add(Toggle(R.string.settings_toggle_skin_all_day, R.string.settings_skin_all_day_explained, settings.skinAllDay, Icons.Outlined.WbSunny, actions.onSkinAllDay))
+                }
                 if (state.spo2) add(Toggle(R.string.settings_toggle_spo2, R.string.settings_spo2_explained, settings.spo2AtNight, Icons.Outlined.Bloodtype, actions.onSpo2AtNight))
             }
             RecordingPage.WORKOUTS -> {

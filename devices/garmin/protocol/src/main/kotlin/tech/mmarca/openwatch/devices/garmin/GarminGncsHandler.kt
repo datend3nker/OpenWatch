@@ -61,12 +61,14 @@ public class GarminGncsHandler(
      */
     override suspend fun flushHeld() {
         if (!enabled) return
-        val waiting = awaitingSubscription.toList()
-        awaitingSubscription.clear()
-        for (notification in waiting) {
+        while (awaitingSubscription.isNotEmpty()) {
+            val notification = awaitingSubscription.first()
             // Skip anything evicted while it waited; it could not be answered.
-            if (find(notification.id) == null) continue
-            announce(notification, isUpdate = false)
+            if (find(notification.id) != null) announce(notification, isUpdate = false)
+            // Taken off only once announced: one a failed send never announced stays in
+            // [held], and the forwarder carries it to the next link. By value: a [reset] while
+            // the send was suspended has emptied the list already.
+            awaitingSubscription.remove(notification)
         }
     }
 

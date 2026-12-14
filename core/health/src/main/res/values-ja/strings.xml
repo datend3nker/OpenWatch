@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Garmin ウォッチから書き込み</string>
     <string name="health_data_section_wearos">Wear OS ウォッチから書き込み</string>
     <string name="health_data_section_scale">体重計から書き込み</string>
+    <string name="health_data_section_omron">Omron 血圧計から書き込み</string>
+    <string name="health_data_note_omron_blood_pressure">血圧計を追加してから測定した各測定値。同期したときに書き込みます。</string>
+    <string name="health_data_note_omron_heart_rate">血圧計が各測定で測った脈拍。</string>
     <string name="health_data_section_standard">標準 Bluetooth プロファイルのデバイスから書き込み</string>
     <string name="health_data_note_standard_heart_rate">心拍ベルトから。その画面を開いている間、または許可したアプリがそれで記録している間に、1 分に 1 件。</string>
     <string name="health_data_note_standard_blood_pressure">血圧計から。起動時に渡される各測定値と、測定した脈拍を心拍数として書き込みます。</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">アプリを閉じた状態でスケジュールどおりに実行される同期は、この権限がないと他のアプリの体重やワークアウトを参照できません。</string>
     <string name="health_data_watch_heart_rate">ウォッチの心拍センサー。心拍数、夜間の心拍変動、睡眠推定に使います。</string>
     <string name="health_data_watch_background">ウォッチの画面がオフでも記録を続けるため。</string>
-    <string name="health_data_watch_skin">Samsung ウォッチまたは Pixel Watch のみ。夜間の皮膚温度をオンにした場合に限ります。</string>
+    <string name="health_data_watch_skin">Samsung ウォッチまたは Pixel Watch のみ。夜間の皮膚温度をオンにした場合に限ります。Pixel Watch では、終日の皮膚温度もオンにすると日中も使います。</string>
     <string name="health_data_note_wearos_breathing_logged">夜間は、設定で「ウォッチからの呼吸数」をオンにしている場合のみ。ウォッチで記録した呼吸数も含みます。</string>
     <string name="health_data_note_wearos_spo2_measured">夜間は Samsung ウォッチで、そのウォッチの「夜間の SpO2（1 時間ごと）」をオンにしている場合のみ。ウォッチで記録または測定した血中酸素も含みます。</string>
     <string name="health_data_note_wearos_vo2">ウォッチでルート付きで記録したウォーキングやランニングからの推定値。体のプロフィールに安静時心拍数がある場合。</string>

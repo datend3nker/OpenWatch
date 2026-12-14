@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">血压计不再接受这部手机。请按住它的蓝牙按钮直到 -P- 闪烁，然后重新添加。</string>
+</resources>

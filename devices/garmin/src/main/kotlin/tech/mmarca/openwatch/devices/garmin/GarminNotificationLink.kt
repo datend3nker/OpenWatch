@@ -95,6 +95,8 @@ data class GarminNotificationLinkRequest(
     val onSetupWizardCompleted: (() -> Unit)? = null,
     /** The phone's player, for the watch's music controls. */
     val music: GarminMusicPort? = null,
+    /** Where the link notes what it pulls when the watch announces data. */
+    val trace: GarminSyncTrace? = null,
 )
 
 /**
@@ -226,6 +228,7 @@ class GarminBleNotificationLink private constructor(
                     onHandshakeReady = { if (!ready.isCompleted) ready.complete(Unit) },
                     music = request.music,
                 ),
+                trace = request.trace,
             )
 
             val opened: GarminFrameTransport

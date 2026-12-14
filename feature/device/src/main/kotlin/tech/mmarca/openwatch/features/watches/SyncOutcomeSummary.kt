@@ -128,6 +128,11 @@ private fun SkippedSeries.sentence(): Int? = when (reason) {
         HealthSeries.SKIN_TEMPERATURE -> R.string.settings_watch_wearos_skin_baseline_forming
         else -> null
     }
+    SkipReason.UNREADABLE -> when (series) {
+        HealthSeries.WORKOUTS -> R.string.sync_workouts_unreadable
+        else -> null
+    }
+    SkipReason.NOT_TRANSFERRED -> R.string.sync_files_not_transferred
 }
 
 private val SyncTally.plural: Int
@@ -136,4 +141,5 @@ private val SyncTally.plural: Int
         SyncTally.HEART_RATE_SAMPLES -> R.plurals.settings_watch_wearos_synced_samples
         SyncTally.STEP_MINUTES -> R.plurals.settings_watch_wearos_synced_step_minutes
         SyncTally.SLEEP_NIGHTS -> R.plurals.settings_watch_wearos_synced_nights
+        SyncTally.READINGS -> R.plurals.sync_written_readings
     }

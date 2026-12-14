@@ -36,8 +36,8 @@
     <string name="settings_watch_point_failed_busy">الساعة مشغولة. أعد المحاولة بعد لحظات.</string>
     <string name="settings_watch_section_device">الجهاز</string>
     <string name="settings_watch_enabled">مفعّل</string>
-    <string name="settings_watch_rename">إعادة تسمية الساعة</string>
-    <string name="settings_watch_remove">إزالة الساعة</string>
+    <string name="settings_watch_rename">إعادة تسمية الجهاز</string>
+    <string name="settings_watch_remove">إزالة الجهاز</string>
     <string name="settings_device_remove_confirm_title">هل تريد إزالة %1$s؟</string>
     <string name="settings_watch_remove_confirm_body">سيُلغي OpenWatch إقران الساعة وينسى الملفات التي نسخها منها، لتبدأ أي عملية إقران لاحقة من جديد. تبقى البيانات المحفوظة في Health Connect.</string>
     <string name="settings_watch_remove_delete_history">احذف أيضًا سجل الإجهاد و Body Battery والدرجات الذي لا يحتفظ به سوى هذا الهاتف</string>
@@ -53,6 +53,14 @@
     <string name="sync_failed_unreachable">لم يستجب الجهاز. أبقِه قريبًا مع تفعيل Bluetooth، وأعد المحاولة.</string>
     <string name="sync_failed_rate_limited">طلب Health Connect من OpenWatch الإبطاء. حُفظ ما وصل، وتتابع المزامنة التالية من حيث توقفت.</string>
     <string name="sync_failed_not_saved">تعذّر حفظ بعض السجلات في Health Connect. ستعيد المزامنة التالية محاولة حفظها.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="zero">تمت مزامنة %1$d قراءة</item>
+        <item quantity="one">تمت مزامنة %1$d قراءة</item>
+        <item quantity="two">تمت مزامنة %1$d قراءة</item>
+        <item quantity="few">تمت مزامنة %1$d قراءات</item>
+        <item quantity="many">تمت مزامنة %1$d قراءةً</item>
+        <item quantity="other">تمت مزامنة %1$d قراءة</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="zero">تمت مزامنة %1$d ملف</item>
         <item quantity="one">تمت مزامنة %1$d ملف</item>
@@ -63,6 +71,8 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">لا جديد على الساعة</string>
     <string name="settings_watch_garmin_needs_weight">لم تُقدَّر سعرات التمارين: أضف وزنك في الملف الجسدي أو سجّل وزنًا في Health Connect.</string>
+    <string name="sync_workouts_unreadable">لم تُكتب التمارين: تعذّر على التطبيق قراءة ملف الساعة. يحتفظ به الهاتف لمدة 30 يومًا ويعيد المحاولة عند كل مزامنة.</string>
+    <string name="sync_files_not_transferred">لم تُستلم بعض الملفات: أدرجتها الساعة ثم لم تسلّمها. تبقى على الساعة، وستطلبها المزامنة التالية من جديد.</string>
     <string name="settings_watch_wearos_needs_weight">لم تُقدَّر سعرات المشي: أضف وزنك في الملف الجسدي أو سجّل وزنًا في Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">لم تُقدَّر سعرات المشي: أضف وزنك في الملف الجسدي، أو اسمح لـ OpenWatch بقراءة وزنك في Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">لم تُكتب الخطوات: اسمح لـ OpenWatch بكتابة الخطوات في Health Connect، ثم زامن مرة أخرى.</string>
@@ -80,6 +90,7 @@
     <string name="devices_pair_refused">لم يكتمل الإقران. اقبل طلب الإقران من Android لإتمامه.</string>
     <string name="devices_pair_unreachable">تعذّر الوصول إلى الجهاز. نشّطه وأبقِه قريبًا، ثم أعد المحاولة.</string>
     <string name="devices_pair_not_associated">اسمح لـ OpenWatch في مربع حوار Android: فبهذا يسمع الهاتف الجهاز عندما تكون لديه قراءة.</string>
+    <string name="devices_pair_not_pairing_mode">الجهاز ليس في وضع الإقران. اضغط مطولًا على زر Bluetooth فيه حتى يُظهر أنه يقترن (يومض -P- في جهاز قياس Omron)، ثم أقرنه أثناء ذلك.</string>
     <string name="devices_last_reading">آخر قراءة %1$s</string>
     <string name="devices_no_reading">لا توجد قراءة بعد</string>
     <string name="device_live_section">مباشر</string>

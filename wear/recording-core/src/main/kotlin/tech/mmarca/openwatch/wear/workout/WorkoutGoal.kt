@@ -5,8 +5,14 @@ package tech.mmarca.openwatch.wear.workout
  * watch: [WorkoutRecorder] asks it of each snapshot, and the screens show what it answers.
  */
 sealed interface WorkoutGoal {
-    /** How far along, from 0.0; at 1.0 or more the goal is reached. Null where this snapshot has no reading for it. */
+    /** How far along, from 0.0; at 1.0 or more all of it is done. Null where this snapshot has no reading for it. */
     fun progress(snapshot: WorkoutSnapshot): Double?
+
+    /** Whether the goal is met at [snapshot]: once its progress is whole, unless the goal says otherwise. */
+    fun isMet(snapshot: WorkoutSnapshot): Boolean = (progress(snapshot) ?: 0.0) >= 1.0
+
+    /** Whether the goal is met or missed at all; a zone goal is neither, its time in the zone says how it went. */
+    val hasVerdict: Boolean get() = true
 
     /** The id the service's intent carries; [fromId] reads it back. */
     val id: String
@@ -35,9 +41,14 @@ sealed interface WorkoutGoal {
         override val id get() = "calories:$kcal"
     }
 
-    /** [metres] in [seconds]: a target time for a distance. Progress is the distance; [aheadSeconds] is the plan's gap. */
+    /**
+     * [metres] in [seconds]: a target time for a distance. Progress is the distance; [aheadSeconds] is the plan's gap.
+     * Met only when the distance came within the time: 5 km in 40 minutes is not 5 km in 25.
+     */
     data class Pace(val metres: Int, val seconds: Int) : WorkoutGoal {
         override fun progress(snapshot: WorkoutSnapshot): Double? = snapshot.distanceMetres?.let { it.toDouble() / metres }
+        override fun isMet(snapshot: WorkoutSnapshot): Boolean =
+            (snapshot.distanceMetres ?: 0) >= metres && snapshot.activeSeconds <= seconds
         override val id get() = "pace:$metres:$seconds"
 
         /**
@@ -48,9 +59,14 @@ sealed interface WorkoutGoal {
             snapshot.distanceMetres?.let { (it.toDouble() * seconds / metres - snapshot.activeSeconds).toInt() }
     }
 
-    /** Stay in heart rate zone [zone] (1 to 5): no progress, the recorder nudges when the rate leaves it. */
+    /**
+     * Stay in heart rate zone [zone] (1 to 5): no progress, the recorder nudges when the rate leaves it. Never met
+     * or missed ([hasVerdict]): the phone reads the workout's time in the zone instead.
+     */
     data class Zone(val zone: Int) : WorkoutGoal {
         override fun progress(snapshot: WorkoutSnapshot): Double? = null
+        override fun isMet(snapshot: WorkoutSnapshot): Boolean = false
+        override val hasVerdict: Boolean get() = false
         override val id get() = "zone:$zone"
     }
 
@@ -78,44 +94,49 @@ sealed interface WorkoutGoal {
     }
 
     companion object {
-        /** The goal [id] names; [Open] for anything unknown, so a stale intent never fails a start. */
+        /** A day: no time, pace or interval part is longer. */
+        private const val MAX_SECONDS = 86_400
+        private const val MAX_METRES = 1_000_000
+        private const val MAX_KCAL = 10_000
+        private const val MAX_INTERVAL_PART_SECONDS = 3_600
+        private const val MAX_ROUNDS = 100
+
+        /**
+         * The goal [id] names; [Open] for anything unknown or out of bounds (a goal can come from any OpenLink app),
+         * so a stale intent never fails a start.
+         */
         fun fromId(id: String?): WorkoutGoal {
             val parts = id?.split(':') ?: return Open
-            if (parts[0] == "interval") {
-                val n = parts.drop(1).map { it.toIntOrNull() ?: return Open }
-                return if (n.size == 3 && n.all { it > 0 }) Interval(n[0], n[1], n[2]) else Open
-            }
-            if (parts[0] == "pace") {
-                val n = parts.drop(1).map { it.toIntOrNull() ?: return Open }
-                return if (n.size == 2 && n.all { it > 0 }) Pace(n[0], n[1]) else Open
-            }
-            val kind = parts[0]
-            val value = parts.getOrNull(1)?.toLongOrNull()
+            val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return Open }
+            fun within(vararg limits: Int) = n.size == limits.size && n.indices.all { n[it] <= limits[it] }
             return when {
-                value == null || value <= 0 -> Open
-                kind == "time" -> Time(value)
-                kind == "distance" -> Distance(value.toInt())
-                kind == "calories" -> Calories(value.toInt())
-                kind == "zone" && value in 1L..5L -> Zone(value.toInt())
+                parts[0] == "interval" && within(MAX_INTERVAL_PART_SECONDS, MAX_INTERVAL_PART_SECONDS, MAX_ROUNDS) ->
+                    Interval(n[0], n[1], n[2])
+                parts[0] == "pace" && within(MAX_METRES, MAX_SECONDS) -> Pace(n[0], n[1])
+                parts[0] == "time" && within(MAX_SECONDS) -> Time(n[0].toLong())
+                parts[0] == "distance" && within(MAX_METRES) -> Distance(n[0])
+                parts[0] == "calories" && within(MAX_KCAL) -> Calories(n[0])
+                parts[0] == "zone" && within(5) -> Zone(n[0])
                 else -> Open
             }
         }
     }
 }
 
-/** The goal is met once, at the first snapshot that has it at 1.0: the cue plays then and not again. */
-class GoalWatch(private val goal: WorkoutGoal) {
-    var reached = false
+/** The goal is met once, at the first snapshot that meets it ([WorkoutGoal.isMet]): the cue plays then and not again. */
+class GoalWatch(private val goal: WorkoutGoal, reached: Boolean = false) {
+    var reached = reached
         private set
 
-    /** True exactly once: at the snapshot that reaches the goal. */
+    /** True exactly once: at the snapshot that meets the goal. */
     fun reachedAt(snapshot: WorkoutSnapshot): Boolean {
-        if (reached) return false
-        val progress = goal.progress(snapshot) ?: return false
-        if (progress < 1.0) return false
+        if (reached || !goal.isMet(snapshot)) return false
         reached = true
         return true
     }
+
+    /** The goal as the workout's header names it: its id, with `!` once met; null for none. */
+    fun header(): String? = goal.takeIf { it != WorkoutGoal.Open }?.let { it.id + if (reached) "!" else "" }
 }
 
 /**
@@ -129,10 +150,15 @@ class ZoneGuard(private val lowerBpm: Int, private val upperBpm: Int) {
     private var outsideSince: Long? = null
     private var nudged = false
 
-    fun check(nowMillis: Long, bpm: Int?): Drift? {
-        if (bpm == null) return null
+    /**
+     * [bpm] null (a pause, no reading) starts the count again, so a rate outside before a pause is not nudged at
+     * once after it. Below the zone in the first [WARM_UP_SECONDS] of [activeSeconds] counts as inside: the rate
+     * is still climbing.
+     */
+    fun check(nowMillis: Long, bpm: Int?, activeSeconds: Long = Long.MAX_VALUE): Drift? {
         val drift = when {
-            bpm < lowerBpm -> Drift.TOO_LOW
+            bpm == null -> null
+            bpm < lowerBpm -> Drift.TOO_LOW.takeIf { activeSeconds >= WARM_UP_SECONDS }
             bpm > upperBpm -> Drift.TOO_HIGH
             else -> null
         }
@@ -149,5 +175,8 @@ class ZoneGuard(private val lowerBpm: Int, private val upperBpm: Int) {
 
     companion object {
         const val SETTLE_SECONDS = 15L
+
+        /** An app choice: about the time a heart rate takes to reach an easy effort's level. */
+        const val WARM_UP_SECONDS = 180L
     }
 }

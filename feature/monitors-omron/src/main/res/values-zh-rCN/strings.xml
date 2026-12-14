@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">同步会读取血压计自上次同步以来测得的读数，并将每个读数连同脉搏写入 Health Connect。</string>
+    <string name="omron_automatic_title">测量后同步</string>
+    <string name="omron_automatic_body">手机会监听血压计，在你测量后不久读取新读数，应用关闭时也一样。关闭后，只有在你点按“同步血压计”时才会读取读数；血压计可保存三十个。</string>
+    <string name="omron_sync_now">同步血压计</string>
+    <string name="omron_syncing">正在同步血压计…</string>
+    <string name="omron_readings_section">最近的读数</string>
+    <string name="omron_readings_empty">血压计的存储中还没有读数。</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">时间未知</string>
+    <string name="omron_reading_before_pairing">来自添加血压计之前：未写入 Health Connect。</string>
+    <string name="omron_earlier_body">添加血压计之前的读数不会在同步时保存。血压计标了日期的读数，现在可以按该日期保存到 Health Connect。</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="other">保存 %1$d 个更早的读数</item>
+    </plurals>
+    <string name="omron_reading_undated">血压计当时不知道时间：未写入 Health Connect。</string>
+    <string name="omron_flag_irregular_pulse">脉搏不规则</string>
+    <string name="omron_flag_body_movement">测量时身体移动</string>
+    <string name="omron_flag_cuff_loose">袖带过松</string>
+</resources>

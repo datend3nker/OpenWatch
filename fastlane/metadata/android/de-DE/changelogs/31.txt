@@ -1,0 +1,1 @@
+Wear OS: Eine Einstellung, die auf der Uhr oder vom Telefon aus geändert wird, etwa die Quelle für Puls oder HRV, das Schrittziel oder die Einheiten, ist wieder sofort zu sehen. Seit 0.5.0 wurde sie gespeichert und beim Aufzeichnen genutzt, aber nach einer Weile zeigte die Uhr den alten Wert, bis die App neu startete.

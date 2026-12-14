@@ -14,6 +14,7 @@ class RemoteWorkoutTest {
     private var now = 1_000_000L
     private val workout = MutableStateFlow(WorkoutUiState())
     private val commands = mutableListOf<String>()
+    private val goals = mutableListOf<WorkoutGoal>()
 
     private val store = object : RemoteWorkout.Store {
         var held: RemoteWorkout.Held? = null
@@ -22,7 +23,10 @@ class RemoteWorkoutTest {
     }
 
     private val controls = object : RemoteWorkout.Controls {
-        override fun start(sport: WorkoutSport, goal: WorkoutGoal) { commands += "start ${sport.name}" }
+        override fun start(sport: WorkoutSport, goal: WorkoutGoal) {
+            commands += "start ${sport.name}"
+            goals += goal
+        }
         override fun pause() { commands += "pause" }
         override fun resume() { commands += "resume" }
         override fun stop() { commands += "stop" }
@@ -38,6 +42,20 @@ class RemoteWorkoutTest {
     }
 
     private fun send(command: Command, session: String = "ride-1") = remote.control(Control(command, session, exerciseType = 8))
+
+    @Test
+    fun `a start's goal reaches the workout`() {
+        remote.control(Control(Command.START, "ride-1", exerciseType = 8, goal = "time:1800"))
+
+        assertEquals(listOf(WorkoutGoal.Time(1800)), goals)
+    }
+
+    @Test
+    fun `a start without a goal, or with one this watch does not know, has none`() {
+        remote.control(Control(Command.START, "ride-1", exerciseType = 8, goal = "swim:3"))
+
+        assertEquals(listOf(WorkoutGoal.Open), goals)
+    }
 
     @Test
     fun `the phone starts, pauses, resumes and stops the workout of its session`() {

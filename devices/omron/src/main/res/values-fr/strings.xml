@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">Le tensiomètre n\'accepte plus ce téléphone. Maintenez son bouton Bluetooth jusqu\'à ce que -P- clignote, puis ajoutez-le de nouveau.</string>
+</resources>

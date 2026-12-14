@@ -33,6 +33,13 @@
     <string name="settings_watch_stay_connected_body">Поддерживать связь с часами, пока они находятся в зоне действия. Тогда часы смогут получать погоду, находить этот телефон и передавать новые записи сразу после их завершения — за счёт некоторого расхода заряда часов и телефона.</string>
     <string name="settings_watch_high_mtu">Крупные пакеты Bluetooth</string>
     <string name="settings_watch_high_mtu_body">Запрашивает у часов более крупные пакеты Bluetooth, что заметно ускоряет синхронизацию. Отключите, если часы раз за разом теряют связь или синхронизация никак не начинается.</string>
+    <string name="settings_watch_sync_details_title">Сведения о синхронизации</string>
+    <string name="settings_watch_sync_details_body">Что делали последние синхронизации, шаг за шагом: что часы объявили и показали в списке и какие файлы пришли, по коду типа и номеру. Никаких измерений, никаких дат и ничего, что содержит ваше имя или имя часов. Отправьте их вместе с сообщением о проблеме, если синхронизация что-то пропускает.</string>
+    <string name="settings_watch_sync_details_show">Показать</string>
+    <string name="settings_watch_sync_details_none">Пока ничего. Синхронизируйте часы и откройте это снова. Сведения хранятся, только пока приложение запущено.</string>
+    <string name="settings_watch_sync_details_copy">Копировать</string>
+    <string name="settings_watch_sync_details_share">Поделиться</string>
+    <string name="settings_watch_sync_details_close">Закрыть</string>
     <string name="dashboard_summary_today">Сегодня</string>
     <string name="settings_watch_pair_title">Сопрячь эти часы</string>
     <string name="settings_watch_pair_body">OpenWatch выполнит сопряжение с часами, а затем скопирует записанные на них файлы активности, сна и показателей здоровья. Подтвердите код, который появится на часах.</string>

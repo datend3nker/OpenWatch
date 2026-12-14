@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.core.presentation.AppVersionName
 import tech.mmarca.openwatch.devices.garmin.GarminAgpsImport
 import tech.mmarca.openwatch.devices.garmin.GarminAgpsKind
 import tech.mmarca.openwatch.devices.garmin.GarminAgpsState
@@ -65,6 +66,10 @@ data class GarminWatchPanelUiState(
     @StringRes val agpsMessage: Int? = null,
     /** A grant for the screen to ask for, once; held until [GarminWatchPanelViewModel.onPermissionRequestHandled]. */
     val permissionRequest: WatchPermissionRequest.Runtime? = null,
+    /** The sync details while they are shown: what the syncs and the held link did, a line a step. Empty is none yet. */
+    val syncDetails: List<String>? = null,
+    /** The app's version, which heads the sync details. */
+    val appVersion: String = "",
 ) {
     /** Whether the watch declared [capability]. Unknown means show: a never-synced watch has no list. */
     fun supports(capability: GarminCapability): Boolean =
@@ -91,6 +96,7 @@ class GarminWatchPanelViewModel @Inject constructor(
     private val actionsController: GarminWatchActionsController,
     private val notificationsGateway: WatchNotificationsGateway,
     private val dispatchers: DispatcherProvider,
+    @param:AppVersionName private val versionName: String,
 ) : ViewModel() {
 
     val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
@@ -104,6 +110,7 @@ class GarminWatchPanelViewModel @Inject constructor(
         val showMusicDisclosure: Boolean = false,
         @StringRes val agpsMessage: Int? = null,
         val permissionRequest: WatchPermissionRequest.Runtime? = null,
+        val syncDetails: List<String>? = null,
     )
 
     private val localState = MutableStateFlow(Local(grants = readGrants()))
@@ -132,6 +139,8 @@ class GarminWatchPanelViewModel @Inject constructor(
             agps = agps,
             agpsMessage = local.agpsMessage,
             permissionRequest = local.permissionRequest,
+            syncDetails = local.syncDetails,
+            appVersion = versionName,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, GarminWatchPanelUiState())
 
@@ -177,6 +186,15 @@ class GarminWatchPanelViewModel @Inject constructor(
 
     fun toggleFind() {
         actionsController.toggleFind(deviceId)
+    }
+
+    /** Reads what the syncs and the held link did, for the wearer to see whole before any of it is copied. */
+    fun showSyncDetails() {
+        localState.update { it.copy(syncDetails = options.syncDetails(deviceId)) }
+    }
+
+    fun dismissSyncDetails() {
+        localState.update { it.copy(syncDetails = null) }
     }
 
     /**

@@ -35,6 +35,9 @@ internal interface RecordingSettingsPort {
     /** Whether the watch has a source of the night's skin temperature: a sensor of its own or a vendor's platform. Blocks. */
     fun skin(): Boolean
 
+    /** Whether that source can record all day on the wrist, not only asleep: the all-day switch is offered. Blocks. */
+    fun skinAllDay(): Boolean = false
+
     /** Whether the watch has a source of the night's SpO2. Blocks. */
     fun spo2(): Boolean
 
@@ -63,6 +66,7 @@ internal data class RecordingSettingsUiState(
     @StringRes val sourcesNote: Int? = null,
     @StringRes val refusedNote: Int? = null,
     val skin: Boolean = false,
+    val skinAllDay: Boolean = false,
     val spo2: Boolean = false,
     val sweatLoss: Boolean = false,
     val rawMotion: Boolean = false,
@@ -86,7 +90,7 @@ internal class RecordingSettingsViewModel(
     /** What the watch offers, read once, and the refusal as it changes: its first value loads a file. */
     private val offered: Flow<Offered> = flow {
         val choices = port.choices()
-        val offered = Offered(choices, port.skin(), port.spo2(), port.sweatLoss(), port.rawMotion(), port.motion(), refused = false)
+        val offered = Offered(choices, port.skin(), port.skinAllDay(), port.spo2(), port.sweatLoss(), port.rawMotion(), port.motion(), refused = false)
         emit(offered)
         choices?.refused?.collect { emit(offered.copy(refused = it)) }
     }.flowOn(io)
@@ -94,6 +98,7 @@ internal class RecordingSettingsViewModel(
     private data class Offered(
         val choices: SourceChoices?,
         val skin: Boolean,
+        val skinAllDay: Boolean,
         val spo2: Boolean,
         val sweatLoss: Boolean,
         val rawMotion: Boolean,
@@ -102,7 +107,7 @@ internal class RecordingSettingsViewModel(
     )
 
     val state: StateFlow<RecordingSettingsUiState> =
-        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, spo2 = false, sweatLoss = false, rawMotion = false, motion = false, refused = false)) }) { prefs, offered ->
+        combine(settings.flowOn(io), offered.onStart { emit(Offered(null, skin = false, skinAllDay = false, spo2 = false, sweatLoss = false, rawMotion = false, motion = false, refused = false)) }) { prefs, offered ->
             RecordingSettingsUiState(
                 settings = prefs,
                 heartRateChoices = offered.choices?.heartRate.orEmpty(),
@@ -110,6 +115,7 @@ internal class RecordingSettingsViewModel(
                 sourcesNote = offered.choices?.note,
                 refusedNote = offered.choices?.refusedNote?.takeIf { offered.refused },
                 skin = offered.skin,
+                skinAllDay = offered.skinAllDay,
                 spo2 = offered.spo2,
                 sweatLoss = offered.sweatLoss,
                 rawMotion = offered.rawMotion,
@@ -130,6 +136,9 @@ internal class RecordingSettingsViewModel(
 
     /** Skin temperature at night; switching on needs the grant the screen asked for. */
     fun setSkinTemperature(on: Boolean) = change { it.copy(skinTemperature = on) }
+
+    /** Skin temperature all day as well as asleep; it rests on the skin switch and its grant. */
+    fun setSkinAllDay(on: Boolean) = change { it.copy(skinAllDay = on) }
 
     /** SpO2 at night; switching on needs the grant the screen asked for. */
     fun setSpo2AtNight(on: Boolean) = change { it.copy(spo2AtNight = on) }
@@ -184,6 +193,8 @@ internal class GraphRecordingSettingsPort(private val context: Context, private 
     override fun choices(): SourceChoices? = graph.vendor.choices
 
     override fun skin(): Boolean = graph.vendor.skin != null
+
+    override fun skinAllDay(): Boolean = graph.skinAllDay
 
     override fun spo2(): Boolean = graph.vendor.nightSpo2 != null
 

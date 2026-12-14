@@ -99,6 +99,7 @@ class HealthPermissionsTest {
             HealthDataSection.WEAROS_WATCH to listOf("devices/wearos", "devices/core/sync"),
             HealthDataSection.SCALE to listOf("devices/xiaomi"),
             HealthDataSection.STANDARD_DEVICES to listOf("devices/blestandard"),
+            HealthDataSection.OMRON_MONITOR to listOf("devices/omron"),
         )
     }
 }

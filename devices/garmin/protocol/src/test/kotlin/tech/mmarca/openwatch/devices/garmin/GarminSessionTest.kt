@@ -142,7 +142,7 @@ class GarminSessionTest {
             byteArrayOf(0x00, (1 shl GarminCapability.SYNC.bit).toByte(), 0, 0, 0),
         )
 
-        private fun supportedTypes(): ByteArray {
+        protected fun supportedTypes(): ByteArray {
             val w = GarminByteWriter()
                 .writeShort(GarminMessageId.SUPPORTED_FILE_TYPES_REQUEST)
                 .writeByte(GarminStatus.ACK.code)
@@ -213,6 +213,8 @@ class GarminSessionTest {
         files: Map<Int, ByteArray>,
         /** Bit 26 is SLEEP in SynchronizationMessage.FileType. */
         val bitmask: Long = 1L shl 26,
+        /** 1 is the watch's own sync, 0 one the wearer started on it. */
+        val syncType: Int = 1,
     ) : FakeWatch(files) {
 
         private var announced = false
@@ -230,7 +232,7 @@ class GarminSessionTest {
 
         private fun synchronization(): ByteArray {
             val w = GarminByteWriter()
-                .writeByte(0) // TYPE_0
+                .writeByte(syncType)
                 .writeByte(8) // 8-byte bitmask
                 .writeLong(bitmask)
             return GarminGfdiFrame.build(GarminMessageId.SYNCHRONIZATION, w.toBytes())
@@ -385,6 +387,7 @@ class GarminSessionTest {
         onFileDownloaded: (suspend (GarminDownloadedFile) -> Unit)? = null,
         send: (suspend (ByteArray) -> Unit)? = null,
         keepAnsweringAfterSync: Boolean = false,
+        trace: GarminSyncTrace? = null,
     ): GarminSession = GarminSession(
         scope = scope,
         send = send ?: { frame -> watch.onFrame(GarminGfdiFrame.parse(frame)) },
@@ -399,6 +402,7 @@ class GarminSessionTest {
         directoryResponseTimeout = directoryResponseTimeout,
         transferInactivityTimeout = transferInactivityTimeout,
         keepAnsweringAfterSync = keepAnsweringAfterSync,
+        trace = trace,
     ).also { it.start() }
 
     /** Runs a session against [watch] until it settles, pumping the pipe both ways. */
@@ -438,6 +442,11 @@ class GarminSessionTest {
             session.handleFrame(GarminGfdiFrame.parse(frame))
         }
     }
+
+    /** The file indexes the session asked for, in order. 0 is the listing. */
+    private fun downloadRequests(watch: FakeWatch): List<Int> = watch.received
+        .filter { it.messageType == GarminMessageId.DOWNLOAD_REQUEST }
+        .map { payloadShort(it) }
 
     private fun payloadShort(frame: GarminGfdiFrame, at: Int = 0): Int =
         (frame.payload[at].toInt() and 0xFF) or
@@ -1338,6 +1347,224 @@ class GarminSessionTest {
         val directoryRequests = watch.received
             .filter { it.messageType == GarminMessageId.DOWNLOAD_REQUEST }
         assertEquals(1, directoryRequests.size)
+    }
+
+    @Test
+    fun `a sync the wearer started on the watch is answered whatever it names`() = runTest {
+        val watch = AnnouncingWatch(
+            files = mapOf(0 to directory()),
+            bitmask = 1L shl 1,
+            syncType = 0,
+        )
+
+        runSync(watch)
+
+        val directoryRequests = watch.received
+            .filter { it.messageType == GarminMessageId.DOWNLOAD_REQUEST }
+        assertEquals(2, directoryRequests.size)
+    }
+
+    @Test
+    fun `an announcement after the first files brings the workout a second listing holds`() = runTest {
+        // A watch that recorded a workout away from the phone: the first listing holds its
+        // monitoring file alone, and it announces the workout seconds into the link.
+        val files = mutableMapOf(
+            0 to directory(intArrayOf(6, 128, 32, 2)),
+            6 to b(1, 2, 3),
+            7 to b(4, 5, 6, 7),
+        )
+        val watch = FakeWatch(files)
+        val session = session(this, watch, emptyGrace = 10.seconds)
+        pump(watch, session)
+        assertFalse(session.done.isCompleted)
+
+        files[0] = directory(intArrayOf(6, 128, 32, 2), intArrayOf(7, 128, 4, 3))
+        watch.outbox.add(syncAnnouncement(bits = 1L shl 5))
+        drain(watch, session)
+        advanceTimeBy(11.seconds)
+
+        assertEquals(listOf(6, 7), session.done.await().map { it.entry.fileIndex })
+        // The monitoring file is listed twice and fetched once.
+        assertEquals(1, downloadRequests(watch).count { it == 6 })
+    }
+
+    @Test
+    fun `an announcement in the middle of a download lists again after it, never over it`() = runTest {
+        val monitor = ByteArray(20) { it.toByte() }
+        val files = mutableMapOf(
+            0 to directory(intArrayOf(6, 128, 32, 2)),
+            6 to monitor,
+            7 to b(4, 5, 6, 7),
+        )
+        val watch = object : FakeWatch(files) {
+            private var announced = false
+
+            override fun startServing(index: Int) {
+                super.startServing(index)
+                if (index != 6 || announced) return
+                announced = true
+                // After the status and the first of three chunks.
+                outbox.add(outbox.size - 2, syncAnnouncement(bits = 1L shl 5))
+                files[0] = directory(intArrayOf(6, 128, 32, 2), intArrayOf(7, 128, 4, 3))
+            }
+        }
+
+        val downloaded = runSync(watch)
+
+        assertEquals(listOf(6, 7), downloaded.map { it.entry.fileIndex })
+        assertArrayEquals(monitor, downloaded.first().bytes)
+        // The second FILTER waits for the file in flight to be archived.
+        val order = watch.received.map { it.messageType }
+            .filter { it == GarminMessageId.FILTER || it == GarminMessageId.SET_FILE_FLAGS }
+        assertEquals(
+            listOf(
+                GarminMessageId.FILTER,
+                GarminMessageId.SET_FILE_FLAGS,
+                GarminMessageId.FILTER,
+                GarminMessageId.SET_FILE_FLAGS,
+            ),
+            order,
+        )
+    }
+
+    @Test
+    fun `a watch that announces during every listing does not loop the sync`() = runTest {
+        val watch = object : FakeWatch(files = mapOf(0 to directory(intArrayOf(6, 128, 32, 2)), 6 to b(1, 2, 3))) {
+            override fun startServing(index: Int) {
+                super.startServing(index)
+                // Between the listing's status and its first chunk.
+                if (index == 0) outbox.add(outbox.size - 2, syncAnnouncement())
+            }
+        }
+
+        val downloaded = runSync(watch)
+
+        assertEquals(listOf(6), downloaded.map { it.entry.fileIndex })
+        // The first listing and two more, then the sync ends.
+        assertEquals(3, downloadRequests(watch).count { it == 0 })
+    }
+
+    @Test
+    fun `an announcement before the file types answer starts one listing, not two`() = runTest {
+        val watch = object : FakeWatch(files = mapOf(0 to directory(intArrayOf(6, 128, 32, 2)), 6 to b(1, 2, 3))) {
+            private var typesHeld = false
+
+            override fun onFrame(frame: GarminGfdiFrame) {
+                if (frame.messageType == GarminMessageId.SUPPORTED_FILE_TYPES_REQUEST) {
+                    received.add(frame)
+                    typesHeld = true
+                    outbox.add(syncAnnouncement())
+                    return
+                }
+                super.onFrame(frame)
+            }
+
+            override fun startServing(index: Int) {
+                super.startServing(index)
+                if (index != 0 || !typesHeld) return
+                typesHeld = false
+                // The answer comes while the listing the announcement started is being read.
+                outbox.add(outbox.size - 2, supportedTypes())
+            }
+        }
+
+        val downloaded = runSync(watch)
+
+        assertEquals(listOf(6), downloaded.map { it.entry.fileIndex })
+        assertEquals(1, watch.received.count { it.messageType == GarminMessageId.FILTER })
+        assertEquals(1, downloadRequests(watch).count { it == 0 })
+    }
+
+    @Test
+    fun `an announcement just before the file types answer sends one FILTER`() = runTest {
+        val watch = object : FakeWatch(files = mapOf(0 to directory(intArrayOf(6, 128, 32, 2)), 6 to b(1, 2, 3))) {
+            override fun onFrame(frame: GarminGfdiFrame) {
+                // The announcement overtakes the answer to the file types ask.
+                if (frame.messageType == GarminMessageId.SUPPORTED_FILE_TYPES_REQUEST) outbox.add(syncAnnouncement())
+                super.onFrame(frame)
+            }
+        }
+        // The FILTER's answer comes after the file types', as on a real link.
+        watch.filterReply = null
+        val session = session(this, watch)
+        pump(watch, session)
+        watch.filterReply = GarminStatus.ACK
+        session.handleFrame(
+            GarminGfdiFrame.parse(
+                GarminGfdiFrame.build(
+                    GarminMessageId.RESPONSE,
+                    GarminByteWriter().writeShort(GarminMessageId.FILTER).writeByte(GarminStatus.ACK.code).toBytes(),
+                ),
+            ),
+        )
+        drain(watch, session)
+
+        assertEquals(listOf(6), session.done.await().map { it.entry.fileIndex })
+        assertEquals(1, watch.received.count { it.messageType == GarminMessageId.FILTER })
+        assertEquals(1, downloadRequests(watch).count { it == 0 })
+    }
+
+    @Test
+    fun `a second listing the watch never answers keeps the first one`() = runTest {
+        val watch = FakeWatch(files = mapOf(0 to directory(intArrayOf(6, 128, 32, 2)), 6 to b(1, 2, 3)))
+        val session = session(this, watch, emptyGrace = 10.seconds)
+        pump(watch, session)
+
+        watch.filterReply = null
+        watch.outbox.add(syncAnnouncement())
+        drain(watch, session)
+        advanceTimeBy(11.seconds)
+
+        assertEquals(listOf(6), session.done.await().map { it.entry.fileIndex })
+        assertEquals(null, session.abortReason)
+    }
+
+    @Test
+    fun `a file the watch lists and does not hand over is counted`() = runTest {
+        val watch = FakeWatch(
+            files = mapOf(
+                0 to directory(intArrayOf(5, 128, 49, 1), intArrayOf(6, 128, 32, 2)),
+                5 to b(1, 2, 3),
+                6 to b(4, 5, 6),
+            ),
+            refuseIndexes = setOf(5),
+        )
+        val session = session(this, watch)
+        pump(watch, session)
+
+        assertEquals(1, session.done.await().size)
+        assertEquals(1, session.notTransferred)
+    }
+
+    @Test
+    fun `the trace names the steps by type and index and nothing of a file's date or size`() = runTest {
+        val trace = GarminSyncTrace()
+        val watch = FakeWatch(
+            files = mapOf(
+                0 to directory(intArrayOf(5, 128, 49, 1), intArrayOf(6, 128, 32, 2), intArrayOf(9, 128, 41, 3)),
+                5 to b(1, 2, 3),
+                6 to b(4, 5, 6),
+            ),
+            refuseIndexes = setOf(5),
+        )
+        val session = session(this, watch, trace = trace)
+        pump(watch, session)
+        session.done.await()
+
+        // Each line starts with a day and a time; what follows is the step.
+        val steps = trace.lines().map { it.substringAfter(' ').substringAfter(' ') }
+        assertEquals(
+            listOf(
+                "sync watch product=4315 sw=19.15",
+                "sync filter accepted",
+                "sync listing records=3 new=2 [128/49#5 new, 128/32#6 new] notPulled=[9:128/41?]",
+                "sync refused 128/49#5 INDEX_UNKNOWN",
+                "sync got 128/32#6",
+                "sync waiting for an announcement files=1",
+                "sync complete files=1 notTransferred=1",
+            ),
+            steps,
+        )
     }
 
     @Test

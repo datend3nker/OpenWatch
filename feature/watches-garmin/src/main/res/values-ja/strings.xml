@@ -33,6 +33,13 @@
     <string name="settings_watch_stay_connected_body">ウォッチが範囲内にある間は常に接続を保ちます。ウォッチは天気の取得、このスマートフォンの検索、新しい記録の即時引き渡しができますが、ウォッチとスマートフォンのバッテリーを多少消費します。</string>
     <string name="settings_watch_high_mtu">大きな Bluetooth パケット</string>
     <string name="settings_watch_high_mtu_body">ウォッチに大きな Bluetooth パケットを要求し、同期を大幅に速くします。ウォッチの接続が何度も切れる場合や、同期がまったく始まらない場合はオフにしてください。</string>
+    <string name="settings_watch_sync_details_title">同期の詳細</string>
+    <string name="settings_watch_sync_details_body">直近の同期が行ったことを順に示します。ウォッチが通知した内容と一覧、どのファイルが届いたかを、種類コードと番号で記録します。測定値や日付、あなたやウォッチを特定する情報は含みません。同期で何かが抜けたときは、レポートに添えて送ってください。</string>
+    <string name="settings_watch_sync_details_show">表示</string>
+    <string name="settings_watch_sync_details_none">まだ何もありません。ウォッチを同期してから、もう一度開いてください。詳細はアプリの実行中のみ保持されます。</string>
+    <string name="settings_watch_sync_details_copy">コピー</string>
+    <string name="settings_watch_sync_details_share">共有</string>
+    <string name="settings_watch_sync_details_close">閉じる</string>
     <string name="dashboard_summary_today">今日</string>
     <string name="settings_watch_pair_title">このウォッチをペアリング</string>
     <string name="settings_watch_pair_body">OpenWatch はウォッチとペアリングし、記録されたアクティビティ、睡眠、健康のファイルをコピーします。ウォッチにコードが表示されたら確認してください。</string>

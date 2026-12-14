@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">The monitor no longer accepts this phone. Hold its Bluetooth button until -P- blinks, then add it again.</string>
+</resources>

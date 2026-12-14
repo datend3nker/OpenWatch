@@ -70,6 +70,8 @@ Heart rate variability, measured at night while you lie still.
 
 **Skin temperature** (off by default): the skin temperature at your wrist while you sleep, once a minute. Uses little battery. The phone shows how it changes once three nights are recorded.
 
+**Skin temperature all day** (Pixel Watch, off by default, shown with Skin temperature on): also measures it while you are awake and wearing the watch, for the dashboard's Skin temp now card. Those readings stay on the watch for a week; only the nights go to the phone and Health Connect. When the watch starts holding your sleep by itself at night, the quiet minutes it waited for go with the night too, so the night does not miss its first minutes. Uses little battery.
+
 **SpO2** (off by default): blood oxygen every five minutes while you sleep and your arm is still, about 10 seconds of red light each, never during an HRV reading. Uses a little battery; skipped when your arm moves.
 
 Skin temperature and SpO2 need a permission only the watch can grant: switch them on once on the watch. After that they can be switched from the phone too.

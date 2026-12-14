@@ -22,6 +22,7 @@ import android.os.ParcelUuid
 import android.os.Parcelable
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.core.util.forEach
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -311,8 +312,16 @@ class BleSensorCoordinator @Inject constructor(
             // Sticky too: an advertisement may carry some of the services, the next the rest.
             advertisedServiceUuids = existing?.advertisedServiceUuids.orEmpty() +
                 advertisedUuids.map { it.toString().lowercase() },
+            // The latest of each company: a device says its state here, and the state moves.
+            manufacturerData = existing?.manufacturerData.orEmpty() + manufacturerData(result),
         ) }
         publishScanResults()
+    }
+
+    /** One advertisement's manufacturer data, by company id, as lowercase hex. */
+    private fun manufacturerData(result: ScanResult): Map<Int, String> {
+        val data = result.scanRecord?.manufacturerSpecificData ?: return emptyMap()
+        return buildMap { data.forEach { company, bytes -> bytes?.let { put(company, it.toHexString()) } } }
     }
 
     /**

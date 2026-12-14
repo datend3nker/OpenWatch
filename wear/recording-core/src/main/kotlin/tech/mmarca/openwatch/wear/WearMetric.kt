@@ -138,6 +138,22 @@ object WearMetrics {
         onSameTime = WearMetric.OnSameTime.REPLACE,
     )
 
+    /**
+     * Skin temperature per clock minute outside a sleep hold, from a source that runs
+     * all day (`SkinSource.allDay`; the Pixel Watch's sensor today). Watch only: not in [SERIES] or [ALL], so the link never announces or
+     * serves it and no daytime minute becomes a "night" in Health Connect.
+     */
+    val SKIN_TEMPERATURE_DAY = WearMetric(
+        key = "skd",
+        encode = WearLinkProtocol::formatSkinMinute,
+        decode = WearLinkProtocol::parseSkinMinute,
+        timeOf = { it.epochMillis },
+        onSameTime = WearMetric.OnSameTime.REPLACE,
+        // A week, as PRIVACY.md promises and the "Skin temp now" card charts it: its seven bars,
+        // today and the six days before, all start within the last seven days.
+        retentionMillis = WearMetric.WEEK_MILLIS,
+    )
+
     /** One SpO2 spot measurement at night from the Samsung platform; see `Spo2Recorder`. Final once taken. */
     val SPO2 = WearMetric(
         key = WearLinkProtocol.CAP_SPO2,

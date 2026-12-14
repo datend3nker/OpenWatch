@@ -56,6 +56,7 @@ class GarminNotificationBridge @Inject constructor(
     private val syncController: dagger.Lazy<DeviceSyncController>,
     private val notificationActions: NotificationActions,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    private val traces: GarminSyncTraces = GarminSyncTraces(),
 ) : CompanionPresenceObserver, NotificationSink {
 
     private companion object {
@@ -193,6 +194,7 @@ class GarminNotificationBridge @Inject constructor(
             },
             onAction = ::performAction,
             appLabel = ::appLabel,
+            trace = traces.of(address),
             onFindPhone = { seconds -> findPhoneRinger.start(seconds) },
             onFindPhoneCancel = { findPhoneRinger.stop() },
             weatherProvider = { weatherStore.freshSnapshot() },

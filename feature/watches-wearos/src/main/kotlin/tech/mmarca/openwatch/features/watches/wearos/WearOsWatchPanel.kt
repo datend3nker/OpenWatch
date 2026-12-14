@@ -519,7 +519,7 @@ private fun WearOsWatchPreview() {
             state = WatchDeviceUiState(
                 device = watch,
                 family = DeviceIntegration.WEAROS,
-                features = setOf(DeviceFeature.SYNC, DeviceFeature.LIVE_HEART_RATE),
+                features = setOf(DeviceFeature.SYNC, DeviceFeature.SCHEDULED_SYNC, DeviceFeature.LIVE_HEART_RATE),
                 autoSync = AutoSyncInterval.EVERY_2_HOURS,
                 backgroundReadMissing = true,
             ),

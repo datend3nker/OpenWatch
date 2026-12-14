@@ -57,8 +57,12 @@ internal class SleepMinuteRecorder(
     private val isHeartRateRecording: () -> Boolean,
     /** The steps counted in the minute that starts at the given time; read when the minute closes. */
     private val stepsInMinute: (minuteStartMillis: Long) -> Int = { 0 },
-    /** Called on the handler thread when the sleep hold starts or stops. */
-    private val onSleepHoldChange: (holding: Boolean) -> Unit = {},
+    /**
+     * Called on the handler thread when the sleep hold starts or stops. A start that [SleepHold] made at
+     * night, not bedtime mode, gives where its quiet run began ([SleepHold.nightQuietRunStart]): the
+     * minutes the watch already judged asleep. Null for every other start, and for a stop.
+     */
+    private val onSleepHoldChange: (holding: Boolean, quietRunStart: Long?) -> Unit = { _, _ -> },
     /** Empties the accelerometer's buffer at each heart rate wake-up; see [SensorWakeSync]. */
     private val wakeSync: SensorWakeSync? = null,
     /** Whether a sleep hold may rest on [wakeSync] instead of a lasting wake lock ([WearSettings.syncedSleepHold]). */
@@ -611,7 +615,8 @@ internal class SleepMinuteRecorder(
         Log.i(TAG, "Sleep hold: $holding")
         debug.event("SleepHold", if (holding) "on" else "off", "bedtime" to (hold == BedtimeHold.HOLDING))
         linkState.update { it.copy(sleepHoldActive = holding) }
-        onSleepHoldChange(holding)
+        // Bedtime mode starts a hold before sleep, not after a quiet run: it reaches back to nothing.
+        onSleepHoldChange(holding, autoHold.nightQuietRunStart.takeIf { holding && hold != BedtimeHold.HOLDING })
     }
 
     private fun feedAutoHold(closed: List<WearLinkProtocol.SleepMinute>) {

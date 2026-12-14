@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Часы заняты. Повторите попытку чуть позже.</string>
     <string name="settings_watch_section_device">Устройство</string>
     <string name="settings_watch_enabled">Включено</string>
-    <string name="settings_watch_rename">Переименовать часы</string>
-    <string name="settings_watch_remove">Удалить часы</string>
+    <string name="settings_watch_rename">Переименовать устройство</string>
+    <string name="settings_watch_remove">Удалить устройство</string>
     <string name="settings_device_remove_confirm_title">Удалить %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch отключит сопряжение с часами и забудет, какие файлы уже были скопированы, поэтому при следующем сопряжении синхронизация начнётся заново. Данные, уже сохранённые в Health Connect, останутся без изменений.</string>
     <string name="settings_bike_live_sensor_section">Датчик в реальном времени</string>
@@ -50,6 +50,12 @@
     <string name="sync_failed_unreachable">Устройство не ответило. Держите его рядом, включите Bluetooth и повторите попытку.</string>
     <string name="sync_failed_rate_limited">Health Connect попросил OpenWatch снизить частоту запросов. Полученное сохранено; следующая синхронизация продолжит с этого места.</string>
     <string name="sync_failed_not_saved">Некоторые записи не удалось сохранить в Health Connect. Следующая синхронизация попробует сохранить их снова.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">Синхронизировано %1$d измерение</item>
+        <item quantity="few">Синхронизировано %1$d измерения</item>
+        <item quantity="many">Синхронизировано %1$d измерений</item>
+        <item quantity="other">Синхронизировано %1$d измерения</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">Синхронизирован %1$d файл</item>
         <item quantity="few">Синхронизировано %1$d файла</item>
@@ -58,6 +64,8 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">На часах нет ничего нового</string>
     <string name="settings_watch_garmin_needs_weight">Калории тренировки не оценены: укажите вес в профиле тела или запишите его в Health Connect.</string>
+    <string name="sync_workouts_unreadable">Тренировки не записаны: приложению не удалось прочитать файл с часов. Телефон хранит его 30 дней и пробует снова при каждой синхронизации.</string>
+    <string name="sync_files_not_transferred">Некоторые файлы не получены: часы показали их в списке, но не передали. Они остаются на часах, и следующая синхронизация запросит их снова.</string>
     <string name="settings_watch_wearos_needs_weight">Калории при ходьбе не оценены: укажите вес в профиле тела или запишите его в Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Калории при ходьбе не оценены: укажите вес в профиле тела или разрешите OpenWatch читать ваш вес в Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Шаги не записаны: разрешите OpenWatch записывать шаги в Health Connect, затем синхронизируйте снова.</string>
@@ -101,6 +109,7 @@
     <string name="devices_pair_refused">Сопряжение не завершено. Примите запрос Android на сопряжение, чтобы завершить его.</string>
     <string name="devices_pair_unreachable">Не удалось связаться с устройством. Разбудите его, держите рядом и попробуйте снова.</string>
     <string name="devices_pair_not_associated">Разрешите OpenWatch в диалоге Android: так телефон узнаёт, что у устройства есть новое измерение.</string>
+    <string name="devices_pair_not_pairing_mode">Устройство не в режиме сопряжения. Удерживайте его кнопку Bluetooth, пока оно не покажет, что идёт сопряжение (на тонометре Omron мигает -P-), и выполните сопряжение в это время.</string>
     <string name="devices_last_reading">Последнее измерение: %1$s</string>
     <string name="devices_no_reading">Измерений пока нет</string>
     <string name="device_live_section">В реальном времени</string>

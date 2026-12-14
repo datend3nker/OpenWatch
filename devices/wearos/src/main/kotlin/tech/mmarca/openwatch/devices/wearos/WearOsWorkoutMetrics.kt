@@ -152,17 +152,23 @@ internal object WearOsWorkoutMetrics {
         return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
     }
 
-    /** The goal the wearer set, as a sentence: "Goal 30 min, reached". Null for none or a name this side does not know. */
+    /**
+     * The goal the wearer set, as a sentence in the words OpenVitals' recording writes too: "Goal 30 min, reached".
+     * A zone goal has no verdict ("Goal stay in zone 2"): its time in the zone says how it went. A time or distance
+     * that is no whole minute or kilometre is given in seconds or metres. Null for none or a name this side does not know.
+     */
     fun goalNote(goal: String?): String? {
         val reached = goal?.endsWith("!") == true
         val parts = goal?.removeSuffix("!")?.split(':') ?: return null
         val n = parts.drop(1).map { it.toIntOrNull() ?: return null }
+        fun time(seconds: Int) = if (seconds % 60 == 0) "${seconds / 60} min" else "$seconds s"
+        fun distance(metres: Int) = if (metres % 1000 == 0) "${metres / 1000} km" else "$metres m"
         val what = when (parts[0]) {
-            "time" -> n.singleOrNull()?.let { "${it / 60} min" }
-            "distance" -> n.singleOrNull()?.let { "${it / 1000} km" }
+            "time" -> n.singleOrNull()?.let(::time)
+            "distance" -> n.singleOrNull()?.let(::distance)
             "calories" -> n.singleOrNull()?.let { "$it kcal" }
-            "pace" -> n.takeIf { it.size == 2 }?.let { "${it[0] / 1000} km in ${it[1] / 60} min" }
-            "zone" -> n.singleOrNull()?.let { "stay in zone $it" }
+            "pace" -> n.takeIf { it.size == 2 }?.let { "${distance(it[0])} in ${time(it[1])}" }
+            "zone" -> return n.singleOrNull()?.let { "Goal stay in zone $it" }
             "interval" -> n.takeIf { it.size == 3 }?.let { "${it[2]} x ${it[0]} s hard, ${it[1]} s easy" }
             else -> null
         } ?: return null

@@ -30,6 +30,13 @@
     <string name="settings_watch_stay_connected_body">Mantiene un enlace con el reloj siempre que esté dentro del alcance. Esto permite al reloj consultar el clima, buscar este teléfono y transferir las nuevas grabaciones en cuanto terminen, con un ligero costo para la batería del reloj y del teléfono.</string>
     <string name="settings_watch_high_mtu">Paquetes Bluetooth grandes</string>
     <string name="settings_watch_high_mtu_body">Pide al reloj paquetes Bluetooth más grandes, lo que hace la sincronización mucho más rápida. Desactívalo si el reloj pierde la conexión una y otra vez o una sincronización nunca arranca.</string>
+    <string name="settings_watch_sync_details_title">Detalles de sincronización</string>
+    <string name="settings_watch_sync_details_body">Lo que hicieron las últimas sincronizaciones, paso a paso: lo que el reloj anunció y listó, y qué archivos llegaron, por código de tipo y número. Sin lecturas, sin fechas, y nada que lleve tu nombre o el del reloj. Envíalos con un informe cuando una sincronización se deje algo.</string>
+    <string name="settings_watch_sync_details_show">Mostrar</string>
+    <string name="settings_watch_sync_details_none">Nada todavía. Sincroniza el reloj y vuelve a abrir esto. Los detalles solo se conservan mientras la app está en marcha.</string>
+    <string name="settings_watch_sync_details_copy">Copiar</string>
+    <string name="settings_watch_sync_details_share">Compartir</string>
+    <string name="settings_watch_sync_details_close">Cerrar</string>
     <string name="dashboard_summary_today">Hoy</string>
     <string name="settings_watch_pair_title">Emparejar este reloj</string>
     <string name="settings_watch_pair_body">OpenWatch se emparejará con el reloj y luego copiará los archivos de actividad, sueño y salud que haya grabado. Confirma el código que aparezca en el reloj.</string>

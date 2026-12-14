@@ -1,0 +1,1 @@
+Wear OS: a setting changed on the watch or from the phone, such as the heart rate or HRV source, the step goal or the units, shows at once again. Since 0.5.0 it was saved and used for recording, but after a while the watch kept showing the old value until the app restarted.

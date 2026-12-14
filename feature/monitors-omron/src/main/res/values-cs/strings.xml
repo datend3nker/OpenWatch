@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Synchronizace přečte měření, která tlakoměr pořídil od té poslední, a každé zapíše do Health Connect i s pulzem.</string>
+    <string name="omron_automatic_title">Synchronizovat po měření</string>
+    <string name="omron_automatic_body">Telefon tlakoměru naslouchá a nové měření přečte krátce po jeho pořízení, i když je aplikace zavřená. Při vypnutí se měření čtou, když klepnete na Synchronizovat tlakoměr; tlakoměr jich uchová třicet.</string>
+    <string name="omron_sync_now">Synchronizovat tlakoměr</string>
+    <string name="omron_syncing">Synchronizace tlakoměru…</string>
+    <string name="omron_readings_section">Poslední měření</string>
+    <string name="omron_readings_empty">V paměti tlakoměru zatím nejsou žádná měření.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d tep/min</string>
+    <string name="omron_reading_time_unknown">Čas neznámý</string>
+    <string name="omron_reading_before_pairing">Z doby před přidáním tlakoměru: do Health Connect se nezapsalo.</string>
+    <string name="omron_earlier_body">Měření z doby před přidáním tlakoměru se při synchronizaci neukládají. Ta, kterým tlakoměr přiřadil datum, lze nyní uložit do Health Connect s datem od tlakoměru.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Uložit %1$d dřívější měření</item>
+        <item quantity="few">Uložit %1$d dřívější měření</item>
+        <item quantity="many">Uložit %1$d dřívějšího měření</item>
+        <item quantity="other">Uložit %1$d dřívějších měření</item>
+    </plurals>
+    <string name="omron_reading_undated">Tlakoměr neznal čas: do Health Connect se nezapsalo.</string>
+    <string name="omron_flag_irregular_pulse">Nepravidelný pulz</string>
+    <string name="omron_flag_body_movement">Pohyb během měření</string>
+    <string name="omron_flag_cuff_loose">Manžeta příliš volná</string>
+</resources>

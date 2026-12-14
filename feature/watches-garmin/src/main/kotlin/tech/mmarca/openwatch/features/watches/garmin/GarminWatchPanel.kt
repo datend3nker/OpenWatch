@@ -141,6 +141,8 @@ fun GarminWatchPanelRoute(
                 onMusicControlsChange = viewModel::setMusicControls,
                 onNavigationOnWatchChange = viewModel::toggleNavigationOnWatch,
                 onHighMtuChange = viewModel::setHighMtu,
+                onShowSyncDetails = viewModel::showSyncDetails,
+                onDismissSyncDetails = viewModel::dismissSyncDetails,
                 onImportEphemeris = { ephemerisPicker.launch(arrayOf("*/*")) },
                 onForgetEphemeris = viewModel::forgetAgps,
             ),
@@ -165,6 +167,8 @@ class GarminWatchPanelActions(
     val onMusicControlsChange: (Boolean) -> Unit = {},
     val onNavigationOnWatchChange: (Boolean) -> Unit = {},
     val onHighMtuChange: (Boolean) -> Unit = {},
+    val onShowSyncDetails: () -> Unit = {},
+    val onDismissSyncDetails: () -> Unit = {},
     val onImportEphemeris: () -> Unit = {},
     val onForgetEphemeris: (GarminAgpsKind) -> Unit = {},
 )
@@ -272,6 +276,12 @@ private fun GarminWatchSwitches(state: GarminWatchPanelUiState, actions: GarminW
     NavigationOnWatchCard(state = state, onToggle = actions.onNavigationOnWatchChange)
     HighMtuCard(state = state, onToggle = actions.onHighMtuChange)
     EphemerisCard(state = state, onImport = actions.onImportEphemeris, onForget = actions.onForgetEphemeris)
+    GarminSyncDetailsCard(
+        details = state.syncDetails,
+        appVersion = state.appVersion,
+        onShow = actions.onShowSyncDetails,
+        onDismiss = actions.onDismissSyncDetails,
+    )
 }
 
 @Composable
@@ -617,7 +627,7 @@ private fun GarminDevicePreview(device: BleSensorDevice, panel: GarminWatchPanel
             state = WatchDeviceUiState(
                 device = device,
                 family = DeviceIntegration.GARMIN,
-                features = setOf(DeviceFeature.SYNC, DeviceFeature.FIND),
+                features = setOf(DeviceFeature.SYNC, DeviceFeature.SCHEDULED_SYNC, DeviceFeature.FIND),
                 autoSync = AutoSyncInterval.HOURLY,
             ),
             panel = garminWatchPanel(device, panel, DeviceSyncUiState(), GarminWatchPanelActions()),

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">血圧計がこのスマートフォンを受け付けなくなりました。-P- が点滅するまで血圧計の Bluetooth ボタンを長押しし、もう一度追加してください。</string>
+</resources>

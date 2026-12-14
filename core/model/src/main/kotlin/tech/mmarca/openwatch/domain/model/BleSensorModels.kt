@@ -288,4 +288,10 @@ data class BleDiscoveredDevice(
      * advertise.
      */
     val advertisedServiceUuids: Set<String> = emptySet(),
+    /**
+     * The manufacturer data of its advertisements, by Bluetooth company id, each as lowercase
+     * hex without the id: the latest seen of each company, since a device changes it as its
+     * state changes (a monitor that enters pairing mode says so here).
+     */
+    val manufacturerData: Map<Int, String> = emptyMap(),
 )

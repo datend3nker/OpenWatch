@@ -1,0 +1,1 @@
+Wear OS: un ajuste cambiado en el reloj o desde el teléfono, como la fuente del pulso o de la VFC, el objetivo de pasos o las unidades, vuelve a verse al momento. Desde la 0.5.0 se guardaba y se usaba al registrar, pero pasado un rato el reloj seguía mostrando el valor anterior hasta reiniciar la app.

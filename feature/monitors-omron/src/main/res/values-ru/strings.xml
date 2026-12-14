@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Синхронизация считывает измерения, сделанные тонометром после предыдущей, и записывает каждое в Health Connect вместе с пульсом.</string>
+    <string name="omron_automatic_title">Синхронизировать после измерения</string>
+    <string name="omron_automatic_body">Телефон слушает тонометр и считывает новое измерение вскоре после того, как оно сделано, даже если приложение закрыто. Если выключено, измерения считываются, когда вы нажимаете «Синхронизировать тонометр»; тонометр хранит тридцать.</string>
+    <string name="omron_sync_now">Синхронизировать тонометр</string>
+    <string name="omron_syncing">Синхронизация тонометра…</string>
+    <string name="omron_readings_section">Последние измерения</string>
+    <string name="omron_readings_empty">В памяти тонометра пока нет измерений.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d мм рт. ст.</string>
+    <string name="omron_reading_pulse">%1$d уд/мин</string>
+    <string name="omron_reading_time_unknown">Время неизвестно</string>
+    <string name="omron_reading_before_pairing">Сделано до добавления тонометра: в Health Connect не записано.</string>
+    <string name="omron_earlier_body">Измерения, сделанные до добавления тонометра, при синхронизации не сохраняются. Те, которым тонометр присвоил дату, можно сохранить в Health Connect сейчас, с датой от тонометра.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Сохранить %1$d более раннее измерение</item>
+        <item quantity="few">Сохранить %1$d более ранних измерения</item>
+        <item quantity="many">Сохранить %1$d более ранних измерений</item>
+        <item quantity="other">Сохранить %1$d более раннего измерения</item>
+    </plurals>
+    <string name="omron_reading_undated">Тонометр не знал времени: в Health Connect не записано.</string>
+    <string name="omron_flag_irregular_pulse">Нерегулярный пульс</string>
+    <string name="omron_flag_body_movement">Движение во время измерения</string>
+    <string name="omron_flag_cuff_loose">Манжета слишком свободна</string>
+</resources>

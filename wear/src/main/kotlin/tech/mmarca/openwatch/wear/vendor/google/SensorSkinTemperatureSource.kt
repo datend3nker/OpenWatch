@@ -29,9 +29,8 @@ import tech.mmarca.openwatch.wear.sources.SpotSource
  * It carries a single channel: skin, no ambient, so [SkinReading.ambientCelsius]
  * is NaN for every point. [SkinTemperatureRecorder] knows the channel is
  * absent and stamps a placeholder ambient only for the wire. Non-wake-up and
- * unbatched: the sleep hold rides the heart rate's wake-ups rather than a
- * lasting wake lock, so the points wait in the FIFO for the next one and keep
- * their own times.
+ * unbatched: recording all day, it must not wake the processor; its points
+ * wait in the FIFO for the next wake-up and keep their own times.
  */
 internal class SensorSkinTemperatureSource(
     private val context: Context,
@@ -89,9 +88,9 @@ internal class SensorSkinTemperatureSource(
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
     /**
-     * The non-wake-up variant where there is one: it must not wake the processor every ~30 s;
-     * its points wait in the FIFO for the next wake-up (the heart rate's batches come about
-     * every 25 s on Pixel).
+     * The non-wake-up variant where there is one: recording all day, it must not wake the
+     * processor every ~30 s; its points wait in the FIFO for the next wake-up (the heart
+     * rate's batches come about every 25 s on Pixel).
      */
     private fun skinSensor(): Sensor? = sensorManager.getSensorList(Sensor.TYPE_ALL)
         .filter { it.stringType == SKIN_SENSOR_TYPE }

@@ -91,6 +91,7 @@ class WorkoutStore(private val rows: WorkoutRows) {
                 end,
             ),
             route = WorkoutTracker.thinned(rows.points(checkpoint.startMillis, end)),
+            goal = checkpoint.goal,
         )
         return workout.takeIf { finish(it, nowMillis) }
     }

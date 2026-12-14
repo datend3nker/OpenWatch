@@ -282,15 +282,21 @@ public data class GarminSynchronization(
 
     private fun has(ordinal: Int): Boolean = (bitmask shr ordinal) and 1L == 1L
 
-    /** Whether the announcement contains anything this app would want. */
+    /**
+     * Whether the announcement contains anything this app would want. A sync the wearer started
+     * on the watch is wanted whatever it names, as upstream answers it.
+     */
     val shouldProceed: Boolean
-        get() = has(WORKOUTS) || has(ACTIVITIES) || has(ACTIVITY_SUMMARY) || has(SLEEP)
+        get() = syncType == MANUAL || has(WORKOUTS) || has(ACTIVITIES) || has(ACTIVITY_SUMMARY) || has(SLEEP)
 
     /** The set bits, for the log. */
     val setBits: List<Int>
         get() = (0 until 64).filter { has(it) }
 
     private companion object {
+        /** `SynchronizationType.MANUAL`: the wearer asked the watch to sync. 1 is the watch's own. */
+        const val MANUAL = 0
+
         /** Ordinals of the categories worth acting on. */
         const val WORKOUTS = 3
         const val ACTIVITIES = 5

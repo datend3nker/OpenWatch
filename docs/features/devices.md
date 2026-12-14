@@ -1,10 +1,10 @@
 # Supported devices
 
-> **Status:** Current state, 2026-11-26. Experimental.
+> **Status:** Current state, 2026-12-14. Experimental.
 > **Audience:** Users choosing or checking a device, and testers.
 > **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
-OpenWatch talks to four kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
+OpenWatch talks to five kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
 **Status:**
 
@@ -68,6 +68,19 @@ OpenWatch speaks Garmin's own Bluetooth protocol and asks each watch what it can
 | Xiaomi Body Composition Scale S400 | Tested | Every weigh-in saved with the app open or closed, with the key from the Xiaomi account | Developer |
 | Xiaomi Body Composition Scale S400 Pro | Expected | Same broadcast as the S400 | |
 | A scale on the Bluetooth Weight Scale profile | Expected | See below | |
+
+## Omron blood pressure monitors
+
+The Omron monitors that keep their readings behind Omron's own encrypted protocol, not the standard Blood Pressure profile. OpenWatch becomes the monitor's one registered app: the Omron app stops syncing with it until you pair that again. It works the other way too: pair the monitor with the Omron app or another phone, and OpenWatch's next sync says to pair it again.
+
+| Monitor | Status | What was checked | Source |
+|---|---|---|---|
+| Omron X2+ Connect (HEM-7188T1) | Tested | Pairing, and each new reading saved with its pulse on a sync; the monitor's clock set from the phone | Developer |
+| Omron M2+ Connect (HEM-7188T1) | Expected | The same model under another name | |
+
+To add one: in OpenWatch, Home, Other devices, Add; then hold the monitor's Bluetooth button until its display blinks `-P-`, pick it in the list and pair while it still blinks. Do not pair it in Android's own Bluetooth settings: the monitor then refuses the app, and OpenWatch removes such a pairing when you add the monitor.
+
+A reading reaches Health Connect soon after you take it, with the phone in range and its Bluetooth on: the monitor's own broadcast says it holds a new one, and OpenWatch connects, reads it and disconnects, with the app closed too. On Android 11 and older, with the phone idle, Android may hold that sync back for a while. Sync monitor on the monitor's screen reads it at once. There is no sync schedule for a monitor; the switch "Sync when a reading is taken" on its screen turns the automatic sync off, and the monitor is then read only when you tap Sync monitor. A sync saves only readings taken after you added the monitor. Those it held before can be saved from its screen (Save earlier readings), each at the date the monitor gave it; a reading it took before its clock was ever set has no date and is not saved. The monitor keeps thirty. What the monitor flags on a reading (an irregular pulse, movement, a loose cuff) is shown with the monitor's last readings in OpenWatch, since Health Connect has no place for it.
 
 ## Standard Bluetooth devices
 

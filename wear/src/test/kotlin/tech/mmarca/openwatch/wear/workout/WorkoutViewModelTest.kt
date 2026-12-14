@@ -79,6 +79,15 @@ class WorkoutViewModelTest {
     }
 
     @Test
+    fun `the goal picked goes with the start`() {
+        val indoor = WorkoutSport.entries.first { !it.gps }
+
+        viewModel.start(indoor, goal = WorkoutGoal.Interval(60, 60, 8))
+
+        assertEquals(listOf("start ${indoor.id} false interval:60:60:8"), control.calls)
+    }
+
+    @Test
     fun `a refused location starts the sport without a route, and a sport without one never asks the GPS`() {
         val gps = WorkoutSport.entries.first { it.gps }
         val indoor = WorkoutSport.entries.first { !it.gps }
@@ -180,7 +189,7 @@ class WorkoutViewModelTest {
         override fun hasLocation(): Boolean = location
 
         override fun start(sport: WorkoutSport, gps: Boolean, goal: WorkoutGoal) {
-            calls += "start ${sport.id} $gps"
+            calls += "start ${sport.id} $gps" + if (goal == WorkoutGoal.Open) "" else " ${goal.id}"
         }
 
         override fun pause() {

@@ -56,6 +56,11 @@ public class GarminCobsDecoder {
         buffer.write(bytes, 0, bytes.size)
     }
 
+    /** Drops a partial frame, so the bytes of a stream that ended cannot prefix the next one's. */
+    public fun reset() {
+        buffer.reset()
+    }
+
     /**
      * The next complete packet, or null. Call until null: one chunk can
      * complete several frames.

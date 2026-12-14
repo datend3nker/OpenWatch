@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Kell on hõivatud. Proovi hetke pärast uuesti.</string>
     <string name="settings_watch_section_device">Seade</string>
     <string name="settings_watch_enabled">Sisse lülitatud</string>
-    <string name="settings_watch_rename">Nimeta kell ümber</string>
-    <string name="settings_watch_remove">Eemalda kell</string>
+    <string name="settings_watch_rename">Nimeta seade ümber</string>
+    <string name="settings_watch_remove">Eemalda seade</string>
     <string name="settings_device_remove_confirm_title">Kas eemaldada %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch katkestab kellaga sidumise ja unustab, millised failid on juba kopeeritud, nii et tulevane sidumine algab puhtalt lehelt. Health Connecti juba salvestatud andmed jäävad alles.</string>
     <string name="settings_bike_live_sensor_section">Reaalajas andur</string>
@@ -50,12 +50,18 @@
     <string name="sync_failed_unreachable">Seade ei vastanud. Hoia see lähedal, lülita Bluetooth sisse ja proovi uuesti.</string>
     <string name="sync_failed_rate_limited">Health Connect palus OpenWatchil aeglustada. Saabunu on salvestatud; järgmine sünkroonimine jätkab sealt.</string>
     <string name="sync_failed_not_saved">Mõnda kirjet ei õnnestunud Health Connecti salvestada. Järgmine sünkroonimine proovib neid uuesti.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d näit sünkroonitud</item>
+        <item quantity="other">%1$d näitu sünkroonitud</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d fail sünkroonitud</item>
         <item quantity="other">%1$d faili sünkroonitud</item>
     </plurals>
     <string name="settings_watch_wearos_synced_none">Kellas pole midagi uut</string>
     <string name="settings_watch_garmin_needs_weight">Treeningu kaloreid ei hinnatud: lisa oma kaal Kehaprofiili või salvesta see Health Connecti.</string>
+    <string name="sync_workouts_unreadable">Treeninguid ei kirjutatud: rakendus ei suutnud kella faili lugeda. Telefon hoiab seda 30 päeva ja proovib igal sünkroonimisel uuesti.</string>
+    <string name="sync_files_not_transferred">Mõnda faili ei saadud kätte: kell loetles need ja jättis siis üle andmata. Need jäävad kella ja järgmine sünkroonimine küsib neid uuesti.</string>
     <string name="settings_watch_wearos_needs_weight">Kõndimise kaloreid ei hinnatud: lisa oma kaal Kehaprofiili või salvesta see Health Connecti.</string>
     <string name="settings_watch_wearos_needs_weight_read">Kõndimise kaloreid ei hinnatud: lisa oma kaal Kehaprofiili või luba OpenWatchil lugeda sinu kaalu Health Connectist.</string>
     <string name="settings_watch_wearos_needs_steps_write">Samme ei kirjutatud: luba OpenWatchil kirjutada Health Connecti samme ja sünkrooni uuesti.</string>
@@ -93,6 +99,7 @@
     <string name="devices_pair_refused">Sidumine jäi lõpetamata. Lõpetamiseks nõustu Androidi sidumistaotlusega.</string>
     <string name="devices_pair_unreachable">Seadmeni ei jõutud. Ärata see, hoia seda lähedal ja proovi uuesti.</string>
     <string name="devices_pair_not_associated">Luba OpenWatch Androidi dialoogis: nii kuuleb telefon seadet, kui sellel on näit.</string>
+    <string name="devices_pair_not_pairing_mode">Seade ei ole sidumisrežiimis. Hoia selle Bluetoothi nuppu all, kuni see näitab sidumist (Omroni mõõtjal vilgub -P-), ja seo see samal ajal.</string>
     <string name="devices_last_reading">Viimane näit %1$s</string>
     <string name="devices_no_reading">Näitu veel pole</string>
     <string name="device_live_section">Reaalajas</string>

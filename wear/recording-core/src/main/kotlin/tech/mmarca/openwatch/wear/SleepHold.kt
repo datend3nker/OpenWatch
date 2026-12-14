@@ -95,9 +95,17 @@ class SleepHold(private val config: Config = Config()) {
     private var wakeStreak = 0
     private var coolUntil = Long.MIN_VALUE
     private var phoneUsedAt: Long? = null
+    private var quietFrom: Long? = null
 
     /** True while the hold wants the processor awake. */
     val isHolding: Boolean get() = holding
+
+    /**
+     * While a hold started at night runs: the start of the first minute of the quiet run that
+     * started it, which the hold judged the start of sleep. Null by day, where the run is longer
+     * because sitting still to read lowers the pulse too, and while not holding.
+     */
+    val nightQuietRunStart: Long? get() = quietFrom.takeIf { holding }
 
     /**
      * Fills the level from heart rate readings the watch already kept, so a start right after a
@@ -148,6 +156,7 @@ class SleepHold(private val config: Config = Config()) {
                 holding = true
                 heldMinutes = 0
                 wakeStreak = 0
+                quietFrom = if (recent[newest]?.daytime == true) null else newest - (config.quietMinutes - 1) * MINUTE_MILLIS
             }
         }
         return holding

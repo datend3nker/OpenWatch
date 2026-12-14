@@ -47,7 +47,9 @@ record per minute of what it streamed while its screen was open or an app you al
 with it. What a device on the standard Blood Pressure, Glucose or Weight Scale profile hands over
 when it wakes: `WRITE_BLOOD_PRESSURE` (with the pulse as `WRITE_HEART_RATE`),
 `WRITE_BLOOD_GLUCOSE` and `WRITE_WEIGHT`. What a device of the standard profiles hands over waits on the phone until its grant is
-in, and its device screen asks for it.
+in, and its device screen asks for it. What a sync of an Omron blood pressure monitor writes:
+`WRITE_BLOOD_PRESSURE` for each reading taken since the monitor was added, with the pulse as
+`WRITE_HEART_RATE`; a reading waits on the phone the same way.
 
 A record whose write is not granted stays on the device; the rest of a sync goes on.
 
@@ -153,6 +155,13 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_BLOOD_GLUCOSE` | From a glucose meter, the readings it stored, handed over when it wakes. A check with control solution is not written. |
 | `WRITE_WEIGHT` | From a scale on the standard Weight Scale profile, each weigh-in it hands over when it wakes. |
 
+**Written from an Omron blood pressure monitor**
+
+| Permission | When, or what for |
+| --- | --- |
+| `WRITE_BLOOD_PRESSURE` | Each reading taken since the monitor was added, when you sync it. |
+| `WRITE_HEART_RATE` | The pulse the monitor measured with each reading. |
+
 **Read from Health Connect**
 
 | Permission | When, or what for |
@@ -174,7 +183,7 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | --- | --- |
 | `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability and the sleep estimate. |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
-| `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night. |
+| `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night; on a Pixel Watch also by day, if you switch on skin temperature all day. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
 
 ## The Watch App's Permissions
@@ -190,7 +199,9 @@ asked on the wrist:
   when the user switches on "Skin temperature at night" or "SpO2 hourly at night" on a watch that has the
   Samsung Health Platform, which checks them per tracker, and `READ_OXYGEN_SATURATION` when the
   user starts a blood oxygen spot measurement there. On a Pixel Watch, `READ_SKIN_TEMPERATURE` alone,
-  for its own skin temperature sensor, when the user switches on "Skin temperature at night".
+  for its own skin temperature sensor, when the user switches on "Skin temperature at night". With
+  "Skin temperature all day" switched on too, that sensor reads whenever the watch is worn; the minutes
+  outside sleep stay on the watch, and only the sleep's reach the phone and Health Connect.
 - `com.samsung.android.hardware.sensormanager.permission.READ_ADDITIONAL_HEALTH_DATA` (Samsung's own): asked
   only when the user chooses the Samsung PPG as the night's heart rate variability source on a watch that
   has the Samsung Health Platform, which checks it for that tracker.
@@ -223,7 +234,9 @@ association keeps the app alive while a watch is in range, so a file sync that r
 minutes is not killed; for the scale, it is what lets Android wake the app for the two seconds
 a weigh-in is on the air, and for a blood pressure monitor, a glucose meter or a standard
 scale, it is how Android tells the app the device woke with a reading, so such a device is added
-only with it. For a Garmin watch, declining is supported: the watch is bonded and
+only with it. An Omron monitor is added with neither a bond nor an association: its own
+protocol pairs it, and a sync dials it. The scan permission is what lets the phone hear the
+monitor's broadcast count a new reading, which starts that sync with the app closed. For a Garmin watch, declining is supported: the watch is bonded and
 syncs regardless. A Wear OS watch is added only with the association, because Android lets an
 app start a foreground service from the background only for an associated device. OpenWatch
 starts none for a watch today; the association keeps that open for a workout another app starts

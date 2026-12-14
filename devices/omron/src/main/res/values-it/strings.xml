@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">Il misuratore non accetta più questo telefono. Tieni premuto il suo pulsante Bluetooth finché -P- lampeggia, poi aggiungilo di nuovo.</string>
+</resources>

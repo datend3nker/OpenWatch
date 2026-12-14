@@ -1,14 +1,16 @@
 package tech.mmarca.openwatch.wear.workout
 
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
+import tech.mmarca.openwatch.wearlink.WearLinkWorkoutLines
 
 /**
  * What a workout needs to be saved after the app was killed: written every
  * few seconds while it runs, as one line in the store's state table. The
  * route is not in it; each point is stored as it arrives.
  *
- * `v1 <sportId> <start> <saved> <gps 0|1> <distance|-> <steps|-> <ascentDm|-> <pausedSince|-> <pauses>`
- * where `pauses` is `start-end` pairs joined by `,`, or `-`.
+ * `v1 <sportId> <start> <saved> <gps 0|1> <distance|-> <steps|-> <ascentDm|-> <pausedSince|-> <pauses> [<goal>]`
+ * where `pauses` is `start-end` pairs joined by `,`, or `-`, and `goal` the workout's goal as its header names it
+ * ([GoalWatch.header]), written only for a workout that has one.
  */
 data class WorkoutCheckpoint(
     val sportId: String,
@@ -20,6 +22,7 @@ data class WorkoutCheckpoint(
     val ascentDecimetres: Int?,
     val pauses: List<WearLinkWorkout.Pause>,
     val pausedSince: Long?,
+    val goal: String? = null,
 ) {
     fun encode(): String = listOf(
         VERSION,
@@ -32,7 +35,7 @@ data class WorkoutCheckpoint(
         ascentDecimetres ?: NONE,
         pausedSince ?: NONE,
         if (pauses.isEmpty()) NONE else pauses.joinToString(",") { "${it.startMillis}-${it.endMillis}" },
-    ).joinToString(" ")
+    ).plus(listOfNotNull(goal)).joinToString(" ")
 
     companion object {
         private const val VERSION = "v1"
@@ -43,7 +46,7 @@ data class WorkoutCheckpoint(
         fun decode(text: String?): WorkoutCheckpoint? = runCatching { parse(text?.trim()?.split(' ').orEmpty()) }.getOrNull()
 
         private fun parse(f: List<String>): WorkoutCheckpoint? {
-            if (f.size != FIELDS || f[0] != VERSION) return null
+            if (f.size !in FIELDS..FIELDS + 1 || f[0] != VERSION) return null
             val pauses = if (f[9] == NONE) {
                 emptyList()
             } else {
@@ -62,6 +65,7 @@ data class WorkoutCheckpoint(
                 ascentDecimetres = f[7].toIntOrNone(),
                 pausedSince = f[8].takeIf { it != NONE }?.toLong(),
                 pauses = pauses,
+                goal = f.getOrNull(FIELDS)?.takeIf { WearLinkWorkoutLines.isGoal(it) },
             )
         }
 

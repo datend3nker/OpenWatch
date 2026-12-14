@@ -31,7 +31,7 @@ import tech.mmarca.openwatch.domain.model.ActivityWriteRequest
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
 
 /**
- * Only ACTIVITY files are considered, a file the parser rejects is skipped
+ * Only ACTIVITY files are considered, a file the parser rejects is reported and kept
  * rather than sinking the sync, and an imported tile corrects the route.
  */
 class GarminActivityImporterTest {
@@ -69,12 +69,26 @@ class GarminActivityImporterTest {
     }
 
     @Test
-    fun `an undecodable activity file is skipped, never thrown`() = runTest {
+    fun `an undecodable activity file is reported and kept for a retry, never thrown`() = runTest {
         // Three junk bytes are not a FIT file; the import must swallow that per file.
-        val result = importer().import(listOf(file(GarminFileType.ACTIVITY)))
+        val junk = file(GarminFileType.ACTIVITY)
 
-        // Done with, not queued for a retry: parsing the same bytes again cannot help.
-        assertEquals(GarminActivityImportResult(), result)
+        val result = importer().import(listOf(junk))
+
+        // The watch archived it on download: the phone's copy is all a version that reads it would have.
+        assertEquals(GarminActivityImportResult(unreadable = listOf(junk)), result)
+        assertEquals(listOf(junk), result.retry)
+        coVerify(exactly = 0) { activityRepository.writeActivityEntries(any()) }
+    }
+
+    @Test
+    fun `a file that holds no workout of its own is reported like one that does not decode`() = runTest {
+        // A planned workout has steps but no recorded time, so it cannot stand alone as an activity.
+        val plan = file(GarminFileType.ACTIVITY, FitTestFiles.workout(name = "Intervals", sport = 1, timeStepSeconds = listOf(60)))
+
+        val result = importer().import(listOf(plan))
+
+        assertEquals(listOf(plan), result.unreadable)
         coVerify(exactly = 0) { activityRepository.writeActivityEntries(any()) }
     }
 

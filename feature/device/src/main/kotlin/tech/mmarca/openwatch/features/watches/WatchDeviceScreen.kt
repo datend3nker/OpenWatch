@@ -252,9 +252,9 @@ private fun WatchDeviceContent(
         panel.afterLiveSensors()
 
         SectionHeader(stringResource(R.string.settings_watch_section_device))
-        // First: the schedule decides whether this screen is ever visited again.
-        // Anything that syncs syncs on a schedule too.
-        if (DeviceFeature.SYNC in state.features) {
+        // First: the schedule decides whether this screen is ever visited again. Not for a
+        // device that says itself when it holds something new: its panel has that switch.
+        if (DeviceFeature.SCHEDULED_SYNC in state.features) {
             AutoSyncCard(
                 selected = state.autoSync,
                 backgroundReadMissing = state.backgroundReadMissing,

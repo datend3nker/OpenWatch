@@ -41,6 +41,11 @@ internal class WearReadingsSource(
     private val clock: Clock = Clock.systemDefaultZone(),
     /** The water tile's goal, millilitres. */
     private val waterGoalMl: Double = DisplayPreferences.DEFAULT_WATER_GOAL_ML.toDouble(),
+    /**
+     * Whether skin temperature records all day (the source can, and the wearer switched it on); only
+     * then is there a skin "now". Read at each load, off the main thread: it may read the settings file.
+     */
+    private val skinAllDay: () -> Boolean = { false },
 ) {
     private val pastDays = HashMap<LocalDate, DayReadings>()
 
@@ -121,6 +126,14 @@ internal class WearReadingsSource(
             ascent = store.since(WearMetrics.ASCENT, from, ROW_LIMIT, until),
             night = night(WearReadings.nightWindow(date, zone)),
             zoneBasis = zoneBasis,
+            // The held night's minutes and the watch-only day's: the skin "now" and its line are both.
+            // A night-only source (Samsung's) has no "now": its held minutes stay the night's card.
+            skin = if (!skinAllDay()) {
+                emptyList()
+            } else {
+                (store.since(WearMetrics.SKIN_TEMPERATURE, from, ROW_LIMIT, until) +
+                    store.since(WearMetrics.SKIN_TEMPERATURE_DAY, from, ROW_LIMIT, until)).sortedBy { it.epochMillis }
+            },
         )
     }
 

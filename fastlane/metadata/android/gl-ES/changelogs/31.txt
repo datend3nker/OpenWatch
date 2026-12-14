@@ -1,0 +1,1 @@
+Wear OS: un axuste cambiado no reloxo ou desde o teléfono, como a fonte do pulso ou da VFC, o obxectivo de pasos ou as unidades, vólvese ver ao momento. Desde a 0.5.0 gardábase e usábase ao gravar, pero pasado un anaco o reloxo seguía amosando o valor anterior ata reiniciar a app.

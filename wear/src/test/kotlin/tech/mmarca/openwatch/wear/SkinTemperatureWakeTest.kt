@@ -110,6 +110,17 @@ class SkinTemperatureWakeTest {
     }
 
     @Test
+    fun `a plan that switches all-day off and stops the recorder writes its open minutes to the day`() {
+        recorder.apply(skinPlan(allDay = true))
+        deliver(skin(m + 1_000, 34.0f))
+        val worker = source.handler.looper.thread
+        recorder.apply(skinPlan(allDay = false, skin = false))
+        worker.join(5_000)
+        assertEquals(emptyList<Long>(), rows().map { it.epochMillis })
+        assertEquals(listOf(m), store.since(WearMetrics.SKIN_TEMPERATURE_DAY, 0L, 1_000).map { it.epochMillis })
+    }
+
+    @Test
     fun `a stopped recorder leaves the wake-ups`() {
         recorder.setEnabled(true)
         assertEquals(1, wakeSync.wakeListenerCount)

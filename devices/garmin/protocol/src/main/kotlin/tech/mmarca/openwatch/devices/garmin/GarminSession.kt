@@ -1,6 +1,5 @@
 package tech.mmarca.openwatch.devices.garmin
 
-import java.io.ByteArrayOutputStream
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
@@ -10,22 +9,6 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-
-/** One downloaded file and the directory entry it came from. */
-public class GarminDownloadedFile(
-    public val entry: GarminDirectoryEntry,
-    public val bytes: ByteArray,
-)
-
-/** Progress of a running sync, for the UI. */
-public data class GarminSyncProgress(
-    val phase: GarminSyncPhase,
-    val filesTotal: Int = 0,
-    val filesDone: Int = 0,
-    val currentFile: String? = null,
-)
-
-public enum class GarminSyncPhase { HANDSHAKE, LISTING, DOWNLOADING, COMPLETE, FAILED }
 
 /**
  * Drives one GFDI sync: handshake, directory listing, downloads, archive.
@@ -47,7 +30,7 @@ public class GarminSession(
      * If this throws the file is not archived, so the next sync retries it.
      */
     private val onFileDownloaded: (suspend (GarminDownloadedFile) -> Unit)? = null,
-    /** How long an empty sync waits for a late SYNCHRONIZATION announcement. */
+    /** How long a sync waits, once its listing is worked through, for a late SYNCHRONIZATION announcement. */
     private val emptyGrace: Duration = 6.seconds,
     /** How long a FILTER or download request may go unanswered. */
     private val responseTimeout: Duration = 10.seconds,
@@ -75,6 +58,8 @@ public class GarminSession(
      * notification link closes.
      */
     private val notifications: GarminNotificationsHandler? = null,
+    /** Where the steps of the file protocol are noted for the wearer to copy. Null notes nothing. */
+    private val trace: GarminSyncTrace? = null,
 ) {
 
     /** What the watch can do. Empty until the handshake reaches CONFIGURATION. */
@@ -144,6 +129,27 @@ public class GarminSession(
         get() = handoffAfterDirectory
 
     private var awaitingFilterAck = false
+
+    /** What this sync's listings queued, and whether the watch announced data during one. */
+    private val passes = GarminListingPasses()
+
+    /** Files the watch listed and then did not hand over. They stay on it for the next sync. */
+    public var notTransferred: Int = 0
+        private set
+
+    private fun note(line: String) {
+        trace?.add(if (syncFiles) GarminSyncTrace.SYNC else GarminSyncTrace.HELD, line)
+    }
+
+    /** Where the file protocol stands, for a trace line about something the watch sent unasked. */
+    private val traceState: String
+        get() = when {
+            finished -> "sealed"
+            timers.graceArmed -> "waiting"
+            active?.entry?.type == GarminFileType.DIRECTORY || awaitingFilterAck -> "listing"
+            active != null || queue.isNotEmpty() -> "downloading"
+            else -> "idle"
+        }
 
     /** The FILTER before the first listing is outstanding. Refusal or silence lists anyway. */
     private var initialFilterPending = false
@@ -237,6 +243,7 @@ public class GarminSession(
                         "${message.deviceModel} sw=${message.softwareVersionText} " +
                         "maxPacket=${message.maxPacketSize}",
                 )
+                note("watch product=${message.productNumber} sw=${message.softwareVersionText}")
                 send(
                     buildDeviceInformationResponse(
                         incoming = message,
@@ -317,11 +324,12 @@ public class GarminSession(
                 // FILTER first: without it a vívoactive 5 listed nothing while holding sleep data.
                 // The listing waits for the answer, so the two cannot race.
                 if (!syncFiles) return
+                // An announcement can start the listing before this answer comes.
+                if (active != null || directoryFetched) return
                 report(GarminSyncPhase.LISTING)
-                awaitingFilterAck = true
                 initialFilterPending = true
-                armStageTimeout(responseTimeout, GarminSyncTimeout.filter(responseTimeout))
-                send(buildFilterMessage())
+                // One FILTER: an announcement may already have sent it.
+                if (!awaitingFilterAck) startListing()
             }
 
             is GarminDownloadRequestStatus -> onDownloadStatus(message)
@@ -340,18 +348,9 @@ public class GarminSession(
                     "[GARMIN-SYNC] synchronization type=${message.syncType} " +
                         "bits=${message.setBits} proceed=${message.shouldProceed}",
                 )
+                note(GarminSyncTrace.announced(message, traceState))
                 if (message.shouldProceed) {
-                    if (!syncFiles) {
-                        announceOnHeldLink()
-                        return
-                    }
-                    // The watch holds something: drop the give-up timer and list again.
-                    timers.cancelGrace()
-                    if (!awaitingFilterAck) {
-                        awaitingFilterAck = true
-                        armStageTimeout(responseTimeout, GarminSyncTimeout.filter(responseTimeout))
-                        send(buildFilterMessage())
-                    }
+                    if (syncFiles) onAnnouncedDuringSync() else announceOnHeldLink()
                 }
             }
 
@@ -368,21 +367,24 @@ public class GarminSession(
                     if (message.originalMessageType == GarminMessageId.FILTER && awaitingFilterAck) {
                         awaitingFilterAck = false
                         cancelStageTimeout()
+                        note("filter refused")
                         if (initialFilterPending) {
                             // A watch that refuses the first FILTER still lists.
                             initialFilterPending = false
                             GarminLog.log("[GARMIN-SYNC] filter refused; listing anyway")
                             requestDirectory()
-                        } else if (syncFiles) {
+                        } else if (syncFiles && active == null && queue.isEmpty()) {
                             complete()
                         }
                     }
                     return
                 }
                 if (message.originalMessageType == GarminMessageId.FILTER) {
-                    cancelStageTimeout()
                     GarminLog.log("[GARMIN-SYNC] filter accepted")
+                    note("filter accepted")
                     if (awaitingFilterAck) {
+                        // Only the timer of a FILTER that is waited for: an answer nobody waits for must not end a transfer's.
+                        cancelStageTimeout()
                         awaitingFilterAck = false
                         initialFilterPending = false
                         if (!syncFiles) {
@@ -392,6 +394,12 @@ public class GarminSession(
                             handoffAfterDirectory = true
                             directoryFetched = false
                             requestDirectory()
+                            return
+                        }
+                        if (active != null || queue.isNotEmpty()) {
+                            // Never over a transfer: the listing waits for the pass to end.
+                            passes.announced()
+                            active?.let { armTransferInactivityTimeout(it) }
                             return
                         }
                         directoryFetched = false
@@ -441,9 +449,6 @@ public class GarminSession(
             return
         }
         initialised = true
-        // The companion's post-capabilities sequence, in its order: the file
-        // types ask, the settings, the clock, then SYNC_READY. The watch
-        // serves no files until it knows what we support.
         send(buildSupportedFileTypesRequest())
         // Sent on every connection. The weather flag enables the watch's weather feature.
         send(
@@ -489,17 +494,7 @@ public class GarminSession(
     }
 
     private suspend fun requestDirectory() {
-        active = ActiveDownload(
-            entry = GarminDirectoryEntry(
-                fileIndex = 0,
-                type = GarminFileType.DIRECTORY,
-                fileNumber = 0,
-                specificFlags = 0,
-                fileFlags = 0,
-                fileSize = 0,
-                fileDate = null,
-            ),
-        )
+        active = ActiveDownload.directory()
         armStageTimeout(directoryResponseTimeout, GarminSyncTimeout.directory(directoryResponseTimeout))
         send(buildDownloadRequest(fileIndex = 0))
     }
@@ -513,6 +508,7 @@ public class GarminSession(
                 "[GARMIN-SYNC] download refused for index " +
                     "${current.entry.fileIndex}: ${status.downloadStatus.name}",
             )
+            note("refused ${GarminSyncTrace.code(current.entry)} ${status.downloadStatus.name}")
             // One unreadable file must not end the sync. A refused root directory would:
             // nothing else sets directoryFetched, so the sync would hang until its global timeout.
             active = null
@@ -526,6 +522,7 @@ public class GarminSession(
                     complete()
                 }
             } else {
+                notTransferred += 1
                 next()
             }
             return
@@ -550,6 +547,8 @@ public class GarminSession(
                 "[GARMIN-SYNC] chunk rejected for index " +
                     "${current.entry.fileIndex}; skipping file",
             )
+            note("chunk rejected ${GarminSyncTrace.code(current.entry)}")
+            if (current.entry.type != GarminFileType.DIRECTORY) notTransferred += 1
             active = null
             cancelStageTimeout()
             next()
@@ -585,6 +584,7 @@ public class GarminSession(
                     val key = entry.dedupKey
                     key == null || key !in held
                 }
+                note(GarminSyncTrace.listing(listing, fresh))
                 queue.clear()
                 queue.addAll(fresh)
                 filesTotal = fresh.size
@@ -593,13 +593,12 @@ public class GarminSession(
                 next()
                 return
             }
-            val fresh = listing.entries.filter { entry ->
-                val key = entry.dedupKey
-                key == null || key !in alreadySynced
-            }
+            // Without what an earlier pass of this sync queued: a second listing fetches nothing twice.
+            val fresh = passes.fresh(listing.entries, alreadySynced)
+            note(GarminSyncTrace.listing(listing, fresh))
             queue.clear()
             queue.addAll(fresh)
-            filesTotal = fresh.size
+            filesTotal = downloaded.size + fresh.size
             // Raw counts and rejected type codes tell the causes of "0 files" apart.
             GarminLog.log(
                 "[GARMIN-SYNC] directory ${bytes.size}B " +
@@ -616,6 +615,7 @@ public class GarminSession(
             "[GARMIN-SYNC] got ${finishedDownload.entry.type.label} " +
                 "index=${finishedDownload.entry.fileIndex} bytes=${bytes.size}",
         )
+        note("got ${GarminSyncTrace.code(finishedDownload.entry)}")
 
         // Persist first, archive second. Archiving is irreversible.
         var safeToArchive = true
@@ -668,6 +668,7 @@ public class GarminSession(
      * otherwise left for the next sync.
      */
     private suspend fun onFileAvailable(entry: GarminDirectoryEntry) {
+        note("file announced ${GarminSyncTrace.code(entry)} while=$traceState")
         if (finished || !syncFiles) {
             GarminLog.log(
                 "[GARMIN-LISTEN] watch announced ${entry.type.label} " +
@@ -684,7 +685,8 @@ public class GarminSession(
             return
         }
         if (queue.any { it.fileIndex == entry.fileIndex } ||
-            active?.entry?.fileIndex == entry.fileIndex
+            active?.entry?.fileIndex == entry.fileIndex ||
+            !passes.queue(entry)
         ) {
             return
         }
@@ -713,6 +715,7 @@ public class GarminSession(
                 GarminLog.log(
                     "[GARMIN-LISTEN] filtered sync complete: ${batch.size} files",
                 )
+                note("pulled files=${batch.size}")
                 if (batch.isEmpty() && directoryRecordCount == 0) {
                     // The watch lists nothing the legacy way: a full sync can fall back to FileSync.
                     GarminLog.log("[GARMIN-LISTEN] empty legacy listing; handing to owner for a full sync")
@@ -720,6 +723,13 @@ public class GarminSession(
                 } else {
                     heldSyncOwner?.imported(batch)
                 }
+                return
+            }
+            if (passes.takeExtraPass()) {
+                // The watch announced data while this pass ran: what it holds now may be more.
+                GarminLog.log("[GARMIN-SYNC] the watch announced data during the pass; listing again")
+                note("listing again")
+                startListing()
                 return
             }
             complete()
@@ -752,12 +762,42 @@ public class GarminSession(
             awaitingFilterAck = false
             initialFilterPending = false
             GarminLog.log("[GARMIN-SYNC] filter unanswered; listing anyway")
+            note("filter unanswered")
             requestDirectory()
+            return
+        }
+        if (syncFiles && awaitingFilterAck && directoryFetched) {
+            // The watch did not answer the FILTER of a second listing. The first one stands.
+            awaitingFilterAck = false
+            GarminLog.log("[GARMIN-SYNC] filter unanswered; keeping the listing already read")
+            note("filter unanswered")
+            complete()
             return
         }
         // A sync ends on a stall. A held link only drops the transfer:
         // it must keep answering the watch, or the link dies with it.
         if (syncFiles) abort(reason) else cancelTransfer(reason)
+    }
+
+    /** Sends FILTER; its answer starts a listing. */
+    private suspend fun startListing() {
+        awaitingFilterAck = true
+        armStageTimeout(responseTimeout, GarminSyncTimeout.filter(responseTimeout))
+        send(buildFilterMessage())
+    }
+
+    /**
+     * The watch says it holds something, on a sync's own link. A listing that is about to be
+     * read needs nothing more; one that is being read or worked through is followed by another
+     * when it ends; otherwise the sync lists now, which also ends the wait for this very message.
+     */
+    private suspend fun onAnnouncedDuringSync() {
+        timers.cancelGrace()
+        when {
+            awaitingFilterAck -> Unit
+            active != null || queue.isNotEmpty() -> passes.announced()
+            else -> startListing()
+        }
     }
 
     private fun cancelStageTimeout() = timers.cancelStage()
@@ -771,13 +811,12 @@ public class GarminSession(
         }
         GarminLog.log("[GARMIN-LISTEN] sync data announced on held link; filtering before handoff")
         if (awaitingFilterAck || handoffAfterDirectory) return
-        awaitingFilterAck = true
-        armStageTimeout(responseTimeout, GarminSyncTimeout.filter(responseTimeout))
-        send(buildFilterMessage())
+        startListing()
     }
 
     /** A FileSyncService "new files" or "start sync" notice, the newer firmware's announcement. */
     private suspend fun onFileSyncAnnouncement() {
+        note("announced new-files while=$traceState")
         if (finished || abortReason != null) return
         if (syncFiles) {
             // A running sync lists the directory itself.
@@ -805,6 +844,7 @@ public class GarminSession(
         cancelStageTimeout()
         if (!wasActive) return
         GarminLog.log("[GARMIN-LISTEN] transfer cancelled: $reason")
+        note("pull stopped ${GarminSyncTrace.reason(reason)} kept=${partial.size}")
         if (partial.isNotEmpty()) {
             GarminLog.log(
                 "[GARMIN-LISTEN] importing ${partial.size} persisted file(s) after interruption",
@@ -815,12 +855,14 @@ public class GarminSession(
 
     private suspend fun complete() {
         if (finished) return
-        if (downloaded.isEmpty() && !graceUsed) {
+        if (!graceUsed) {
+            // Once a sync, whatever the listing brought: a workout recorded away from the phone is announced seconds in.
             graceUsed = true
             GarminLog.log(
-                "[GARMIN-SYNC] nothing listed; waiting " +
+                "[GARMIN-SYNC] ${downloaded.size} file(s) so far; waiting " +
                     "${emptyGrace.inWholeSeconds}s in case the watch announces",
             )
+            note("waiting for an announcement files=${downloaded.size}")
             // Settle the result here either way, or a failure would leave [done] pending.
             timers.armGrace(emptyGrace) {
                 try {
@@ -849,6 +891,7 @@ public class GarminSession(
             // set, so nothing else would: the result stayed pending and the radio with it.
             report(GarminSyncPhase.COMPLETE)
             GarminLog.log("[GARMIN-SYNC] complete: ${downloaded.size} files")
+            note("complete files=${downloaded.size} notTransferred=$notTransferred")
             if (keepAnsweringAfterSync) {
                 GarminLog.log("[GARMIN-LISTEN] sync done; still answering the watch")
             }
@@ -866,6 +909,7 @@ public class GarminSession(
         cancelStageTimeout()
         report(GarminSyncPhase.FAILED)
         GarminLog.log("[GARMIN-SYNC] failed: $error")
+        note("failed files=${downloaded.size}")
         if (downloaded.isEmpty()) {
             doneDeferred.completeExceptionally(error)
             return
@@ -898,48 +942,8 @@ public class GarminSession(
         timers.cancelAll()
         report(GarminSyncPhase.FAILED)
         GarminLog.log("[GARMIN-SYNC] aborted: $abortReason")
+        if (syncFiles) note("stopped ${GarminSyncTrace.reason(message)} files=${downloaded.size}")
         doneDeferred.complete(downloaded.toList())
     }
 
-}
-
-private val GarminInboundMessage.drivesFileSync: Boolean
-    get() = this is GarminDownloadRequestStatus ||
-        this is GarminFileTransferData ||
-        this is GarminSynchronization ||
-        this is GarminFileAvailable
-
-/**
- * One file being received: the expected size, the bytes so far, and the
- * running CRC the watch checks each chunk against.
- */
-private class ActiveDownload(val entry: GarminDirectoryEntry) {
-
-    private var size = 0L
-    private var runningCrc = 0
-
-    /** Whether the size is known. Zero is a valid size, so [size] alone cannot tell. */
-    private var begun = false
-
-    private val data = ByteArrayOutputStream()
-
-    val received: Int get() = data.size()
-    val isComplete: Boolean get() = begun && received >= size
-    val bytes: ByteArray get() = data.toByteArray()
-
-    /** The download status carries the real size; the directory's is not authoritative. */
-    fun begin(newSize: Long) {
-        begun = true
-        size = newSize
-    }
-
-    /** Appends a chunk after checking offset and CRC. False means skip this file. */
-    fun append(chunk: GarminFileTransferData): Boolean {
-        if (chunk.dataOffset != received.toLong()) return false
-        val crc = GarminCrc.compute(chunk.data, initialCrc = runningCrc)
-        if (crc != chunk.crc) return false
-        runningCrc = crc
-        data.write(chunk.data, 0, chunk.data.size)
-        return true
-    }
 }

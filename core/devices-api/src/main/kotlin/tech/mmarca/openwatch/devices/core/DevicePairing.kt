@@ -43,4 +43,7 @@ enum class PairingFailure {
 
     /** Android's companion dialog was declined, and the family hears the device only through it. */
     NOT_ASSOCIATED,
+
+    /** The device pairs only while it is in its pairing mode, and it is not, or it left it. */
+    NOT_IN_PAIRING_MODE,
 }

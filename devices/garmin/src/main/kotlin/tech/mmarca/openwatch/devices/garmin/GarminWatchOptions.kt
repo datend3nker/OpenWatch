@@ -41,7 +41,15 @@ class GarminWatchOptions @Inject constructor(
     private val coMaps: CoMapsNavigationRepository,
     private val guidanceFeed: CoMapsGuidanceFeed,
     private val realtime: GarminRealtimeStore,
+    private val traces: GarminSyncTraces = GarminSyncTraces(),
 ) {
+
+    /**
+     * What [deviceId]'s syncs and its held link did since the app started, oldest first: the
+     * steps of the file protocol, never a value. Empty before the first one.
+     */
+    fun syncDetails(deviceId: String): List<String> =
+        deviceRepository.devices.firstOrNull { it.id == deviceId }?.let { traces.of(it.address).lines() }.orEmpty()
 
     /** [deviceId]'s switches, now and after each change to the store or the registry. */
     fun values(deviceId: String): Flow<GarminWatchOptionValues> =

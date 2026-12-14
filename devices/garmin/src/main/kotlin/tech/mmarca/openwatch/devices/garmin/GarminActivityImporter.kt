@@ -20,7 +20,8 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
 
 /**
  * What an activity import did with the files it was given. A file that did not convert is
- * done with: parsing is deterministic, so a retry cannot help.
+ * kept like one whose write failed: the same app reads it the same way, but the watch archived
+ * it on download, so the phone's copy is all a version that reads it would have.
  */
 data class GarminActivityImportResult(
     val written: Int = 0,
@@ -30,6 +31,8 @@ data class GarminActivityImportResult(
     val missingWritePermissions: Set<String> = emptySet(),
     /** Converted, but the Health Connect write failed. */
     val failedWrites: List<GarminDownloadedFile> = emptyList(),
+    /** Not converted: the parser rejected the file, or it holds no workout that can stand alone. */
+    val unreadable: List<GarminDownloadedFile> = emptyList(),
     /** Workouts written without calories: the file measured none and the body profile has no weight. */
     val withoutCaloriesForWantOfWeight: Int = 0,
     /**
@@ -41,9 +44,20 @@ data class GarminActivityImportResult(
     /**
      * Files whose workout did not land. The watch archived them on download and will not offer
      * them again, so their keys are not recorded and their saved copies stay pending: the next
-     * sync imports them from the phone.
+     * sync imports them from the phone, until the store prunes them.
      */
-    val retry: List<GarminDownloadedFile> get() = missingPermission + failedWrites
+    val retry: List<GarminDownloadedFile> get() = missingPermission + failedWrites + unreadable
+
+    /** Both imports of one sync as one: the files an earlier run saved, and the ones just pulled. */
+    operator fun plus(other: GarminActivityImportResult) = GarminActivityImportResult(
+        written = written + other.written,
+        missingPermission = missingPermission + other.missingPermission,
+        missingWritePermissions = missingWritePermissions + other.missingWritePermissions,
+        failedWrites = failedWrites + other.failedWrites,
+        unreadable = unreadable + other.unreadable,
+        withoutCaloriesForWantOfWeight = withoutCaloriesForWantOfWeight + other.withoutCaloriesForWantOfWeight,
+        wellnessWithheldPermissions = wellnessWithheldPermissions + other.wellnessWithheldPermissions,
+    )
 }
 
 /**
@@ -70,6 +84,7 @@ class GarminActivityImporter @Inject constructor(
         val missingPermission = mutableListOf<GarminDownloadedFile>()
         val missingWritePermissions = mutableSetOf<String>()
         val failedWrites = mutableListOf<GarminDownloadedFile>()
+        val unreadable = mutableListOf<GarminDownloadedFile>()
         var withoutCalories = 0
         val elevation = mutableMapOf<RouteElevationOutcome, Int>()
         for (file in activityFiles) {
@@ -82,8 +97,17 @@ class GarminActivityImporter @Inject constructor(
                     "[GARMIN-IMPORT] activity index=${file.entry.fileIndex} " +
                         "did not convert: $error",
                 )
+                unreadable += file
                 continue
-            } ?: continue
+            }
+            if (imported == null) {
+                GarminLog.log(
+                    "[GARMIN-IMPORT] activity index=${file.entry.fileIndex} " +
+                        "holds no workout that stands alone",
+                )
+                unreadable += file
+                continue
+            }
             val request = imported.request
             try {
                 if (!activityRepository.hasActivityWritePermission(request)) {
@@ -144,6 +168,7 @@ class GarminActivityImporter @Inject constructor(
             missingPermission = missingPermission,
             missingWritePermissions = missingWritePermissions,
             failedWrites = failedWrites,
+            unreadable = unreadable,
             withoutCaloriesForWantOfWeight = withoutCalories,
         )
     }

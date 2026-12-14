@@ -1,9 +1,10 @@
 # OpenWatch
 
 The devices half of [OpenVitals](https://github.com/Hale-MTU/OpenVitals): a Wear OS
-watch app, the phone-to-watch link, and a phone app that pairs a Garmin or Wear OS watch and
-a Xiaomi S400 scale, copies what they record into Health Connect, and manages them. OpenVitals
-stays the dashboard that shows the data; OpenWatch is where it comes from.
+watch app, the phone-to-watch link, and a phone app that pairs a Garmin or Wear OS watch,
+a Xiaomi S400 scale and an Omron blood pressure monitor, copies what they record into Health
+Connect, and manages them. OpenVitals stays the dashboard that shows the data; OpenWatch is
+where it comes from.
 
 No account, no server: the phone app declares no `INTERNET` permission, and everything
 travels over Bluetooth between the device and the phone. Open source under AGPL-3.0-or-later.
@@ -17,23 +18,25 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   locations, and the drinks logged on the watch's hydration widget. The watch-only measurements Health Connect cannot hold (stress, Body Battery,
   sleep score and the like) stay in OpenWatch's own database and its Watch Data screen.
   Notifications go to the watch from every app or only the ones you choose, and what Android
-  hides on the lock screen stays hidden.
+  hides on the lock screen stays hidden. A sync says what it could not bring, and its steps
+  (no readings, dates or names) can be copied from the watch's screen into a report.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart
   rate. At night the watch also measures heart rate variability and, when you switch it on,
   the breathing rate; on a Samsung watch, SpO2 and skin temperature too, and skin temperature
-  on a Pixel Watch. Workouts recorded on
+  on a Pixel Watch, where it can also be measured all day. Workouts recorded on
   the watch, with GPS, heart rate, distance and climb, reach Health Connect with their route
   and an estimate of their active calories. The watch app opens on today's dashboard, where
   each figure opens its own day, week and last night; a quick log for water, weight, blood
   pressure and other values entered on the wrist; spot measurements of heart rate, HRV, air
   pressure and, on a Samsung watch, blood oxygen, an ECG and a body composition; and workouts with heart rate zones,
-  auto-pause, a recovery measurement and a summary that matches what the phone writes. A
-  run's dynamics (cadence, estimated ground contact, impact, arm swing) and a pool swim's
-  lengths and strokes are worked out on the watch from its motion sensors, the back button
-  pauses a workout as Samsung Health's does, a detected walk, run or ride can start and end
-  by itself, and a reminder to move comes after fifty minutes of sitting. It
+  a goal set before the start (a time, a distance, a pace, energy, intervals or a heart rate
+  zone), auto-pause, a recovery measurement and a summary that matches what the phone writes. A
+  run's dynamics (cadence, estimated ground contact, impact, arm swing), a pool swim's lengths
+  and strokes, the strokes on a rowing machine, an elliptical or a stepper, and a strength
+  workout's sets and repetitions are worked out on the watch from its motion sensors, the back button pauses a workout as Samsung Health's does, a detected
+  walk, run or ride can start and end by itself, and a reminder to move comes after fifty minutes of sitting. It
   offers six tiles and four watch face complications, shows the sleep, energy and distance
   the phone knows, and its settings and daily goals can be changed from the phone. With a
   watch's switch on, it shows the phone's notifications, and a dismissal, a button, a reply or
@@ -42,6 +45,10 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   as it happens, with the app open or closed, decoded from the scale's own broadcast with the
   key from your Xiaomi account. Weight and heart rate as measured; body fat, lean mass and
   body water estimated on the phone.
+- **Omron X2+ Connect and M2+ Connect blood pressure monitors**: each reading taken since the
+  monitor was added saved to Health Connect with its pulse soon after you take it, read over
+  Omron's own protocol; what the monitor flags on a reading (an irregular pulse, movement, a loose
+  cuff) shown with its last readings.
 - **Standard Bluetooth devices**: a heart rate strap (live heart rate, one record a minute
   while it is collected), and a weight scale, a blood pressure monitor and a glucose meter on
   the Bluetooth standard profiles, whose readings reach Health Connect when the device wakes.

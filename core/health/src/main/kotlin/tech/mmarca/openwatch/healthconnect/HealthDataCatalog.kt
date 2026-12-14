@@ -42,6 +42,9 @@ enum class HealthDataSection(@param:StringRes val titleRes: Int) {
 
     /** The devices of the Bluetooth standard health profiles (`:devices:ble-standard`). */
     STANDARD_DEVICES(R.string.health_data_section_standard),
+
+    /** The Omron blood pressure monitors (`:devices:omron`). */
+    OMRON_MONITOR(R.string.health_data_section_omron),
     READS(R.string.health_data_section_reads),
 
     /** What the watch app asks for on the watch, to read the watch's own sensors. */
@@ -134,6 +137,10 @@ object HealthDataCatalog {
             write(BloodPressureRecord::class, R.string.health_data_note_standard_blood_pressure),
             write(BloodGlucoseRecord::class, R.string.health_data_note_standard_blood_glucose),
             write(WeightRecord::class, R.string.health_data_note_standard_weight),
+        ),
+        HealthDataSection.OMRON_MONITOR to listOf(
+            write(BloodPressureRecord::class, R.string.health_data_note_omron_blood_pressure),
+            write(HeartRateRecord::class, R.string.health_data_note_omron_heart_rate),
         ),
         HealthDataSection.READS to listOf(
             read(WeightRecord::class, R.string.health_data_read_weight),

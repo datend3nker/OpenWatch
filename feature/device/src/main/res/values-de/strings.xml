@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Die Uhr ist beschäftigt. Versuche es gleich noch einmal.</string>
     <string name="settings_watch_section_device">Gerät</string>
     <string name="settings_watch_enabled">Aktiviert</string>
-    <string name="settings_watch_rename">Uhr umbenennen</string>
-    <string name="settings_watch_remove">Uhr entfernen</string>
+    <string name="settings_watch_rename">Gerät umbenennen</string>
+    <string name="settings_watch_remove">Gerät entfernen</string>
     <string name="settings_device_remove_confirm_title">%1$s entfernen?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch entkoppelt die Uhr und vergisst, welche Dateien bereits übertragen wurden, damit eine spätere Kopplung neu beginnt. Bereits in Health Connect gespeicherte Daten bleiben erhalten.</string>
     <string name="settings_bike_live_sensor_section">Live-Sensor</string>
@@ -50,12 +50,18 @@
     <string name="sync_failed_unreachable">Das Gerät hat nicht geantwortet. Halte es in der Nähe, lass Bluetooth an und versuche es erneut.</string>
     <string name="sync_failed_rate_limited">Health Connect hat OpenWatch gebeten, das Tempo zu drosseln. Was ankam, ist gespeichert; die nächste Synchronisierung macht dort weiter.</string>
     <string name="sync_failed_not_saved">Einige Einträge konnten nicht in Health Connect gespeichert werden. Die nächste Synchronisierung versucht es erneut.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d Messung synchronisiert</item>
+        <item quantity="other">%1$d Messungen synchronisiert</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d Datei synchronisiert</item>
         <item quantity="other">%1$d Dateien synchronisiert</item>
     </plurals>
     <string name="settings_watch_wearos_synced_none">Nichts Neues auf der Uhr</string>
     <string name="settings_watch_garmin_needs_weight">Trainingskalorien nicht geschätzt: Trage dein Gewicht im Körperprofil ein oder erfasse es in Health Connect.</string>
+    <string name="sync_workouts_unreadable">Trainings nicht gespeichert: Die App konnte die Datei der Uhr nicht lesen. Das Telefon bewahrt sie 30 Tage auf und versucht es bei jeder Synchronisierung erneut.</string>
+    <string name="sync_files_not_transferred">Einige Dateien nicht erhalten: Die Uhr hat sie aufgelistet und dann nicht übergeben. Sie bleiben auf der Uhr, und die nächste Synchronisierung fragt erneut nach ihnen.</string>
     <string name="settings_watch_wearos_needs_weight">Gehkalorien nicht geschätzt: Trage dein Gewicht im Körperprofil ein oder erfasse es in Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Gehkalorien nicht geschätzt: Trage dein Gewicht im Körperprofil ein oder erlaube OpenWatch, dein Gewicht in Health Connect zu lesen.</string>
     <string name="settings_watch_wearos_needs_steps_write">Schritte nicht geschrieben: Erlaube OpenWatch, Schritte in Health Connect zu schreiben, und synchronisiere erneut.</string>
@@ -94,6 +100,7 @@
     <string name="devices_pair_refused">Die Kopplung wurde nicht abgeschlossen. Nimm die Kopplungsanfrage von Android an, um sie abzuschließen.</string>
     <string name="devices_pair_unreachable">Das Gerät war nicht erreichbar. Wecke es auf, halte es in der Nähe und versuche es erneut.</string>
     <string name="devices_pair_not_associated">Erlaube OpenWatch im Android-Dialog: So hört das Telefon das Gerät, wenn es einen Messwert hat.</string>
+    <string name="devices_pair_not_pairing_mode">Das Gerät ist nicht im Kopplungsmodus. Halte seine Bluetooth-Taste gedrückt, bis es die Kopplung anzeigt (bei einem Omron-Messgerät blinkt -P-), und kopple es währenddessen.</string>
     <string name="devices_last_reading">Letzter Messwert %1$s</string>
     <string name="devices_no_reading">Noch kein Messwert</string>
     <string name="device_live_section">Live</string>

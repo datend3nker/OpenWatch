@@ -340,4 +340,25 @@ class WearReadingsSourceTest {
         val BERLIN: ZoneId = ZoneId.of("Europe/Berlin")
         const val TIMEOUT_MILLIS = 10_000L
     }
+
+    @Test
+    fun `skin temperature now reads the held night's minutes and the day's together`() {
+        store.putAll(WearMetrics.SKIN_TEMPERATURE, listOf(SkinMinute(at("06:00:00"), 3300, 2300)))
+        store.putAll(WearMetrics.SKIN_TEMPERATURE_DAY, listOf(SkinMinute(at("10:25:00"), 3400, 2300)))
+
+        val state = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC), skinAllDay = { true }).load().getValue(MetricTile.SKIN_TEMPERATURE_NOW)
+
+        assertEquals(34.0, state.current!!, 1e-9)
+        assertEquals(listOf(33.0, 34.0), state.today)
+    }
+
+    @Test
+    fun `a watch that records skin temperature only at night has no skin temperature now card`() {
+        store.putAll(WearMetrics.SKIN_TEMPERATURE, listOf(SkinMinute(at("06:00:00"), 3300, 2300)))
+
+        // As every caller that does not say: a Samsung watch, or the all-day switch off.
+        val metrics = source.load()
+
+        assertFalse(MetricTile.SKIN_TEMPERATURE_NOW in metrics)
+    }
 }

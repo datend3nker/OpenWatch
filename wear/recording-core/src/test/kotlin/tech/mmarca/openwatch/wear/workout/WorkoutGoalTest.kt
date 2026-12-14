@@ -88,6 +88,58 @@ class WorkoutGoalTest {
     }
 
     @Test
+    fun `a pace goal is met only when the distance came within the time`() {
+        val goal = WorkoutGoal.Pace(metres = 5_000, seconds = 1_500)
+        assertTrue(goal.isMet(snapshot(seconds = 1_480, metres = 5_000)))
+        assertFalse(goal.isMet(snapshot(seconds = 2_400, metres = 5_000)))
+        val watch = GoalWatch(goal)
+        assertFalse(watch.reachedAt(snapshot(seconds = 2_400, metres = 5_000)))
+        assertEquals("pace:5000:1500", watch.header())
+    }
+
+    @Test
+    fun `a zone goal is never met or missed, its header has no mark`() {
+        val watch = GoalWatch(WorkoutGoal.Zone(2))
+        assertFalse(watch.reachedAt(snapshot(seconds = 3_600)))
+        assertFalse(WorkoutGoal.Zone(2).hasVerdict)
+        assertEquals("zone:2", watch.header())
+        assertNull(GoalWatch(WorkoutGoal.Open).header())
+    }
+
+    @Test
+    fun `a goal met is marked in the header, and one met before a restart stays met`() {
+        val watch = GoalWatch(WorkoutGoal.Time(60))
+        watch.reachedAt(snapshot(seconds = 60))
+        assertEquals("time:60!", watch.header())
+        assertFalse(GoalWatch(WorkoutGoal.Time(60), reached = true).reachedAt(snapshot(seconds = 61)))
+    }
+
+    @Test
+    fun `a goal out of bounds from another app is open`() {
+        assertEquals(WorkoutGoal.Open, WorkoutGoal.fromId("interval:999999:999999:999999"))
+        assertEquals(WorkoutGoal.Open, WorkoutGoal.fromId("time:999999"))
+        assertEquals(WorkoutGoal.Open, WorkoutGoal.fromId("zone:6"))
+        assertEquals(WorkoutGoal.Open, WorkoutGoal.fromId("open"))
+        assertEquals(WorkoutGoal.Interval(3_600, 3_600, 100), WorkoutGoal.fromId("interval:3600:3600:100"))
+    }
+
+    @Test
+    fun `the zone guard starts over after a gap in the readings, and lets the rate climb at first`() {
+        val guard = ZoneGuard(lowerBpm = 120, upperBpm = 140)
+        assertNull(guard.check(0, 150, activeSeconds = 600))
+        assertNull(guard.check(10_000, null, activeSeconds = 600))
+        // Outside again after the pause: the settle time counts from here.
+        assertNull(guard.check(600_000, 150, activeSeconds = 610))
+        assertEquals(ZoneGuard.Drift.TOO_HIGH, guard.check(615_000, 150, activeSeconds = 625))
+
+        val starting = ZoneGuard(lowerBpm = 120, upperBpm = 140)
+        assertNull(starting.check(0, 90, activeSeconds = 0))
+        assertNull(starting.check(20_000, 90, activeSeconds = 20))
+        assertNull(starting.check(200_000, 100, activeSeconds = 200))
+        assertEquals(ZoneGuard.Drift.TOO_LOW, starting.check(215_000, 100, activeSeconds = 215))
+    }
+
+    @Test
     fun `no heart rate gives no nudge`() {
         assertNull(ZoneGuard(120, 140).check(100_000, null))
     }

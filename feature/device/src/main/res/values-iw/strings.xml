@@ -36,8 +36,8 @@
     <string name="settings_watch_point_failed_busy">השעון עסוק. נסה שוב בעוד רגע.</string>
     <string name="settings_watch_section_device">מכשיר</string>
     <string name="settings_watch_enabled">מופעל</string>
-    <string name="settings_watch_rename">שינוי שם השעון</string>
-    <string name="settings_watch_remove">הסרת השעון</string>
+    <string name="settings_watch_rename">שינוי שם המכשיר</string>
+    <string name="settings_watch_remove">הסרת המכשיר</string>
     <string name="settings_device_remove_confirm_title">להסיר את %1$s?</string>
     <string name="settings_watch_remove_confirm_body">ההתאמה לשעון תבוטל ו-OpenWatch ישכח אילו קבצים כבר הועתקו ממנו, כך שהתאמה עתידית תתחיל מההתחלה. נתונים שכבר נשמרו ב-Health Connect יישמרו.</string>
     <string name="settings_watch_remove_delete_history">למחוק גם את היסטוריית הלחץ, ה-Body Battery והציונים שנמצאת רק בטלפון הזה</string>
@@ -53,6 +53,11 @@
     <string name="sync_failed_unreachable">המכשיר לא הגיב. השאר אותו קרוב, עם Bluetooth מופעל, ונסה שוב.</string>
     <string name="sync_failed_rate_limited">התקבלה מ-Health Connect בקשה ש-OpenWatch יאט. מה שהגיע נשמר; הסנכרון הבא ימשיך משם.</string>
     <string name="sync_failed_not_saved">חלק מהרשומות לא נשמרו ב-Health Connect. הסנכרון הבא ינסה לשמור אותן שוב.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d קריאה סונכרנה</item>
+        <item quantity="two">%1$d קריאות סונכרנו</item>
+        <item quantity="other">%1$d קריאות סונכרנו</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d קובץ סונכרן</item>
         <item quantity="two">%1$d קבצים סונכרנו</item>
@@ -60,6 +65,8 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">אין שום דבר חדש בשעון</string>
     <string name="settings_watch_garmin_needs_weight">קלוריות האימון לא הוערכו: הוסף את המשקל שלך בפרופיל הגוף או תעד משקל ב-Health Connect.</string>
+    <string name="sync_workouts_unreadable">האימונים לא נכתבו: האפליקציה לא הצליחה לקרוא את הקובץ של השעון. הטלפון שומר אותו 30 יום ומנסה שוב בכל סנכרון.</string>
+    <string name="sync_files_not_transferred">חלק מהקבצים לא התקבלו: השעון הציג אותם ברשימה ואז לא העביר אותם. הם נשארים בשעון, והסנכרון הבא יבקש אותם שוב.</string>
     <string name="settings_watch_wearos_needs_weight">קלוריות ההליכה לא הוערכו: הוסף את המשקל שלך בפרופיל הגוף או תעד משקל ב-Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">קלוריות ההליכה לא הוערכו: הוסף את המשקל שלך בפרופיל הגוף, או אשר ל-OpenWatch לקרוא את המשקל שלך ב-Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">הצעדים לא נכתבו: אשר ל-OpenWatch לכתוב צעדים ב-Health Connect, ואז סנכרן שוב.</string>
@@ -77,6 +84,7 @@
     <string name="devices_pair_refused">ההתאמה לא הושלמה. כדי לסיים, יש לאשר את בקשת ההתאמה של Android.</string>
     <string name="devices_pair_unreachable">לא ניתן היה להגיע למכשיר. יש להעיר אותו ולהשאיר אותו קרוב, ואז לנסות שוב.</string>
     <string name="devices_pair_not_associated">יש לאשר את OpenWatch בחלון של Android: כך הטלפון שומע את המכשיר כשיש לו קריאה.</string>
+    <string name="devices_pair_not_pairing_mode">המכשיר אינו במצב התאמה. יש ללחוץ לחיצה ארוכה על לחצן ה-Bluetooth שלו עד שהוא מראה שהוא בהתאמה (במד של Omron מהבהב -P-), ואז להתאים אותו בזמן הזה.</string>
     <string name="devices_last_reading">קריאה אחרונה %1$s</string>
     <string name="devices_no_reading">אין עדיין קריאה</string>
     <string name="device_live_section">בזמן אמת</string>

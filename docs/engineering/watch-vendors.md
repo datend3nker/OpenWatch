@@ -19,7 +19,7 @@ Each vendor's package has one entry (`SamsungSources`, `GoogleSources`) that ans
 | --- | --- | --- |
 | `heartRate` | sources of the heart rate beside the sensor, by the `MeasurementSource` the wearer chooses each as | `HeartRateRecorder` |
 | `hrv` | sources of an HRV window, a night instance and a spot one each; the one under `RAW_SENSOR` is the default | `NightHrvRecorder`, a spot HRV |
-| `skin` | the night's skin temperature, and how long a reading of an on-change source stands | `SkinTemperatureRecorder` |
+| `skin` | the night's skin temperature, how long a reading of an on-change source stands, and whether it can run all day (`SkinSource.allDay`, set once a vendor has measured what a day of it costs) | `SkinTemperatureRecorder` |
 | `nightSpo2`, `spotSpo2` | SpO2 at night and on the spot | `Spo2Recorder`, `SpotMeasurements` |
 | `platformSpots` | the spot measurements a platform lists itself (ECG, body composition) | `SpotMeasurements`, the measure list |
 | `sweatLoss` | a run's or a walk's sweat loss estimate, where a platform lists it | `WorkoutSweatLoss` (in `WorkoutRecorder`), the recording settings |
@@ -59,7 +59,7 @@ Package `vendor/google`. Checked on a Pixel Watch 5 (2026-11-28).
 
 | What | How it is reached | Grant | Used for |
 | --- | --- | --- | --- |
-| Skin temperature sensor, `com.google.sensor.skin_temperature` | found by its string type (`SensorSkinTemperatureSource`) | the skin temperature health permission | skin temperature at night |
+| Skin temperature sensor, `com.google.sensor.skin_temperature` | found by its string type (`SensorSkinTemperatureSource`) | the skin temperature health permission | skin temperature at night, and all day with its own switch (`SkinSource.allDay`) |
 
 The sensor reports only a change, in steps of 0.2 °C, and can stay silent for 50 minutes: its last reading stands for up to 90 (`SkinSource.holdLastMillis`). It comes before the Samsung platform's tracker in `Vendors.kt`. The watch has no raw PPG, so no night HRV; bedtime mode is read from Do Not Disturb.
 

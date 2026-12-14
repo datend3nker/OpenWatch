@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Zapisuje se z hodinek Garmin</string>
     <string name="health_data_section_wearos">Zapisuje se z hodinek Wear OS</string>
     <string name="health_data_section_scale">Zapisuje se z váhy</string>
+    <string name="health_data_section_omron">Zapisuje se z tlakoměru Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Každé měření pořízené od přidání tlakoměru, když ho synchronizujete.</string>
+    <string name="health_data_note_omron_heart_rate">Pulz, který tlakoměr naměřil při každém měření.</string>
     <string name="health_data_section_standard">Zapisuje se ze zařízení se standardním profilem Bluetooth</string>
     <string name="health_data_note_standard_heart_rate">Z hrudního pásu, dokud je otevřená jeho obrazovka nebo s ním zaznamenává aplikace, kterou jste povolili: jeden záznam za minutu.</string>
     <string name="health_data_note_standard_blood_pressure">Z tlakoměru: každé měření, které předá, když se probudí, a naměřený pulz se zapíše jako tep.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">Synchronizace spuštěná podle plánu při zavřené aplikaci vidí hmotnosti a tréninky z jiné aplikace jen s tímto přístupem.</string>
     <string name="health_data_watch_heart_rate">Snímač tepu v hodinkách: tep, noční variabilita srdeční frekvence a odhad spánku.</string>
     <string name="health_data_watch_background">Aby záznam pokračoval i s vypnutou obrazovkou hodinek.</string>
-    <string name="health_data_watch_skin">Jen na hodinkách Samsung nebo Pixel Watch, a jen když zapnete teplotu kůže v noci.</string>
+    <string name="health_data_watch_skin">Jen na hodinkách Samsung nebo Pixel Watch, a jen když zapnete teplotu kůže v noci; na Pixel Watch také přes den, pokud zapnete teplotu kůže po celý den.</string>
     <string name="health_data_note_wearos_breathing_logged">V noci jen se zapnutou volbou „Dechová frekvence z hodinek“ v Nastavení; a dechová frekvence, kterou zapíšete na hodinkách.</string>
     <string name="health_data_note_wearos_spo2_measured">V noci jen z hodinek Samsung se zapnutou volbou „SpO2 každou hodinu v noci“ pro tyto hodinky; a okysličení krve, které na hodinkách zapíšete nebo změříte.</string>
     <string name="health_data_note_wearos_vo2">Odhad z chůze nebo běhu, který zaznamenáte na hodinkách i s trasou, pokud váš tělesný profil obsahuje klidový tep.</string>

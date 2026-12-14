@@ -1,0 +1,1 @@
+Wear OS: kellossa tai puhelimesta muutettu asetus, kuten sykkeen tai HRV:n lähde, askeltavoite tai yksiköt, näkyy taas heti. Versiosta 0.5.0 lähtien se tallentui ja sitä käytettiin tallennuksessa, mutta hetken kuluttua kello näytti vanhaa arvoa, kunnes sovellus käynnistettiin uudelleen.

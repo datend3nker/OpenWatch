@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">يُكتب من ساعة Garmin</string>
     <string name="health_data_section_wearos">يُكتب من ساعة Wear OS</string>
     <string name="health_data_section_scale">يُكتب من الميزان</string>
+    <string name="health_data_section_omron">يُكتب من جهاز قياس ضغط الدم Omron</string>
+    <string name="health_data_note_omron_blood_pressure">كل قراءة أُخذت منذ إضافة جهاز القياس، عند مزامنته.</string>
+    <string name="health_data_note_omron_heart_rate">النبض الذي قاسه جهاز القياس مع كل قراءة.</string>
     <string name="health_data_section_standard">يُكتب من جهاز يعمل بملف Bluetooth قياسي</string>
     <string name="health_data_note_standard_heart_rate">من حزام لمعدل نبض القلب، ما دامت شاشته مفتوحة أو ما دام تطبيق سمحت له يسجّل به: سجل واحد كل دقيقة.</string>
     <string name="health_data_note_standard_blood_pressure">من جهاز قياس ضغط الدم، كل قراءة يسلّمها عند تنشيطه، مع كتابة النبض الذي قاسه كمعدل لنبض القلب.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">لا يمكن للمزامنة التي تعمل وفق جدول، والتطبيق مغلق، أن ترى أوزان تطبيق آخر وتمارينه إلا بهذا الإذن.</string>
     <string name="health_data_watch_heart_rate">مستشعر معدل نبض القلب في الساعة: معدل نبض القلب، وتقلّب معدل ضربات القلب ليلًا، وتقدير النوم.</string>
     <string name="health_data_watch_background">لمواصلة التسجيل وشاشة الساعة مطفأة.</string>
-    <string name="health_data_watch_skin">فقط على ساعة Samsung أو Pixel Watch، وفقط عند تفعيل درجة حرارة الجلد ليلًا.</string>
+    <string name="health_data_watch_skin">فقط على ساعة Samsung أو Pixel Watch، وفقط عند تفعيل درجة حرارة الجلد ليلًا؛ وعلى Pixel Watch نهارًا أيضًا، إذا فعّلت درجة حرارة الجلد طوال اليوم.</string>
     <string name="health_data_note_wearos_breathing_logged">ليلًا فقط مع تفعيل «معدل التنفس من الساعة» في الإعدادات؛ إضافةً إلى معدل التنفس الذي تسجّله على الساعة.</string>
     <string name="health_data_note_wearos_spo2_measured">ليلًا فقط من ساعة Samsung، مع تفعيل «قياس SpO2 كل ساعة ليلًا» لتلك الساعة؛ إضافةً إلى مستوى الأكسجين في الدم الذي تسجّله أو تقيسه على الساعة.</string>
     <string name="health_data_note_wearos_vo2">تقدير من مشي أو جري تسجّله على الساعة مع مساره، عندما يحتوي ملفك الجسدي على معدل نبض القلب أثناء الراحة.</string>

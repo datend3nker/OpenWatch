@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.core.ble
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
@@ -10,7 +11,10 @@ import android.bluetooth.BluetoothGattService
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import java.util.UUID
 import kotlin.time.Duration
@@ -103,6 +107,23 @@ class GattLink(
     /** Android GATT is one-operation-at-a-time; writes are serialised here. */
     private val writeMutex = Mutex()
 
+    /**
+     * Bluetooth turning off ends the link with no word to a GATT client: the stack unregisters
+     * it and no connection callback comes. Unheard, the link counted as up for as long as its
+     * owner held it, and a held one never dialled again.
+     */
+    private val adapterWatch = object : BroadcastReceiver() {
+        override fun onReceive(receiverContext: Context, intent: Intent) {
+            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF ->
+                    dropped(reason = "Bluetooth turned off")
+            }
+        }
+    }
+
+    @Volatile
+    private var adapterWatched = false
+
     private val callback = object : BluetoothGattCallback() {
 
         @SuppressLint("MissingPermission")
@@ -125,19 +146,7 @@ class GattLink(
                     linkUp = true
                     connectedSignal.complete(Unit)
                 }
-                BluetoothProfile.STATE_DISCONNECTED -> {
-                    if (linkUp && !closed) {
-                        log("link dropped")
-                        disconnected.tryEmit("link dropped")
-                    }
-                    onLost()
-                    val gone = failure("Link dropped")
-                    connectedSignal.completeExceptionally(gone)
-                    servicesSignal.completeExceptionally(gone)
-                    descriptorWritten?.completeExceptionally(gone)
-                    writeCompleted?.completeExceptionally(gone)
-                    readCompleted?.completeExceptionally(gone)
-                }
+                BluetoothProfile.STATE_DISCONNECTED -> dropped(reason = "link dropped")
             }
         }
 
@@ -211,13 +220,49 @@ class GattLink(
         }
     }
 
-    /** The peripheral at the link's address. Fails while Bluetooth is off or for an address that is not one. */
-    fun peripheral(): BluetoothDevice {
+    /** The link went away: told to the owner once, and every waiter fails. */
+    private fun dropped(reason: String) {
+        if (linkUp && !closed) {
+            // Once: Bluetooth turning off reports twice, and a late callback may follow.
+            linkUp = false
+            log(reason)
+            disconnected.tryEmit(reason)
+        }
+        onLost()
+        val gone = failure(reason.replaceFirstChar { it.uppercase() })
+        connectedSignal.completeExceptionally(gone)
+        servicesSignal.completeExceptionally(gone)
+        descriptorWritten?.completeExceptionally(gone)
+        writeCompleted?.completeExceptionally(gone)
+        readCompleted?.completeExceptionally(gone)
+    }
+
+    /** Listens for Bluetooth turning off for the life of the link. Without it the link still works, unwatched. */
+    private fun watchAdapter() {
+        if (adapterWatched) return
+        // A system broadcast: no exported flag to give.
+        runCatching { context.registerReceiver(adapterWatch, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)) }
+            .onSuccess { adapterWatched = true }
+            .onFailure { log("could not watch the adapter: ${it.javaClass.simpleName}") }
+    }
+
+    /**
+     * The peripheral at the link's address. Fails while Bluetooth is off or for an address that
+     * is not one. [randomAddress] says the address is a random one, for a peripheral that is
+     * neither bonded nor freshly scanned: Android takes an address it knows nothing of for a
+     * public one, and such a dial never lands. Before Android 13 there is no way to say it.
+     */
+    fun peripheral(randomAddress: Boolean = false): BluetoothDevice {
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter = manager.adapter
         if (adapter == null || !adapter.isEnabled) throw failure("Bluetooth is unavailable")
-        return runCatching { adapter.getRemoteDevice(address) }.getOrNull()
-            ?: throw failure("Invalid device address")
+        return runCatching {
+            if (randomAddress && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                adapter.getRemoteLeDevice(address, BluetoothDevice.ADDRESS_TYPE_RANDOM)
+            } else {
+                adapter.getRemoteDevice(address)
+            }
+        }.getOrNull() ?: throw failure("Invalid device address")
     }
 
     /**
@@ -227,6 +272,7 @@ class GattLink(
      */
     @SuppressLint("MissingPermission")
     suspend fun dial(device: BluetoothDevice) {
+        watchAdapter()
         var lastFailure: String? = null
         for (attempt in 1..timeouts.connectAttempts) {
             connectedSignal = CompletableDeferred()
@@ -398,6 +444,10 @@ class GattLink(
     @SuppressLint("MissingPermission")
     fun close() {
         closed = true
+        if (adapterWatched) {
+            adapterWatched = false
+            runCatching { context.unregisterReceiver(adapterWatch) }
+        }
         onClosing()
         gatt?.let { currentGatt ->
             runCatching { currentGatt.disconnect() }

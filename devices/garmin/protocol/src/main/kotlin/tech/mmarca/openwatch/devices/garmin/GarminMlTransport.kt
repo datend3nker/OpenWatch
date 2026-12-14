@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.garmin
 
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +73,10 @@ public class GarminMlTransport(
     /** The handle the watch assigned to GFDI, or null before registration. */
     @Volatile
     private var gfdiHandle: Int? = null
+
+    /** Settles when the watch answers [reopenGfdi]. Null while no reopen is in flight. */
+    @Volatile
+    private var gfdiReopen: CompletableDeferred<Unit>? = null
 
     /**
      * Guards the service tables. Inbound packets arrive on the Bluetooth
@@ -210,6 +215,9 @@ public class GarminMlTransport(
 
     /** Sends one GFDI frame: COBS-wrap, then split into handle-prefixed writes. */
     override suspend fun sendFrame(frame: ByteArray): Unit = gfdiSendMutex.withLock {
+        // The gap of a reopen is one round trip: a frame sent into it waits, rather than failing.
+        // A reopen that fails fails the frame with it.
+        gfdiReopen?.await()
         val handle = gfdiHandle
             ?: throw IllegalStateException("GFDI channel not open — call open() and await ready")
         val payload = GarminCobs.encode(frame)
@@ -358,17 +366,18 @@ public class GarminMlTransport(
         }
         if (status != 0) {
             onLog?.invoke("[GARMIN-ML] GFDI registration refused, status=$status")
-            readyDeferred.completeExceptionally(
-                IllegalStateException(
-                    "Watch refused the GFDI service registration (status $status)",
-                ),
+            val refused = IllegalStateException(
+                "Watch refused the GFDI service registration (status $status)",
             )
+            readyDeferred.completeExceptionally(refused)
+            gfdiReopen?.completeExceptionally(refused)
             return
         }
 
         gfdiHandle = handle
         onLog?.invoke("[GARMIN-ML] GFDI open on handle $handle")
         readyDeferred.complete(Unit)
+        gfdiReopen?.complete(Unit)
     }
 
     /**
@@ -396,12 +405,34 @@ public class GarminMlTransport(
 
         onLog?.invoke("[GARMIN-ML] watch closed GFDI handle $handle (status=$status)")
         gfdiHandle = null
+        // A frame cut off by the close must not prefix the first one on the next handle.
+        decoder.reset()
         onGfdiClosed?.invoke()
     }
 
-    /** Requests a fresh GFDI handle after the watch closed ours. No CLOSE_ALL first. */
-    public suspend fun reopenGfdi() {
-        write(registerGfdiPacket())
+    /**
+     * Requests a fresh GFDI handle after the watch closed ours, and waits for it. No CLOSE_ALL
+     * first: that would tear down whatever else the watch runs. A refusal, or no answer within
+     * [timeout], fails as an error, not a cancellation: the link is deaf then, and its owner
+     * gives it up.
+     */
+    public suspend fun reopenGfdi(timeout: Duration = SERVICE_OPEN_TIMEOUT) {
+        val reopened = CompletableDeferred<Unit>()
+        gfdiReopen = reopened
+        try {
+            write(registerGfdiPacket())
+            withTimeoutOrNull(timeout) { reopened.await() }
+                ?: throw IllegalStateException("Watch did not reopen the GFDI channel")
+        } catch (error: Throwable) {
+            // Frames waiting on the reopen fail with it, as an error even when this was cancelled.
+            reopened.completeExceptionally(
+                error as? IllegalStateException
+                    ?: IllegalStateException("GFDI reopen failed: ${error.message}", error),
+            )
+            throw error
+        } finally {
+            if (gfdiReopen === reopened) gfdiReopen = null
+        }
     }
 
     /** The GFDI registration write failed: fail [ready] now instead of at its timeout. */
@@ -420,6 +451,7 @@ public class GarminMlTransport(
     /** Clears local state. The watch releases the handle when the link goes. */
     public fun close() {
         gfdiHandle = null
+        gfdiReopen?.completeExceptionally(IllegalStateException("ML transport closed"))
         val waiters: List<CompletableDeferred<Unit>>
         val channels: List<GarminMlrChannel>
         val closedHandlers: List<() -> Unit>

@@ -115,6 +115,32 @@ class MetricStoreTest {
     }
 
     @Test
+    fun aMoveTakesTheRangeFromOneMetricToTheOtherAndLeavesTheRest() {
+        store.putAll(WearMetrics.SKIN_TEMPERATURE_DAY, (1..5).map { skin(it * 60_000L, 3400 + it) })
+
+        assertEquals(3, store.move(WearMetrics.SKIN_TEMPERATURE_DAY, WearMetrics.SKIN_TEMPERATURE, 120_000L, 300_000L))
+
+        assertEquals(listOf(120_000L, 180_000L, 240_000L), store.since(WearMetrics.SKIN_TEMPERATURE, 0, 10).map { it.epochMillis })
+        assertEquals(listOf(60_000L, 300_000L), store.since(WearMetrics.SKIN_TEMPERATURE_DAY, 0, 10).map { it.epochMillis })
+        assertEquals(3402, store.since(WearMetrics.SKIN_TEMPERATURE, 0, 1).single().skin100)
+    }
+
+    @Test
+    fun aMoveThatFailsLeavesEveryValueWhereItWas() {
+        store.putAll(WearMetrics.SKIN_TEMPERATURE_DAY, (1..3).map { skin(it * 60_000L, 3400 + it) })
+        // The second insert into the night series fails, after the first was written and its day row deleted.
+        store.writableDatabase.execSQL(
+            "CREATE TRIGGER fail_second BEFORE INSERT ON ${MetricStore.TABLE} " +
+                "WHEN NEW.metric = '${WearMetrics.SKIN_TEMPERATURE.key}' AND NEW.time_ms = 120000 BEGIN SELECT RAISE(ABORT, 'full'); END",
+        )
+
+        assertNull(store.move(WearMetrics.SKIN_TEMPERATURE_DAY, WearMetrics.SKIN_TEMPERATURE, 0L, Long.MAX_VALUE))
+
+        assertEquals(emptyList<WearLinkProtocol.SkinMinute>(), store.since(WearMetrics.SKIN_TEMPERATURE, 0, 10))
+        assertEquals(3, store.since(WearMetrics.SKIN_TEMPERATURE_DAY, 0, 10).size)
+    }
+
+    @Test
     fun aFileStoreRunsInWriteAheadLoggingAndTakesWritersOnSeveralThreads() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         context.deleteDatabase(FILE_DB)
@@ -192,6 +218,8 @@ class MetricStoreTest {
             },
         )
     }
+
+    private fun skin(at: Long, skin100: Int) = WearLinkProtocol.SkinMinute(at, skin100, 2300)
 
     private fun hr(at: Long, bpm: Int) = WearLinkProtocol.HeartRateSample(at, bpm)
 

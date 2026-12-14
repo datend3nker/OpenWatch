@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.hardware.Sensor
 import android.hardware.SensorManager
+import androidx.annotation.Keep
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,7 @@ internal object WearSettings {
     private const val CHOICE_SYNCED = "synced"
     private const val CHOICE_LOCK = "lock"
     private const val KEY_SKIN_TEMPERATURE = "skin_temperature"
+    private const val KEY_SKIN_ALL_DAY = "skin_all_day"
     private const val KEY_SPO2 = "spo2_at_night"
     private const val KEY_MAX_HEART_RATE = "max_heart_rate"
     private const val KEY_RESTING_HEART_RATE = "resting_heart_rate"
@@ -183,6 +185,7 @@ internal object WearSettings {
         hrvSource = hrvSource(context),
         syncedSleepHold = syncedSleepHold(context),
         skinTemperature = skinTemperature(context),
+        skinAllDay = prefs(context).getBoolean(KEY_SKIN_ALL_DAY, false),
         spo2AtNight = spo2AtNight(context),
         maxHeartRate = maxHeartRate(context),
         restingHeartRate = restingHeartRate(context),
@@ -237,6 +240,7 @@ internal object WearSettings {
             .putInt(KEY_POOL_LENGTH, preferences.poolLengthMetres)
             .putBoolean(KEY_AUTO_START, preferences.autoStartWorkout)
             .putBoolean(KEY_SWEAT_LOSS, preferences.sweatLoss)
+            .putBoolean(KEY_SKIN_ALL_DAY, preferences.skinAllDay)
             .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
             .putBoolean(KEY_MOVE_REMINDER, preferences.moveReminder)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
@@ -287,6 +291,10 @@ internal class WearSettingsState(private val context: Context) {
     val state: StateFlow<WatchPreferences> = flow.asStateFlow()
 
     // SharedPreferences keeps its listeners weakly: this field holds this one. Called on the main thread.
+    // R8 drops a field that only the constructor reads, and with it went the listener at the first
+    // garbage collection: a release build's settings stopped following writes, so a tap on a setting
+    // saved it and the screen still showed the old one (0.8.0). @Keep holds the field in every build.
+    @field:Keep
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> flow.value = WearSettings.read(context) }
 
     init {

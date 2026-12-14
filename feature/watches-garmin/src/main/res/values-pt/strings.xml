@@ -30,6 +30,13 @@
     <string name="settings_watch_stay_connected_body">Mantém a ligação ao relógio sempre que estiver ao alcance. Assim o relógio pode receber a meteorologia, encontrar este telemóvel e entregar novas gravações assim que terminam, à custa de alguma bateria do relógio e do telemóvel.</string>
     <string name="settings_watch_high_mtu">Pacotes Bluetooth grandes</string>
     <string name="settings_watch_high_mtu_body">Pede ao relógio pacotes Bluetooth maiores, o que torna a sincronização muito mais rápida. Desative se o relógio perder a ligação vez após vez ou se uma sincronização nunca arrancar.</string>
+    <string name="settings_watch_sync_details_title">Detalhes da sincronização</string>
+    <string name="settings_watch_sync_details_body">O que as últimas sincronizações fizeram, passo a passo: o que o relógio anunciou e listou, e que ficheiros chegaram, por código de tipo e número. Sem leituras, sem datas, e nada que tenha o seu nome ou o do relógio. Envie-os com um relatório quando uma sincronização deixar algo de fora.</string>
+    <string name="settings_watch_sync_details_show">Mostrar</string>
+    <string name="settings_watch_sync_details_none">Ainda nada. Sincronize o relógio e volte a abrir isto. Os detalhes só são guardados enquanto a app está a funcionar.</string>
+    <string name="settings_watch_sync_details_copy">Copiar</string>
+    <string name="settings_watch_sync_details_share">Partilhar</string>
+    <string name="settings_watch_sync_details_close">Fechar</string>
     <string name="dashboard_summary_today">Hoje</string>
     <string name="settings_watch_pair_title">Emparelhar este relógio</string>
     <string name="settings_watch_pair_body">O OpenWatch vai emparelhar com o relógio e depois copiar os ficheiros de atividade, sono e saúde que ele gravou. Confirme o código mostrado no relógio quando aparecer.</string>

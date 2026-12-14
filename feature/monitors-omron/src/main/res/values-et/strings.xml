@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Sünkroonimine loeb näidud, mille mõõtja on pärast eelmist võtnud, ja kirjutab igaühe koos pulsiga Health Connecti.</string>
+    <string name="omron_automatic_title">Sünkrooni, kui näit võetakse</string>
+    <string name="omron_automatic_body">Telefon kuulab mõõtjat ja loeb uue näidu varsti pärast mõõtmist, ka siis, kui rakendus on suletud. Väljalülitatuna loetakse näidud, kui puudutad nuppu Sünkrooni mõõtja; mõõtja hoiab kolmkümmend näitu.</string>
+    <string name="omron_sync_now">Sünkrooni mõõtja</string>
+    <string name="omron_syncing">Mõõtja sünkroonimine…</string>
+    <string name="omron_readings_section">Viimased näidud</string>
+    <string name="omron_readings_empty">Mõõtja mälus pole veel näite.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Aeg teadmata</string>
+    <string name="omron_reading_before_pairing">Pärineb ajast enne mõõtja lisamist: Health Connecti ei kirjutatud.</string>
+    <string name="omron_earlier_body">Näite, mis pärinevad ajast enne mõõtja lisamist, sünkroonimisel ei salvestata. Need, millele mõõtja kuupäeva pani, saab nüüd Health Connecti salvestada, mõõtja antud kuupäevaga.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Salvesta %1$d varasem näit</item>
+        <item quantity="other">Salvesta %1$d varasemat näitu</item>
+    </plurals>
+    <string name="omron_reading_undated">Mõõtja ei teadnud aega: Health Connecti ei kirjutatud.</string>
+    <string name="omron_flag_irregular_pulse">Ebaregulaarne pulss</string>
+    <string name="omron_flag_body_movement">Liikumine mõõtmise ajal</string>
+    <string name="omron_flag_cuff_loose">Mansett liiga lõdvalt</string>
+</resources>

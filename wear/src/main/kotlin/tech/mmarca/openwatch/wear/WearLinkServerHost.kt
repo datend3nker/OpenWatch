@@ -252,6 +252,7 @@ class WearLinkServerHost(
                 add(WearLinkSettings.CAPABILITY)
                 add(WearLinkWorkoutControl.CAPABILITY)
                 if (hasGps) add(WearLinkWorkoutControl.CAPABILITY_GPS)
+                add(WearLinkWorkoutControl.CAPABILITY_GOAL)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.
                 remove("wp")
                 remove("wr")

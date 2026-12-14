@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.pager.HorizontalPager
@@ -129,9 +130,9 @@ fun rememberRecordingScreenState(fields: Set<WorkoutField>): RecordingScreenStat
 /**
  * A running workout, laid out like the watch makers' own: the overview in
  * the middle, controls one swipe to the left, heart rate zones and pace to
- * the right; the crown or the bezel turns the pages too. Each page's values
- * fill the screen, in the large numerals a glance on the move can read. Only
- * pages and values the workout reports in [fields] are shown.
+ * the right; the crown or the bezel turns the pages too. Each page's values fill
+ * the screen, in the large numerals a glance on the move can read. Only pages and
+ * values the workout reports in [fields] are shown.
  * The zones are those of [zoneBasis], the maximum and resting rate the phone
  * sent; without one no zone is drawn. Stop asks "End workout?", then, where
  * [recoveryAtStop] says a recovery is worth asking about
@@ -289,7 +290,7 @@ private fun OverviewPage(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(state.activityType.icon, null, tint = WorkoutColor, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
-            // A pause, by the button too, is said where the eye goes first, and stands out.
+            // A pause is said where the eye goes first, and stands out.
             Text(
                 text = stringResource(if (state.paused) R.string.recording_paused else state.title ?: state.activityType.label),
                 style = if (state.paused) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelMedium,

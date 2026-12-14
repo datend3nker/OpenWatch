@@ -270,6 +270,37 @@ class MetricStore(context: Context, name: String? = DB_NAME) : SQLiteOpenHelper(
         )
     }.also { if (it) changed(metric) }
 
+    /**
+     * Moves [from]'s values from [fromEpochMillis] up to [untilEpochMillis] (excluded) into [to], in one
+     * transaction: each is in one of the two afterwards, never both or neither. Returns how many moved,
+     * or null when the write failed and nothing did. Rows this build cannot read stay where they are.
+     */
+    fun <T> move(from: WearMetric<T>, to: WearMetric<T>, fromEpochMillis: Long, untilEpochMillis: Long): Int? {
+        var moved = 0
+        val ok = write { db ->
+            val values = db.query(
+                TABLE,
+                arrayOf(COL_LINE),
+                "$COL_METRIC = ? AND $COL_TIME >= ? AND $COL_TIME < ?",
+                arrayOf(from.key, fromEpochMillis.toString(), untilEpochMillis.toString()),
+                null,
+                null,
+                "$COL_TIME ASC",
+            ).use { cursor -> buildList { while (cursor.moveToNext()) from.decode(cursor.getString(0))?.let(::add) } }
+            for (value in values) {
+                insert(db, to, value)
+                db.delete(TABLE, "$COL_METRIC = ? AND $COL_TIME = ?", arrayOf(from.key, from.timeOf(value).toString()))
+            }
+            moved = values.size
+        }
+        if (!ok) return null
+        if (moved > 0) {
+            changed(from)
+            changed(to)
+        }
+        return moved
+    }
+
     /** The times [metric] has a row at, from [fromEpochMillis] up to [untilEpochMillis] (excluded), whether this build can read the row or not. */
     fun timesTaken(metric: WearMetric<*>, fromEpochMillis: Long, untilEpochMillis: Long): Set<Long> =
         readableDatabase.query(

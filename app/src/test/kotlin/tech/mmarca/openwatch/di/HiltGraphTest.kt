@@ -57,9 +57,9 @@ class HiltGraphTest {
 
     @Test
     fun `every integration contributes its sync port and its presence observer`() {
-        // Garmin and Wear OS sync; the scale and the Garmin bridge watch for presence.
+        // Garmin, Wear OS and the Omron monitors sync; the scale and the Garmin bridge watch for presence.
         assertThat(syncPorts.map { it::class.simpleName })
-            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService")
+            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
             .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector")
         // Each family that mirrors the phone's notifications, as its own module binds it into the
@@ -72,12 +72,13 @@ class HiltGraphTest {
                 "WEAROS", "WearOsFamily",
                 "XIAOMI", "XiaomiScaleFamily",
                 "BLE_STANDARD", "StandardDeviceFamily",
+                "OMRON", "OmronDeviceFamily",
             )
         // Each family's screens, by its persisted name, as its feature module binds them: a family
         // that binds none gets the generic device screen and panel (the standard devices).
         assertThat(screens.mapValues { it.value::class.simpleName }).containsExactly("XIAOMI", "XiaomiScaleScreen")
         assertThat(panels.mapValues { it.value::class.simpleName })
-            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel")
+            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel", "OMRON", "OmronMonitorPanel")
         assertThat(onboardings.mapValues { it.value::class.simpleName })
             .containsExactly("GARMIN", "GarminWatchOnboarding", "WEAROS", "WearOsWatchOnboarding")
         // Order is the rule here: the first classifier that claims a device wins.
@@ -94,6 +95,7 @@ class HiltGraphTest {
             "garmin navigation",
             "garmin notifications",
             "garmin pruning",
+            "omron reading watch",
             "openlink publisher",
             "pending measurements",
             "phone activity",

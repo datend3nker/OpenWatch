@@ -1,0 +1,1 @@
+Wear OS: uma definição alterada no relógio ou a partir do telefone, como a fonte da pulsação ou da VFC, o objetivo de passos ou as unidades, volta a ver-se de imediato. Desde a 0.5.0 era guardada e usada no registo, mas passado algum tempo o relógio continuava a mostrar o valor anterior até reiniciar a app.

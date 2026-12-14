@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">同期では、前回の同期以降に血圧計が測定した値を読み取り、それぞれを脈拍とともに Health Connect に書き込みます。</string>
+    <string name="omron_automatic_title">測定したら同期</string>
+    <string name="omron_automatic_body">スマートフォンが血圧計を待ち受け、測定後まもなく新しい測定値を読み取ります。アプリを閉じていても同様です。オフの場合は、「血圧計を同期」をタップしたときに読み取ります。血圧計は 30 件まで保持します。</string>
+    <string name="omron_sync_now">血圧計を同期</string>
+    <string name="omron_syncing">血圧計を同期しています…</string>
+    <string name="omron_readings_section">最近の測定値</string>
+    <string name="omron_readings_empty">血圧計のメモリにはまだ測定値がありません。</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">時刻不明</string>
+    <string name="omron_reading_before_pairing">血圧計を追加する前の測定値です。Health Connect には書き込まれていません。</string>
+    <string name="omron_earlier_body">血圧計を追加する前の測定値は、同期では保存されません。血圧計が日付を記録したものは、その日付のまま今すぐ Health Connect に保存できます。</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="other">以前の測定値 %1$d 件を保存</item>
+    </plurals>
+    <string name="omron_reading_undated">血圧計が時刻を把握していませんでした。Health Connect には書き込まれていません。</string>
+    <string name="omron_flag_irregular_pulse">不規則な脈拍</string>
+    <string name="omron_flag_body_movement">測定中の体の動き</string>
+    <string name="omron_flag_cuff_loose">カフの巻き方がゆるい</string>
+</resources>

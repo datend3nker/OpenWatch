@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">Synkronointi lukee lukemat, jotka mittari on ottanut edellisen jälkeen, ja kirjoittaa jokaisen pulsseineen Health Connectiin.</string>
+    <string name="omron_automatic_title">Synkronoi, kun lukema otetaan</string>
+    <string name="omron_automatic_body">Puhelin kuuntelee mittaria ja lukee uuden lukeman pian mittauksen jälkeen, myös sovelluksen ollessa suljettuna. Pois päältä lukemat luetaan, kun napautat Synkronoi mittari; mittari säilyttää kolmekymmentä.</string>
+    <string name="omron_sync_now">Synkronoi mittari</string>
+    <string name="omron_syncing">Synkronoidaan mittaria…</string>
+    <string name="omron_readings_section">Viimeisimmät lukemat</string>
+    <string name="omron_readings_empty">Mittarin muistissa ei ole vielä lukemia.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Aika tuntematon</string>
+    <string name="omron_reading_before_pairing">Ajalta ennen mittarin lisäämistä: ei kirjoitettu Health Connectiin.</string>
+    <string name="omron_earlier_body">Lukemia ajalta ennen mittarin lisäämistä ei tallenneta synkronoinnissa. Ne, joille mittari antoi päivämäärän, voi tallentaa nyt Health Connectiin mittarin antamalla päiväyksellä.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Tallenna %1$d aiempi lukema</item>
+        <item quantity="other">Tallenna %1$d aiempaa lukemaa</item>
+    </plurals>
+    <string name="omron_reading_undated">Mittari ei tiennyt aikaa: ei kirjoitettu Health Connectiin.</string>
+    <string name="omron_flag_irregular_pulse">Epäsäännöllinen pulssi</string>
+    <string name="omron_flag_body_movement">Liikettä mittauksen aikana</string>
+    <string name="omron_flag_cuff_loose">Mansetti liian löysällä</string>
+</resources>

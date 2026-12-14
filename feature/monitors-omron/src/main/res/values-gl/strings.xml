@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">A sincronización le as lecturas que o tensiómetro tomou desde a última e escribe cada unha en Health Connect, co seu pulso.</string>
+    <string name="omron_automatic_title">Sincronizar ao tomar unha lectura</string>
+    <string name="omron_automatic_body">O teléfono escoita o tensiómetro e le unha lectura nova pouco despois de tomala, tamén coa app pechada. Desactivado, as lecturas lense cando tocas Sincronizar tensiómetro; o tensiómetro garda trinta.</string>
+    <string name="omron_sync_now">Sincronizar tensiómetro</string>
+    <string name="omron_syncing">Sincronizando tensiómetro…</string>
+    <string name="omron_readings_section">Últimas lecturas</string>
+    <string name="omron_readings_empty">Aínda non hai lecturas na memoria do tensiómetro.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d ppm</string>
+    <string name="omron_reading_time_unknown">Hora descoñecida</string>
+    <string name="omron_reading_before_pairing">De antes de engadir o tensiómetro: non se escribiu en Health Connect.</string>
+    <string name="omron_earlier_body">As lecturas de antes de engadir o tensiómetro non se gardan nunha sincronización. As que o tensiómetro datou pódense gardar agora en Health Connect, coa data que lles puxo.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Gardar %1$d lectura anterior</item>
+        <item quantity="other">Gardar %1$d lecturas anteriores</item>
+    </plurals>
+    <string name="omron_reading_undated">O tensiómetro non sabía a hora: non se escribiu en Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">Pulso irregular</string>
+    <string name="omron_flag_body_movement">Movemento durante a medición</string>
+    <string name="omron_flag_cuff_loose">Manguito demasiado frouxo</string>
+</resources>

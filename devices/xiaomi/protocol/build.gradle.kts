@@ -1,6 +1,6 @@
 // The Xiaomi S400 scale's codec, free of Android and of the app: MiBeacon v5 framing, the
-// AES-CCM decryption under the bind key, the weigh-in object and the scan-filter bytes. Package
-// names are the app's (`devices/xiaomi`). The scan, the listening service, Room and the Health
+// decryption under the bind key (`:core:model`'s AES-CCM), the weigh-in object and the
+// scan-filter bytes. Package names are the app's (`devices/xiaomi`). The scan, the listening service, Room and the Health
 // Connect mapping stay in :app, which depends on this module.
 plugins {
     id("openwatch.jvm.library")

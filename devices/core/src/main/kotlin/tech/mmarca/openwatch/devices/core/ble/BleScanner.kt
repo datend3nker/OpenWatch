@@ -13,6 +13,7 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import tech.mmarca.openwatch.devices.core.ManufacturerDataFilter
 import tech.mmarca.openwatch.devices.core.ServiceDataFilter
 
 /** Whether a scan the system holds for a [PendingIntent] runs, and if not, what stands in the way. */
@@ -36,7 +37,8 @@ enum class BleScanState {
  *   advertising: [startDiscovery], [stopDiscovery].
  * - In the background, a scan the system runs for a [PendingIntent]: it outlives the process,
  *   and the system starts the intent's receiver for each advertisement that passes the
- *   filters, which the Bluetooth chip matches: [startBackground], [stopBackground].
+ *   filters, which the Bluetooth chip matches: [startBackground] on service data,
+ *   [startBackgroundOnManufacturerData] on manufacturer data, [stopBackground].
  */
 @Singleton
 class BleScanner @Inject constructor(
@@ -72,14 +74,39 @@ class BleScanner @Inject constructor(
      * passes one of [filters] (from [address] only, once it is known) to [intent]. [restart]
      * replaces a scan already running. Never throws.
      */
-    @SuppressLint("MissingPermission")
     fun startBackground(
         serviceUuid: String,
         filters: List<ServiceDataFilter>,
         address: String?,
         intent: PendingIntent,
         restart: Boolean,
-    ): BleScanState {
+    ): BleScanState =
+        start(serviceDataFilters(serviceUuid, filters, address), LowLatency, intent, restart)
+
+    /**
+     * Asks the system to deliver to [intent] every advertisement that passes one of [filters],
+     * each on one device's manufacturer data under [companyId], in place of what [intent]
+     * listened for before. For a device that advertises all the time, so the scan is the
+     * cheapest there is. Never throws.
+     */
+    fun startBackgroundOnManufacturerData(
+        companyId: Int,
+        filters: List<ManufacturerDataFilter>,
+        intent: PendingIntent,
+    ): BleScanState = start(
+        filters.map { filter ->
+            ScanFilter.Builder()
+                .setManufacturerData(companyId, filter.data, filter.mask)
+                .setDeviceAddress(filter.address)
+                .build()
+        },
+        LowPower,
+        intent,
+        restart = true,
+    )
+
+    @SuppressLint("MissingPermission")
+    private fun start(filters: List<ScanFilter>, settings: ScanSettings, intent: PendingIntent, restart: Boolean): BleScanState {
         val adapter = adapter() ?: return BleScanState.UNAVAILABLE
         if (!hasBluetoothScanPermission(context)) return BleScanState.PERMISSION_MISSING
         if (!adapter.isEnabled) return BleScanState.BLUETOOTH_OFF
@@ -87,7 +114,7 @@ class BleScanner @Inject constructor(
         return try {
             // Before Android 10 a second start with the same intent adds a second scan.
             if (restart || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) scanner.stopScan(intent)
-            val error = scanner.startScan(serviceDataFilters(serviceUuid, filters, address), LowLatency, intent)
+            val error = scanner.startScan(filters, settings, intent)
             if (error == 0) {
                 BleScanState.RUNNING
             } else {
@@ -137,6 +164,11 @@ class BleScanner @Inject constructor(
          */
         val LowLatency: ScanSettings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .build()
+
+        /** The radio listens a fraction of the time: enough for a device that never stops advertising. */
+        val LowPower: ScanSettings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_POWER)
             .build()
     }
 }

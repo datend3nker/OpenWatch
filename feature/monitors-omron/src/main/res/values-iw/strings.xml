@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">הסנכרון קורא את הקריאות שהמד לקח מאז הסנכרון האחרון וכותב כל אחת ל-Health Connect, עם הדופק שלה.</string>
+    <string name="omron_automatic_title">סנכרון כשנלקחת קריאה</string>
+    <string name="omron_automatic_body">הטלפון מאזין למד וקורא קריאה חדשה זמן קצר אחרי שנלקחה, גם כשהאפליקציה סגורה. כשהאפשרות כבויה, הקריאות נקראות בהקשה על \"סנכרון המד\"; המד שומר שלושים.</string>
+    <string name="omron_sync_now">סנכרון המד</string>
+    <string name="omron_syncing">מסנכרן את המד…</string>
+    <string name="omron_readings_section">קריאות אחרונות</string>
+    <string name="omron_readings_empty">עדיין אין קריאות בזיכרון של המד.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d מ״מ כספית</string>
+    <string name="omron_reading_pulse">%1$d פעימות לדקה</string>
+    <string name="omron_reading_time_unknown">השעה לא ידועה</string>
+    <string name="omron_reading_before_pairing">מלפני הוספת המד: לא נכתבה ל-Health Connect.</string>
+    <string name="omron_earlier_body">קריאות מלפני הוספת המד אינן נשמרות בסנכרון. את אלה שהמד תיארך אפשר לשמור עכשיו ב-Health Connect, בתאריך שהמד נתן להן.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">שמירת %1$d קריאה קודמת</item>
+        <item quantity="two">שמירת %1$d קריאות קודמות</item>
+        <item quantity="other">שמירת %1$d קריאות קודמות</item>
+    </plurals>
+    <string name="omron_reading_undated">המד לא ידע מה השעה: לא נכתבה ל-Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">דופק לא סדיר</string>
+    <string name="omron_flag_body_movement">תנועה במהלך המדידה</string>
+    <string name="omron_flag_cuff_loose">השרוול רפוי מדי</string>
+</resources>

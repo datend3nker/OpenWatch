@@ -47,10 +47,18 @@ class PhoneSettingsTest {
         refusedNote = R.string.settings_units,
     )
 
-    private fun described(skin: Boolean = true, spo2: Boolean = true, sources: SourceChoices? = choices, vendorExtras: Boolean = true, rawMotion: Boolean = true) =
+    private fun described(
+        skin: Boolean = true,
+        spo2: Boolean = true,
+        sources: SourceChoices? = choices,
+        vendorExtras: Boolean = true,
+        rawMotion: Boolean = true,
+        skinAllDay: Boolean = false,
+        held: WatchPreferences = preferences,
+    ) =
         PhoneSettings.describe(
-            context, preferences, abilities, sources, skinAvailable = skin, spo2Available = spo2,
-            sweatLossListed = vendorExtras, platformMotionAvailable = vendorExtras, rawMotionAvailable = rawMotion,
+            context, held, abilities.copy(skinAllDay = skinAllDay), sources, skinAvailable = skin, spo2Available = spo2,
+            sweatLossListed = vendorExtras, platformMotionAvailable = vendorExtras, rawMotionAvailable = rawMotion, skinAllDay = skinAllDay,
         )
 
     private fun valuesOf(control: Control): List<String> = when (control) {
@@ -100,5 +108,27 @@ class PhoneSettingsTest {
         assertFalse("raw motion only in a debuggable build", Preferences.RECORD_MOTION in keys)
         assertTrue(Preferences.HEART_RATE_DAY in keys)
         assertTrue(Preferences.NIGHT_HRV in keys)
+    }
+
+    @Test
+    fun `all day is a setting of its own, under the skin switch, where the source can`() {
+        val skinOn = preferences.copy(skinTemperature = true)
+        val allDay = described(skinAllDay = true, held = skinOn).single { it.key == Preferences.SKIN_ALL_DAY }
+        assertEquals(context.getString(R.string.phone_settings_skin_all_day), allDay.title)
+        assertEquals(context.getString(R.string.phone_settings_skin_all_day_explained), allDay.info)
+        assertEquals("off until the wearer switches it on", Preferences.OFF, allDay.value)
+        // The skin switch keeps its words: switched on, it still records only asleep.
+        assertEquals(context.getString(R.string.phone_settings_skin), described(skinAllDay = true, held = skinOn).single { it.key == Preferences.SKIN_TEMPERATURE }.title)
+
+        assertTrue("not without the skin switch", described(skinAllDay = true).none { it.key == Preferences.SKIN_ALL_DAY })
+        assertTrue("nor where the source cannot", described(held = skinOn).none { it.key == Preferences.SKIN_ALL_DAY })
+    }
+
+    @Test
+    fun `the phone may switch all day on only where the source can`() {
+        val skinOn = preferences.copy(skinTemperature = true)
+        assertEquals(true, WearPreferenceCodec.apply(skinOn, abilities.copy(skinAllDay = true), Preferences.SKIN_ALL_DAY, Preferences.ON)?.skinAllDay)
+        assertEquals(null, WearPreferenceCodec.apply(skinOn, abilities, Preferences.SKIN_ALL_DAY, Preferences.ON))
+        assertEquals(false, WearPreferenceCodec.apply(skinOn.copy(skinAllDay = true), abilities, Preferences.SKIN_ALL_DAY, Preferences.OFF)?.skinAllDay)
     }
 }

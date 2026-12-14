@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">O reloxo está ocupado. Téntao de novo nun momento.</string>
     <string name="settings_watch_section_device">Dispositivo</string>
     <string name="settings_watch_enabled">Activado</string>
-    <string name="settings_watch_rename">Renomear reloxo</string>
-    <string name="settings_watch_remove">Eliminar reloxo</string>
+    <string name="settings_watch_rename">Renomear dispositivo</string>
+    <string name="settings_watch_remove">Eliminar dispositivo</string>
     <string name="settings_device_remove_confirm_title">Eliminar %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch desemparellará o reloxo e esquecerá que ficheiros xa copiou, así que un futuro emparellamento empeza de cero. Os datos xa gardados en Health Connect consérvanse.</string>
     <string name="settings_bike_live_sensor_section">Sensor en directo</string>
@@ -50,12 +50,18 @@
     <string name="sync_failed_unreachable">O dispositivo non respondeu. Achégao, co Bluetooth activado, e téntao de novo.</string>
     <string name="sync_failed_rate_limited">Health Connect pediu a OpenWatch que fose máis amodo. O que chegou gardouse; a próxima sincronización continúa desde aí.</string>
     <string name="sync_failed_not_saved">Non se puideron gardar algúns rexistros en Health Connect. A próxima sincronización volve intentalos.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d lectura sincronizada</item>
+        <item quantity="other">%1$d lecturas sincronizadas</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d ficheiro sincronizado</item>
         <item quantity="other">%1$d ficheiros sincronizados</item>
     </plurals>
     <string name="settings_watch_wearos_synced_none">Non hai nada novo no reloxo</string>
     <string name="settings_watch_garmin_needs_weight">Calorías de adestramento sen estimar: engade o teu peso en Perfil corporal ou rexístrao en Health Connect.</string>
+    <string name="sync_workouts_unreadable">Adestramentos sen escribir: a app non puido ler o ficheiro do reloxo. O teléfono gárdao 30 días e volve intentalo en cada sincronización.</string>
+    <string name="sync_files_not_transferred">Algúns ficheiros non se recibiron: o reloxo listounos e despois non os entregou. Seguen no reloxo, e a próxima sincronización volve pedilos.</string>
     <string name="settings_watch_wearos_needs_weight">Calorías ao camiñar sen estimar: engade o teu peso en Perfil corporal ou rexístrao en Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Calorías ao camiñar sen estimar: engade o teu peso en Perfil corporal ou permite que OpenWatch lea o teu peso en Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Pasos sen escribir: permite que OpenWatch escriba pasos en Health Connect e volve sincronizar.</string>
@@ -93,6 +99,7 @@
     <string name="devices_pair_refused">O emparellamento non se completou. Acepta a solicitude de emparellamento de Android para rematar.</string>
     <string name="devices_pair_unreachable">Non se puido contactar co dispositivo. Espértao, achégao e téntao de novo.</string>
     <string name="devices_pair_not_associated">Permite OpenWatch no diálogo de Android: así é como o teléfono escoita o dispositivo cando ten unha lectura.</string>
+    <string name="devices_pair_not_pairing_mode">O dispositivo non está en modo de emparellamento. Mantén premido o seu botón de Bluetooth ata que indique que se está a emparellar (nun tensiómetro Omron escintila -P-) e emparéllao mentres o fai.</string>
     <string name="devices_last_reading">Última lectura %1$s</string>
     <string name="devices_no_reading">Aínda sen lecturas</string>
     <string name="device_live_section">En directo</string>

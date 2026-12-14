@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Von einer Garmin-Uhr geschrieben</string>
     <string name="health_data_section_wearos">Von einer Wear-OS-Uhr geschrieben</string>
     <string name="health_data_section_scale">Von der Waage geschrieben</string>
+    <string name="health_data_section_omron">Von einem Omron-Blutdruckmessgerät geschrieben</string>
+    <string name="health_data_note_omron_blood_pressure">Jede Messung seit dem Hinzufügen des Messgeräts, wenn du es synchronisierst.</string>
+    <string name="health_data_note_omron_heart_rate">Der Puls, den das Messgerät bei jeder Messung gemessen hat.</string>
     <string name="health_data_section_standard">Von einem Gerät mit Standard-Bluetooth-Profil geschrieben</string>
     <string name="health_data_note_standard_heart_rate">Von einem Herzfrequenzgurt, solange seine Ansicht geöffnet ist oder eine App, die du erlaubt hast, damit aufzeichnet: ein Eintrag pro Minute.</string>
     <string name="health_data_note_standard_blood_pressure">Von einem Blutdruckmessgerät, jede Messung, die es beim Aufwachen übergibt, mit dem gemessenen Puls als Herzfrequenz geschrieben.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">Eine geplante Synchronisierung bei geschlossener App sieht die Gewichte und Trainings anderer Apps nur mit diesem Zugriff.</string>
     <string name="health_data_watch_heart_rate">Der Herzfrequenzsensor der Uhr: Herzfrequenz, die nächtliche Herzfrequenzvariabilität und die Schlafschätzung.</string>
     <string name="health_data_watch_background">Damit die Uhr bei ausgeschaltetem Bildschirm weiter aufzeichnet.</string>
-    <string name="health_data_watch_skin">Nur auf einer Samsung-Uhr oder einer Pixel Watch, und nur, wenn du die Hauttemperatur in der Nacht einschaltest.</string>
+    <string name="health_data_watch_skin">Nur auf einer Samsung-Uhr oder einer Pixel Watch, und nur, wenn du die Hauttemperatur in der Nacht einschaltest; auf einer Pixel Watch auch tagsüber, wenn du die Hauttemperatur den ganzen Tag einschaltest.</string>
     <string name="health_data_note_wearos_breathing_logged">In der Nacht nur, wenn „Atemfrequenz von der Uhr“ in den Einstellungen eingeschaltet ist; und eine Atemfrequenz, die du auf der Uhr einträgst.</string>
     <string name="health_data_note_wearos_spo2_measured">In der Nacht nur von einer Samsung-Uhr, wenn „SpO2 stündlich in der Nacht“ für diese Uhr eingeschaltet ist; und ein Blutsauerstoff, den du auf der Uhr einträgst oder misst.</string>
     <string name="health_data_note_wearos_vo2">Eine Schätzung aus einem Gang oder Lauf, den du mit Route auf der Uhr aufzeichnest, wenn dein Körperprofil eine Ruheherzfrequenz enthält.</string>

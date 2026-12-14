@@ -33,6 +33,8 @@ import tech.mmarca.openwatch.core.performance.DispatcherProvider
 data class GarminPullResult(
     val files: List<GarminDownloadedFile>,
     val incompleteReason: String? = null,
+    /** Files the watch listed and then did not hand over. They stay on it for the next sync. */
+    val notTransferred: Int = 0,
 )
 
 /**
@@ -78,6 +80,7 @@ class GarminGattRadio @Inject constructor(
     private val calendarSource: GarminCalendarSource,
     private val hydrationStore: GarminHydrationStore,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    private val traces: GarminSyncTraces = GarminSyncTraces(),
 ) : GarminRadio {
 
     private val phone = GarminPhoneIdentity()
@@ -136,6 +139,7 @@ class GarminGattRadio @Inject constructor(
                 onHandshakeReady = { handshakeReady.complete(Unit) },
                 hydration = hydrationStore.log(device.id),
             ),
+            trace = traces.of(device.address),
         )
 
         // Housekeeping before the link opens, so it cannot delay the sync.
@@ -232,6 +236,7 @@ class GarminGattRadio @Inject constructor(
                         emptyList()
                     }
                     if (newer.isNotEmpty()) files = newer
+                    traces.of(device.address).add(GarminSyncTrace.SYNC, "file-sync service files=${newer.size}")
                     // A drop during the fallback is a real interruption.
                     if (fallbackReason == null) fallbackReason = session.abortReason
                 }
@@ -250,7 +255,11 @@ class GarminGattRadio @Inject constructor(
                 delay(listenAfter)
                 GarminLog.log("[GARMIN-LISTEN] window closed")
             }
-            GarminPullResult(files = files, incompleteReason = legacyReason ?: fallbackReason)
+            GarminPullResult(
+                files = files,
+                incompleteReason = legacyReason ?: fallbackReason,
+                notTransferred = session.notTransferred,
+            )
         } finally {
             dropWatch.cancel()
             pump.cancel()

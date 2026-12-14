@@ -33,6 +33,13 @@
     <string name="settings_watch_stay_connected_body">החיבור לשעון נשמר בכל פעם שהוא בטווח. כך השעון יכול לקבל את מזג האוויר, למצוא את הטלפון הזה ולהעביר הקלטות חדשות ברגע שהן מסתיימות — במחיר מסוים בסוללה של השעון והטלפון.</string>
     <string name="settings_watch_high_mtu">מנות Bluetooth גדולות</string>
     <string name="settings_watch_high_mtu_body">בקשה מהשעון למנות Bluetooth גדולות יותר, כדי שהסנכרון יהיה מהיר בהרבה. כדאי לכבות את האפשרות אם השעון מתנתק שוב ושוב או שהסנכרון אף פעם לא מתחיל.</string>
+    <string name="settings_watch_sync_details_title">פרטי הסנכרון</string>
+    <string name="settings_watch_sync_details_body">מה עשו הסנכרונים האחרונים, שלב אחר שלב: מה השעון הכריז ומה הציג ברשימה, ואילו קבצים עברו, לפי קוד סוג ומספר. בלי קריאות, בלי תאריכים, ובלי שום דבר שמציין את שמך או את שם השעון. כדאי לשלוח אותם עם דיווח כשסנכרון משמיט משהו.</string>
+    <string name="settings_watch_sync_details_show">הצגה</string>
+    <string name="settings_watch_sync_details_none">עדיין אין כלום. יש לסנכרן את השעון ואז לפתוח את זה שוב. הפרטים נשמרים רק כל עוד האפליקציה פועלת.</string>
+    <string name="settings_watch_sync_details_copy">העתקה</string>
+    <string name="settings_watch_sync_details_share">שיתוף</string>
+    <string name="settings_watch_sync_details_close">סגירה</string>
     <string name="dashboard_summary_today">היום</string>
     <string name="settings_watch_pair_title">התאמת השעון הזה</string>
     <string name="settings_watch_pair_body">תתבצע התאמה בין OpenWatch לשעון, ואחר כך יועתקו קובצי הפעילות, השינה והבריאות שהוא תיעד. כשהקוד יופיע בשעון, יש לאשר אותו.</string>

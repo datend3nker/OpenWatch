@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">从 Garmin 手表写入</string>
     <string name="health_data_section_wearos">从 Wear OS 手表写入</string>
     <string name="health_data_section_scale">从体重秤写入</string>
+    <string name="health_data_section_omron">从 Omron 血压计写入</string>
+    <string name="health_data_note_omron_blood_pressure">添加血压计之后测得的每次读数，在你同步时写入。</string>
+    <string name="health_data_note_omron_heart_rate">血压计每次测量时测得的脉搏。</string>
     <string name="health_data_section_standard">从使用标准蓝牙配置文件的设备写入</string>
     <string name="health_data_note_standard_heart_rate">来自心率带：在其页面打开时，或在你允许的应用用它记录时写入，每分钟一条记录。</string>
     <string name="health_data_note_standard_blood_pressure">来自血压计：它唤醒时传来的每次读数，测得的脉搏会作为心率写入。</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">在应用关闭时按计划运行的同步，只有获得此权限才能看到其他应用的体重和锻炼记录。</string>
     <string name="health_data_watch_heart_rate">手表的心率传感器：心率、夜间心率变异性和睡眠估算。</string>
     <string name="health_data_watch_background">在手表屏幕关闭时继续记录。</string>
-    <string name="health_data_watch_skin">仅限 Samsung 手表或 Pixel Watch，且仅在你开启夜间皮肤温度时。</string>
+    <string name="health_data_watch_skin">仅限 Samsung 手表或 Pixel Watch，且仅在你开启夜间皮肤温度时；在 Pixel Watch 上，如果你开启全天皮肤温度，白天也会使用。</string>
     <string name="health_data_note_wearos_breathing_logged">夜间数据仅在设置中开启“来自手表的呼吸频率”时写入；另有你在手表上记录的呼吸频率。</string>
     <string name="health_data_note_wearos_spo2_measured">夜间数据仅来自 Samsung 手表，且需为该手表开启“夜间每小时 SpO2”；另有你在手表上记录或测量的血氧。</string>
     <string name="health_data_note_wearos_vo2">根据你在手表上记录的带路线的步行或跑步估算，前提是你的身体档案中有静息心率。</string>

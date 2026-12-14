@@ -79,6 +79,18 @@ class WearOsWorkoutMetricsTest {
     )
 
     @Test
+    fun `a goal reads as a sentence, a zone without a verdict, odd figures in seconds and metres`() {
+        assertEquals("Goal 30 min, reached", WearOsWorkoutMetrics.goalNote("time:1800!"))
+        assertEquals("Goal 5 km in 25 min, not reached", WearOsWorkoutMetrics.goalNote("pace:5000:1500"))
+        assertEquals("Goal stay in zone 2", WearOsWorkoutMetrics.goalNote("zone:2"))
+        assertEquals("Goal 90 s, reached", WearOsWorkoutMetrics.goalNote("time:90!"))
+        assertEquals("Goal 500 m, not reached", WearOsWorkoutMetrics.goalNote("distance:500"))
+        assertEquals("Goal 8 x 60 s hard, 60 s easy, reached", WearOsWorkoutMetrics.goalNote("interval:60:60:8!"))
+        assertNull(WearOsWorkoutMetrics.goalNote(null))
+        assertNull(WearOsWorkoutMetrics.goalNote("swim:3"))
+    }
+
+    @Test
     fun `the notes name the figures`() {
         assertEquals("Heart rate avg 120, max 160 bpm. Zones (min) 10/20/30/0/0. TRIMP 85", WearOsWorkoutMetrics.notes(summary()))
         assertEquals(

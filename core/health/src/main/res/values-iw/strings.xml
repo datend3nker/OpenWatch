@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">נכתב משעון Garmin</string>
     <string name="health_data_section_wearos">נכתב משעון Wear OS</string>
     <string name="health_data_section_scale">נכתב מהמשקל</string>
+    <string name="health_data_section_omron">נכתב ממד לחץ דם של Omron</string>
+    <string name="health_data_note_omron_blood_pressure">כל קריאה שנלקחה מאז שהמד נוסף, בעת סנכרון שלו.</string>
+    <string name="health_data_note_omron_heart_rate">הדופק שהמד מדד עם כל קריאה.</string>
     <string name="health_data_section_standard">נכתב ממכשיר בפרופיל Bluetooth סטנדרטי</string>
     <string name="health_data_note_standard_heart_rate">מרצועת דופק, כשהמסך שלה פתוח או כשאפליקציה שאישרת מקליטה איתה: רשומה אחת לדקה.</string>
     <string name="health_data_note_standard_blood_pressure">ממד לחץ דם, כל קריאה שהוא מעביר כשהוא מתעורר, והדופק שהוא מדד נכתב גם הוא כרשומת דופק.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">סנכרון שרץ לפי לוח זמנים, כשהאפליקציה סגורה, יכול לראות משקלים ואימונים של אפליקציה אחרת רק עם ההרשאה הזו.</string>
     <string name="health_data_watch_heart_rate">חיישן הדופק של השעון: דופק, שונות קצב הלב בלילה והערכת השינה.</string>
     <string name="health_data_watch_background">כדי להמשיך להקליט כשמסך השעון כבוי.</string>
-    <string name="health_data_watch_skin">רק בשעון Samsung או ב-Pixel Watch, ורק כשמפעילים טמפרטורת עור בלילה.</string>
+    <string name="health_data_watch_skin">רק בשעון Samsung או ב-Pixel Watch, ורק כשמפעילים טמפרטורת עור בלילה; ב-Pixel Watch גם ביום, אם מפעילים טמפרטורת עור לאורך כל היום.</string>
     <string name="health_data_note_wearos_breathing_logged">בלילה רק כשהאפשרות \"קצב נשימה מהשעון\" מופעלת בהגדרות; וגם קצב נשימה שמתעדים בשעון.</string>
     <string name="health_data_note_wearos_spo2_measured">בלילה רק משעון Samsung, כשהאפשרות \"מדידת SpO2 כל שעה בלילה\" מופעלת עבור השעון הזה; וגם חמצן בדם שמתעדים או מודדים בשעון.</string>
     <string name="health_data_note_wearos_vo2">הערכה מהליכה או ריצה שמקליטים בשעון עם המסלול שלהן, כשבפרופיל הגוף שלך יש דופק במנוחה.</string>

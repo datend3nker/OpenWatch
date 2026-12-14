@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">Ciśnieniomierz nie akceptuje już tego telefonu. Przytrzymaj jego przycisk Bluetooth, aż zacznie migać -P-, a potem dodaj go ponownie.</string>
+</resources>

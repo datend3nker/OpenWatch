@@ -35,8 +35,8 @@
     <string name="settings_watch_point_failed_busy">Kello on varattu. Yritä hetken kuluttua uudelleen.</string>
     <string name="settings_watch_section_device">Laite</string>
     <string name="settings_watch_enabled">Käytössä</string>
-    <string name="settings_watch_rename">Nimeä kello uudelleen</string>
-    <string name="settings_watch_remove">Poista kello</string>
+    <string name="settings_watch_rename">Nimeä laite uudelleen</string>
+    <string name="settings_watch_remove">Poista laite</string>
     <string name="settings_device_remove_confirm_title">Poistetaanko %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch purkaa kellon pariliitoksen ja unohtaa, mitkä tiedostot se on jo kopioinut, joten tuleva pariliitos alkaa alusta. Health Connectiin jo tallennetut tiedot säilyvät.</string>
     <string name="settings_watch_remove_delete_history">Poista myös stressi-, Body Battery- ja pistehistoria, joka on vain tässä puhelimessa</string>
@@ -52,12 +52,18 @@
     <string name="sync_failed_unreachable">Laite ei vastannut. Pidä se lähellä, kytke Bluetooth päälle ja yritä uudelleen.</string>
     <string name="sync_failed_rate_limited">Health Connect pyysi OpenWatchia hidastamaan. Saapunut tallennettiin; seuraava synkronointi jatkaa siitä.</string>
     <string name="sync_failed_not_saved">Joitakin tietueita ei voitu tallentaa Health Connectiin. Seuraava synkronointi yrittää niitä uudelleen.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d lukema synkronoitu</item>
+        <item quantity="other">%1$d lukemaa synkronoitu</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d tiedosto synkronoitu</item>
         <item quantity="other">%1$d tiedostoa synkronoitu</item>
     </plurals>
     <string name="settings_watch_wearos_synced_none">Kellossa ei ole mitään uutta</string>
     <string name="settings_watch_garmin_needs_weight">Treenikaloreita ei arvioitu: lisää painosi Kehoprofiiliin tai kirjaa se Health Connectiin.</string>
+    <string name="sync_workouts_unreadable">Treenejä ei kirjoitettu: sovellus ei pystynyt lukemaan kellon tiedostoa. Puhelin säilyttää sen 30 päivää ja yrittää uudelleen jokaisessa synkronoinnissa.</string>
+    <string name="sync_files_not_transferred">Joitakin tiedostoja ei saatu: kello luetteli ne mutta ei luovuttanut niitä. Ne pysyvät kellossa, ja seuraava synkronointi pyytää niitä uudelleen.</string>
     <string name="settings_watch_wearos_needs_weight">Kävelykaloreita ei arvioitu: lisää painosi Kehoprofiiliin tai kirjaa se Health Connectiin.</string>
     <string name="settings_watch_wearos_needs_weight_read">Kävelykaloreita ei arvioitu: lisää painosi Kehoprofiiliin tai salli OpenWatchin lukea painosi Health Connectista.</string>
     <string name="settings_watch_wearos_needs_steps_write">Askeleita ei kirjoitettu: salli OpenWatchin kirjoittaa askeleet Health Connectiin ja synkronoi uudelleen.</string>
@@ -93,6 +99,7 @@
     <string name="devices_pair_refused">Pariliitos jäi kesken. Viimeistele se hyväksymällä Androidin pariliitospyyntö.</string>
     <string name="devices_pair_unreachable">Laitetta ei tavoitettu. Herätä se, pidä se lähellä ja yritä sitten uudelleen.</string>
     <string name="devices_pair_not_associated">Salli OpenWatch Androidin valintaikkunassa: sen avulla puhelin kuulee laitteen, kun sillä on lukema.</string>
+    <string name="devices_pair_not_pairing_mode">Laite ei ole pariliitostilassa. Pidä sen Bluetooth-painiketta painettuna, kunnes se näyttää muodostavansa pariliitosta (Omron-mittarissa vilkkuu -P-), ja muodosta pariliitos sillä aikaa.</string>
     <string name="devices_last_reading">Viimeisin lukema %1$s</string>
     <string name="devices_no_reading">Ei vielä lukemaa</string>
     <string name="device_live_section">Reaaliajassa</string>

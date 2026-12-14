@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">A sincronização lê as leituras que o medidor fez desde a última e grava cada uma no Health Connect, com a pulsação.</string>
+    <string name="omron_automatic_title">Sincronizar quando é feita uma leitura</string>
+    <string name="omron_automatic_body">O telemóvel fica à escuta do medidor e lê uma nova leitura pouco depois de a fazer, mesmo com a app fechada. Desligado, as leituras são lidas quando toca em Sincronizar medidor; o medidor guarda trinta.</string>
+    <string name="omron_sync_now">Sincronizar medidor</string>
+    <string name="omron_syncing">A sincronizar medidor…</string>
+    <string name="omron_readings_section">Últimas leituras</string>
+    <string name="omron_readings_empty">Ainda sem leituras na memória do medidor.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Hora desconhecida</string>
+    <string name="omron_reading_before_pairing">De antes de o medidor ser adicionado: não gravada no Health Connect.</string>
+    <string name="omron_earlier_body">As leituras de antes de adicionar o medidor não são guardadas numa sincronização. As que o medidor datou podem ser guardadas agora no Health Connect, com a data que o medidor lhes deu.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Guardar %1$d leitura anterior</item>
+        <item quantity="many">Guardar %1$d leituras anteriores</item>
+        <item quantity="other">Guardar %1$d leituras anteriores</item>
+    </plurals>
+    <string name="omron_reading_undated">O medidor não sabia a hora: não gravada no Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">Pulsação irregular</string>
+    <string name="omron_flag_body_movement">Movimento durante a medição</string>
+    <string name="omron_flag_cuff_loose">Braçadeira demasiado larga</string>
+</resources>

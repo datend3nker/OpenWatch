@@ -1,0 +1,1 @@
+Wear OS : un réglage modifié sur la montre ou depuis le téléphone, comme la source du pouls ou de la VFC, l'objectif de pas ou les unités, s'affiche de nouveau tout de suite. Depuis la 0.5.0, il était sauvegardé et utilisé pour les mesures, mais au bout d'un moment la montre affichait l'ancienne valeur jusqu'au redémarrage de l'app.

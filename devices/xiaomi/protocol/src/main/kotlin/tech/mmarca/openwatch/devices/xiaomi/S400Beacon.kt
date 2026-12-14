@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.xiaomi
 
+import tech.mmarca.openwatch.core.crypto.AesCcm
 import tech.mmarca.openwatch.devices.core.ServiceDataFilter
 import tech.mmarca.openwatch.domain.model.ScaleReading
 

@@ -35,7 +35,13 @@ class GarminFamily @Inject constructor(
     override fun owns(device: BleSensorDevice): Boolean = device.isGarmin
 
     override fun features(device: BleSensorDevice): Set<DeviceFeature> =
-        setOf(DeviceFeature.SYNC, DeviceFeature.FIND, DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_STEPS)
+        setOf(
+            DeviceFeature.SYNC,
+            DeviceFeature.SCHEDULED_SYNC,
+            DeviceFeature.FIND,
+            DeviceFeature.LIVE_HEART_RATE,
+            DeviceFeature.LIVE_STEPS,
+        )
 
     /**
      * The watch's realtime heart rate and steps, and none of another watch's; collecting holds

@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Written from a Garmin watch</string>
     <string name="health_data_section_wearos">Written from a Wear OS watch</string>
     <string name="health_data_section_scale">Written from the scale</string>
+    <string name="health_data_section_omron">Written from an Omron blood pressure monitor</string>
+    <string name="health_data_note_omron_blood_pressure">Each reading taken since the monitor was added, when you sync it.</string>
+    <string name="health_data_note_omron_heart_rate">The pulse the monitor measured with each reading.</string>
     <string name="health_data_section_standard">Written from a device on a standard Bluetooth profile</string>
     <string name="health_data_note_standard_heart_rate">From a heart rate strap, while its screen is open or an app you allowed records with it: one record per minute.</string>
     <string name="health_data_note_standard_blood_pressure">From a blood pressure monitor, each reading it hands over when it wakes, with the pulse it measured written as a heart rate.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">A sync that runs on a schedule, with the app closed, can only see another app\'s weights and workouts with it.</string>
     <string name="health_data_watch_heart_rate">The watch\'s heart rate sensor: heart rate, the night\'s heart rate variability and the sleep estimate.</string>
     <string name="health_data_watch_background">To keep recording with the watch\'s screen off.</string>
-    <string name="health_data_watch_skin">Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night.</string>
+    <string name="health_data_watch_skin">Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night; on a Pixel Watch also by day, if you switch on skin temperature all day.</string>
     <string name="health_data_note_wearos_breathing_logged">At night only with “Breathing rate from the watch” switched on in Settings; and a breathing rate you log on the watch.</string>
     <string name="health_data_note_wearos_spo2_measured">At night only from a Samsung watch, with “SpO2 hourly at night” switched on for that watch; and a blood oxygen you log or measure on the watch.</string>
     <string name="health_data_note_wearos_vo2">An estimate from a walk or run you record on the watch with its route, when your body profile holds a resting heart rate.</string>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">Mittari ei enää hyväksy tätä puhelinta. Pidä sen Bluetooth-painiketta painettuna, kunnes -P- vilkkuu, ja lisää se sitten uudelleen.</string>
+</resources>

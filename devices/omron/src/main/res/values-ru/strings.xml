@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">Тонометр больше не принимает этот телефон. Удерживайте его кнопку Bluetooth, пока не замигает -P-, затем добавьте его снова.</string>
+</resources>

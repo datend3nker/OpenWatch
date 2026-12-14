@@ -13,9 +13,11 @@ import tech.mmarca.openwatch.devices.core.DeviceLog
 import kotlinx.coroutines.withContext
 
 /**
- * One scheduled sync of one watch, run by `WorkManager`. Not a foreground
+ * One sync of one watch that nobody waits for, run by `WorkManager`: a scheduled one, or the
+ * one a device asked for by announcing new data. Not a foreground
  * worker: an unasked-for sync must not take the app's single foreground
- * slot. Goes through [DeviceSyncController], so a scheduled run and a
+ * slot. The announced run alone is queued expedited, on Android 12 and later, where that is
+ * no foreground service ([WatchAutoSyncScheduler.syncAnnounced]). Goes through [DeviceSyncController], so a scheduled run and a
  * tapped one cannot collide.
  */
 class WatchAutoSyncWorker(
@@ -33,8 +35,9 @@ class WatchAutoSyncWorker(
         )
         val scheduler = entryPoint.watchAutoSyncScheduler()
 
-        // The stored interval is the authority: work that outlived it stops here.
-        if (!scheduler.interval(deviceId).isOn) {
+        // The stored interval is the authority: work that outlived it stops here. A run the
+        // device asked for is not the schedule's, and runs with the schedule off.
+        if (!inputData.getBoolean(KeyAnnounced, false) && !scheduler.interval(deviceId).isOn) {
             scheduler.cancel(deviceId)
             return Result.success()
         }
@@ -78,6 +81,7 @@ class WatchAutoSyncWorker(
     companion object {
         private const val KeyDeviceId = "device_id"
         private const val KeyContinuation = "continuation"
+        private const val KeyAnnounced = "announced"
 
         /** Two minutes short of WorkManager's ten, for the run to end and report. */
         private const val BudgetMillis = 8 * 60_000L
@@ -90,8 +94,12 @@ class WatchAutoSyncWorker(
 
         private val Log = DeviceLog("DeviceAutoSync")
 
-        fun inputData(deviceId: String, continuation: Int = 0): Data =
-            Data.Builder().putString(KeyDeviceId, deviceId).putInt(KeyContinuation, continuation).build()
+        fun inputData(deviceId: String, continuation: Int = 0, announced: Boolean = false): Data =
+            Data.Builder()
+                .putString(KeyDeviceId, deviceId)
+                .putInt(KeyContinuation, continuation)
+                .putBoolean(KeyAnnounced, announced)
+                .build()
     }
 }
 

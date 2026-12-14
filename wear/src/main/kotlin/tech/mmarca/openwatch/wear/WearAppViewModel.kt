@@ -33,7 +33,12 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
 
     private val graph = application.wearGraph
 
-    private val readings = WearReadingsSource(graph.store, waterGoalMl = DisplayPreferences.DEFAULT_WATER_GOAL_ML.toDouble())
+    private val readings = WearReadingsSource(
+        graph.store,
+        waterGoalMl = DisplayPreferences.DEFAULT_WATER_GOAL_ML.toDouble(),
+        // Read in each load, off the main thread: the vendor's sources and the settings file may load there first.
+        skinAllDay = { graph.skinAllDay && graph.settings.value.let { it.skinTemperature && it.skinAllDay } },
+    )
 
     /** The settings as they change. The first read loads their file: collected off the main thread. */
     private val settings = flow { emitAll(graph.settings) }.flowOn(Dispatchers.IO)
@@ -55,7 +60,8 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
             settings.map(::Shown).distinctUntilChanged(),
         ) { readings, entries, sensors, (tiles, quickLogItems), shown ->
             WearUiState(
-                availableMetrics = MetricOffer.available(sensors, withReadings = readings.metrics.keys),
+                // The skin "now" only once the wearer switched skin temperature on all day.
+                availableMetrics = MetricOffer.available(sensors.copy(skinAllDay = sensors.skinAllDay && shown.skinAllDay), withReadings = readings.metrics.keys),
                 sensors = sensors,
                 // The goals are the wearer's, set on the phone and kept in the watch's settings.
                 metrics = readings.metrics.mapValues { (tile, state) ->
@@ -96,7 +102,7 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** What the settings change about how the readings are shown: the unit system and the daily goals. */
-    private data class Shown(val preferences: DisplayPreferences, val goals: Map<MetricTile, Double?>) {
+    private data class Shown(val preferences: DisplayPreferences, val goals: Map<MetricTile, Double?>, val skinAllDay: Boolean) {
         constructor(settings: WatchPreferences) : this(
             DisplayPreferences(unitSystem = settings.unitSystem, waterGoalMl = settings.waterGoalMl),
             mapOf(
@@ -104,6 +110,7 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
                 MetricTile.ACTIVE_CALORIES to settings.activeKcalGoal?.toDouble(),
                 MetricTile.HYDRATION to settings.waterGoalMl.toDouble(),
             ),
+            settings.skinTemperature && settings.skinAllDay,
         )
     }
 

@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">手表正忙。请稍后重试。</string>
     <string name="settings_watch_section_device">设备</string>
     <string name="settings_watch_enabled">已启用</string>
-    <string name="settings_watch_rename">重命名手表</string>
-    <string name="settings_watch_remove">移除手表</string>
+    <string name="settings_watch_rename">重命名设备</string>
+    <string name="settings_watch_remove">移除设备</string>
     <string name="settings_device_remove_confirm_title">移除 %1$s？</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch 将取消配对手表并忘记已复制的文件，以便将来配对从新开始。已保存到 Health Connect 的数据保留。</string>
     <string name="settings_bike_live_sensor_section">实时传感器</string>
@@ -50,11 +50,16 @@
     <string name="sync_failed_unreachable">设备未响应。请将其放在附近并打开蓝牙，然后重试。</string>
     <string name="sync_failed_rate_limited">Health Connect 要求 OpenWatch 放慢速度。已收到的数据已保存；下次同步会从那里继续。</string>
     <string name="sync_failed_not_saved">部分记录无法保存到 Health Connect。下次同步时会再次尝试。</string>
+    <plurals name="sync_written_readings">
+        <item quantity="other">已同步 %1$d 个读数</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="other">已同步 %1$d 个文件</item>
     </plurals>
     <string name="settings_watch_wearos_synced_none">手表上没有新数据</string>
     <string name="settings_watch_garmin_needs_weight">未估算锻炼卡路里：请在身体档案中添加体重，或在 Health Connect 中记录体重。</string>
+    <string name="sync_workouts_unreadable">未写入锻炼：应用无法读取手表的文件。手机会将其保留 30 天，并在每次同步时重试。</string>
+    <string name="sync_files_not_transferred">部分文件未收到：手表列出了它们，但没有传过来。它们仍留在手表上，下次同步时会再次请求。</string>
     <string name="settings_watch_wearos_needs_weight">未估算步行卡路里：请在身体档案中添加体重，或在 Health Connect 中记录体重。</string>
     <string name="settings_watch_wearos_needs_weight_read">未估算步行卡路里：请在身体档案中添加体重，或允许 OpenWatch 读取 Health Connect 中的体重。</string>
     <string name="settings_watch_wearos_needs_steps_write">未写入步数：请允许 OpenWatch 向 Health Connect 写入步数，然后重新同步。</string>
@@ -92,6 +97,7 @@
     <string name="devices_pair_refused">配对未完成。请接受 Android 的配对请求以完成配对。</string>
     <string name="devices_pair_unreachable">无法连接到设备。请唤醒它并让它靠近手机，然后重试。</string>
     <string name="devices_pair_not_associated">请在 Android 的对话框中允许 OpenWatch：设备有读数时，手机正是借此收到它。</string>
+    <string name="devices_pair_not_pairing_mode">设备未处于配对模式。请按住它的蓝牙按钮，直到它显示正在配对（Omron 血压计会闪烁 -P-），然后在此期间配对。</string>
     <string name="devices_last_reading">上次读数 %1$s</string>
     <string name="devices_no_reading">暂无读数</string>
     <string name="device_live_section">实时</string>

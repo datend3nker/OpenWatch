@@ -7,8 +7,9 @@ package tech.mmarca.openwatch.wearlink
  *
  * - `WO <startMillis> <endMillis> <exerciseType> <steps|-> <distanceMetres|-> <ascentDecimetres|-> [<sweatLossMl|-> [<goal>]]`
  *   `goal`, the goal the wearer set before the start (`time:1800`, `distance:5000`, `calories:400`,
- *   `zone:2`, `interval:60:60:8`), with a trailing `!` once it was reached; written only for a workout
- *   that had one, so an older side reads the eight fields it knows and ignores it.
+ *   `zone:2`, `pace:5000:1500`, `interval:60:60:8`), with a trailing `!` once it was met (a zone goal
+ *   never is: it has no verdict); written only for a workout that had one, so an older side reads the
+ *   eight fields it knows and ignores it.
  *   `exerciseType` is the Health Connect `EXERCISE_TYPE_*` value. `steps`
  *   and `ascentDecimetres` are what the watch counted over the session,
  *   `distanceMetres` is from GPS, or for a pool swim its lengths times the pool's, and `-` for a
@@ -96,6 +97,9 @@ object WearLinkWorkoutLines {
     private const val NO_VALUE = "-"
     private val GOAL_PATTERN = Regex("[a-z]{1,12}(:[0-9]{1,6}){0,3}!?")
 
+    /** Whether [text] is a goal as a header names it: a name, up to three numbers, `!` once it was met. */
+    fun isGoal(text: String): Boolean = GOAL_PATTERN.matches(text)
+
     fun formatHeader(workout: WearLinkWorkout): String =
         "$WORKOUT ${workout.startMillis} ${workout.endMillis} ${workout.exerciseType} " +
             "${workout.steps ?: NO_VALUE} ${workout.distanceMetres ?: NO_VALUE} ${workout.ascentDecimetres ?: NO_VALUE}" +
@@ -113,7 +117,7 @@ object WearLinkWorkoutLines {
         val distance = optional(f[5], MAX_DISTANCE_METRES) ?: return null
         val ascent = optional(f[6], MAX_ASCENT_DECIMETRES) ?: return null
         val sweatLoss = f.getOrNull(7)?.let { optional(it, MAX_SWEAT_LOSS_ML) ?: return null }
-        val goal = f.getOrNull(8)?.takeIf { GOAL_PATTERN.matches(it) }
+        val goal = f.getOrNull(8)?.takeIf(::isGoal)
         if (start <= 0 || end <= start || end - start > MAX_DURATION_MILLIS || type !in 0..MAX_EXERCISE_TYPE) return null
         return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value, sweatLossMl = sweatLoss?.value, goal = goal)
     }

@@ -8,7 +8,8 @@ import java.util.Base64
  * the watch, since the watch never speaks first. Only a watch announcing [CAPABILITY] serves it.
  *
  * - `WO_CTL <command> <session> [<exerciseType>|<knownPhase>]` → one `WS` line. The command is `start`
- *   (with the Health Connect exercise type, and optionally the wearer's goal as the watch names it), `pause`, `resume`, `stop`, `state`, or `watch` (with the
+ *   (with the Health Connect exercise type, and the wearer's goal as the watch names it where the watch announced
+ *   [CAPABILITY_GOAL]), `pause`, `resume`, `stop`, `state`, or `watch` (with the
  *   phase the phone knows: the watch answers once the phase differs, or after [MAX_WATCH_SECONDS]);
  *   the session is the app's id, as base64url of its UTF-8, so it holds no space.
  * - `WS <session|-> <phase> <atMillis> <reason|-> [<zoneSeconds> <zoneBounds> <trimp> <recovery1> <recovery2>]`:
@@ -25,6 +26,12 @@ object WearLinkWorkoutControl {
 
     /** Announced by a watch with a GPS receiver: a workout it records can carry its route. */
     const val CAPABILITY_GPS: String = "gp"
+
+    /**
+     * Announced by a watch that takes a goal on a start; one from before it refuses a start with a fifth field,
+     * so the phone sends a goal only to a watch that announced this.
+     */
+    const val CAPABILITY_GOAL: String = "wg"
     const val REQUEST: String = "WO_CTL"
     const val STATE: String = "WS"
 

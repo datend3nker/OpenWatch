@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">La sincronizzazione legge le letture che il misuratore ha effettuato dall\'ultima e scrive ciascuna in Health Connect, con il suo battito.</string>
+    <string name="omron_automatic_title">Sincronizza quando viene effettuata una lettura</string>
+    <string name="omron_automatic_body">Il telefono resta in ascolto del misuratore e legge una nuova lettura poco dopo che l\'hai effettuata, anche con l\'app chiusa. Se disattivato, le letture vengono lette quando tocchi Sincronizza misuratore; il misuratore ne conserva trenta.</string>
+    <string name="omron_sync_now">Sincronizza misuratore</string>
+    <string name="omron_syncing">Sincronizzazione del misuratore…</string>
+    <string name="omron_readings_section">Ultime letture</string>
+    <string name="omron_readings_empty">Ancora nessuna lettura nella memoria del misuratore.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">Ora sconosciuta</string>
+    <string name="omron_reading_before_pairing">Precedente all\'aggiunta del misuratore: non scritta in Health Connect.</string>
+    <string name="omron_earlier_body">Le letture precedenti all\'aggiunta del misuratore non vengono salvate con una sincronizzazione. Quelle a cui il misuratore ha dato una data possono essere salvate ora in Health Connect, con la data che ha dato loro.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="one">Salva %1$d lettura precedente</item>
+        <item quantity="many">Salva %1$d letture precedenti</item>
+        <item quantity="other">Salva %1$d letture precedenti</item>
+    </plurals>
+    <string name="omron_reading_undated">Il misuratore non conosceva l\'ora: non scritta in Health Connect.</string>
+    <string name="omron_flag_irregular_pulse">Battito irregolare</string>
+    <string name="omron_flag_body_movement">Movimento durante la misurazione</string>
+    <string name="omron_flag_cuff_loose">Bracciale troppo allentato</string>
+</resources>

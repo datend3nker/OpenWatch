@@ -24,6 +24,15 @@ class WorkoutCheckpointTest {
         assertEquals(full, WorkoutCheckpoint.decode(full.encode()))
     }
 
+    @Test fun `a goal rides at the end, and a checkpoint without one keeps its old shape`() {
+        val bare = WorkoutCheckpoint("56", 1_700_000_000_000, 1_700_000_015_000, true, 800, null, null, emptyList(), null)
+        val withGoal = bare.copy(goal = "pace:5000:1500!")
+
+        assertEquals("v1 56 1700000000000 1700000015000 1 800 - - - - pace:5000:1500!", withGoal.encode())
+        assertEquals(withGoal, WorkoutCheckpoint.decode(withGoal.encode()))
+        assertEquals(bare, WorkoutCheckpoint.decode(bare.encode() + " NOT-A-GOAL"))
+    }
+
     @Test fun `text this build cannot read gives none`() {
         assertNull(WorkoutCheckpoint.decode(null))
         assertNull(WorkoutCheckpoint.decode(""))

@@ -28,7 +28,7 @@ class WearPreferenceCodecTest {
         assertEquals(
             mapOf(
                 "hr_day" to "10", "hr_source" to "sensor", "hrv_source" to "sensor", "sleep_hold" to "lock",
-                "skin" to "0", "spo2" to "0", "hr_max" to "0", "hr_rest" to "0",
+                "skin" to "0", "skin_all_day" to "0", "spo2" to "0", "hr_max" to "0", "hr_rest" to "0",
                 "body_hg" to "0", "body_cm" to "0", "birth_year" to "0", "sex" to "0",
                 "goal_steps" to "8000", "goal_kcal" to "400", "goal_water" to "2000",
                 "auto_pause" to "1", "auto_detect" to "1",

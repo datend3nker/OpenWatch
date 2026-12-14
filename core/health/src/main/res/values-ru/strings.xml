@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Записывается с часов Garmin</string>
     <string name="health_data_section_wearos">Записывается с часов Wear OS</string>
     <string name="health_data_section_scale">Записывается с весов</string>
+    <string name="health_data_section_omron">Записывается с тонометра Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Каждое измерение, сделанное после добавления тонометра, — при его синхронизации.</string>
+    <string name="health_data_note_omron_heart_rate">Пульс, который тонометр измерил при каждом измерении.</string>
     <string name="health_data_section_standard">Записывается с устройства со стандартным профилем Bluetooth</string>
     <string name="health_data_note_standard_heart_rate">С нагрудного пульсометра, пока открыт его экран или с ним записывает разрешённое вами приложение: одна запись в минуту.</string>
     <string name="health_data_note_standard_blood_pressure">С тонометра — каждое измерение, которое он передаёт при пробуждении; измеренный им пульс записывается в данные о пульсе.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">Синхронизация по расписанию при закрытом приложении видит вес и тренировки из других приложений только с этим разрешением.</string>
     <string name="health_data_watch_heart_rate">Датчик пульса часов: пульс, ночная вариабельность сердечного ритма и оценка сна.</string>
     <string name="health_data_watch_background">Чтобы продолжать запись при выключенном экране часов.</string>
-    <string name="health_data_watch_skin">Только на часах Samsung или Pixel Watch и только когда вы включаете температуру кожи ночью.</string>
+    <string name="health_data_watch_skin">Только на часах Samsung или Pixel Watch и только когда вы включаете температуру кожи ночью; на Pixel Watch также днём, если вы включите температуру кожи на весь день.</string>
     <string name="health_data_note_wearos_breathing_logged">Ночью — только если в настройках включён параметр «Частота дыхания с часов»; а также частота дыхания, которую вы записываете на часах.</string>
     <string name="health_data_note_wearos_spo2_measured">Ночью — только с часов Samsung, если для этих часов включён параметр «SpO2 каждый час ночью»; а также кислород в крови, который вы записываете или измеряете на часах.</string>
     <string name="health_data_note_wearos_vo2">Оценка по ходьбе или бегу, записанным на часах с маршрутом, если в вашем профиле тела есть пульс в покое.</string>

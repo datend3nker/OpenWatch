@@ -6,8 +6,8 @@ The implementation guide for anyone, agent or person, working in this repository
 
 OpenWatch is the devices half of OpenVitals: the Wear OS watch app (`:wear`), the
 phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin and Wear OS
-watches, a Xiaomi S400 scale and devices of the Bluetooth standard health profiles (a heart
-rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
+watches, a Xiaomi S400 scale, Omron blood pressure monitors and devices of the Bluetooth
+standard health profiles (a heart rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
 device code was copied from OpenVitals 2.16.0 and adapted at a few seams
 (`docs/engineering/architecture.md` lists them).
 
@@ -34,6 +34,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/home` (`:feature:home`) — Home's frame: a slot for each family's section, which the app's `features/home/HomeRoute` fills, Health Connect's and Settings' rows, and the empty side of the list-detail layout.
 - `feature/device` (`:feature:device`) — the screens every device family shares, which name none: the device route and the device screen with the generic panel, Home's watch list with the add-a-watch flow and its "Other devices" section with the app's own add flow, a sync's summary, the phone's notifications on the watch (the apps that send, which every watch's panel opens), and the contributions a family's screens plug in through (`features/device/DeviceContributions.kt`). Its test fixture is `routeHandle()`, a route's SavedStateHandle for a ViewModel test.
 - `feature/watches-wearos` (`:feature:watches-wearos`) — the Wear OS watch's screens: its panel in the device screen and its pairing in the add-a-watch flow, bound under the family's name (`WearOsFeatureModule`). It depends on `:devices:wearos` and `:feature:device`.
+- `feature/monitors-omron` (`:feature:monitors-omron`) — the Omron blood pressure monitors' screens: their panel in the device screen (the sync, the monitor's last readings with what it flagged on each and why one was not written, the import of the readings from before it was added, and the switch for the sync a reading starts), bound under the family's name (`OmronFeatureModule`). It depends on `:devices:omron` and `:feature:device`.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
 - `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
@@ -43,7 +44,8 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   data is the app's (`core/presentation/LocaleUnitSystemProvider`). `:core:model` also holds the
   plain values the device protocols read from the platform sources (`WeatherSnapshot`,
   `NotificationMsg`), `runSuspendCatching`, the injected `DispatcherProvider` and the
-  `@ApplicationScope` qualifier. Its test fixture is `MainDispatcherRule`, which every screen's
+  `@ApplicationScope` qualifier, and the two AES modes Android does not ship, which the device
+  protocols seal and open their frames with (`core/crypto`: `AesCcm`, `AesCmac`). Its test fixture is `MainDispatcherRule`, which every screen's
   state holder tests run under.
 - `core/devices-api` (`:core:devices-api`) — the device contracts in `devices/core`, pure
   Kotlin: `DeviceFamily` and `DeviceFamilies`, `DeviceFeature`, live readings, the classifiers,
@@ -107,7 +109,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   transport, the session, file sync, the uploads and the FIT wellness decoder. Its test
   fixtures hold the FIT test bytes the app's import tests use.
 - `devices/xiaomi/protocol` (`:devices:xiaomi:protocol`) — the S400 scale's codec, the same
-  way: MiBeacon v5 framing, AES-CCM under the bind key, the weigh-in object, the scan filters.
+  way: MiBeacon v5 framing, decryption under the bind key, the weigh-in object, the scan filters.
 - `devices/ble-standard` (`:devices:ble-standard`, package `devices/blestandard`) — the devices
   of the Bluetooth standard health profiles as one family, `BLE_STANDARD`: a heart rate strap,
   a blood pressure monitor, a weight scale and a glucose meter.
@@ -115,6 +117,26 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   Connect mapping of what it pushes through the `MeasurementSink`; `BleStandardModule` binds it.
   Its bytes are `:devices:ble-standard:protocol`, pure Kotlin: the measurement characteristics
   as the specifications lay them out, and the payloads it keeps a measurement in.
+- `devices/omron` (`:devices:omron`) — the Omron blood pressure monitors of the secure session
+  as one family, `OMRON`: its pairing for the app's add flow (the session's own key exchange,
+  while the monitor says it is in pairing mode; no association, and no Android bond: the monitor
+  refuses its pairing on a link the phone secured, so one made elsewhere is removed first), its link over
+  `GattLink` (`OmronRadio`), its sync (`OmronSyncService`: the memory read whole, the clock set
+  when it is off, the readings taken since the last one handed to the `MeasurementSink`), the
+  watch that has a reading the monitor takes start that sync (`OmronReadingWatch`: a
+  `PendingIntent` scan on the count in the monitor's advertisement, its receiver in the module's
+  manifest, the worker that sets the scan up again), the import of what a monitor held before
+  it was added, when asked for (`OmronEarlierReadings`), the Health Connect mapping of a
+  reading, and what it keeps per monitor in the device's state (`OmronStore`: the session key,
+  sealed, the number of the last reading taken, the advertisement's count as accounted for,
+  whether its readings start a sync, and the memory as last read, each reading with its flags
+  and what became of it); `OmronModule` binds it.
+- `devices/omron/protocol` (`:devices:omron:protocol`, package `devices/omron`) — the Omron
+  blood pressure monitors' protocol, pure Kotlin with `explicitApi()`: the advertisement's
+  status, its count of readings and the scan filters that hear it move, the secure session (the ECDH pairing and the key it leaves, the AES-CCM frames), the
+  memory protocol those frames carry, a session from the token to the close over a transport
+  port, the stored reading, the clock record and the model catalog (one entry: HEM-7188T1,
+  the X2+ Connect and M2+ Connect). Ported from hass-omron (MIT, the module's `NOTICE`).
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
   `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
   streaming notification and the elevation tiles OpenVitals hands over (`LinkElevationTiles`,
@@ -151,7 +173,9 @@ Do not break these without an explicit decision.
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
 - **One foreground service, and only for the scale.** The 45-second `ScaleListeningService`
   is the one service the app starts without a tap. A watch sync runs with no foreground
-  service; its process-priority story is the companion association.
+  service; its process-priority story is the companion association. One job is expedited: the
+  sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,
+  where that is no foreground service; every other job is a plain one.
 - **One BLE radio, leased per address.** Everything that opens a BLE link takes a lease from
   `devices/core/RadioLease.kt` (`:devices:core`) under one of its owner tags: `SYNC`, `FIND`,
   `SETTINGS`, `NOTIFICATIONS`, `PROBE`, `LIVE`. A scan opens no link and takes no lease. A new GATT device opens

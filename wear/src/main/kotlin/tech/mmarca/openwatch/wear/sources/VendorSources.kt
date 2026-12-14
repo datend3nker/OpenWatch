@@ -25,8 +25,16 @@ internal class HrvOption(
  * Where the night's skin temperature comes from. [holdLastMillis] is how long a reading stands
  * for a source that reports only a change, 0 for one that reports every reading.
  * [isWatchSensor]: a sensor of the watch itself, not a vendor's platform.
+ * [allDay]: cheap enough to run whenever the watch is worn, not only while sleep is held. Its
+ * daytime minutes then stay on the watch ([WearMetrics.SKIN_TEMPERATURE_DAY]) for the "now" card;
+ * only the nights sync. A vendor sets it once it has measured what its source costs all day.
  */
-internal class SkinSource(val source: SpotSource<SkinReading>, val holdLastMillis: Long, val isWatchSensor: Boolean)
+internal class SkinSource(
+    val source: SpotSource<SkinReading>,
+    val holdLastMillis: Long,
+    val isWatchSensor: Boolean,
+    val allDay: Boolean = false,
+)
 
 /** One source the recording settings offer: its [id], its [label], and the [permission] to ask for before it, if any. */
 internal class SourceChoice(val id: MeasurementSource, @StringRes val label: Int, val permission: String? = null)

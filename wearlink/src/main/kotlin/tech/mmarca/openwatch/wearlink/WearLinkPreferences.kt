@@ -22,6 +22,13 @@ object WearLinkPreferences {
     /** Skin temperature at night, from the Samsung platform or Pixel's raw sensor. [OFF] / [ON]. */
     const val SKIN_TEMPERATURE: String = "skin"
 
+    /**
+     * Skin temperature all day while the watch is worn, not only asleep, where the watch's source can
+     * (a Pixel Watch's sensor). The daytime readings stay on the watch. [OFF] / [ON]; an older watch
+     * sends no token.
+     */
+    const val SKIN_ALL_DAY: String = "skin_all_day"
+
     /** SpO2 spot measurements at night from the Samsung platform. [OFF] / [ON]. */
     const val SPO2: String = "spo2"
 

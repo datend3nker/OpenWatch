@@ -1,0 +1,1 @@
+Wear OS: kellal või telefonist muudetud seade, nagu pulsi või HRV allikas, sammueesmärk või ühikud, on jälle kohe näha. Alates versioonist 0.5.0 see salvestati ja seda kasutati salvestamisel, kuid mõne aja pärast näitas kell vana väärtust, kuni rakendus uuesti käivitati.

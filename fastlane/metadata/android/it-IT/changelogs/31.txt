@@ -1,0 +1,1 @@
+Wear OS: un'impostazione cambiata sull'orologio o dal telefono, come la fonte del battito o dell'HRV, l'obiettivo di passi o le unità, si vede di nuovo subito. Dalla 0.5.0 veniva salvata e usata per la registrazione, ma dopo un po' l'orologio mostrava il valore precedente fino al riavvio dell'app.

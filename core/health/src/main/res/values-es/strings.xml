@@ -3,6 +3,9 @@
     <string name="health_data_section_garmin">Escritos desde un reloj Garmin</string>
     <string name="health_data_section_wearos">Escritos desde un reloj Wear OS</string>
     <string name="health_data_section_scale">Escritos desde la báscula</string>
+    <string name="health_data_section_omron">Escritos desde un tensiómetro Omron</string>
+    <string name="health_data_note_omron_blood_pressure">Cada lectura tomada desde que se añadió el tensiómetro, cuando lo sincronizas.</string>
+    <string name="health_data_note_omron_heart_rate">El pulso que midió el tensiómetro con cada lectura.</string>
     <string name="health_data_section_standard">Escritos desde un dispositivo con un perfil Bluetooth estándar</string>
     <string name="health_data_note_standard_heart_rate">De una banda de frecuencia cardiaca, mientras su pantalla está abierta o una app a la que diste permiso graba con ella: un registro por minuto.</string>
     <string name="health_data_note_standard_blood_pressure">De un tensiómetro, cada lectura que entrega al despertarse, con el pulso que midió escrito como frecuencia cardiaca.</string>
@@ -31,7 +34,7 @@
     <string name="health_data_read_background">Una sincronización programada, con la app cerrada, solo ve los pesos y entrenamientos de otra app con este acceso.</string>
     <string name="health_data_watch_heart_rate">El sensor de frecuencia cardiaca del reloj: frecuencia cardiaca, la variabilidad de la frecuencia cardiaca nocturna y la estimación del sueño.</string>
     <string name="health_data_watch_background">Para seguir grabando con la pantalla del reloj apagada.</string>
-    <string name="health_data_watch_skin">Solo en un reloj Samsung o un Pixel Watch, y solo cuando activas la temperatura de la piel por la noche.</string>
+    <string name="health_data_watch_skin">Solo en un reloj Samsung o un Pixel Watch, y solo cuando activas la temperatura de la piel por la noche; en un Pixel Watch también de día, si activas la temperatura de la piel todo el día.</string>
     <string name="health_data_note_wearos_breathing_logged">De noche, solo con «Frecuencia respiratoria del reloj» activada en Ajustes; y una frecuencia respiratoria que registras en el reloj.</string>
     <string name="health_data_note_wearos_spo2_measured">De noche, solo desde un reloj Samsung, con «SpO2 cada hora por la noche» activada para ese reloj; y un oxígeno en sangre que registras o mides en el reloj.</string>
     <string name="health_data_note_wearos_vo2">Una estimación a partir de una caminata o carrera que grabas en el reloj con su ruta, cuando tu perfil corporal tiene una frecuencia cardiaca en reposo.</string>

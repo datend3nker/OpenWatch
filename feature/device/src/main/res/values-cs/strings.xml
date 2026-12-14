@@ -33,8 +33,8 @@
     <string name="settings_watch_point_failed_busy">Hodinky jsou zaneprázdněné. Zkuste to za chvíli znovu.</string>
     <string name="settings_watch_section_device">Zařízení</string>
     <string name="settings_watch_enabled">Zapnuto</string>
-    <string name="settings_watch_rename">Přejmenovat hodinky</string>
-    <string name="settings_watch_remove">Odebrat hodinky</string>
+    <string name="settings_watch_rename">Přejmenovat zařízení</string>
+    <string name="settings_watch_remove">Odebrat zařízení</string>
     <string name="settings_device_remove_confirm_title">Odebrat %1$s?</string>
     <string name="settings_watch_remove_confirm_body">OpenWatch hodinky odpáruje a zapomene, které soubory už zkopíroval, takže příští párování začne od nuly. Data už uložená v Health Connect zůstanou.</string>
     <string name="settings_bike_live_sensor_section">Živý senzor</string>
@@ -50,6 +50,12 @@
     <string name="sync_failed_unreachable">Zařízení neodpovědělo. Mějte ho poblíž se zapnutým Bluetooth a zkuste to znovu.</string>
     <string name="sync_failed_rate_limited">Health Connect požádal OpenWatch o zpomalení. Co dorazilo, je uloženo; další synchronizace bude pokračovat odtud.</string>
     <string name="sync_failed_not_saved">Některé záznamy se nepodařilo uložit do Health Connect. Další synchronizace je zkusí znovu.</string>
+    <plurals name="sync_written_readings">
+        <item quantity="one">%1$d měření synchronizováno</item>
+        <item quantity="few">%1$d měření synchronizována</item>
+        <item quantity="many">%1$d měření synchronizováno</item>
+        <item quantity="other">%1$d měření synchronizováno</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d soubor synchronizován</item>
         <item quantity="few">%1$d soubory synchronizovány</item>
@@ -58,6 +64,8 @@
     </plurals>
     <string name="settings_watch_wearos_synced_none">V hodinkách není nic nového</string>
     <string name="settings_watch_garmin_needs_weight">Kalorie z tréninku nebyly odhadnuty: zadejte svou hmotnost v Tělesném profilu nebo ji zaznamenejte v Health Connect.</string>
+    <string name="sync_workouts_unreadable">Tréninky nebyly zapsány: aplikace nedokázala přečíst soubor z hodinek. Telefon si ho ponechá 30 dní a při každé synchronizaci to zkusí znovu.</string>
+    <string name="sync_files_not_transferred">Některé soubory nebyly přijaty: hodinky je uvedly v seznamu a pak je nepředaly. Zůstávají v hodinkách a další synchronizace si o ně požádá znovu.</string>
     <string name="settings_watch_wearos_needs_weight">Kalorie z chůze nebyly odhadnuty: zadejte svou hmotnost v Tělesném profilu nebo ji zaznamenejte v Health Connect.</string>
     <string name="settings_watch_wearos_needs_weight_read">Kalorie z chůze nebyly odhadnuty: zadejte svou hmotnost v Tělesném profilu nebo povolte OpenWatch číst vaši hmotnost v Health Connect.</string>
     <string name="settings_watch_wearos_needs_steps_write">Kroky nebyly zapsány: povolte OpenWatch zapisovat kroky do Health Connect a synchronizujte znovu.</string>
@@ -101,6 +109,7 @@
     <string name="devices_pair_refused">Párování nebylo dokončeno. Dokončete ho přijetím žádosti Androidu o spárování.</string>
     <string name="devices_pair_unreachable">Zařízení se nepodařilo zastihnout. Probuďte ho, mějte ho blízko a zkuste to znovu.</string>
     <string name="devices_pair_not_associated">Povolte OpenWatch v dialogu Androidu: tak telefon zařízení uslyší, když má nové měření.</string>
+    <string name="devices_pair_not_pairing_mode">Zařízení není v režimu párování. Podržte jeho tlačítko Bluetooth, dokud neukáže, že se páruje (na tlakoměru Omron bliká -P-), a mezitím ho spárujte.</string>
     <string name="devices_last_reading">Poslední měření %1$s</string>
     <string name="devices_no_reading">Zatím žádné měření</string>
     <string name="device_live_section">Živě</string>
