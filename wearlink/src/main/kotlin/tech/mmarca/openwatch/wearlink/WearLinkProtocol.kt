@@ -67,6 +67,9 @@ import java.util.UUID
  *   less than the watch's idle timeout), one `HR` line as each reading
  *   arrives, then `END <count> 0`. Only a watch announcing `hl` serves it; a
  *   watch off the wrist answers `END 0 0` at once. Nothing is stored for it.
+ * - `PLAN_PUT <slot> <goal> <name>` and `PLAN_KEEP <count>` → `PLAN_OK` each: the phone's
+ *   workout plans, which the watch runs without the phone ([WearLinkPlans]). Only a watch
+ *   announcing `pn` is sent them; added without a version bump.
  * - `NT_PUT <id> <seq> <last> <field> <chunk>`, `NT_DEL <id>` and
  *   `NT_KEEP <seq> <last> <ids>` → `END 0 0` each: the phone's notifications
  *   on the watch, a notification's text and its actions in base64url over as
@@ -228,6 +231,9 @@ object WearLinkProtocol {
     /** The watch takes `PUT_DAY`: it shows the phone's figures for a day ([WearLinkDaily]). */
     const val CAP_DAY_SUMMARY: String = "dy"
 
+    /** The watch takes `PLAN_PUT` and `PLAN_KEEP`: it keeps the phone's workout plans to run alone ([WearLinkPlans]). */
+    const val CAP_PLANS: String = "pn"
+
     /** The watch takes `NT_PUT`, `NT_DEL` and `NT_KEEP`: it shows the phone's notifications ([WearLinkNotifications]). */
     const val CAP_NOTIFICATIONS: String = "nt"
 
@@ -300,6 +306,9 @@ object WearLinkProtocol {
         data class LiveHeartRate(val seconds: Int) : Request()
         data class SeriesSince(val key: String, val cursor: String, val limit: Int) : Request()
         data class PutDay(val day: DaySummary) : Request()
+
+        /** One `PLAN_PUT` or `PLAN_KEEP` ([WearLinkPlans]). */
+        data class PlanLine(val line: WearLinkPlans.Line) : Request()
 
         /** One line of a notification ([WearLinkNotifications.PutLine]). */
         data class NotificationPut(val line: WearLinkNotifications.PutLine) : Request()
@@ -375,6 +384,10 @@ object WearLinkProtocol {
         is Request.LiveHeartRate -> "$HEART_RATE_LIVE ${request.seconds.coerceIn(1, MAX_LIVE_SECONDS)}"
         is Request.SeriesSince -> WearLinkSince.formatRequest(request)
         is Request.PutDay -> WearLinkDaily.format(request.day)
+        is Request.PlanLine -> when (val plan = request.line) {
+            is WearLinkPlans.Line.Put -> WearLinkPlans.formatPut(plan.slot, plan.plan)
+            is WearLinkPlans.Line.Keep -> WearLinkPlans.formatKeep(plan.count)
+        }
         is Request.NotificationPut -> WearLinkNotifications.format(request.line)
         is Request.NotificationDelete -> WearLinkNotifications.formatDelete(request.id)
         is Request.NotificationKeep -> WearLinkNotifications.format(request.line)
@@ -393,6 +406,7 @@ object WearLinkProtocol {
         parsePreferenceRequest(line)?.let { return it }
         parseLiveRequest(line)?.let { return Request.LiveHeartRate(it) }
         WearLinkDaily.parse(line)?.let { return Request.PutDay(it) }
+        WearLinkPlans.parse(line)?.let { return Request.PlanLine(it) }
         WearLinkNotifications.parsePut(line)?.let { return Request.NotificationPut(it) }
         WearLinkNotifications.parseDelete(line)?.let { return Request.NotificationDelete(it) }
         WearLinkNotifications.parseKeep(line)?.let { return Request.NotificationKeep(it) }

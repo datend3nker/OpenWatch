@@ -176,6 +176,10 @@ class WearLinkServer(
                 val kept = handler.putDay(request.day)
                 writer.line(if (kept) WearLinkDaily.DAY_OK else WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
             }
+            is WearLinkProtocol.Request.PlanLine -> {
+                val kept = handler.putPlan(request.line)
+                writer.line(if (kept) WearLinkPlans.OK else WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
+            }
             is WearLinkProtocol.Request.NotificationPut ->
                 writer.line(endOrRefusal(handler.putNotification(peerAddress, request.line)))
             is WearLinkProtocol.Request.NotificationDelete -> {

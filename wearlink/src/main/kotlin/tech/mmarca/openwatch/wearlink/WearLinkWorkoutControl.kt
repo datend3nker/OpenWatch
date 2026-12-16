@@ -58,6 +58,9 @@ object WearLinkWorkoutControl {
 
     private val GOAL_PATTERN = Regex(GOAL_SHAPE)
 
+    /** Whether [goal] has a goal's shape. */
+    fun isGoal(goal: String): Boolean = GOAL_PATTERN.matches(goal)
+
     const val REASON_BUSY: String = "busy"
     const val REASON_UNSUPPORTED: String = "unsupported"
 
