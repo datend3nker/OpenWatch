@@ -27,5 +27,6 @@
     <string name="connected_apps_capability_live">Recevoir la fréquence cardiaque et les pas de votre montre pendant l\'enregistrement</string>
     <string name="connected_apps_capability_settings">Partager vos objectifs quotidiens (pas, énergie active, eau) avec OpenWatch, dans les deux sens, et définir les unités qu\'affiche OpenWatch et les tailles de boisson que propose une montre Garmin</string>
     <string name="connected_apps_capability_elevation">Confier ses tuiles d\'altitude à OpenWatch, qui en garde une copie et corrige avec elles l\'altitude des activités qu\'enregistre une montre Garmin</string>
+    <string name="connected_apps_capability_ecg">Lire les ECG enregistrés sur votre montre, avec leurs tracés</string>
     <string name="connected_apps_capability_dynamics">Lire la dynamique de vos courses que la montre calcule à partir de ses capteurs de mouvement (cadence, contact au sol estimé, impact, balancement du bras)</string>
 </resources>

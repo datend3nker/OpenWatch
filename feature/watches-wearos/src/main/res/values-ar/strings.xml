@@ -51,4 +51,20 @@
         <item quantity="many">%d إعدادًا</item>
         <item quantity="other">%d إعداد</item>
     </plurals>
+    <string name="settings_watch_wearos_ecg_section">تسجيلات تخطيط القلب</string>
+    <plurals name="settings_watch_wearos_ecg_bpm">
+        <item quantity="zero">%1$d نبضة/د · %2$s</item>
+        <item quantity="one">%1$d نبضة/د · %2$s</item>
+        <item quantity="two">%1$d نبضة/د · %2$s</item>
+        <item quantity="few">%1$d نبضة/د · %2$s</item>
+        <item quantity="many">%1$d نبضة/د · %2$s</item>
+        <item quantity="other">%1$d نبضة/د · %2$s</item>
+    </plurals>
+    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">نبضات منتظمة تسبقها موجة P، كما في النظم الجيبي</string>
+    <string name="settings_watch_wearos_ecg_rhythm_regular">نبضات منتظمة؛ لم تُميَّز موجة P</string>
+    <string name="settings_watch_wearos_ecg_rhythm_irregular">غير منتظم: الوقت بين النبضات يقفز</string>
+    <string name="settings_watch_wearos_ecg_rhythm_unclear">النظم غير واضح من هذا المنحنى</string>
+    <string name="settings_watch_wearos_ecg_no_trace">لم يصل المنحنى من الساعة بعد؛ ستجلبه المزامنة التالية.</string>
+    <string name="settings_watch_wearos_ecg_show_all">عرض الكل (%1$d)</string>
+    <string name="settings_watch_wearos_ecg_note">منحنى أحادي الاتجاه من الساعة، مرسوم بسرعة 25 مم/ث، وارتفاعه مُعدَّل ليتسع. الوصف من الساعة، ولم يُتحقق منه مقابل تسجيلات سريرية، وليس تشخيصًا طبيًا.</string>
 </resources>

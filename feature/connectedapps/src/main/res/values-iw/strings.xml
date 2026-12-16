@@ -27,5 +27,6 @@
     <string name="connected_apps_capability_live">לקבל את הדופק והצעדים מהשעון שלך בזמן שהוא מקליט</string>
     <string name="connected_apps_capability_settings">לשתף את היעדים היומיים שלך (צעדים, אנרגיה פעילה, מים) עם OpenWatch, בשני הכיוונים, ולקבוע את היחידות ש-OpenWatch מציג ואת גדלי המשקאות ששעון Garmin מציע</string>
     <string name="connected_apps_capability_elevation">להעביר את אריחי הגובה שלה ל-OpenWatch, ששומר עותק ומתקן בעזרתם את הגובה של הפעילויות ששעון Garmin מקליט</string>
+    <string name="connected_apps_capability_ecg">לקרוא את תרשימי ה-ECG שהקלטת בשעון, עם העקומות שלהם</string>
     <string name="connected_apps_capability_dynamics">לקרוא את הדינמיקה של הריצות שלך שהשעון מחשב מחיישני התנועה שלו (קדנס, הערכה של מגע בקרקע, עוצמת פגיעה, תנופת הזרוע)</string>
 </resources>

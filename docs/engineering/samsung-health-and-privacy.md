@@ -176,7 +176,9 @@ holds. The answer is kept (`vendor/samsung/SamsungTrackerTypes`, preferences fil
 what the watch offers is read without waiting on the platform. Its ECG and body composition are spot
 measurements (`SpotKind.ECG`, `SpotKind.BODY_COMPOSITION`): `WatchSensors` takes them from the
 kept list, so the measure list shows them only where the platform listed the tracker, and not
-before its first answer.
+before its first answer. An ECG that ends with a reading is kept on the watch for a month, its
+recording (`SINCE ec`) and its trace in microvolts (`SINCE et`, a line a quarter second,
+`WearLinkEcg`), for a phone that reads them; Health Connect has no record for an ECG.
 
 **Continuous accelerometer (device, Galaxy Watch7, 2026-12-03).** The SDK's
 `ACCELEROMETER_CONTINUOUS` is `ACCELEROMETER` on the wire, as `HEART_RATE_CONTINUOUS` is

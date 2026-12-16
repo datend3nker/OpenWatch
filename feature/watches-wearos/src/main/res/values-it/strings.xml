@@ -45,4 +45,16 @@
         <item quantity="many">%d impostazioni</item>
         <item quantity="other">%d impostazioni</item>
     </plurals>
+    <string name="settings_watch_wearos_ecg_section">Registrazioni ECG</string>
+    <plurals name="settings_watch_wearos_ecg_bpm">
+        <item quantity="one">%1$d bpm · %2$s</item>
+        <item quantity="other">%1$d bpm · %2$s</item>
+    </plurals>
+    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Battiti regolari preceduti da un\'onda P, come in un ritmo sinusale</string>
+    <string name="settings_watch_wearos_ecg_rhythm_regular">Battiti regolari; nessuna onda P individuata</string>
+    <string name="settings_watch_wearos_ecg_rhythm_irregular">Irregolare: l\'intervallo tra i battiti salta</string>
+    <string name="settings_watch_wearos_ecg_rhythm_unclear">Ritmo non chiaro da questo tracciato</string>
+    <string name="settings_watch_wearos_ecg_no_trace">Il tracciato non è ancora arrivato dall\'orologio; la prossima sincronizzazione lo porterà.</string>
+    <string name="settings_watch_wearos_ecg_show_all">Mostra tutti e %1$d</string>
+    <string name="settings_watch_wearos_ecg_note">Un tracciato a derivazione singola dall\'orologio, disegnato a 25 mm/s, con l\'altezza adattata allo spazio. La descrizione è dell\'orologio, non verificata su registrazioni cliniche, e non è un referto medico.</string>
 </resources>

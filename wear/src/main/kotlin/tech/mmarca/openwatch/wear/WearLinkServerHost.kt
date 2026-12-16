@@ -37,6 +37,8 @@ class WearLinkServerHost(
     skinAvailable: () -> Boolean,
     /** Whether the watch has a source of SpO2. */
     spo2Available: () -> Boolean,
+    /** Whether the watch records ECGs or still keeps one. */
+    ecgAvailable: () -> Boolean,
     /** The phone reported the wearer active at the given time. Called on the link's thread. */
     onPhoneActive: (Long) -> Unit,
     /** The watch's settings as the phone reads them. Called on the link's thread. */
@@ -62,7 +64,7 @@ class WearLinkServerHost(
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, hasGps, localName, hardwareReport, describedSettings),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, hasGps, localName, hardwareReport, describedSettings),
     )
 
     @Volatile
@@ -148,6 +150,7 @@ class WearLinkServerHost(
         private val hrvAvailable: () -> Boolean,
         private val skinAvailable: () -> Boolean,
         private val spo2Available: () -> Boolean,
+        private val ecgAvailable: () -> Boolean,
         private val onPhoneActive: (Long) -> Unit,
         private val heldPreferences: () -> Map<String, String>,
         private val setPreference: (String, String) -> Boolean,
@@ -176,6 +179,7 @@ class WearLinkServerHost(
             hrvAvailable = hrvAvailable(),
             skinAvailable = skinAvailable(),
             spo2Available = spo2Available(),
+            ecgAvailable = ecgAvailable(),
             hasGps = hasGps(),
         )
 
@@ -233,6 +237,7 @@ class WearLinkServerHost(
             hrvAvailable: Boolean,
             skinAvailable: Boolean,
             spo2Available: Boolean,
+            ecgAvailable: Boolean = false,
             hasGps: Boolean = false,
         ): Set<String> =
             WearMetrics.ALL.mapTo(LinkedHashSet()) { it.key }.apply {
@@ -243,6 +248,10 @@ class WearLinkServerHost(
                 }
                 if (!skinAvailable) remove(WearLinkProtocol.CAP_SKIN_TEMPERATURE)
                 if (!spo2Available) remove(WearLinkProtocol.CAP_SPO2)
+                if (!ecgAvailable) {
+                    remove(WearLinkProtocol.CAP_ECG)
+                    remove(WearLinkProtocol.CAP_ECG_TRACE)
+                }
                 add(WearLinkProtocol.CAP_PHONE_ACTIVE)
                 add(WearLinkProtocol.CAP_PREFERENCES)
                 add(WearLinkProtocol.CAP_DAY_SUMMARY)

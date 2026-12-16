@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
+
 /**
  * What this watch has to measure with, read once from its sensor list and
  * its features: the facts the screens go by to offer a metric, a workout's
@@ -87,7 +89,8 @@ enum class SpotKind(
      * The Samsung platform's ECG: [EcgRecording.RECORD_SECONDS] of unbroken contact, a finger on
      * the upper button, 500 samples a second; the longest time leaves room to find the contact
      * and start over once. Its heart rate and a description of its rhythm ([EcgHeartRate]) are
-     * shown, not kept: Health Connect has no record for an ECG.
+     * shown, and kept with the trace for the phone, which keeps it itself: Health Connect has no
+     * record for an ECG.
      */
     ECG(120),
 

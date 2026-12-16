@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
 import tech.mmarca.openwatch.wear.BodyComposition
-import tech.mmarca.openwatch.wear.EcgHeartRate
 import tech.mmarca.openwatch.wear.SpotEvent
 import tech.mmarca.openwatch.wear.SpotFailure
 import tech.mmarca.openwatch.wear.SpotHint

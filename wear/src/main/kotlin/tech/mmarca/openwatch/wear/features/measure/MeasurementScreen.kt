@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -60,8 +61,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import tech.mmarca.healthcalculations.signal.EcgHeartRate
 import tech.mmarca.openwatch.wear.BodyComposition
-import tech.mmarca.openwatch.wear.EcgHeartRate
 import tech.mmarca.openwatch.wear.EcgRecording
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.R
@@ -70,7 +71,6 @@ import tech.mmarca.openwatch.wear.SpotFailure
 import tech.mmarca.openwatch.wear.SpotHint
 import tech.mmarca.openwatch.wear.SpotKind
 import tech.mmarca.openwatch.wear.UnitSystem
-import tech.mmarca.openwatch.wear.wearGraph
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.ambient.AmbientAware
@@ -82,6 +82,7 @@ import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.Emphasis
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
+import tech.mmarca.openwatch.wear.wearGraph
 
 /**
  * The destination of one spot measurement. [supported] is null while the
@@ -241,7 +242,11 @@ private fun MeasurementBody(
     onOpenSettings: () -> Unit,
     bottomClearance: Dp,
 ) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // The screen stays on while a measurement runs: an arm that dims the watch lifts the electrodes or the sensor, and it ends the measurement.
+    Box(
+        modifier = Modifier.fillMaxSize().then(if (state is MeasureUiState.Running) Modifier.keepScreenOn() else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
         if (state is MeasureUiState.Running) {
             EdgeProgress(
                 progress = state.progress,
