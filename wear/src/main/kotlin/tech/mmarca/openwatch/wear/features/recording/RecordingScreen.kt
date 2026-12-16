@@ -381,7 +381,7 @@ private fun OverviewPage(
     }
 }
 
-/** A plan's step: which of how many, what is left of it, and the pace to hold where it has one. */
+/** A plan's step: which of how many, what is left of it, and the pace or heart rate to hold where it has one. */
 @Composable
 private fun StepLines(position: StepsTracker.Position, unitSystem: UnitSystem) {
     val step = position.step ?: return
@@ -390,7 +390,7 @@ private fun StepLines(position: StepsTracker.Position, unitSystem: UnitSystem) {
     } else {
         DateUtils.formatElapsedTime(position.remaining.toLong())
     }
-    val hard = step.hasPace
+    val hard = step.hasTarget
     Text(
         text = stringResource(R.string.workout_step_line, position.index + 1, position.count, left),
         style = MaterialTheme.typography.titleSmall,
@@ -401,6 +401,15 @@ private fun StepLines(position: StepsTracker.Position, unitSystem: UnitSystem) {
     if (fast != null && slow != null) {
         Text(
             text = stringResource(R.string.workout_step_pace, fast, slow, stringResource(paceUnit(unitSystem))),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    val low = step.hrLow
+    val high = step.hrHigh
+    if (low != null && high != null) {
+        Text(
+            text = stringResource(R.string.workout_step_heart_rate, low, high),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
