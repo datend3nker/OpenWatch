@@ -43,12 +43,14 @@ internal object GoalTemplates {
 }
 
 /**
- * The goal screen in one: a button that cycles through "no goal" and the kinds on a tap, the numbers of the kind
- * shown as steppers below it, then the start. [kind] null is no goal.
+ * The goal screen in one: a button that cycles through "no goal", the kinds and the phone's plans on a tap, the
+ * numbers of the kind shown as steppers below it, then the start. [kind] null is no goal, or the plan [planName],
+ * which [start] is.
  */
 @Composable
 internal fun GoalEditor(
     kind: GoalKind?,
+    planName: String? = null,
     start: WorkoutGoal,
     onCycle: () -> Unit,
     onStart: (WorkoutGoal) -> Unit,
@@ -70,8 +72,8 @@ internal fun GoalEditor(
             item {
                 Button(
                     onClick = onCycle,
-                    label = { Text(stringResource(kind?.label ?: R.string.workout_goal_open)) },
-                    colors = if (kind == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                    label = { Text(planName ?: stringResource(kind?.label ?: R.string.workout_goal_open)) },
+                    colors = if (kind == null && planName == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 )
@@ -87,7 +89,7 @@ internal fun GoalEditor(
             }
             item {
                 Button(
-                    onClick = { onStart(kind?.goalOf(values.toList()) ?: WorkoutGoal.Open) },
+                    onClick = { onStart(kind?.goalOf(values.toList()) ?: start) },
                     label = { Text(stringResource(R.string.workout_interval_go)) },
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
