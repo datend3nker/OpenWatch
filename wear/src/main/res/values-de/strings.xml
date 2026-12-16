@@ -106,6 +106,8 @@
     <string name="workout_interval_rounds">%1$s Runden</string>
     <string name="workout_interval_minutes">%1$d Min.</string>
     <string name="workout_interval_seconds">%1$d s</string>
+    <string name="workout_step_line">Schritt %1$d von %2$d · %3$s</string>
+    <string name="workout_step_pace">%1$s–%2$s %3$s</string>
     <string name="workout_interval_go">Start</string>
     <string name="workout_pace_ahead">%1$s voraus</string>
     <string name="workout_pace_behind">%1$s zurück</string>

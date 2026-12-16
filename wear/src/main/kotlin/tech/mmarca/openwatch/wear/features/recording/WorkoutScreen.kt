@@ -88,6 +88,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                         aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
                         goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
+                        step = state.steps,
                     ),
                     fields = fields,
                     unitSystem = unitSystem,
@@ -233,6 +234,8 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
                         is WorkoutGoal.Zone -> stringResource(R.string.workout_goal_zone, goal.zone)
                         is WorkoutGoal.Pace -> stringResource(R.string.workout_goal_pace, goal.metres / 1000, goal.seconds / 60)
                         is WorkoutGoal.Interval -> stringResource(R.string.workout_goal_interval, goal.rounds, intervalLength(goal.workSeconds), intervalLength(goal.restSeconds))
+                        // A plan comes with a start from an app; the picker offers none.
+                        is WorkoutGoal.Steps -> goal.id
                     }
                     Button(
                         onClick = { onPick(goal) },
