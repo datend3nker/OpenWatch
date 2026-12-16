@@ -473,8 +473,6 @@
     <string name="move_reminder_channel">Move reminder</string>
     <string name="move_reminder_title">Time to move</string>
     <string name="move_reminder_body">%1$d min of sitting. Get up and walk a little.</string>
-    <string name="move_reminder_dismiss">Got it</string>
-    <string name="move_reminder_pause_today">Pause for today</string>
     <string name="settings_toggle_running_dynamics">Sport analysis</string>
     <string name="settings_toggle_record_motion">Motion data</string>
     <string name="settings_toggle_platform_motion">Movement from platform</string>
