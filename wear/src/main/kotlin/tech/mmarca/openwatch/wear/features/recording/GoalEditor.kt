@@ -43,15 +43,19 @@ internal object GoalTemplates {
 }
 
 /**
- * The goal screen in one: a button that cycles through "no goal", the kinds and the phone's plans on a tap, the
- * numbers of the kind shown as steppers below it, then the start. [kind] null is no goal, or the plan [planName],
- * which [start] is.
+ * The goal screen in one: a button that cycles through "no goal", the training plan and the kinds on a tap, the
+ * numbers of the kind shown as steppers below it, then the start. [kind] null is no goal, or with [planMode] the
+ * training plan: [plans] are the names the phone gave the watch for this sport, listed under the button with the
+ * one at [planIndex] picked, and [start] is the picked plan.
  */
 @Composable
 internal fun GoalEditor(
     kind: GoalKind?,
-    planName: String? = null,
     start: WorkoutGoal,
+    plans: List<String> = emptyList(),
+    planMode: Boolean = false,
+    planIndex: Int = 0,
+    onPickPlan: (Int) -> Unit = {},
     onCycle: () -> Unit,
     onStart: (WorkoutGoal) -> Unit,
     onBack: () -> Unit,
@@ -72,11 +76,22 @@ internal fun GoalEditor(
             item {
                 Button(
                     onClick = onCycle,
-                    label = { Text(planName ?: stringResource(kind?.label ?: R.string.workout_goal_open)) },
-                    colors = if (kind == null && planName == null) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                    label = { Text(stringResource(if (planMode) R.string.workout_goal_plan else kind?.label ?: R.string.workout_goal_open)) },
+                    colors = if (kind == null && !planMode) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
                 )
+            }
+            if (planMode) {
+                items(plans.size) { index ->
+                    Button(
+                        onClick = { onPickPlan(index) },
+                        label = { Text(plans[index]) },
+                        colors = if (index == planIndex) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
+                }
             }
             kind?.fields?.forEachIndexed { index, field ->
                 item {
