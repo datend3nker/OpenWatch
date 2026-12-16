@@ -8,11 +8,13 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.mmarca.openlink.OpenLinkEcgRecording
@@ -34,7 +36,7 @@ class LinkEcgRecordings @Inject constructor(
 ) {
     val recordings: StateFlow<List<OpenLinkEcgRecording>?> = run {
         val since = System.currentTimeMillis() - WINDOW.toMillis()
-        combine(dao.observeSince(since), dao.observeChunksSince(since)) { recordings, chunks ->
+        combine(dao.observeSince(since), dao.observeChunksSince(since), hourly()) { recordings, chunks, _ ->
             linkEcgRecordings(recordings, chunks, System.currentTimeMillis())
         }.stateIn(appScope, SharingStarted.Eagerly, null)
     }
@@ -54,7 +56,16 @@ class LinkEcgRecordings @Inject constructor(
         return recordings.value.orEmpty()
     }
 
+    /** A tick each hour, so a recording held back for its trace is let go when its time is up, whatever the database does. */
+    private fun hourly() = flow {
+        while (true) {
+            emit(Unit)
+            delay(RECHECK.toMillis())
+        }
+    }
+
     private companion object {
+        val RECHECK: Duration = Duration.ofHours(1)
         val WINDOW: Duration = Duration.ofDays(90)
         val FIRST_READ_WAIT: Duration = Duration.ofSeconds(5)
     }
