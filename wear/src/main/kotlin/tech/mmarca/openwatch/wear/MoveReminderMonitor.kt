@@ -4,6 +4,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
+import android.os.PowerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -115,6 +117,16 @@ internal class MoveReminderMonitor(
                 .setTimeoutAfter(TIMEOUT_MILLIS)
                 .build(),
         )
+        // Since Android 14 a full-screen intent is the wearer's to allow for an app that is no call or alarm; without it the
+        // reminder would come up on a dark screen. The display is woken for a few seconds, as the activity's turnScreenOn would.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !manager.canUseFullScreenIntent()) wakeDisplay()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun wakeDisplay() {
+        val power = context.getSystemService(PowerManager::class.java) ?: return
+        power.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, WAKE_LOCK_TAG)
+            .acquire(WAKE_MILLIS)
     }
 
     private fun notifications(): NotificationManager? = context.getSystemService(NotificationManager::class.java)
@@ -125,6 +137,8 @@ internal class MoveReminderMonitor(
 
         // 1 is the link's, 2 WearPhoneRequests', 3 the workout's, 4 SyncReminder's, 5 ActivityDetectionMonitor's.
         const val NOTIFICATION_ID = 6
+        private const val WAKE_LOCK_TAG = "openwatch:move-reminder"
+        private const val WAKE_MILLIS = 5_000L
         private const val CHECK_MILLIS = 60_000L
         private const val ROWS = 120
 
