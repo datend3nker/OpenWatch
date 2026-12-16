@@ -162,6 +162,22 @@ class WorkoutGoalTest {
     }
 
     @Test
+    fun `a step can hold a heart rate range, on a time or a distance, and a bad range is open`() {
+        val hr = WorkoutGoal.Steps(
+            listOf(
+                WorkoutGoal.Steps.Step(byDistance = false, amount = 300, hrLow = 140, hrHigh = 155),
+                WorkoutGoal.Steps.Step(byDistance = true, amount = 3000, hrLow = 95, hrHigh = 120),
+            ),
+        )
+        assertEquals("steps:t300h140-155:d3000h95-120", hr.id)
+        assertEquals(hr, WorkoutGoal.fromId(hr.id))
+        assertTrue(hr.steps.all { it.hasHeartRate && it.hasTarget && !it.hasPace })
+        for (id in listOf("steps:t300h155-140", "steps:t300h20-100", "steps:t300h100-300", "steps:t300h1-2", "steps:t300p240-299h140-155")) {
+            assertEquals(id, WorkoutGoal.Open, WorkoutGoal.fromId(id))
+        }
+    }
+
+    @Test
     fun `a plan moves to the next step when the distance or the time of one has passed`() {
         val tracker = StepsTracker(plan)
         val start = tracker.advance(snapshot(seconds = 0, metres = 0))

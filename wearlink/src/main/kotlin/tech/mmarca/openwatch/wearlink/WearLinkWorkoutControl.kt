@@ -40,7 +40,7 @@ object WearLinkWorkoutControl {
     const val CAPABILITY_STEPS: String = "wq"
 
     /** The goal's shape, a plan's included: the same as OpenLink's, which a host passes on. */
-    const val GOAL_SHAPE: String = "[a-z]{1,12}(:[0-9]{1,6}){0,3}|steps(:[dt][0-9]{1,6}(p[0-9]{3}-[0-9]{3})?){1,20}"
+    const val GOAL_SHAPE: String = "[a-z]{1,12}(:[0-9]{1,6}){0,3}|steps(:[dt][0-9]{1,6}(p[0-9]{3}-[0-9]{3}|h[0-9]{2,3}-[0-9]{2,3})?){1,20}"
 
     /** Whether [goal] is a plan: a watch needs [CAPABILITY_STEPS] to take it. */
     fun isStepsGoal(goal: String): Boolean = goal.startsWith("steps:")

@@ -121,6 +121,9 @@ class WorkoutRecorder internal constructor(
     private var lastStepIndex = -1
     private var paceGuard: PaceGuard? = null
 
+    /** The heart rate range of the plan's step the wearer is on, held under [ZoneGuard]'s rule. */
+    private var stepHeartGuard: ZoneGuard? = null
+
     private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
         val basis = prefs.zoneBasis() ?: return null
         val bounds = basis.boundsBpm
@@ -186,6 +189,7 @@ class WorkoutRecorder internal constructor(
         stepsTracker = (kept as? WorkoutGoal.Steps)?.let(::StepsTracker)
         lastStepIndex = -1
         paceGuard = null
+        stepHeartGuard = null
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -207,11 +211,12 @@ class WorkoutRecorder internal constructor(
         return true
     }
 
-    /** A plan's tick: the step the wearer is on goes to the screens, a new one is felt, and a pace off its range is nudged. */
+    /** A plan's tick: the step the wearer is on goes to the screens, a new one is felt, and a pace or a heart rate off its range is nudged. */
     private fun onStepsTick(position: StepsTracker.Position, snapshot: WorkoutSnapshot, now: Long) {
         state.update { it.copy(steps = position) }
         if (position.done) {
             paceGuard = null
+            stepHeartGuard = null
             if (goalWatch?.reach() == true) {
                 state.update { it.copy(goalReached = true) }
                 Haptics.play(context, HapticCue.GOAL_REACHED)
@@ -222,8 +227,14 @@ class WorkoutRecorder internal constructor(
         if (position.index != lastStepIndex) {
             lastStepIndex = position.index
             paceGuard = step.paceFast?.let { fast -> step.paceSlow?.let { slow -> PaceGuard(fast, slow) } }
-            // A step with a pace to hold is the hard one; the others are easy.
-            if (position.index > 0) Haptics.play(context, if (step.hasPace) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+            stepHeartGuard = step.hrLow?.let { low -> step.hrHigh?.let { high -> ZoneGuard(low, high) } }
+            // A step with a pace or a heart rate to hold is the hard one; the others are easy.
+            if (position.index > 0) Haptics.play(context, if (step.hasTarget) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+        }
+        when (stepHeartGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
+            ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
+            ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            null -> Unit
         }
         // Too fast is "ease off", as a heart rate above its zone; too slow is the low pulse.
         when (paceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })) {
