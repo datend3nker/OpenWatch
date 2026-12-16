@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear
 
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,5 +84,15 @@ class MoveReminderTest {
         val morning = LocalDateTime.of(2026, 12, 7, 7, 30).toEpochSecond(zone) * 1000
         val waking = (0..50).map { minute(it).copy(epochMillis = morning + it * 60_000L) }
         assertFalse(MoveReminder.due(waking, emptyList(), morning + 50 * 60_000L + 90_000L, 0, zone))
+    }
+
+    @Test
+    fun `a pause for today ends at the next local midnight`() {
+        val evening = LocalDateTime.of(2026, 12, 7, 22, 30).toEpochSecond(zone) * 1000
+        val midnight = LocalDateTime.of(2026, 12, 8, 0, 0).toEpochSecond(zone) * 1000
+
+        assertEquals(midnight, MoveReminder.endOfDayMillis(start, zone))
+        assertEquals(midnight, MoveReminder.endOfDayMillis(evening, zone))
+        assertEquals(midnight + 24 * 3_600_000L, MoveReminder.endOfDayMillis(midnight, zone))
     }
 }

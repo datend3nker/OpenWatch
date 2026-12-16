@@ -34,6 +34,10 @@ object MoveReminder {
     /** The newest row is this recent at most: older, the watch stored nothing lately and nothing is known. */
     const val FRESH_MILLIS = 4 * 60_000L
 
+    /** The first instant after the local day [nowMillis] falls in: a reminder the wearer paused for today waits until then. */
+    fun endOfDayMillis(nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+        Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
     /** True when a reminder is due at [nowMillis]; [lastRemindedMillis] is the last one's time, 0 for none. */
     fun due(
         minutes: List<WearLinkProtocol.SleepMinute>,

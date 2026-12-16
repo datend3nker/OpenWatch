@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 
@@ -31,7 +34,7 @@ import androidx.wear.compose.material3.Text
  * The move reminder's screen ([MoveReminderMonitor]): "time to move" and the minutes sat, which opens over
  * the lock screen and goes away by itself once the wearer walks: it counts the steps the step detector
  * reports while it is open and closes after [STEPS_TO_CLOSE], or after [OPEN_MILLIS] if nothing comes. A tap
- * on the button closes it too. Its notification is only the way Android lets it open, so it is taken down
+ * on the button closes it too, and "Pause for today" keeps the reminder quiet until midnight. Its notification is only the way Android lets it open, so it is taken down
  * as the screen shows. Left for another screen it closes (no history). The minutes it shows are the extra's.
  */
 class MoveReminderActivity : ComponentActivity(), SensorEventListener {
@@ -45,7 +48,16 @@ class MoveReminderActivity : ComponentActivity(), SensorEventListener {
         getSystemService(NotificationManager::class.java)?.cancel(MoveReminderMonitor.NOTIFICATION_ID)
         val minutes = intent.getIntExtra(EXTRA_MINUTES, MoveReminder.SITTING_MINUTES)
         setContent {
-            MaterialTheme { ReminderScreen(minutes, onDone = ::finish) }
+            MaterialTheme {
+                ReminderScreen(
+                    minutes,
+                    onDone = ::finish,
+                    onPause = {
+                        WearSettings.pauseMoveReminderUntil(this, MoveReminder.endOfDayMillis(System.currentTimeMillis()))
+                        finish()
+                    },
+                )
+            }
         }
         handler.postDelayed(timeout, OPEN_MILLIS)
         val sensors = getSystemService(SensorManager::class.java)
@@ -81,14 +93,19 @@ class MoveReminderActivity : ComponentActivity(), SensorEventListener {
 }
 
 @Composable
-private fun ReminderScreen(minutes: Int, onDone: () -> Unit) {
+private fun ReminderScreen(minutes: Int, onDone: () -> Unit, onPause: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(stringResource(R.string.move_reminder_title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(stringResource(R.string.move_reminder_body, minutes), textAlign = TextAlign.Center)
         Button(onClick = onDone, label = { Text(stringResource(R.string.move_reminder_dismiss)) })
+        Button(
+            onClick = onPause,
+            label = { Text(stringResource(R.string.move_reminder_pause_today)) },
+            colors = ButtonDefaults.filledTonalButtonColors(),
+        )
     }
 }

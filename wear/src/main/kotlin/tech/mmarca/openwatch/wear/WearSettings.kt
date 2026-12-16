@@ -81,6 +81,7 @@ internal object WearSettings {
     private const val KEY_POOL_LENGTH = "pool_length"
     private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_MOVE_REMINDER = "move_reminder"
+    private const val KEY_MOVE_PAUSED_UNTIL = "move_reminder_paused_until"
     private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
     private const val KEY_GOAL_KCAL = "goal_kcal"
@@ -273,6 +274,16 @@ internal object WearSettings {
 
     private fun setSource(context: Context, key: String, source: Source) {
         prefs(context).edit().putString(key, source.name).apply()
+    }
+
+    /**
+     * The move reminder waits until this time (epoch millis; 0 for not paused): the wearer paused it for the day on its
+     * screen. On the watch only, not a link token and not a [WatchPreferences] field, so the phone neither sees nor sets it.
+     */
+    fun moveReminderPausedUntil(context: Context): Long = prefs(context).getLong(KEY_MOVE_PAUSED_UNTIL, 0L)
+
+    fun pauseMoveReminderUntil(context: Context, untilMillis: Long) {
+        prefs(context).edit().putLong(KEY_MOVE_PAUSED_UNTIL, untilMillis).apply()
     }
 
     internal fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

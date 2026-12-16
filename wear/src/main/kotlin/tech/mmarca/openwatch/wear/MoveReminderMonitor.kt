@@ -72,6 +72,8 @@ internal class MoveReminderMonitor(
     internal fun check() {
         if (!settings().moveReminder) return
         val now = clock()
+        // Paused for the day on the reminder's screen.
+        if (now < WearSettings.moveReminderPausedUntil(context)) return
         if (sleepHolding() || workoutRunning()) {
             lastReminded = now
             notifications()?.cancel(NOTIFICATION_ID)
