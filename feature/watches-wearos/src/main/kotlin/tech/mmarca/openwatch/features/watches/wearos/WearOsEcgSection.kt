@@ -10,8 +10,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -25,32 +30,47 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import tech.mmarca.healthcalculations.signal.EcgHeartRate
+import tech.mmarca.healthcalculations.signal.EcgTrace
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.theme.Spacing
-import tech.mmarca.openwatch.wearlink.WearLinkEcg
 import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 
 /**
  * The ECGs recorded on this watch, once a sync brought any: each with its time, heart rate and the
- * description of its rhythm; a tap shows its trace on ECG paper. Nothing when there are none.
+ * description of its rhythm; a tap shows its trace on ECG paper. The newest [ECG_SHOWN] first, the rest
+ * a tap away, so the watch's settings below stay near. Nothing when there are none.
  */
 @Composable
 internal fun WearOsEcgSection(state: WearOsEcgUiState, onToggle: (Long) -> Unit) {
     if (state.recordings.isEmpty()) return
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val shown = if (showAll) state.recordings else state.recordings.take(ECG_SHOWN)
     SectionHeader(stringResource(R.string.settings_watch_wearos_ecg_section))
     OpenWatchCard {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.sm)) {
-            state.recordings.forEachIndexed { index, recording ->
+            shown.forEachIndexed { index, recording ->
                 if (index > 0) HorizontalDivider()
                 EcgRow(recording, onToggle)
                 if (state.openMillis == recording.epochMillis) {
                     val trace = state.trace
                     if (trace == null) {
                         CircularProgressIndicator(modifier = Modifier.padding(Spacing.lg))
+                    } else if (trace.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.settings_watch_wearos_ecg_no_trace),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                        )
                     } else {
                         EcgStrip(trace, recording.sampleRateHz, Modifier.padding(horizontal = Spacing.lg))
                     }
+                }
+            }
+            if (!showAll && state.recordings.size > ECG_SHOWN) {
+                TextButton(onClick = { showAll = true }, modifier = Modifier.padding(horizontal = Spacing.sm)) {
+                    Text(stringResource(R.string.settings_watch_wearos_ecg_show_all, state.recordings.size))
                 }
             }
             Text(
@@ -62,6 +82,9 @@ internal fun WearOsEcgSection(state: WearOsEcgUiState, onToggle: (Long) -> Unit)
         }
     }
 }
+
+/** How many ECGs the section lists before "Show all". */
+private const val ECG_SHOWN = 5
 
 @Composable
 private fun EcgRow(recording: WearLinkEcgRecording, onToggle: (Long) -> Unit) {
@@ -98,7 +121,7 @@ private val EcgHeartRate.Rhythm?.label: Int
  */
 @Composable
 internal fun EcgStrip(recorded: FloatArray, sampleRateHz: Int, modifier: Modifier = Modifier) {
-    val millivolts = remember(recorded, sampleRateHz) { WearLinkEcg.flattened(recorded, sampleRateHz) }
+    val millivolts = remember(recorded, sampleRateHz) { EcgTrace.flattened(recorded, sampleRateHz) }
     val perRow = EcgPaper.SECONDS_PER_ROW * sampleRateHz
     val rows = (millivolts.size + perRow - 1) / perRow
     val grid = MaterialTheme.colorScheme.error.copy(alpha = 0.25f)

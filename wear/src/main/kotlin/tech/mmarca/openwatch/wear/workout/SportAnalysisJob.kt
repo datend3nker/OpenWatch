@@ -67,6 +67,8 @@ internal class SportAnalysisJob(
         val began = System.currentTimeMillis()
         val minutes = read(file) { lines -> RunDynamicsFile.analyze(lines, workout.startMillis, workout.pauses.map { it.startMillis..it.endMillis }) }
         val stored = minutes?.let { store.putAll(WearMetrics.RUN_DYNAMICS, it) } == true
+        // Kept for the series' retention: a write is when the old ones go.
+        if (stored) store.prune(WearMetrics.RUN_DYNAMICS, System.currentTimeMillis())
         debug.event("Workout", "dynamics", "minutes" to (minutes?.size ?: -1), "stored" to stored, "ms" to System.currentTimeMillis() - began)
     }
 

@@ -27,5 +27,6 @@
     <string name="connected_apps_capability_live">Vastaanottaa kellosi sykkeen ja askeleet tallennuksen aikana</string>
     <string name="connected_apps_capability_settings">Jakaa päivittäiset tavoitteesi (askeleet, aktiivinen energia, vesi) OpenWatchin kanssa molempiin suuntiin sekä asettaa yksiköt, jotka OpenWatch näyttää, ja juomakoot, joita Garmin-kello tarjoaa</string>
     <string name="connected_apps_capability_elevation">Antaa korkeusruutunsa OpenWatchille, joka säilyttää niistä kopion ja korjaa niiden avulla Garmin-kellon tallentamien aktiviteettien korkeuden</string>
+    <string name="connected_apps_capability_ecg">Lukea kellollasi tallentamasi EKG:t käyrineen</string>
     <string name="connected_apps_capability_dynamics">Lukea juoksujesi dynamiikkaa, jonka kello laskee liikeantureistaan (kadenssi, arvioitu maakontakti, isku, käden heilahdus)</string>
 </resources>

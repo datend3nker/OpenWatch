@@ -61,15 +61,19 @@ class WearOsEcgRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun trace(deviceId: String, startMillis: Long): FloatArray {
-        val chunks = dao.chunksOf(deviceId, startMillis)
-        val out = FloatArray(chunks.sumOf { it.microvolts.size / Short.SIZE_BYTES })
-        var at = 0
+    override suspend fun trace(deviceId: String, recording: WearLinkEcgRecording): FloatArray {
+        val chunks = dao.chunksOf(deviceId, recording.epochMillis)
+        if (chunks.isEmpty() || recording.sampleRateHz <= 0) return FloatArray(0)
+        // Each chunk where its time puts it, so a chunk not here leaves a gap instead of moving the rest.
+        val out = FloatArray(recording.sampleCount) { Float.NaN }
         for (chunk in chunks) {
+            val offset = ((chunk.chunkMillis - recording.epochMillis) * recording.sampleRateHz / MILLIS_PER_SECOND).toInt()
             val buffer = ByteBuffer.wrap(chunk.microvolts).order(ByteOrder.LITTLE_ENDIAN)
+            var at = offset
             while (buffer.remaining() >= Short.SIZE_BYTES) {
                 val value = buffer.short
-                out[at++] = if (value == Short.MIN_VALUE) Float.NaN else value / MICROVOLTS_PER_MILLIVOLT
+                if (at in out.indices && value != Short.MIN_VALUE) out[at] = value / MICROVOLTS_PER_MILLIVOLT
+                at++
             }
         }
         return out
@@ -83,5 +87,6 @@ class WearOsEcgRepositoryImpl @Inject constructor(
 
     private companion object {
         const val MICROVOLTS_PER_MILLIVOLT = 1_000f
+        const val MILLIS_PER_SECOND = 1_000L
     }
 }

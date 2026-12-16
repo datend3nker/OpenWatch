@@ -54,9 +54,10 @@ class WearOsEcgViewModel @Inject constructor(
             opened.value = null
             return
         }
+        val recording = uiState.value.recordings.firstOrNull { it.epochMillis == startMillis } ?: return
         opened.value = startMillis to null
         viewModelScope.launch {
-            val trace = withContext(dispatchers.io) { repository.trace(deviceId, startMillis) }
+            val trace = withContext(dispatchers.io) { repository.trace(deviceId, recording) }
             opened.update { if (it?.first == startMillis) startMillis to trace else it }
         }
     }

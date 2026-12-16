@@ -8,7 +8,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkSince
  * ([WearOsSeries.RUN_DYNAMICS]) or an ECG's trace and recording ([WearOsSeries.ECG_TRACE],
  * [WearOsSeries.ECG]): page by page by the watch's cursor, which moves after each page is stored.
  * The first pull asks for everything the watch keeps (a month). A watch that records none answers
- * with nothing, and costs no request. No Health Connect grant is involved, so nothing is held back.
+ * with nothing; one that does not announce the series (no ECG on it) costs no request. No Health
+ * Connect grant is involved, so nothing is held back.
  */
 internal class WearOsKeptSeriesSync<T : Any>(
     private val series: WearSeries<T>,

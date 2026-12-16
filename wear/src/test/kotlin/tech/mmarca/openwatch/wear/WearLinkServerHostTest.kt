@@ -12,13 +12,23 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  */
 class WearLinkServerHostTest {
 
-    private fun caps(live: Boolean = true, hrv: Boolean = true, skin: Boolean = true, spo2: Boolean = true) =
+    private fun caps(live: Boolean = true, hrv: Boolean = true, skin: Boolean = true, spo2: Boolean = true, ecg: Boolean = true) =
         WearLinkServerHost.capabilitiesFor(
             liveHeartRate = live,
             hrvAvailable = hrv,
             skinAvailable = skin,
             spo2Available = spo2,
+            ecgAvailable = ecg,
         )
+
+    @Test
+    fun `a watch with no ECG announces neither the recordings nor the traces`() {
+        val without = caps(ecg = false)
+        assertFalse(WearLinkProtocol.CAP_ECG in without)
+        assertFalse(WearLinkProtocol.CAP_ECG_TRACE in without)
+        assertTrue(WearLinkProtocol.CAP_ECG in caps(ecg = true))
+        assertTrue(WearLinkProtocol.CAP_ECG_TRACE in caps(ecg = true))
+    }
 
     @Test
     fun `every watch says it can tell what it is built of`() {

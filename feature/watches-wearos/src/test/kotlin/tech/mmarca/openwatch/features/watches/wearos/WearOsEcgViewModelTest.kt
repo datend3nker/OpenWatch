@@ -36,7 +36,7 @@ class WearOsEcgViewModelTest {
         override suspend fun storeRecordings(deviceId: String, recordings: List<WearLinkEcgRecording>) = Unit
         override suspend fun storeChunks(deviceId: String, chunks: List<WearLinkEcgChunk>) = Unit
         override fun observe(deviceId: String): Flow<List<WearLinkEcgRecording>> = recordings.also { asked += deviceId }
-        override suspend fun trace(deviceId: String, startMillis: Long) = floatArrayOf(startMillis / 1_000f, Float.NaN)
+        override suspend fun trace(deviceId: String, recording: WearLinkEcgRecording) = floatArrayOf(recording.epochMillis / 1_000f, Float.NaN)
     }
 
     private fun recording(at: Long) = WearLinkEcgRecording(at, 500, 2, 61, EcgHeartRate.Rhythm.REGULAR, 40, false)

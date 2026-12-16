@@ -82,5 +82,5 @@ class OpenWatchLinkCapabilities @Inject constructor(
     /** The library keeps the runs after [sinceMillis], a page at a time. */
     override fun runDynamics(sinceMillis: Long): List<OpenLinkRunDynamics> = runDynamics.runs.value.orEmpty()
 
-    override fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = ecgRecordings.recordings.value
+    override fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = ecgRecordings.current()
 }

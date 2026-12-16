@@ -378,7 +378,12 @@ internal class WearGraph(private val app: Application) {
             additionalGranted = { platformSpotsPermission?.let { WearPermissions.isGranted(app, it) } == true },
             heartRateGranted = { WearPermissions.hasHeartRate(app) },
             entries = entries,
-            keepEcg = { recording, chunks -> store.putAll(WearMetrics.ECG_TRACE, chunks) && store.put(WearMetrics.ECG, recording) },
+            keepEcg = { recording, chunks ->
+                val kept = store.putAll(WearMetrics.ECG_TRACE, chunks) && store.put(WearMetrics.ECG, recording)
+                // Kept a month, as the policy says: a write is when the old ones go.
+                if (kept) System.currentTimeMillis().let { now -> store.prune(WearMetrics.ECG, now); store.prune(WearMetrics.ECG_TRACE, now) }
+                kept
+            },
             debug = debug,
         )
     }
@@ -413,6 +418,8 @@ internal class WearGraph(private val app: Application) {
             hrvAvailable = { nightHrv.hasSensor },
             skinAvailable = { vendor.skin?.source?.isAvailable == true },
             spo2Available = { vendor.spotSpo2?.isAvailable == true },
+            // The platform lists its ECG once the measure list has asked; a kept one is sent either way.
+            ecgAvailable = { SpotKind.ECG in listedSpots.value || store.count(WearMetrics.ECG) > 0 },
             onPhoneActive = { at -> sleepMinutes.notePhoneActive(at) },
             heldPreferences = { WearPreferenceCodec.encode(WearSettings.read(app), abilities()) },
             setPreference = ::applyPhonePreference,

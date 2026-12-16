@@ -18,8 +18,11 @@ interface WearOsEcgRepository {
     /** The watch's ECGs, newest first. */
     fun observe(deviceId: String): Flow<List<WearLinkEcgRecording>>
 
-    /** A recording's trace in millivolts, NaN for a sample not got; empty when none of it is here. */
-    suspend fun trace(deviceId: String, startMillis: Long): FloatArray
+    /**
+     * A recording's trace in millivolts, [WearLinkEcgRecording.sampleCount] long, each chunk at its
+     * time and NaN for a sample not got or not here; empty when none of it is here.
+     */
+    suspend fun trace(deviceId: String, recording: WearLinkEcgRecording): FloatArray
 
     /** Keeps nothing: a sync built without the database. */
     object None : WearOsEcgRepository {
@@ -29,6 +32,6 @@ interface WearOsEcgRepository {
 
         override fun observe(deviceId: String): Flow<List<WearLinkEcgRecording>> = flowOf(emptyList())
 
-        override suspend fun trace(deviceId: String, startMillis: Long): FloatArray = FloatArray(0)
+        override suspend fun trace(deviceId: String, recording: WearLinkEcgRecording): FloatArray = FloatArray(0)
     }
 }
