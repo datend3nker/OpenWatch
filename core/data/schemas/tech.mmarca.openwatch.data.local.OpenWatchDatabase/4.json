@@ -1,0 +1,566 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "03c9bd9de1d7fe790621bcdb56ea23a9",
+    "entities": [
+      {
+        "tableName": "garmin_wellness_samples",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`metric` TEXT NOT NULL, `time_millis` INTEGER NOT NULL, `value` INTEGER NOT NULL, `device_salt` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`metric`, `time_millis`, `device_salt`))",
+        "fields": [
+          {
+            "fieldPath": "metric",
+            "columnName": "metric",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeMillis",
+            "columnName": "time_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceSalt",
+            "columnName": "device_salt",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "metric",
+            "time_millis",
+            "device_salt"
+          ]
+        }
+      },
+      {
+        "tableName": "garmin_sleep_minutes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`time_millis` INTEGER NOT NULL, `kind` TEXT NOT NULL, `heart_rate` REAL, `movement` REAL, `activity` REAL, `offset_seconds` INTEGER NOT NULL, `features` BLOB, `device_salt` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`time_millis`, `device_salt`))",
+        "fields": [
+          {
+            "fieldPath": "timeMillis",
+            "columnName": "time_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "heartRate",
+            "columnName": "heart_rate",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "movement",
+            "columnName": "movement",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activity",
+            "columnName": "activity",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "offsetSeconds",
+            "columnName": "offset_seconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "features",
+            "columnName": "features",
+            "affinity": "BLOB"
+          },
+          {
+            "fieldPath": "deviceSalt",
+            "columnName": "device_salt",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "time_millis",
+            "device_salt"
+          ]
+        }
+      },
+      {
+        "tableName": "scale_weigh_ins",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`scale_timestamp` INTEGER NOT NULL, `profile` INTEGER NOT NULL, `time_millis` INTEGER NOT NULL, `weight_kg` REAL, `heart_rate_bpm` INTEGER, `impedance_low_ohm` REAL, `impedance_high_ohm` REAL, `updated_millis` INTEGER NOT NULL, `written_millis` INTEGER, `device_salt` TEXT NOT NULL DEFAULT '', PRIMARY KEY(`scale_timestamp`, `profile`, `device_salt`))",
+        "fields": [
+          {
+            "fieldPath": "scaleTimestamp",
+            "columnName": "scale_timestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "profile",
+            "columnName": "profile",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timeMillis",
+            "columnName": "time_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "weightKg",
+            "columnName": "weight_kg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "heartRateBpm",
+            "columnName": "heart_rate_bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "impedanceLowOhm",
+            "columnName": "impedance_low_ohm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "impedanceHighOhm",
+            "columnName": "impedance_high_ohm",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "updatedMillis",
+            "columnName": "updated_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "writtenMillis",
+            "columnName": "written_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "deviceSalt",
+            "columnName": "device_salt",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "scale_timestamp",
+            "profile",
+            "device_salt"
+          ]
+        }
+      },
+      {
+        "tableName": "devices",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `integration` TEXT, `kind` TEXT NOT NULL, `display_name` TEXT NOT NULL, `address` TEXT NOT NULL, `bluetooth_name` TEXT, `capabilities` TEXT NOT NULL, `enabled` INTEGER NOT NULL, `wheel_circumference_mm` INTEGER, `battery_percent` INTEGER, `battery_updated_at` INTEGER, `added_at` INTEGER NOT NULL, `last_synced_at` INTEGER, `id_salt` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "integration",
+            "columnName": "integration",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "address",
+            "columnName": "address",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bluetoothName",
+            "columnName": "bluetooth_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "capabilities",
+            "columnName": "capabilities",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "enabled",
+            "columnName": "enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wheelCircumferenceMm",
+            "columnName": "wheel_circumference_mm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "batteryPercent",
+            "columnName": "battery_percent",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "batteryUpdatedAt",
+            "columnName": "battery_updated_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "addedAt",
+            "columnName": "added_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastSyncedAt",
+            "columnName": "last_synced_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "idSalt",
+            "columnName": "id_salt",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "device_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`device_id` TEXT NOT NULL, `key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`device_id`, `key`), FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "deviceId",
+            "columnName": "device_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "key",
+            "columnName": "key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "value",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "device_id",
+            "key"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "devices",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "device_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "run_dynamics_minutes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`device_id` TEXT NOT NULL, `minute_millis` INTEGER NOT NULL, `workout_start_millis` INTEGER NOT NULL, `steps` INTEGER NOT NULL, `cadence10` INTEGER NOT NULL, `step_cv10` INTEGER NOT NULL, `contact10` INTEGER, `flight10` INTEGER, `impact100` INTEGER NOT NULL, `swing10` INTEGER, `tilt10` INTEGER, `impact_asymmetry10` INTEGER, `contact_asymmetry10` INTEGER, PRIMARY KEY(`device_id`, `minute_millis`), FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "deviceId",
+            "columnName": "device_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minuteMillis",
+            "columnName": "minute_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "workoutStartMillis",
+            "columnName": "workout_start_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "steps",
+            "columnName": "steps",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cadence10",
+            "columnName": "cadence10",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stepCv10",
+            "columnName": "step_cv10",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contact10",
+            "columnName": "contact10",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "flight10",
+            "columnName": "flight10",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "impact100",
+            "columnName": "impact100",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "swing10",
+            "columnName": "swing10",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "tilt10",
+            "columnName": "tilt10",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "impactAsymmetry10",
+            "columnName": "impact_asymmetry10",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "contactAsymmetry10",
+            "columnName": "contact_asymmetry10",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "device_id",
+            "minute_millis"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_run_dynamics_minutes_workout_start_millis",
+            "unique": false,
+            "columnNames": [
+              "workout_start_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_run_dynamics_minutes_workout_start_millis` ON `${TABLE_NAME}` (`workout_start_millis`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "devices",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "device_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ecg_recordings",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`device_id` TEXT NOT NULL, `start_millis` INTEGER NOT NULL, `sample_rate_hz` INTEGER NOT NULL, `sample_count` INTEGER NOT NULL, `bpm` INTEGER, `rhythm` TEXT, `irregularity1000` INTEGER, `p_wave` INTEGER, PRIMARY KEY(`device_id`, `start_millis`), FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "deviceId",
+            "columnName": "device_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startMillis",
+            "columnName": "start_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleRateHz",
+            "columnName": "sample_rate_hz",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleCount",
+            "columnName": "sample_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bpm",
+            "columnName": "bpm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "rhythm",
+            "columnName": "rhythm",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "irregularity1000",
+            "columnName": "irregularity1000",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pWave",
+            "columnName": "p_wave",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "device_id",
+            "start_millis"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ecg_recordings_start_millis",
+            "unique": false,
+            "columnNames": [
+              "start_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ecg_recordings_start_millis` ON `${TABLE_NAME}` (`start_millis`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "devices",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "device_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ecg_trace_chunks",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`device_id` TEXT NOT NULL, `chunk_millis` INTEGER NOT NULL, `recording_millis` INTEGER NOT NULL, `microvolts` BLOB NOT NULL, PRIMARY KEY(`device_id`, `chunk_millis`), FOREIGN KEY(`device_id`) REFERENCES `devices`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "deviceId",
+            "columnName": "device_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "chunkMillis",
+            "columnName": "chunk_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recordingMillis",
+            "columnName": "recording_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "microvolts",
+            "columnName": "microvolts",
+            "affinity": "BLOB",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "device_id",
+            "chunk_millis"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ecg_trace_chunks_device_id_recording_millis",
+            "unique": false,
+            "columnNames": [
+              "device_id",
+              "recording_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ecg_trace_chunks_device_id_recording_millis` ON `${TABLE_NAME}` (`device_id`, `recording_millis`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "devices",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "device_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '03c9bd9de1d7fe790621bcdb56ea23a9')"
+    ]
+  }
+}

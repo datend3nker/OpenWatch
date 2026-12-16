@@ -115,6 +115,7 @@ class ConnectedAppsViewModel @Inject constructor(
             OpenLink.CAPABILITY_SETTINGS,
             OpenLink.CAPABILITY_ELEVATION,
             OpenLink.CAPABILITY_DYNAMICS,
+            OpenLink.CAPABILITY_ECG,
         )
     }
 }

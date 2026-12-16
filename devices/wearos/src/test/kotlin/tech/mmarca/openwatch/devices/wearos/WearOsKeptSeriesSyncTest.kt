@@ -12,11 +12,12 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
+import tech.mmarca.openwatch.wearlink.WearLinkEcg
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
-/** A run's dynamics into the phone's database: page by page, the cursor after each stored page. */
-class WearOsRunDynamicsSyncTest {
+/** A series no Health Connect type holds into the phone's database: page by page, the cursor after each stored page. */
+class WearOsKeptSeriesSyncTest {
 
     private val t0 = 1_796_138_177_074L
     private val cursors = WearOsSyncCursorStore(FakeDeviceStateRepository())
@@ -26,10 +27,11 @@ class WearOsRunDynamicsSyncTest {
         check(!failStore) { "disk full" }
         stored += device to minutes
     }
-    private val sync = WearOsRunDynamicsSync(repository, cursors)
+    private val sync = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, repository::store)
 
     /** The watch's `rd` lines in pages, each page ending with the cursor `s.<page>`; what each pull asked with. */
     private val pages = mutableListOf<List<String>>()
+    private var key = WearLinkProtocol.CAP_RUN_DYNAMICS
     private val asked = mutableListOf<String>()
     private var paired = true
 
@@ -38,7 +40,7 @@ class WearOsRunDynamicsSyncTest {
 
         @Suppress("UNCHECKED_CAST")
         override suspend fun <T : Any> pullSeries(targetAddress: String?, targetName: String?, series: WearSeries<T>, cursor: String): WearOsSeriesPage<T>? {
-            check(series.key == WearLinkProtocol.CAP_RUN_DYNAMICS)
+            check(series.key == key)
             if (!paired) return null
             asked += cursor
             val at = if (cursor.startsWith("s.")) cursor.removePrefix("s.").toInt() else 0
@@ -90,6 +92,22 @@ class WearOsRunDynamicsSyncTest {
         runCatching { sync.sync(WATCH, reader) }
 
         assertNull(cursors.seriesCursor(WATCH.id, WearLinkProtocol.CAP_RUN_DYNAMICS))
+    }
+
+    @Test
+    fun `an ECG's trace and recording are kept as the link carries them`() = runTest {
+        val (recording, chunks) = WearLinkEcg.of(t0, 500, FloatArray(250) { it / 100f }, null)
+        val kept = mutableListOf<Any>()
+        key = WearLinkProtocol.CAP_ECG_TRACE
+        pages += chunks.map(WearLinkEcg::format)
+        assertEquals(2, WearOsKeptSeriesSync(WearOsSeries.ECG_TRACE, cursors) { _, values -> kept.addAll(values) }.sync(WATCH, reader))
+
+        key = WearLinkProtocol.CAP_ECG
+        pages.clear()
+        pages += listOf(WearLinkEcg.format(recording))
+        assertEquals(1, WearOsKeptSeriesSync(WearOsSeries.ECG, cursors) { _, values -> kept.addAll(values) }.sync(WATCH, reader))
+
+        assertEquals(chunks + recording, kept)
     }
 
     @Test

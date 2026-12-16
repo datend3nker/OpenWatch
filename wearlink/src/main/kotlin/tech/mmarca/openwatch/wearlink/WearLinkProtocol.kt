@@ -219,6 +219,12 @@ object WearLinkProtocol {
     /** The watch keeps each run's dynamics from its motion sensors, a line a minute: `SINCE rd` ([WearLinkDynamics]). */
     const val CAP_RUN_DYNAMICS: String = "rd"
 
+    /** The watch keeps the ECGs recorded on it: `SINCE ec` for each recording, `SINCE et` for its trace ([WearLinkEcg]). */
+    const val CAP_ECG: String = "ec"
+
+    /** The ECGs' traces, in chunks a line each ([WearLinkEcg]); read with [CAP_ECG]. */
+    const val CAP_ECG_TRACE: String = "et"
+
     /** The watch takes `PUT_DAY`: it shows the phone's figures for a day ([WearLinkDaily]). */
     const val CAP_DAY_SUMMARY: String = "dy"
 
