@@ -143,4 +143,69 @@ class WorkoutGoalTest {
     fun `no heart rate gives no nudge`() {
         assertNull(ZoneGuard(120, 140).check(100_000, null))
     }
+
+    private val plan = WorkoutGoal.Steps(
+        listOf(
+            WorkoutGoal.Steps.Step(byDistance = true, amount = 2000),
+            WorkoutGoal.Steps.Step(byDistance = true, amount = 3000, paceFast = 240, paceSlow = 299),
+            WorkoutGoal.Steps.Step(byDistance = false, amount = 120),
+        ),
+    )
+
+    @Test
+    fun `a plan's id round trips and a bad one is open`() {
+        assertEquals("steps:d2000:d3000p240-299:t120", plan.id)
+        assertEquals(plan, WorkoutGoal.fromId(plan.id))
+        for (id in listOf("steps", "steps:", "steps:d0", "steps:d2000p299-240", "steps:d2000p99-299", "steps:x5", "steps:t86401", "steps" + ":t60".repeat(21))) {
+            assertEquals(id, WorkoutGoal.Open, WorkoutGoal.fromId(id))
+        }
+    }
+
+    @Test
+    fun `a plan moves to the next step when the distance or the time of one has passed`() {
+        val tracker = StepsTracker(plan)
+        val start = tracker.advance(snapshot(seconds = 0, metres = 0))
+        assertEquals(0, start.index)
+        assertEquals(2000, start.remaining)
+        assertEquals(1, tracker.advance(snapshot(seconds = 600, metres = 2000)).index)
+        val mid = tracker.advance(snapshot(seconds = 1000, metres = 3200))
+        assertEquals(1, mid.index)
+        assertEquals(1800, mid.remaining)
+        val last = tracker.advance(snapshot(seconds = 1800, metres = 5000))
+        assertEquals(2, last.index)
+        assertEquals(120, last.remaining)
+        // The time of the last step counts from the end of the one before, not from the start.
+        assertEquals(60, tracker.advance(snapshot(seconds = 1860, metres = 5200)).remaining)
+        val done = tracker.advance(snapshot(seconds = 1920, metres = 5400))
+        assertTrue(done.done)
+        assertNull(done.step)
+    }
+
+    @Test
+    fun `a step by distance waits while there is no fix`() {
+        val tracker = StepsTracker(plan)
+        assertEquals(0, tracker.advance(snapshot(seconds = 900, metres = null)).index)
+    }
+
+    @Test
+    fun `the pace guard nudges once after a settle and again only after a return`() {
+        val guard = PaceGuard(fastest = 240, slowest = 299)
+        assertNull(guard.check(0, 3.8))
+        assertNull(guard.check(1_000, 2.5))
+        assertEquals(PaceGuard.Drift.TOO_SLOW, guard.check(16_000, 2.5))
+        assertNull(guard.check(30_000, 2.5))
+        assertNull(guard.check(31_000, 3.8))
+        assertNull(guard.check(32_000, 5.0))
+        assertEquals(PaceGuard.Drift.TOO_FAST, guard.check(48_000, 5.0))
+        assertNull(guard.check(49_000, null))
+    }
+
+    @Test
+    fun `a plan is met only by its own reach, once`() {
+        val watch = GoalWatch(plan)
+        assertFalse(watch.reachedAt(snapshot(seconds = 99999, metres = 99999)))
+        assertTrue(watch.reach())
+        assertFalse(watch.reach())
+        assertEquals(plan.id + "!", watch.header())
+    }
 }

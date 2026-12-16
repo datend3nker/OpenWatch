@@ -35,6 +35,7 @@ import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
+import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
 import tech.mmarca.openwatch.wear.workout.WorkoutViewModel
 import tech.mmarca.openwatch.wear.workout.sportName
@@ -86,6 +87,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                         aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
                         goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
+                        step = state.steps,
                     ),
                     fields = fields,
                     unitSystem = unitSystem,
@@ -164,18 +166,25 @@ internal data class GoalMeasures(val route: Boolean, val weight: Boolean, val zo
 internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached: Boolean): Int? =
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
 
-/** The goal screen: "no goal" and each kind the sport offers, cycled by a tap, its numbers set below, from what the wearer set last. */
+/**
+ * The goal screen: "no goal", each kind the sport offers and the plans the phone gave the watch, cycled by a tap, a kind's
+ * numbers set below, from what the wearer set last. A plan that needs a route is offered where a route can be had.
+ */
 @Composable
 private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
+    val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.goal.isOfferedFor(sport, measures) } }
     val templates = remember(sport, kinds) { kinds.associateWith { GoalTemplates.read(context, it) } }
+    val options = listOf<String?>(null) + kinds.map { it.name } + plans.indices.map { "$PLAN_PREFIX$it" }
     val kind = kinds.firstOrNull { it.name == selected }
+    val plan = selected?.removePrefix(PLAN_PREFIX)?.takeIf { selected?.startsWith(PLAN_PREFIX) == true }?.toIntOrNull()?.let(plans::getOrNull)
     GoalEditor(
         kind = kind,
-        start = kind?.let { templates.getValue(it) } ?: WorkoutGoal.Open,
-        onCycle = { selected = kinds.getOrNull(kinds.indexOf(kind) + 1)?.name },
+        planName = plan?.name,
+        start = kind?.let { templates.getValue(it) } ?: plan?.goal ?: WorkoutGoal.Open,
+        onCycle = { selected = options[(options.indexOf(selected) + 1) % options.size] },
         onStart = { goal ->
             GoalTemplates.write(context, goal)
             onPick(goal)
@@ -183,6 +192,12 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
         onBack = onBack,
     )
 }
+
+private const val PLAN_PREFIX = "plan:"
+
+/** A plan with a distance or a pace needs a route; one of times alone does not. */
+private fun WorkoutGoal.Steps.isOfferedFor(sport: WorkoutSport, measures: GoalMeasures): Boolean =
+    steps.none { it.byDistance || it.hasPace } || (sport.gps && measures.route)
 
 private fun TransformingLazyColumnScope.workoutButton(
     spec: TransformationSpec,

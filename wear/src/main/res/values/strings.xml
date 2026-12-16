@@ -85,6 +85,9 @@
     <string name="workout_field_kcal">%1$s kcal</string>
     <string name="workout_field_pace_minutes">in %1$s min</string>
     <string name="workout_field_zone">Zone %1$s</string>
+    <string name="workout_step_line">Step %1$d of %2$d · %3$s</string>
+    <string name="workout_step_pace">%1$s–%2$s %3$s</string>
+    <string name="workout_step_heart_rate">%1$d–%2$d bpm</string>
     <string name="workout_interval_go">Start</string>
     <string name="workout_pace_ahead">%1$s ahead</string>
     <string name="workout_pace_behind">%1$s behind</string>
@@ -341,7 +344,7 @@
     <string name="ecg_rhythm_regular">Even beats; no P wave made out</string>
     <string name="ecg_rhythm_irregular">Uneven: the time between beats jumps</string>
     <string name="ecg_rhythm_unclear">Rhythm unclear from this trace</string>
-    <string name="ecg_not_medical">A description of this trace, not checked against clinical recordings. Not a medical finding, and not stored.</string>
+    <string name="ecg_not_medical">A description of this trace, not checked against clinical recordings. Not a medical finding.</string>
     <string name="measure_body_composition">Body composition</string>
     <string name="measure_body_composition_description">About 15 seconds, two fingers on the buttons</string>
     <string name="measure_instruction_body_composition">Hold the middle and ring finger of the other hand on the two buttons, arms away from the body</string>
@@ -470,6 +473,8 @@
     <string name="move_reminder_channel">Move reminder</string>
     <string name="move_reminder_title">Time to move</string>
     <string name="move_reminder_body">%1$d min of sitting. Get up and walk a little.</string>
+    <string name="move_reminder_dismiss">Got it</string>
+    <string name="move_reminder_pause_today">Pause for today</string>
     <string name="settings_toggle_running_dynamics">Sport analysis</string>
     <string name="settings_toggle_record_motion">Motion data</string>
     <string name="settings_toggle_platform_motion">Movement from platform</string>
