@@ -176,7 +176,7 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.goal.isOfferedFor(sport, measures) } }
-    val templates = remember(sport) { kinds.associateWith { GoalTemplates.read(context, it) } }
+    val templates = remember(sport, kinds) { kinds.associateWith { GoalTemplates.read(context, it) } }
     val options = listOf<String?>(null) + kinds.map { it.name } + plans.indices.map { "$PLAN_PREFIX$it" }
     val kind = kinds.firstOrNull { it.name == selected }
     val plan = selected?.removePrefix(PLAN_PREFIX)?.takeIf { selected?.startsWith(PLAN_PREFIX) == true }?.toIntOrNull()?.let(plans::getOrNull)
