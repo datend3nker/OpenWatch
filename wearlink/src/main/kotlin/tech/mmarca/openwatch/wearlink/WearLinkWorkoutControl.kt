@@ -32,6 +32,18 @@ object WearLinkWorkoutControl {
      * so the phone sends a goal only to a watch that announced this.
      */
     const val CAPABILITY_GOAL: String = "wg"
+
+    /**
+     * Announced by a watch that takes a plan (`steps:d2000:d3000p240-299:d2000`) as a goal: one that announced only
+     * [CAPABILITY_GOAL] refuses a start with a plan, so the phone sends a plan only to a watch that announced this.
+     */
+    const val CAPABILITY_STEPS: String = "wq"
+
+    /** The goal's shape, a plan's included: the same as OpenLink's, which a host passes on. */
+    const val GOAL_SHAPE: String = "[a-z]{1,12}(:[0-9]{1,6}){0,3}|steps(:[dt][0-9]{1,6}(p[0-9]{3}-[0-9]{3})?){1,20}"
+
+    /** Whether [goal] is a plan: a watch needs [CAPABILITY_STEPS] to take it. */
+    fun isStepsGoal(goal: String): Boolean = goal.startsWith("steps:")
     const val REQUEST: String = "WO_CTL"
     const val STATE: String = "WS"
 
@@ -44,7 +56,7 @@ object WearLinkWorkoutControl {
     /** The app's id is OpenLink's: at most 128 characters. */
     const val MAX_SESSION_LENGTH: Int = 128
 
-    private val GOAL_PATTERN = Regex("[a-z]{1,12}(:[0-9]{1,6}){0,3}")
+    private val GOAL_PATTERN = Regex(GOAL_SHAPE)
 
     const val REASON_BUSY: String = "busy"
     const val REASON_UNSUPPORTED: String = "unsupported"

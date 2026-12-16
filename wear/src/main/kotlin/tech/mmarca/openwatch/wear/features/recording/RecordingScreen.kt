@@ -87,6 +87,7 @@ import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 import tech.mmarca.openwatch.wear.ui.theme.StepsColor
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
+import tech.mmarca.openwatch.wear.workout.StepsTracker
 
 internal enum class WorkoutPage { CONTROLS, OVERVIEW, HEART, PACE }
 
@@ -325,6 +326,7 @@ private fun OverviewPage(
                 color = if (phase.work) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        state.step?.takeUnless { it.done }?.let { position -> StepLines(position, unitSystem) }
         state.aheadSeconds?.let { ahead ->
             val clock = DateUtils.formatElapsedTime(kotlin.math.abs(ahead).toLong())
             Text(
@@ -379,6 +381,32 @@ private fun OverviewPage(
                 unitStyle = unitStyle,
             )
         }
+    }
+}
+
+/** A plan's step: which of how many, what is left of it, and the pace to hold where it has one. */
+@Composable
+private fun StepLines(position: StepsTracker.Position, unitSystem: UnitSystem) {
+    val step = position.step ?: return
+    val left = if (step.byDistance) {
+        formatWorkoutDistance(position.remaining, unitSystem) + " " + stringResource(metricUnitLabel(MetricTile.DISTANCE, unitSystem))
+    } else {
+        DateUtils.formatElapsedTime(position.remaining.toLong())
+    }
+    val hard = step.hasPace
+    Text(
+        text = stringResource(R.string.workout_step_line, position.index + 1, position.count, left),
+        style = MaterialTheme.typography.titleSmall,
+        color = if (hard) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val fast = step.paceFast?.let { formatPace(1000.0 / it, unitSystem) }
+    val slow = step.paceSlow?.let { formatPace(1000.0 / it, unitSystem) }
+    if (fast != null && slow != null) {
+        Text(
+            text = stringResource(R.string.workout_step_pace, fast, slow, stringResource(paceUnit(unitSystem))),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
