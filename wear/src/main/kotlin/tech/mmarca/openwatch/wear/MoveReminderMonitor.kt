@@ -24,7 +24,7 @@ import tech.mmarca.openwatch.wear.haptics.Haptics
  * sleep minute recorder writes its minutes, at most once a minute of wall time, on the IO dispatcher:
  * it runs no timer and wakes nothing. Not while sleep is held, nor while a workout runs, and the
  * sitting is counted again from the end of either (a night or a ride is no sitting); off with the
- * `move_reminder` setting. Notification id 6, channel `move_reminder`. One per process, held by
+ * `move_reminder` setting. Notification id 6, channel `move_reminder_screen`. One per process, held by
  * `WearGraph`; the service starts and stops it.
  */
 internal class MoveReminderMonitor(
@@ -90,6 +90,8 @@ internal class MoveReminderMonitor(
         val manager = notifications() ?: return
         Haptics.play(context, HapticCue.MOVE_REMINDER)
         if (!manager.areNotificationsEnabled()) return
+        // The first version's channel was a default one, and Android keeps a channel's importance: a full-screen intent needs a high one.
+        manager.deleteNotificationChannel(OLD_CHANNEL_ID)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, context.getString(R.string.move_reminder_channel), NotificationManager.IMPORTANCE_HIGH).apply {
                 // The buzz is the monitor's own, not the notification's: it plays whatever the notification does.
@@ -116,7 +118,8 @@ internal class MoveReminderMonitor(
     private fun notifications(): NotificationManager? = context.getSystemService(NotificationManager::class.java)
 
     companion object {
-        private const val CHANNEL_ID = "move_reminder"
+        private const val CHANNEL_ID = "move_reminder_screen"
+        private const val OLD_CHANNEL_ID = "move_reminder"
 
         // 1 is the link's, 2 WearPhoneRequests', 3 the workout's, 4 SyncReminder's, 5 ActivityDetectionMonitor's.
         const val NOTIFICATION_ID = 6
