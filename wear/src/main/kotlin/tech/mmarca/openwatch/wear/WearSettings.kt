@@ -283,7 +283,7 @@ internal object WearSettings {
     fun moveReminderPausedUntil(context: Context): Long = prefs(context).getLong(KEY_MOVE_PAUSED_UNTIL, 0L)
 
     fun pauseMoveReminderUntil(context: Context, untilMillis: Long) {
-        prefs(context).edit().putLong(KEY_MOVE_PAUSED_UNTIL, untilMillis).apply()
+        prefs(context).edit { putLong(KEY_MOVE_PAUSED_UNTIL, untilMillis) }
     }
 
     internal fun prefs(context: Context): SharedPreferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
