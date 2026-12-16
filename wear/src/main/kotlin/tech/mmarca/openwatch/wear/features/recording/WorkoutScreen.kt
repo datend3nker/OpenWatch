@@ -86,6 +86,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                         aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
                         goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                         phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
+                        step = state.steps,
                     ),
                     fields = fields,
                     unitSystem = unitSystem,

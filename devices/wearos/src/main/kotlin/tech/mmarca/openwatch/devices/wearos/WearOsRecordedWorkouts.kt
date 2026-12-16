@@ -47,11 +47,14 @@ class WearOsRecordedWorkouts @Inject constructor(
         known: RecordedWorkoutPhase?,
         goal: String?,
     ): RecordedWorkoutState? {
-        // A watch app from before goals refuses a start that carries one: it gets the start without.
-        val announced = WearLinkWorkoutControl.CAPABILITY_GOAL in linkStore.capabilities(device.address).orEmpty()
-        val control = WearLinkWorkoutControl.Control(
-            commandOf(command), sessionId, exerciseType, known?.let(::wirePhaseOf), goal?.takeIf { announced },
-        )
+        // A watch app from before goals refuses a start that carries one, and one from before plans a plan: each gets
+        // the start without.
+        val announced = linkStore.capabilities(device.address).orEmpty()
+        val taken = goal?.takeIf {
+            WearLinkWorkoutControl.CAPABILITY_GOAL in announced &&
+                (!WearLinkWorkoutControl.isStepsGoal(it) || WearLinkWorkoutControl.CAPABILITY_STEPS in announced)
+        }
+        val control = WearLinkWorkoutControl.Control(commandOf(command), sessionId, exerciseType, known?.let(::wirePhaseOf), taken)
         val state = try {
             companionManager.controlWorkout(device.address, device.bluetoothName, control, background)
         } catch (error: CancellationException) {

@@ -26,6 +26,8 @@ data class WorkoutUiState(
     val goalReached: Boolean = false,
     /** Energy above rest so far for a calorie goal, kcal; null for any other. */
     val activeKcal: Double? = null,
+    /** Where a plan's workout is: the step, its remainder; null for any other goal. */
+    val steps: StepsTracker.Position? = null,
 )
 
 /**

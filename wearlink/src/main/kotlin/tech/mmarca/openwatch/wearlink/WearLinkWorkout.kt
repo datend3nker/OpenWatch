@@ -95,7 +95,7 @@ object WearLinkWorkoutLines {
     private const val MAX_ACCURACY_DECIMETRES = 100_000
     private const val MAX_EXERCISE_TYPE = 1000
     private const val NO_VALUE = "-"
-    private val GOAL_PATTERN = Regex("[a-z]{1,12}(:[0-9]{1,6}){0,3}!?")
+    private val GOAL_PATTERN = Regex("(${WearLinkWorkoutControl.GOAL_SHAPE})!?")
 
     /** Whether [text] is a goal as a header names it: a name, up to three numbers, `!` once it was met. */
     fun isGoal(text: String): Boolean = GOAL_PATTERN.matches(text)
