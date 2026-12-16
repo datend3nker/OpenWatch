@@ -37,6 +37,7 @@ import tech.mmarca.openwatch.wearlink.RelayedNotification
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences
+import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
 import tech.mmarca.openwatch.wearlink.WearLinkServer
@@ -153,6 +154,37 @@ class BluetoothWearOsNodePortTest {
         assertEquals(days, watch.data.days)
         assertEquals(listOf("DAY", "DAY"), watch.data.asked)
         assertEquals(1, watch.connects.get())
+    }
+
+    @Test
+    fun `the phone's plans go to a watch that keeps them, each in its slot and then the keep, in one turn`() = runTest {
+        watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE, WearLinkProtocol.CAP_PLANS))
+        val plans = listOf(WearLinkPlans.Plan("A", "steps:d2000"), WearLinkPlans.Plan("B", "steps:t600p300-330"))
+
+        assertTrue(port.pushPlans(REGISTERED, NAME, plans))
+
+        assertEquals(
+            listOf(WearLinkPlans.Line.Put(0, plans[0]), WearLinkPlans.Line.Put(1, plans[1]), WearLinkPlans.Line.Keep(2)),
+            watch.data.planLines,
+        )
+        assertEquals(1, watch.connects.get())
+    }
+
+    @Test
+    fun `an empty list of plans still tells the watch to drop its own`() = runTest {
+        watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE, WearLinkProtocol.CAP_PLANS))
+
+        assertTrue(port.pushPlans(REGISTERED, NAME, emptyList()))
+
+        assertEquals(listOf<WearLinkPlans.Line>(WearLinkPlans.Line.Keep(0)), watch.data.planLines)
+    }
+
+    @Test
+    fun `a watch without plans is not sent any`() = runTest {
+        watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE))
+
+        assertFalse(port.pushPlans(REGISTERED, NAME, listOf(WearLinkPlans.Plan("A", "steps:d2000"))))
+        assertTrue(watch.data.planLines.isEmpty())
     }
 
     @Test
@@ -574,6 +606,12 @@ class BluetoothWearOsNodePortTest {
 
         /** The days the phone put, in order. */
         val days: MutableList<DaySummary> = Collections.synchronizedList(mutableListOf())
+        val planLines: MutableList<WearLinkPlans.Line> = Collections.synchronizedList(mutableListOf())
+
+        override fun putPlan(line: WearLinkPlans.Line): Boolean = true.also {
+            asked += "PLAN"
+            planLines += line
+        }
 
         override fun putDay(day: DaySummary): Boolean = true.also {
             asked += "DAY"

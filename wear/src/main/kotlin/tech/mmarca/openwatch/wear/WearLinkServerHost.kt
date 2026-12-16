@@ -12,6 +12,7 @@ import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
+import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
@@ -49,6 +50,8 @@ class WearLinkServerHost(
     workouts: (sinceEpochMillis: Long, limit: Int) -> Page<WearLinkWorkout>,
     /** Keeps the phone's figures for a day (`PUT_DAY`); false when refused. Called on the link's thread. */
     putDay: (DaySummary) -> Boolean,
+    /** Keeps a line of the phone's workout plans (`PLAN_PUT`, `PLAN_KEEP`); false when refused. Called on the link's thread. */
+    putPlan: (WearLinkPlans.Line) -> Boolean,
     /** Shows, replaces and takes down the phone's notifications (`NT_PUT`, `NT_DEL`, `NT_KEEP`). Called on the link's threads. */
     notifications: PhoneNotifications,
     /** A workout recorded for an app on the phone ([WearLinkWorkoutControl]). Called on the link's thread. */
@@ -64,7 +67,7 @@ class WearLinkServerHost(
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, notifications, workoutControl, hasGps, localName, hardwareReport, describedSettings),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, hasGps, localName, hardwareReport, describedSettings),
     )
 
     @Volatile
@@ -156,6 +159,7 @@ class WearLinkServerHost(
         private val setPreference: (String, String) -> Boolean,
         private val workouts: (Long, Int) -> Page<WearLinkWorkout>,
         private val putDay: (DaySummary) -> Boolean,
+        private val putPlan: (WearLinkPlans.Line) -> Boolean,
         private val notifications: PhoneNotifications,
         private val workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
         private val hasGps: () -> Boolean,
@@ -208,6 +212,8 @@ class WearLinkServerHost(
 
         override fun putDay(day: DaySummary): Boolean = putDay.invoke(day)
 
+        override fun putPlan(line: WearLinkPlans.Line): Boolean = putPlan.invoke(line)
+
         override fun putNotification(peerAddress: String, line: WearLinkNotifications.PutLine): Boolean = notifications.put(peerAddress, line)
 
         override fun deleteNotification(peerAddress: String, id: Int) = notifications.delete(peerAddress, id)
@@ -255,6 +261,7 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_PHONE_ACTIVE)
                 add(WearLinkProtocol.CAP_PREFERENCES)
                 add(WearLinkProtocol.CAP_DAY_SUMMARY)
+                add(WearLinkProtocol.CAP_PLANS)
                 // Shown by the system: a watch without the notification grant takes them and shows nothing.
                 add(WearLinkProtocol.CAP_NOTIFICATIONS)
                 add(WearLinkProtocol.CAP_HARDWARE)

@@ -28,5 +28,6 @@
     <string name="connected_apps_capability_settings">Udostępniać dzienne cele (kroki, energia aktywna, woda) OpenWatch, w obie strony, oraz ustawiać jednostki wyświetlane przez OpenWatch i rozmiary napojów oferowane przez zegarek Garmin</string>
     <string name="connected_apps_capability_elevation">Przekazywać OpenWatch swoje kafelki wysokościowe; OpenWatch przechowuje ich kopię i koryguje nimi wysokość aktywności nagranych przez zegarek Garmin</string>
     <string name="connected_apps_capability_ecg">Odczytywać zapisy EKG nagrane na Twoim zegarku, z ich przebiegami</string>
+    <string name="connected_apps_capability_plans">Przekaż OpenWatch swoje plany biegowe, które przekaże na twój zegarek, by biegać bez telefonu</string>
     <string name="connected_apps_capability_dynamics">Odczytywać dynamikę Twoich biegów, którą zegarek wylicza ze swoich czujników ruchu (kadencja, szacowany kontakt z podłożem, uderzenie, wymach ręki)</string>
 </resources>

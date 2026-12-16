@@ -28,5 +28,6 @@
     <string name="connected_apps_capability_settings">与 OpenWatch 双向共享每日目标（步数、活动能量、饮水），并设置 OpenWatch 显示的单位以及 Garmin 手表提供的饮品容量</string>
     <string name="connected_apps_capability_elevation">将其海拔瓦片交给 OpenWatch，OpenWatch 会保留一份副本，并用它们校正 Garmin 手表所记录活动的海拔</string>
     <string name="connected_apps_capability_ecg">读取你在手表上记录的心电图及其波形</string>
+    <string name="connected_apps_capability_plans">把你的跑步计划交给 OpenWatch，由它传到手表，无需手机即可执行</string>
     <string name="connected_apps_capability_dynamics">读取手表根据其运动传感器计算出的跑步动态（步频、估算的触地时间、冲击、摆臂）</string>
 </resources>

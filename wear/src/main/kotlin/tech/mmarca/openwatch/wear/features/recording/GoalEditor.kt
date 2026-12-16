@@ -51,13 +51,14 @@ internal object GoalTemplates {
 }
 
 /**
- * The goal screen in one: a button that cycles through "no goal" and the kinds on a tap, the numbers of [goal]
+ * The goal screen in one: a button that cycles through "no goal", the kinds and the phone's plans on a tap, the numbers of [goal]
  * as steppers below it, then the start. Stateless: the caller keeps the goal and applies each step.
  */
 @Composable
 internal fun GoalEditor(
     goal: WorkoutGoal,
     onGoalChange: (WorkoutGoal) -> Unit,
+    planName: String? = null,
     onCycle: () -> Unit,
     onStart: () -> Unit,
     onBack: () -> Unit,
@@ -75,7 +76,7 @@ internal fun GoalEditor(
             item(key = "kind") {
                 Button(
                     onClick = onCycle,
-                    label = { Text(stringResource(kind?.label ?: R.string.workout_goal_open)) },
+                    label = { Text(planName ?: stringResource(kind?.label ?: R.string.workout_goal_open)) },
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                     transformation = SurfaceTransformation(spec),
