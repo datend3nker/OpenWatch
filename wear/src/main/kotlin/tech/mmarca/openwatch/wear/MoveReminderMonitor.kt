@@ -3,8 +3,8 @@ package tech.mmarca.openwatch.wear
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
-import android.os.Build
 import android.os.PowerManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,9 +91,21 @@ internal class MoveReminderMonitor(
         if (!MoveReminder.due(minutes, steps, now, lastReminded)) return
         lastReminded = now
         debug.event("MoveReminder", "due")
+        remind()
+    }
+
+    /**
+     * The buzz and the card: the notification's full-screen intent opens it, with the display off or on, as a
+     * background start from here is blocked.
+     */
+    internal fun remind() {
         val manager = notifications() ?: return
         Haptics.play(context, HapticCue.MOVE_REMINDER)
         if (!manager.areNotificationsEnabled()) return
+        post(manager, MoveReminderActivity.pendingIntent(context, MoveReminder.SITTING_MINUTES))
+    }
+
+    private fun post(manager: NotificationManager, open: PendingIntent) {
         // The first version's channel was a default one, and Android keeps a channel's importance: a full-screen intent needs a high one.
         manager.deleteNotificationChannel(OLD_CHANNEL_ID)
         manager.createNotificationChannel(
@@ -103,7 +115,9 @@ internal class MoveReminderMonitor(
                 setSound(null, null)
             },
         )
-        val open = MoveReminderActivity.pendingIntent(context, MoveReminder.SITTING_MINUTES)
+        // With the display off Android blocks the full-screen intent's start (a background start); with it on the start
+        // is allowed, so the display is woken first, for a few seconds, as the activity's turnScreenOn would.
+        if (context.getSystemService(PowerManager::class.java)?.isInteractive != true) wakeDisplay()
         manager.notify(
             NOTIFICATION_ID,
             Notification.Builder(context, CHANNEL_ID)
@@ -117,9 +131,6 @@ internal class MoveReminderMonitor(
                 .setTimeoutAfter(TIMEOUT_MILLIS)
                 .build(),
         )
-        // Since Android 14 a full-screen intent is the wearer's to allow for an app that is no call or alarm; without it the
-        // reminder would come up on a dark screen. The display is woken for a few seconds, as the activity's turnScreenOn would.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !manager.canUseFullScreenIntent()) wakeDisplay()
     }
 
     @Suppress("DEPRECATION")
