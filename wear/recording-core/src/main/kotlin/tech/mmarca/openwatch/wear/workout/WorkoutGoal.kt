@@ -101,12 +101,28 @@ sealed interface WorkoutGoal {
     data class Steps(val steps: List<Step>) : WorkoutGoal {
         /**
          * [amount] metres ([byDistance]) or seconds, with a pace to hold, in seconds a kilometre, between
-         * [paceFast] and [paceSlow] (both or neither): 4:00 to 4:59 is 240 to 299.
+         * [paceFast] and [paceSlow] (both or neither): 4:00 to 4:59 is 240 to 299, or a heart rate to hold, in beats
+         * a minute, between [hrLow] and [hrHigh] (both or neither). A step has one of the two at most.
          */
-        data class Step(val byDistance: Boolean, val amount: Int, val paceFast: Int? = null, val paceSlow: Int? = null) {
+        data class Step(
+            val byDistance: Boolean,
+            val amount: Int,
+            val paceFast: Int? = null,
+            val paceSlow: Int? = null,
+            val hrLow: Int? = null,
+            val hrHigh: Int? = null,
+        ) {
             val hasPace: Boolean get() = paceFast != null && paceSlow != null
+            val hasHeartRate: Boolean get() = hrLow != null && hrHigh != null
+
+            /** The hard steps of a plan are the ones with something to hold. */
+            val hasTarget: Boolean get() = hasPace || hasHeartRate
             val id: String
-                get() = (if (byDistance) "d" else "t") + amount + (if (hasPace) "p$paceFast-$paceSlow" else "")
+                get() = (if (byDistance) "d" else "t") + amount + when {
+                    hasPace -> "p$paceFast-$paceSlow"
+                    hasHeartRate -> "h$hrLow-$hrHigh"
+                    else -> ""
+                }
         }
 
         override fun progress(snapshot: WorkoutSnapshot): Double? = null
@@ -123,7 +139,9 @@ sealed interface WorkoutGoal {
         private const val MAX_ROUNDS = 100
         const val MAX_STEPS = 20
         private const val MIN_PACE_SECONDS = 100
-        private val STEP = Regex("([dt])([0-9]{1,6})(?:p([0-9]{3})-([0-9]{3}))?")
+        private const val MIN_BPM = 30
+        private const val MAX_BPM = 250
+        private val STEP = Regex("([dt])([0-9]{1,6})(?:p([0-9]{3})-([0-9]{3})|h([0-9]{2,3})-([0-9]{2,3}))?")
 
         private fun stepsFrom(tokens: List<String>): WorkoutGoal {
             if (tokens.isEmpty() || tokens.size > MAX_STEPS) return Open
@@ -131,6 +149,12 @@ sealed interface WorkoutGoal {
                 val m = STEP.matchEntire(token)?.groupValues ?: return Open
                 val byDistance = m[1] == "d"
                 val amount = m[2].toInt().takeIf { it in 1..(if (byDistance) MAX_METRES else MAX_SECONDS) } ?: return Open
+                if (m[5].isNotEmpty()) {
+                    val low = m[5].toInt()
+                    val high = m[6].toInt()
+                    if (low < MIN_BPM || high > MAX_BPM || low > high) return Open
+                    return@map Steps.Step(byDistance, amount, hrLow = low, hrHigh = high)
+                }
                 if (m[3].isEmpty()) return@map Steps.Step(byDistance, amount)
                 val fast = m[3].toInt()
                 val slow = m[4].toInt()
