@@ -174,23 +174,38 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
 
 /**
- * The goal screen: "no goal" and each kind the sport offers, cycled by a tap, its numbers set below. A kind starts
- * from what the wearer set last, and what is set here stays while the button goes round the other kinds.
+ * The goal screen: "no goal", the training plan and each kind the sport offers, cycled by a tap, a kind's numbers set
+ * below, from what the wearer set last, which stays while the button goes round the other kinds. The training plan
+ * lists the plans the phone gave the watch for the sport picked at the top, the one picked highlighted; it is where
+ * the screen opens when there is one. A plan that needs a route is offered where a route can be had.
  */
 @Composable
 private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var chosen by rememberSaveable { mutableStateOf(false) }
+    var planIndex by rememberSaveable { mutableStateOf(0) }
     val edited = rememberSaveable(saver = EditedGoalsSaver) { mutableStateMapOf() }
+    val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.isFor(sport) && it.goal.isOfferedFor(sport, measures) } }
     // Read off the main thread: the first read of the file waits on the disk.
     val last by produceState(emptyMap<GoalKind, WorkoutGoal>(), kinds) { value = withContext(Dispatchers.IO) { GoalTemplates.read(context, kinds) } }
-    val kind = kinds.firstOrNull { it.key == selected }
-    val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: WorkoutGoal.Open
+    val options = listOf<String?>(null) + listOfNotNull(PLAN.takeIf { plans.isNotEmpty() }) + kinds.map { it.key }
+    val current = selected ?: PLAN.takeIf { plans.isNotEmpty() && !chosen }
+    val kind = kinds.firstOrNull { it.key == current }
+    val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
+    val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
     GoalEditor(
         goal = goal,
         onGoalChange = { changed -> GoalKind.of(changed)?.let { edited[it] = changed } },
-        onCycle = { selected = kinds.getOrNull(kinds.indexOf(kind) + 1)?.key },
+        plans = plans.map { it.name },
+        planMode = current == PLAN,
+        planIndex = planIndex,
+        onPickPlan = { planIndex = it },
+        onCycle = {
+            chosen = true
+            selected = options[(options.indexOf(current) + 1) % options.size]
+        },
         onStart = {
             GoalTemplates.write(context, goal)
             onPick(goal)
@@ -208,6 +223,12 @@ private val EditedGoalsSaver = listSaver<SnapshotStateMap<GoalKind, WorkoutGoal>
         }
     },
 )
+
+private const val PLAN = "plan"
+
+/** A plan with a distance or a pace needs a route; one of times alone does not. */
+private fun WorkoutGoal.Steps.isOfferedFor(sport: WorkoutSport, measures: GoalMeasures): Boolean =
+    steps.none { it.byDistance || it.hasPace } || (sport.gps && measures.route)
 
 private fun TransformingLazyColumnScope.workoutButton(
     spec: TransformationSpec,

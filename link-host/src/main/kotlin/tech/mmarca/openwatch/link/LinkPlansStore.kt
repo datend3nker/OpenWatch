@@ -51,14 +51,14 @@ class LinkPlansStore(
             .flatMap { held[it.packageName].orEmpty() }
             .distinctBy { it.name }
             .take(OpenLinkPlans.MAX_PLANS)
-            .map { SharedPlan(it.name, it.goal) }
+            .map { SharedPlan(it.name, it.goal, it.exerciseType) }
     }
 
-    // A name has no control character, so a tab and a newline are free to separate.
-    private fun write(plans: List<OpenLinkPlan>): String = plans.joinToString("\n") { "${it.name}\t${it.goal}" }
+    // A name has no control character, so a tab and a newline are free to separate; a list written before the type has two fields.
+    private fun write(plans: List<OpenLinkPlan>): String = plans.joinToString("\n") { "${it.name}\t${it.goal}\t${it.exerciseType}" }
 
     private fun read(text: String): List<OpenLinkPlan> =
-        OpenLinkPlans(text.lines().mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { OpenLinkPlan(it[0], it[1]) } }).valid().plans
+        OpenLinkPlans(text.lines().mapNotNull { line -> line.split('\t').takeIf { it.size in 2..3 }?.let { OpenLinkPlan(it[0], it[1], it.getOrNull(2)?.toIntOrNull() ?: OpenLinkPlan.ANY_TYPE) } }).valid().plans
 
     private companion object {
         const val PREFS = "link_plans"

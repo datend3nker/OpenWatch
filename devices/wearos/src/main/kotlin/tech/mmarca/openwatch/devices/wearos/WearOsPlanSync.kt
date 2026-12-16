@@ -18,7 +18,7 @@ internal class WearOsPlanSync(
 ) {
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
-        val shared = plans().map { WearLinkPlans.Plan(it.name, it.goal) }.filter { it.isValid }
+        val shared = plans().map { WearLinkPlans.Plan(it.name, it.goal, it.exerciseType) }.filter { it.isValid }
         val sent = try {
             retry.run { nodePort.pushPlans(device.address, device.bluetoothName, shared) }
         } catch (error: CancellationException) {
