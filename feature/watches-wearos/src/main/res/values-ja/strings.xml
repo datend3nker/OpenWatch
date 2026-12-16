@@ -41,15 +41,4 @@
     <plurals name="watch_settings_area_count">
         <item quantity="other">%d 件の設定</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">心電図の記録</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="other">%1$d bpm · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">P波が先行する整った拍動（洞調律のよう）</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">整った拍動、P波は判別できず</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">不規則：拍動の間隔が飛ぶ</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">この波形からはリズムが不明</string>
-    <string name="settings_watch_wearos_ecg_no_trace">波形はまだウォッチから届いていません。次の同期で届きます。</string>
-    <string name="settings_watch_wearos_ecg_show_all">すべて表示（%1$d件）</string>
-    <string name="settings_watch_wearos_ecg_note">ウォッチの単一誘導の波形で、25 mm/s で描画し、高さは収まるよう調整しています。説明はウォッチによるもので、臨床記録と照合されておらず、医学的所見ではありません。</string>
 </resources>

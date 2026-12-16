@@ -43,16 +43,4 @@
         <item quantity="one">%d säte</item>
         <item quantity="other">%d sätet</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">EKG salvestused</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d lööki/min · %2$s</item>
-        <item quantity="other">%1$d lööki/min · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Ühtlased löögid, nende ees P-laine, nagu siinusrütmi puhul</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Ühtlased löögid; P-lainet ei tuvastatud</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Ebaühtlane: löökide vahe hüppab</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Rütm selle kõvera järgi ebaselge</string>
-    <string name="settings_watch_wearos_ecg_no_trace">Kõver pole kellast veel jõudnud; järgmine sünkroonimine toob selle.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Näita kõiki %1$d</string>
-    <string name="settings_watch_wearos_ecg_note">Kella ühe juhtmega kõver, joonistatud kiirusel 25 mm/s, kõrgus mahutamiseks skaleeritud. Kirjeldus on kella oma, kliiniliste salvestuste põhjal kontrollimata ega ole meditsiiniline leid.</string>
 </resources>

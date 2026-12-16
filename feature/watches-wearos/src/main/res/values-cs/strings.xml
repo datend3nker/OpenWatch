@@ -47,18 +47,4 @@
         <item quantity="many">%d nastavení</item>
         <item quantity="other">%d nastavení</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">Záznamy EKG</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d tep./min · %2$s</item>
-        <item quantity="few">%1$d tep./min · %2$s</item>
-        <item quantity="many">%1$d tep./min · %2$s</item>
-        <item quantity="other">%1$d tep./min · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Pravidelné stahy s vlnou P před nimi, jako u sinusového rytmu</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Pravidelné stahy; vlna P nerozpoznána</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Nepravidelné: doba mezi stahy skáče</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Rytmus z této křivky nejasný</string>
-    <string name="settings_watch_wearos_ecg_no_trace">Křivka z hodinek ještě nedorazila; přinese ji další synchronizace.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Zobrazit všech %1$d</string>
-    <string name="settings_watch_wearos_ecg_note">Jednosvodová křivka z hodinek, kreslená rychlostí 25 mm/s, výška upravená tak, aby se vešla. Popis pochází z hodinek, není ověřen na klinických záznamech a není lékařským nálezem.</string>
 </resources>

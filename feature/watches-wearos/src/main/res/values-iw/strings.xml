@@ -45,17 +45,4 @@
         <item quantity="two">%d הגדרות</item>
         <item quantity="other">%d הגדרות</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">הקלטות ECG</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d פעימות לדקה · %2$s</item>
-        <item quantity="two">%1$d פעימות לדקה · %2$s</item>
-        <item quantity="other">%1$d פעימות לדקה · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">פעימות סדירות עם גל P לפניהן, כמו בקצב סינוס</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">פעימות סדירות; לא זוהה גל P</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">לא סדיר: הזמן בין הפעימות קופץ</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">הקצב אינו ברור מהעקומה הזו</string>
-    <string name="settings_watch_wearos_ecg_no_trace">העקומה עדיין לא הגיעה מהשעון; הסנכרון הבא יביא אותה.</string>
-    <string name="settings_watch_wearos_ecg_show_all">הצגת כל ה-%1$d</string>
-    <string name="settings_watch_wearos_ecg_note">עקומה של חיבור יחיד מהשעון, משורטטת ב-25 מ\"מ/שנייה, וגובהה מותאם למקום. התיאור הוא של השעון, לא נבדק מול הקלטות קליניות, ואינו ממצא רפואי.</string>
 </resources>

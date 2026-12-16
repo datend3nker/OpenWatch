@@ -47,18 +47,4 @@
         <item quantity="many">%d настроек</item>
         <item quantity="other">%d настройки</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">Записи ЭКГ</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d уд./мин · %2$s</item>
-        <item quantity="few">%1$d уд./мин · %2$s</item>
-        <item quantity="many">%1$d уд./мин · %2$s</item>
-        <item quantity="other">%1$d уд./мин · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Ровные удары с зубцом P перед ними, как при синусовом ритме</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Ровные удары; зубец P не различим</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Неровный: интервал между ударами скачет</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Ритм по этой кривой неясен</string>
-    <string name="settings_watch_wearos_ecg_no_trace">Кривая ещё не пришла с часов; её принесёт следующая синхронизация.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Показать все (%1$d)</string>
-    <string name="settings_watch_wearos_ecg_note">Кривая одного отведения с часов, нарисованная со скоростью 25 мм/с, высота подогнана под размер. Описание дано часами, не проверено на клинических записях и не является медицинским заключением.</string>
 </resources>

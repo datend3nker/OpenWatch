@@ -43,16 +43,4 @@
         <item quantity="one">%d asetus</item>
         <item quantity="other">%d asetusta</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">EKG-tallenteet</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d bpm · %2$s</item>
-        <item quantity="other">%1$d bpm · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Tasaiset lyönnit, joita edeltää P-aalto, kuten sinusrytmissä</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Tasaiset lyönnit; P-aaltoa ei erotettu</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Epätasainen: lyöntien väli hyppii</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Rytmi epäselvä tästä käyrästä</string>
-    <string name="settings_watch_wearos_ecg_no_trace">Käyrä ei ole vielä tullut kellosta; seuraava synkronointi tuo sen.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Näytä kaikki %1$d</string>
-    <string name="settings_watch_wearos_ecg_note">Kellon yhden kytkennän käyrä, piirretty nopeudella 25 mm/s, korkeus skaalattu mahtumaan. Kuvaus on kellon oma, sitä ei ole tarkistettu kliinisiä tallenteita vasten, eikä se ole lääketieteellinen löydös.</string>
 </resources>

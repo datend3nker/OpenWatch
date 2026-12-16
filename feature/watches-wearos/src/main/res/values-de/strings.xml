@@ -43,16 +43,4 @@
         <item quantity="one">%d Einstellung</item>
         <item quantity="other">%d Einstellungen</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">EKG-Aufzeichnungen</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d bpm · %2$s</item>
-        <item quantity="other">%1$d bpm · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Gleichmäßige Schläge mit einer P-Welle davor, wie bei einem Sinusrhythmus</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Gleichmäßige Schläge; keine P-Welle erkannt</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Ungleichmäßig: der Abstand zwischen den Schlägen springt</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Rhythmus aus dieser Kurve unklar</string>
-    <string name="settings_watch_wearos_ecg_no_trace">Die Kurve ist noch nicht von der Uhr gekommen; die nächste Synchronisierung bringt sie.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Alle %1$d anzeigen</string>
-    <string name="settings_watch_wearos_ecg_note">Eine Kurve mit einer Ableitung von der Uhr, gezeichnet mit 25 mm/s, ihre Höhe passend skaliert. Die Beschreibung stammt von der Uhr, ist nicht an klinischen Aufzeichnungen geprüft und kein medizinischer Befund.</string>
 </resources>

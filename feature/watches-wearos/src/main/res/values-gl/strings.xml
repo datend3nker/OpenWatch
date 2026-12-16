@@ -43,16 +43,4 @@
         <item quantity="one">%d axuste</item>
         <item quantity="other">%d axustes</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">Rexistros de ECG</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d ppm · %2$s</item>
-        <item quantity="other">%1$d ppm · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Latexos regulares cunha onda P antes deles, coma nun ritmo sinusal</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Latexos regulares; non se distingue onda P</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Irregular: o tempo entre latexos salta</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Ritmo pouco claro neste trazado</string>
-    <string name="settings_watch_wearos_ecg_no_trace">O trazado aínda non chegou do reloxo; a próxima sincronización traerao.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Amosar os %1$d</string>
-    <string name="settings_watch_wearos_ecg_note">Un trazado dunha soa derivación do reloxo, debuxado a 25 mm/s, coa altura axustada ao espazo. A descrición é do reloxo, non comprobada con rexistros clínicos, e non é un diagnóstico médico.</string>
 </resources>

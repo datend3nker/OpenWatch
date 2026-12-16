@@ -47,18 +47,4 @@
         <item quantity="many">%d ustawień</item>
         <item quantity="other">%d ustawienia</item>
     </plurals>
-    <string name="settings_watch_wearos_ecg_section">Zapisy EKG</string>
-    <plurals name="settings_watch_wearos_ecg_bpm">
-        <item quantity="one">%1$d bpm · %2$s</item>
-        <item quantity="few">%1$d bpm · %2$s</item>
-        <item quantity="many">%1$d bpm · %2$s</item>
-        <item quantity="other">%1$d bpm · %2$s</item>
-    </plurals>
-    <string name="settings_watch_wearos_ecg_rhythm_sinus_like">Równe uderzenia poprzedzone załamkiem P, jak w rytmie zatokowym</string>
-    <string name="settings_watch_wearos_ecg_rhythm_regular">Równe uderzenia; nie wykryto załamka P</string>
-    <string name="settings_watch_wearos_ecg_rhythm_irregular">Nierówne: odstęp między uderzeniami skacze</string>
-    <string name="settings_watch_wearos_ecg_rhythm_unclear">Rytm niejasny na podstawie tego zapisu</string>
-    <string name="settings_watch_wearos_ecg_no_trace">Przebieg nie dotarł jeszcze z zegarka; przyniesie go następna synchronizacja.</string>
-    <string name="settings_watch_wearos_ecg_show_all">Pokaż wszystkie (%1$d)</string>
-    <string name="settings_watch_wearos_ecg_note">Jednoodprowadzeniowy przebieg z zegarka, rysowany z prędkością 25 mm/s, z wysokością dopasowaną do miejsca. Opis pochodzi z zegarka, nie był sprawdzany na zapisach klinicznych i nie jest rozpoznaniem medycznym.</string>
 </resources>
