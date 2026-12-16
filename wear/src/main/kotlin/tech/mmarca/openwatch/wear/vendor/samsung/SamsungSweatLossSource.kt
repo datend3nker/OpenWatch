@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear.vendor.samsung
 
 import android.os.Handler
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.sources.SourceFailure
 import tech.mmarca.openwatch.wear.sources.SweatLossSource
 import kotlin.math.roundToInt
@@ -18,6 +19,7 @@ internal class SamsungSweatLossSource(
     private val feed: SamsungHeartRateFeed,
     /** The platform's kept tracker list ([SamsungTrackerTypes.read]). */
     private val listedTypes: () -> Set<String>,
+    private val debug: DebugProtocol = DebugProtocol.off(),
 ) : SweatLossSource, SamsungHeartRateFeed.RawSubscriber {
 
     private var handler: Handler? = null
@@ -72,6 +74,14 @@ internal class SamsungSweatLossSource(
 
     override fun onRawPoints(points: List<RawPoint>) {
         if (handler == null) return
+        // Debug build only: what the platform said, so a result never taken can be read back.
+        for (raw in points) {
+            val point = raw.toSweatLossPoint()
+            debug.event(
+                TAG, "point", "stopped" to stopped, "status" to point.status, "value" to point.millilitres.takeIf { it.isFinite() },
+                "ints" to raw.ints.joinToString(","), "floats" to raw.floats.joinToString(","),
+            )
+        }
         when (val outcome = outcomeOf(points.map { it.toSweatLossPoint() }, stopped)) {
             is Outcome.Result -> answer(outcome.millilitres)
             Outcome.Ended -> if (stopped) answer(null) else ended = true
@@ -81,6 +91,7 @@ internal class SamsungSweatLossSource(
 
     override fun onError(failure: SourceFailure) {
         if (handler == null) return
+        debug.event(TAG, "error", "stopped" to stopped, "failure" to failure.name)
         if (stopped) answer(null) else ended = true
     }
 
@@ -110,6 +121,7 @@ internal class SamsungSweatLossSource(
 
     companion object {
         private const val TYPE = SamsungHealthPlatform.TRACKER_SWEAT_LOSS
+        private const val TAG = "SamsungSweatLoss"
 
         /**
          * A delivery's meaning. Before the stop only an auto-end counts: the points in between

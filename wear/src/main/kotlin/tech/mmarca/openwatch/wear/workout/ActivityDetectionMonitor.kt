@@ -136,7 +136,7 @@ internal class ActivityDetectionMonitor(
         endAutoStarted()
         val found = look() ?: return
         debug.event("Workout", "detected", "sport" to found.sport.id, "minutes" to found.minutes)
-        // A swim is only offered: it starts with the water lock on, and strokes alone are thin proof.
+        // A swim is only offered: the wearer turns the watch's water lock on before getting in, and strokes alone are thin proof.
         if (settings().autoStartWorkout && found.sport != WorkoutSport.SWIMMING_POOL) {
             autoStarted = Started(found.sport, clock())
             debug.event("Workout", "autoStart", "sport" to found.sport.id)

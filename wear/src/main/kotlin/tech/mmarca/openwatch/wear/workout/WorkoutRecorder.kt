@@ -505,7 +505,7 @@ class WorkoutRecorder internal constructor(
         val prefs = settings()
         val day = Instant.ofEpochMilli(recovery.stopMillis).atZone(ZoneId.systemDefault()).toLocalDate()
         val falls = WorkoutMetrics.recovery(beats, recovery.stopMillis, prefs.bodyProfile(), prefs.restingHeartRate, day)
-        debug.event("Workout", "recovery_end", "readings" to beats.size, "measured" to (falls.oneMinuteBpm != null))
+        debug.event("Workout", "recovery_end", "readings" to beats.size, "measured" to (falls.oneMinuteBpm != null), "quality" to falls.quality.name)
         return falls
     }
 

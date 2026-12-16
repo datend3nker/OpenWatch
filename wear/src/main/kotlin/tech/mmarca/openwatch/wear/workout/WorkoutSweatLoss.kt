@@ -6,6 +6,7 @@ import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.sources.SweatLossSource
 import tech.mmarca.openwatch.wearlink.WorkoutSport
+import kotlin.math.roundToInt
 
 /**
  * A run's or a walk's sweat loss, for the [WorkoutRecorder]: with the `sweat_loss` setting
@@ -66,6 +67,7 @@ internal class WorkoutSweatLoss(
     fun onTick(epochMillis: Long, steps: Int?, paused: Boolean) {
         val estimate = source ?: return
         val perMinute = cadence?.next(epochMillis, steps, paused) ?: return
+        debug.event(TAG, "cadence", "spm" to perMinute.roundToInt())
         handler.post { estimate.noteCadence(epochMillis, perMinute) }
     }
 

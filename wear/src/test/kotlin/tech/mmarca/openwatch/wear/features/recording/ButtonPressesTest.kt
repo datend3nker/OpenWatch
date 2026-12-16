@@ -9,7 +9,7 @@ import org.junit.Test
 import tech.mmarca.openwatch.wear.features.recording.ButtonPresses.Companion.LONG_PRESS_MILLIS
 import tech.mmarca.openwatch.wear.features.recording.ButtonPresses.Press
 
-/** A workout's button presses: short turns the page, long switches the water lock, each told once. */
+/** A workout's button presses: a short one and a held one told apart, each told once. */
 class ButtonPressesTest {
 
     private val back = KeyEvent.KEYCODE_BACK
