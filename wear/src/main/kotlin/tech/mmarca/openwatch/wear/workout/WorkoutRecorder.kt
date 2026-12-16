@@ -184,7 +184,8 @@ class WorkoutRecorder internal constructor(
         wakeLockRenewedAt = now
         debug.event("Workout", "start", "sport" to sport.id, "gps" to usesGps, "backMs" to now - begin)
         h.post { registerSensors(sport, now) }
-        h.post { sweatLoss.start(sport, settings()) }
+        // A detected workout begins in the past: the estimate would start late and miss what came before.
+        if (startMillis == null) h.post { sweatLoss.start(sport, settings()) }
         // After the registration, which may replace the tracker, and before its first reading: the counter's steps go on top.
         if (begin < now - CREDIT_AFTER_MILLIS) h.post { tracker?.let { creditEarlier(it, now) } }
         h.post(tick)
