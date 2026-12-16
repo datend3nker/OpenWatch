@@ -19,6 +19,17 @@ class WearLinkPlansTest {
     }
 
     @Test
+    fun `a plan for one workout type carries it, one for any carries none`() {
+        val run = plan.copy(exerciseType = 56)
+        val line = WearLinkPlans.formatPut(1, run)
+        assertTrue(line.endsWith(" 56"))
+        assertEquals(WearLinkPlans.Line.Put(1, run), WearLinkPlans.parse(line))
+        assertEquals(4, WearLinkPlans.formatPut(1, plan).split(' ').size)
+        assertNull(WearLinkPlans.parse(line.substringBeforeLast(' ') + " x"))
+        assertNull(WearLinkPlans.parse(line.substringBeforeLast(' ') + " -2"))
+    }
+
+    @Test
     fun `a keep round-trips and takes no more than the slots there are`() {
         assertEquals(WearLinkPlans.Line.Keep(0), WearLinkPlans.parse(WearLinkPlans.formatKeep(0)))
         assertEquals(WearLinkPlans.Line.Keep(8), WearLinkPlans.parse("PLAN_KEEP 8"))

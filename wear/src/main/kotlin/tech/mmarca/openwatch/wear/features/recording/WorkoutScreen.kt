@@ -167,24 +167,35 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
 
 /**
- * The goal screen: "no goal", each kind the sport offers and the plans the phone gave the watch, cycled by a tap, a kind's
- * numbers set below, from what the wearer set last. A plan that needs a route is offered where a route can be had.
+ * The goal screen: "no goal", the training plan and each kind the sport offers, cycled by a tap, a kind's numbers set
+ * below, from what the wearer set last. The training plan lists the plans the phone gave the watch for the sport
+ * picked at the top, the one picked highlighted; it is where the screen opens when there is one. A plan that needs
+ * a route is offered where a route can be had.
  */
 @Composable
 private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var chosen by rememberSaveable { mutableStateOf(false) }
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
-    val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.goal.isOfferedFor(sport, measures) } }
+    val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.isFor(sport) && it.goal.isOfferedFor(sport, measures) } }
     val templates = remember(sport, kinds) { kinds.associateWith { GoalTemplates.read(context, it) } }
-    val options = listOf<String?>(null) + kinds.map { it.name } + plans.indices.map { "$PLAN_PREFIX$it" }
-    val kind = kinds.firstOrNull { it.name == selected }
-    val plan = selected?.removePrefix(PLAN_PREFIX)?.takeIf { selected?.startsWith(PLAN_PREFIX) == true }?.toIntOrNull()?.let(plans::getOrNull)
+    var planIndex by rememberSaveable { mutableStateOf(0) }
+    val options = listOf<String?>(null) + listOfNotNull(PLAN.takeIf { plans.isNotEmpty() }) + kinds.map { it.name }
+    val current = selected ?: PLAN.takeIf { plans.isNotEmpty() && !chosen }
+    val kind = kinds.firstOrNull { it.name == current }
+    val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
     GoalEditor(
         kind = kind,
-        planName = plan?.name,
         start = kind?.let { templates.getValue(it) } ?: plan?.goal ?: WorkoutGoal.Open,
-        onCycle = { selected = options[(options.indexOf(selected) + 1) % options.size] },
+        plans = plans.map { it.name },
+        planMode = current == PLAN,
+        planIndex = planIndex,
+        onPickPlan = { planIndex = it },
+        onCycle = {
+            chosen = true
+            selected = options[(options.indexOf(current) + 1) % options.size]
+        },
         onStart = { goal ->
             GoalTemplates.write(context, goal)
             onPick(goal)
@@ -193,7 +204,7 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
     )
 }
 
-private const val PLAN_PREFIX = "plan:"
+private const val PLAN = "plan"
 
 /** A plan with a distance or a pace needs a route; one of times alone does not. */
 private fun WorkoutGoal.Steps.isOfferedFor(sport: WorkoutSport, measures: GoalMeasures): Boolean =
