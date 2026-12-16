@@ -30,8 +30,11 @@ object ActivityDetector {
     /** [heartRateBpm]: the median of the minutes' heart rates, for a ride. */
     data class Detection(val sport: WorkoutSport, val startMillis: Long, val minutes: Int, val steps: Int, val heartRateBpm: Int? = null)
 
-    /** Steps a minute that make a minute of a walk: a brisk pace. */
-    const val WALK_FLOOR = 90
+    /**
+     * Steps a minute that make a minute of a walk: an unhurried walk's pace, so a stroll counts. Moving about a shop or a
+     * kitchen stays under it, or does not keep it up for [MIN_MINUTES].
+     */
+    const val WALK_FLOOR = 80
 
     /** Steps a minute below which the run of minutes breaks. */
     const val DIP_FLOOR = 30
@@ -81,26 +84,9 @@ object ActivityDetector {
         val byMinute = rows.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.steps }
         val kindBy = kinds(movement, newest)
         fun walking(minute: Long) = (byMinute[minute] ?: 0) >= WALK_FLOOR || kindBy[minute].onFoot()
-        val last = (0..MAX_IDLE_MINUTES).map { newest - it * MINUTE_MILLIS }.firstOrNull(::walking) ?: return null
-
-        var first = last
-        var minute = last
-        val qualifying = arrayListOf(last)
-        while (true) {
-            val before = minute - MINUTE_MILLIS
-            val steps = byMinute[before] ?: 0
-            when {
-                walking(before) -> {
-                    qualifying += before
-                    first = before
-                }
-                // One slower minute is a crossing if a good minute lies before it. A minute with a movement row but
-                // too few steps is no crossing: with the platform's movement every worn minute has one.
-                steps >= DIP_FLOOR && walking(before - MINUTE_MILLIS) -> Unit
-                else -> break
-            }
-            minute = before
-        }
+        val qualifying = span(newest, byMinute, ::walking) ?: return null
+        val first = qualifying.last()
+        val last = qualifying.first()
         val minutes = ((last - first) / MINUTE_MILLIS).toInt() + 1
         val told = qualifying.mapNotNull { kindBy[it]?.takeIf { kind -> kind.onFoot() } }
         // Either sign of a run is one: the rhythm's strength rests on a scale not yet checked, and a cadence of 140 is no walk's.
@@ -109,6 +95,69 @@ object ActivityDetector {
         if (minutes < if (running) RUN_MINUTES else MIN_MINUTES) return null
         val steps = (first..last step MINUTE_MILLIS).sumOf { byMinute[it] ?: 0 }
         return Detection(if (running) WorkoutSport.RUNNING else WorkoutSport.WALKING, first, minutes, steps)
+    }
+
+    /**
+     * The run at the end of a walk: the newest minutes with a run's cadence ([RUN_CADENCE]) or a runner's arm swing,
+     * across single slower minutes, that have lasted [RUN_MINUTES]; or null. [detect] reads the whole walk and its
+     * median, so a run after a long walk is a walk to it.
+     */
+    fun detectRun(
+        rows: List<WearLinkProtocol.StepMinute>,
+        nowMillis: Long,
+        movement: List<MovementMinute> = emptyList(),
+        minMinutes: Int = RUN_MINUTES,
+    ): Detection? {
+        val newest = nowMillis - Math.floorMod(nowMillis, MINUTE_MILLIS) - MINUTE_MILLIS
+        val byMinute = rows.filter { it.epochMillis <= newest }.associate { it.epochMillis to it.steps }
+        val kindBy = kinds(movement, newest)
+        fun running(minute: Long) = (byMinute[minute] ?: 0) >= RUN_CADENCE || kindBy[minute] == MovementRhythm.Kind.RUN
+        val qualifying = span(newest, byMinute, ::running) ?: return null
+        val first = qualifying.last()
+        val last = qualifying.first()
+        val minutes = ((last - first) / MINUTE_MILLIS).toInt() + 1
+        if (minutes < minMinutes) return null
+        return Detection(WorkoutSport.RUNNING, first, minutes, (first..last step MINUTE_MILLIS).sumOf { byMinute[it] ?: 0 })
+    }
+
+    /** Minutes of a run's cadence that end a ride the watch started by itself: no one rides at that cadence. */
+    const val RIDE_HANDOVER_MINUTES = 3
+
+    /**
+     * What ends the [current] workout the watch started by itself, at [nowMillis], and where: a run of
+     * [RIDE_HANDOVER_MINUTES] or a walk after a ride, a run after a walk; or null. The caller ends the current one at
+     * the [Detection.startMillis] and lets the new one be found. Pure.
+     */
+    fun takeover(
+        current: WorkoutSport,
+        rows: List<WearLinkProtocol.StepMinute>,
+        nowMillis: Long,
+        movement: List<MovementMinute> = emptyList(),
+    ): Detection? = when (current) {
+        WorkoutSport.BIKING -> detectRun(rows, nowMillis, movement, RIDE_HANDOVER_MINUTES) ?: detect(rows, nowMillis, movement)
+        WorkoutSport.WALKING -> detectRun(rows, nowMillis, movement)
+        else -> null
+    }
+
+    /**
+     * The minutes that [counts], newest first: the newest lies at most [MAX_IDLE_MINUTES] before [newest], and one
+     * slower minute between two of them (a crossing) does not break them if it still has [DIP_FLOOR] steps. A minute
+     * with a movement row but too few steps is no crossing: with the platform's movement every worn minute has one.
+     */
+    private fun span(newest: Long, byMinute: Map<Long, Int>, counts: (Long) -> Boolean): List<Long>? {
+        val last = (0..MAX_IDLE_MINUTES).map { newest - it * MINUTE_MILLIS }.firstOrNull(counts) ?: return null
+        val qualifying = arrayListOf(last)
+        var minute = last
+        while (true) {
+            val before = minute - MINUTE_MILLIS
+            when {
+                counts(before) -> qualifying += before
+                (byMinute[before] ?: 0) >= DIP_FLOOR && counts(before - MINUTE_MILLIS) -> Unit
+                else -> break
+            }
+            minute = before
+        }
+        return qualifying
     }
 
     /**
