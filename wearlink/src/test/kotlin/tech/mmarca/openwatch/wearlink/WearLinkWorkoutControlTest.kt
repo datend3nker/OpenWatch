@@ -77,7 +77,7 @@ class WearLinkWorkoutControlTest {
 
     @org.junit.Test
     fun `a start carries a plan, and only a plan is one that needs the capability`() {
-        val plan = "steps:d2000:d3000p240-299:d2000"
+        val plan = "plan:d2000:d3000p240-299:d2000"
         val control = WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.START, "s1", 56, goal = plan)
         org.junit.Assert.assertEquals(control, WearLinkWorkoutControl.parseControl(WearLinkWorkoutControl.formatControl(control)))
         org.junit.Assert.assertTrue(WearLinkWorkoutControl.isStepsGoal(plan))

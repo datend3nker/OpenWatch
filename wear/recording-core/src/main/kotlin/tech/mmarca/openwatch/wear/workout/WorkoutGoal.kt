@@ -127,7 +127,7 @@ sealed interface WorkoutGoal {
 
         override fun progress(snapshot: WorkoutSnapshot): Double? = null
         override fun isMet(snapshot: WorkoutSnapshot): Boolean = false
-        override val id get() = "steps:" + steps.joinToString(":") { it.id }
+        override val id get() = "plan:" + steps.joinToString(":") { it.id }
     }
 
     companion object {
@@ -170,7 +170,7 @@ sealed interface WorkoutGoal {
          */
         fun fromId(id: String?): WorkoutGoal {
             val parts = id?.split(':') ?: return Open
-            if (parts[0] == "steps") return stepsFrom(parts.drop(1))
+            if (parts[0] == "plan") return stepsFrom(parts.drop(1))
             val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return Open }
             fun within(vararg limits: Int) = n.size == limits.size && n.indices.all { n[it] <= limits[it] }
             return when {

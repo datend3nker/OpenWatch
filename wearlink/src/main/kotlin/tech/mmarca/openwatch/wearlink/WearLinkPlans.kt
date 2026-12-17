@@ -4,7 +4,7 @@ import java.util.Base64
 
 /**
  * The workout plans the phone gives the watch to run alone: a name and a plan of steps, the goal
- * id of [WearLinkWorkoutControl] (`steps:d2000:d3000p240-299:d2000`).
+ * id of [WearLinkWorkoutControl] (`plan:d2000:d3000p240-299:d2000`).
  *
  * `PLAN_PUT <slot> <goal> <name> [<type>]` → `PLAN_OK`: the plan in [slot] (0 to [MAX_PLANS] - 1), its name
  * in base64url without padding, and the Health Connect exercise type it is for ([ANY_TYPE], left out, for

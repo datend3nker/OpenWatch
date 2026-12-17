@@ -14,7 +14,7 @@ import tech.mmarca.openwatch.devices.core.SharedPlan
 class LinkPlansStoreTest {
 
     private val prefs = FakeSharedPreferences()
-    private val goal = "steps:d2000:d3000p240-299"
+    private val goal = "plan:d2000:d3000p240-299"
     private val vitals = "tech.mmarca.openvitals"
 
     private fun record(pkg: String, trust: OpenLinkTrust = OpenLinkTrust.TRUSTED, capabilities: Set<String> = setOf(OpenLink.CAPABILITY_PLANS)) =

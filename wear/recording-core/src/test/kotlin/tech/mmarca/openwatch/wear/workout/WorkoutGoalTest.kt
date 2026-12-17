@@ -154,9 +154,9 @@ class WorkoutGoalTest {
 
     @Test
     fun `a plan's id round trips and a bad one is open`() {
-        assertEquals("steps:d2000:d3000p240-299:t120", plan.id)
+        assertEquals("plan:d2000:d3000p240-299:t120", plan.id)
         assertEquals(plan, WorkoutGoal.fromId(plan.id))
-        for (id in listOf("steps", "steps:", "steps:d0", "steps:d2000p299-240", "steps:d2000p99-299", "steps:x5", "steps:t86401", "steps" + ":t60".repeat(21))) {
+        for (id in listOf("plan", "plan:", "plan:d0", "plan:d2000p299-240", "plan:d2000p99-299", "plan:x5", "plan:t86401", "plan" + ":t60".repeat(21))) {
             assertEquals(id, WorkoutGoal.Open, WorkoutGoal.fromId(id))
         }
     }
@@ -169,10 +169,10 @@ class WorkoutGoalTest {
                 WorkoutGoal.Steps.Step(byDistance = true, amount = 3000, hrLow = 95, hrHigh = 120),
             ),
         )
-        assertEquals("steps:t300h140-155:d3000h95-120", hr.id)
+        assertEquals("plan:t300h140-155:d3000h95-120", hr.id)
         assertEquals(hr, WorkoutGoal.fromId(hr.id))
         assertTrue(hr.steps.all { it.hasHeartRate && it.hasTarget && !it.hasPace })
-        for (id in listOf("steps:t300h155-140", "steps:t300h20-100", "steps:t300h100-300", "steps:t300h1-2", "steps:t300p240-299h140-155")) {
+        for (id in listOf("plan:t300h155-140", "plan:t300h20-100", "plan:t300h100-300", "plan:t300h1-2", "plan:t300p240-299h140-155")) {
             assertEquals(id, WorkoutGoal.Open, WorkoutGoal.fromId(id))
         }
     }

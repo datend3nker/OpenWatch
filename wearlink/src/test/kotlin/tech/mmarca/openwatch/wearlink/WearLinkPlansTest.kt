@@ -8,7 +8,7 @@ import org.junit.Test
 
 class WearLinkPlansTest {
 
-    private val plan = WearLinkPlans.Plan("Intervalle 4:xx", "steps:d2000:d3000p240-299:d2000")
+    private val plan = WearLinkPlans.Plan("Intervalle 4:xx", "plan:d2000:d3000p240-299:d2000")
 
     @Test
     fun `a plan round-trips with its name, whatever the characters`() {
@@ -43,7 +43,7 @@ class WearLinkPlansTest {
         val name = WearLinkPlans.formatPut(0, plan).substringAfterLast(' ')
         assertNull(WearLinkPlans.parse("PLAN_PUT 8 ${plan.goal} $name"))
         assertNull(WearLinkPlans.parse("PLAN_PUT 0 time:1800 $name"))
-        assertNull(WearLinkPlans.parse("PLAN_PUT 0 steps:x20 $name"))
+        assertNull(WearLinkPlans.parse("PLAN_PUT 0 plan:x20 $name"))
         assertNull(WearLinkPlans.parse("PLAN_PUT 0 ${plan.goal} !!!"))
         assertNull(WearLinkPlans.parse("PLAN_PUT 0 ${plan.goal}"))
     }
@@ -60,7 +60,7 @@ class WearLinkPlansTest {
     @Test
     fun `the longest plan fits a line`() {
         val steps = (1..20).joinToString(":") { "d999999p999-999" }
-        val longest = WearLinkPlans.Plan("あ".repeat(24), "steps:$steps")
+        val longest = WearLinkPlans.Plan("あ".repeat(24), "plan:$steps")
         assertTrue(longest.isValid)
         assertTrue(WearLinkPlans.formatPut(7, longest).length <= WearLinkProtocol.MAX_LINE_LENGTH)
     }

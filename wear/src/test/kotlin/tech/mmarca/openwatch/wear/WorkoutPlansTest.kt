@@ -10,14 +10,14 @@ import tech.mmarca.openwatch.wearlink.WearLinkPlans
 class WorkoutPlansTest {
 
     private val prefs = FakeSharedPreferences()
-    private fun plan(name: String, goal: String = "steps:d2000:d3000p240-299") = WearLinkPlans.Plan(name, goal)
+    private fun plan(name: String, goal: String = "plan:d2000:d3000p240-299") = WearLinkPlans.Plan(name, goal)
     private fun put(slot: Int, plan: WearLinkPlans.Plan) = WearLinkPlans.Line.Put(slot, plan)
 
     @Test
     fun `plans keep their slots across a restart`() {
         val plans = WorkoutPlans(prefs)
         assertTrue(plans.apply(put(0, plan("A"))))
-        assertTrue(plans.apply(put(1, plan("B", "steps:t600"))))
+        assertTrue(plans.apply(put(1, plan("B", "plan:t600"))))
 
         assertEquals(listOf("A", "B"), WorkoutPlans(prefs).all().map { it.name })
     }
@@ -38,7 +38,7 @@ class WorkoutPlansTest {
     fun `a put replaces the plan in its slot`() {
         val plans = WorkoutPlans(prefs)
         plans.apply(put(0, plan("Old")))
-        plans.apply(put(0, plan("New", "steps:d1000")))
+        plans.apply(put(0, plan("New", "plan:d1000")))
 
         assertEquals(listOf("New"), plans.all().map { it.name })
         assertEquals(1, plans.all().single().goal.steps.size)
@@ -49,7 +49,7 @@ class WorkoutPlansTest {
         val plans = WorkoutPlans(prefs)
 
         assertFalse(plans.apply(put(0, plan("Flat", "time:1800"))))
-        assertFalse(plans.apply(put(0, plan("Zero", "steps:d0"))))
+        assertFalse(plans.apply(put(0, plan("Zero", "plan:d0"))))
         assertTrue(plans.all().isEmpty())
     }
 }

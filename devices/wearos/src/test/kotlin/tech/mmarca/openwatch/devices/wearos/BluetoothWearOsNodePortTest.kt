@@ -159,7 +159,7 @@ class BluetoothWearOsNodePortTest {
     @Test
     fun `the phone's plans go to a watch that keeps them, each in its slot and then the keep, in one turn`() = runTest {
         watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE, WearLinkProtocol.CAP_PLANS))
-        val plans = listOf(WearLinkPlans.Plan("A", "steps:d2000"), WearLinkPlans.Plan("B", "steps:t600p300-330"))
+        val plans = listOf(WearLinkPlans.Plan("A", "plan:d2000"), WearLinkPlans.Plan("B", "plan:t600p300-330"))
 
         assertTrue(port.pushPlans(REGISTERED, NAME, plans))
 
@@ -183,7 +183,7 @@ class BluetoothWearOsNodePortTest {
     fun `a watch without plans is not sent any`() = runTest {
         watch = LoopbackWatch(linkStore.tokenFor(REGISTERED, BOND), setOf(WearLinkProtocol.CAP_HEART_RATE))
 
-        assertFalse(port.pushPlans(REGISTERED, NAME, listOf(WearLinkPlans.Plan("A", "steps:d2000"))))
+        assertFalse(port.pushPlans(REGISTERED, NAME, listOf(WearLinkPlans.Plan("A", "plan:d2000"))))
         assertTrue(watch.data.planLines.isEmpty())
     }
 
