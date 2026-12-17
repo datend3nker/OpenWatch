@@ -270,6 +270,17 @@ interface WearOsNodePort {
     ): Boolean
 
     /**
+     * Hands the watch the phone's workout plans (`PLAN_PUT`, `PLAN_KEEP`): [plans] replace the
+     * watch's. False when no bonded watch matches or the watch app does not take plans (`pn`),
+     * which is also the answer of a port that has none. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pushPlans(
+        targetAddress: String?,
+        targetName: String?,
+        plans: List<tech.mmarca.openwatch.wearlink.WearLinkPlans.Plan>,
+    ): Boolean = false
+
+    /**
      * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch
      * refuses is left out and the rest go on. False when no bonded watch matches or the watch app
      * does not show notifications (`nt`). Any other failure throws [WearOsLinkFailure].

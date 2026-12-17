@@ -111,7 +111,7 @@ class WearLinkWorkoutLinesTest {
     @org.junit.Test
     fun `a goal rides on the header, with or without a sweat loss`() {
         val base = WearLinkWorkout(1_000, 2_000_000, 56, 10, 5000, null)
-        for (goal in listOf("time:1800", "zone:2!", "interval:60:60:8!")) {
+        for (goal in listOf("time:1800", "zone:2!", "interval:60:60:8!", "plan:d2000:d3000p240-299:d2000!")) {
             val back = WearLinkWorkoutLines.parseHeader(WearLinkWorkoutLines.formatHeader(base.copy(goal = goal)))
             org.junit.Assert.assertEquals(goal, back?.goal)
             org.junit.Assert.assertNull(back?.sweatLossMl)

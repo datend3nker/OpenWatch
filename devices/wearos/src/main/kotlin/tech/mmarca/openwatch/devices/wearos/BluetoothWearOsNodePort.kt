@@ -26,6 +26,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
+import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkSession
 import tech.mmarca.openwatch.wearlink.WearLinkSince
@@ -190,6 +191,15 @@ class BluetoothWearOsNodePort internal constructor(
         // Every day in one turn on the watch's link: a refusal ends the turn with it.
         val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, WearLinkProtocol.CAP_DAY_SUMMARY) { session ->
             days.asSequence().map(session::putDay).firstOrNull { it !is WearLinkOutcome.Ok } ?: WearLinkOutcome.Ok(Unit)
+        } ?: return@onIo false
+        unwrap(outcome)
+        true
+    }
+
+    override suspend fun pushPlans(targetAddress: String?, targetName: String?, plans: List<WearLinkPlans.Plan>): Boolean = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
+        val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, WearLinkProtocol.CAP_PLANS) { session ->
+            session.putPlans(plans)
         } ?: return@onIo false
         unwrap(outcome)
         true

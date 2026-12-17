@@ -117,6 +117,12 @@ class WorkoutRecorder internal constructor(
     }
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null
+    private var stepsTracker: StepsTracker? = null
+    private var lastStepIndex = -1
+    private var paceGuard: PaceGuard? = null
+
+    /** The heart rate range of the plan's step the wearer is on, held under [ZoneGuard]'s rule. */
+    private var stepHeartGuard: ZoneGuard? = null
 
     private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
         val basis = prefs.zoneBasis() ?: return null
@@ -169,6 +175,8 @@ class WorkoutRecorder internal constructor(
         val kept = goal.takeIf {
             when (it) {
                 is WorkoutGoal.Distance, is WorkoutGoal.Pace -> usesGps
+                // A pace needs a speed, and a distance a fix: a plan with either waits on the GPS.
+                is WorkoutGoal.Steps -> usesGps || it.steps.none { step -> step.byDistance || step.hasPace }
                 is WorkoutGoal.Calories -> prefs.bodyProfile().weightKg != null
                 is WorkoutGoal.Zone -> zoneGuard != null
                 else -> true
@@ -178,6 +186,10 @@ class WorkoutRecorder internal constructor(
         this.goal = kept
         lastPhase = null
         intervalGoal = kept as? WorkoutGoal.Interval
+        stepsTracker = (kept as? WorkoutGoal.Steps)?.let(::StepsTracker)
+        lastStepIndex = -1
+        paceGuard = null
+        stepHeartGuard = null
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -198,6 +210,39 @@ class WorkoutRecorder internal constructor(
         state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = kept) }
         onActiveChange()
         return true
+    }
+
+    /** A plan's tick: the step the wearer is on goes to the screens, a new one is felt, and a pace or a heart rate off its range is nudged. */
+    private fun onStepsTick(position: StepsTracker.Position, snapshot: WorkoutSnapshot, now: Long) {
+        state.update { it.copy(steps = position) }
+        if (position.done) {
+            paceGuard = null
+            stepHeartGuard = null
+            if (goalWatch?.reach() == true) {
+                state.update { it.copy(goalReached = true) }
+                Haptics.play(context, HapticCue.GOAL_REACHED)
+            }
+            return
+        }
+        val step = position.step ?: return
+        if (position.index != lastStepIndex) {
+            lastStepIndex = position.index
+            paceGuard = step.paceFast?.let { fast -> step.paceSlow?.let { slow -> PaceGuard(fast, slow) } }
+            stepHeartGuard = step.hrLow?.let { low -> step.hrHigh?.let { high -> ZoneGuard(low, high) } }
+            // A step with a pace or a heart rate to hold is the hard one; the others are easy.
+            if (position.index > 0) Haptics.play(context, if (step.hasTarget) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+        }
+        when (stepHeartGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
+            ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
+            ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            null -> Unit
+        }
+        // Too fast is "ease off", as a heart rate above its zone; too slow is the low pulse.
+        when (paceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })) {
+            PaceGuard.Drift.TOO_FAST -> Haptics.play(context, HapticCue.ZONE_HIGH)
+            PaceGuard.Drift.TOO_SLOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            null -> Unit
+        }
     }
 
     fun pause() = post {
@@ -308,8 +353,9 @@ class WorkoutRecorder internal constructor(
                 usesGps = false
                 tracker = tracker?.let { WorkoutTracker(it.sport, it.startMillis, useGps = false) }
                 // Nor with a distance to reach.
-                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace) {
+                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace || goal is WorkoutGoal.Steps) {
                     goal = WorkoutGoal.Open
+                    stepsTracker = null
                     goalWatch = GoalWatch(WorkoutGoal.Open)
                     state.update { it.copy(goal = WorkoutGoal.Open) }
                 }
@@ -380,6 +426,7 @@ class WorkoutRecorder internal constructor(
                 }
                 lastPhase = phase
             }
+            stepsTracker?.let { tracker -> onStepsTick(tracker.advance(snapshot), snapshot, now) }
             when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
                 ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
                 ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)

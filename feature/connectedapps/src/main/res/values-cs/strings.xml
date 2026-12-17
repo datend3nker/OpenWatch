@@ -28,5 +28,6 @@
     <string name="connected_apps_capability_settings">Sdílet vaše denní cíle (kroky, aktivní energie, voda) s OpenWatch, oběma směry, a nastavovat jednotky, které OpenWatch zobrazuje, a velikosti nápojů, které nabízejí hodinky Garmin</string>
     <string name="connected_apps_capability_elevation">Předat OpenWatch své výškové dlaždice; OpenWatch si uchová jejich kopii a podle nich opraví nadmořskou výšku aktivit, které zaznamenají hodinky Garmin</string>
     <string name="connected_apps_capability_ecg">Číst EKG, která jste nahráli na hodinkách, s jejich křivkami</string>
+    <string name="connected_apps_capability_plans">Předat OpenWatch tvé běžecké plány, které pošle do hodinek, aby ses jimi řídil bez telefonu</string>
     <string name="connected_apps_capability_dynamics">Číst dynamiku vašich běhů, kterou hodinky vypočítají ze svých pohybových snímačů (kadence, odhadovaný kontakt se zemí, náraz, švih paže)</string>
 </resources>

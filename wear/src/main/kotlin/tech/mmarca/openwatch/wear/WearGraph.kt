@@ -28,6 +28,7 @@ import tech.mmarca.openwatch.wear.vendor.Vendors
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
 import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
+import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.RecoveryPlan
 import tech.mmarca.openwatch.wear.workout.RemoteWorkout
 import tech.mmarca.openwatch.wear.workout.WorkoutFigures
@@ -426,6 +427,9 @@ internal class WearGraph(private val app: Application) {
         PhoneWristSender(tokenFor = trust::tokenFor, dialer = { phoneDialer }, notifications = phoneNotifications, count = { debug.count(it) })
     }
 
+    /** The workout plans the phone gave the watch, which the goal screen offers. */
+    val workoutPlans: WorkoutPlans by lazy { WorkoutPlans.of(app) }
+
     val link: WearLinkServerHost by lazy {
         WearLinkServerHost(
             adapter = { app.getSystemService(BluetoothManager::class.java)?.adapter },
@@ -452,6 +456,7 @@ internal class WearGraph(private val app: Application) {
                     }
                 }
             },
+            putPlan = workoutPlans::apply,
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             hasGps = { sensors.gps },
