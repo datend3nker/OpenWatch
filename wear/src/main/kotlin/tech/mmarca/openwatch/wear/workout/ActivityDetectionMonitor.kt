@@ -71,6 +71,13 @@ internal class ActivityDetectionMonitor(
     @Volatile
     private var autoStarted: Started? = null
 
+    /**
+     * Where the workout this monitor last ended by itself stopped, until the next look with no workout running: the
+     * minutes after it may be the next activity, though a workout ran over them. IO dispatcher.
+     */
+    @Volatile
+    private var resumeFrom: Long? = null
+
     /** When [due] last let a look through. IO dispatcher. */
     @Volatile
     private var lastLook = 0L
@@ -161,6 +168,14 @@ internal class ActivityDetectionMonitor(
         }
         if (now - started.at < ActivityDetector.END_MINUTES * 60_000L) return
         val steps = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
+        val begun = runningStartMillis() ?: started.at
+        // A run after a ride or a walk: the old one ends where the new one began, which the next look then finds.
+        val next = ActivityDetector.takeover(started.sport, steps, now, store.since(WearMetrics.MOVEMENT, now - LOOKBACK_MILLIS, LOOKBACK_ROWS))
+        if (next != null && next.startMillis > begun) {
+            debug.event("Workout", "autoHandover", "from" to started.sport.id, "to" to next.sport.id)
+            stopAutoStarted(next.startMillis)
+            return
+        }
         val riding = settings().zoneBasis()?.boundsBpm?.getOrNull(LIGHT_ZONE)
         val heartRate = if (started.sport == WorkoutSport.BIKING) {
             store.since(WearMetrics.HEART_RATE, now - ActivityDetector.END_MINUTES * 2 * 60_000L, RIDE_END_ROWS)
@@ -170,9 +185,14 @@ internal class ActivityDetectionMonitor(
         val movement = store.since(WearMetrics.MOVEMENT, now - ActivityDetector.END_MINUTES * 2 * 60_000L, LOOKBACK_ROWS)
         if (!ActivityDetector.ended(started.sport, steps, heartRate, now, riding, movement)) return
         debug.event("Workout", "autoStop", "sport" to started.sport.id)
-        autoStarted = null
         // Cut to where the wearer stopped: the idle minutes that told of the end are not the workout's.
-        WearAppService.stopWorkout(context, endMillis = ActivityDetector.stoppedAt(now))
+        stopAutoStarted(ActivityDetector.stoppedAt(now))
+    }
+
+    private fun stopAutoStarted(endMillis: Long) {
+        autoStarted = null
+        resumeFrom = endMillis
+        WearAppService.stopWorkout(context, endMillis = endMillis)
     }
 
     /**
@@ -182,14 +202,23 @@ internal class ActivityDetectionMonitor(
     internal fun look(): ActivityDetector.Detection? {
         val now = clock()
         if (workoutRunning()) {
-            ignoreBefore = now
+            // The stop this monitor sent is still on its way, unless the wearer has started one of their own since.
+            if (runningStartMillis()?.let { start -> resumeFrom?.let { start >= it } } == true) resumeFrom = null
+            if (resumeFrom == null) ignoreBefore = now
             return null
         }
+        resumeFrom?.let { ignoreBefore = it - 1 }
+        resumeFrom = null
         if (!settings().autoDetect) return null
         val rows = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
         val movement = store.since(WearMetrics.MOVEMENT, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
-        val found = ActivityDetector.detectSwim(movement, now) ?: ActivityDetector.detect(rows, now, movement) ?: detectRide(rows, movement, now) ?: return null
-        if (found.startMillis <= ignoreBefore) return null
+        // The run at the end of a walk already offered or recorded is new: the walk's start alone would refuse it.
+        val found = sequenceOf(
+            { ActivityDetector.detectSwim(movement, now) },
+            { ActivityDetector.detect(rows, now, movement) },
+            { detectRide(rows, movement, now) },
+            { ActivityDetector.detectRun(rows, now, movement) },
+        ).mapNotNull { it() }.firstOrNull { it.startMillis > ignoreBefore } ?: return null
         ignoreBefore = now
         return found
     }

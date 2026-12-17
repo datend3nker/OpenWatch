@@ -16,8 +16,9 @@ object WearSleepMinutes {
         zone: ZoneOffset,
         kind: SleepMinuteKind = SleepMinuteKind.RAW,
         flags: Int = WearMinuteFlags.HR_RECORDING,
-        sdG: Float = 0.003f,
-        zAngleDelta: Float? = 0.3f,
+        // A moving wrist spreads the accelerometer and swings its angle, as the trained sleep model reads them.
+        sdG: Float = 0.003f + movement * 0.02f,
+        zAngleDelta: Float? = if (movement > 0.5f) movement * 2f else 0.3f,
     ): WearSleepMinute = WearSleepMinute(
         time = time,
         zoneOffset = zone,
@@ -30,8 +31,8 @@ object WearSleepMinutes {
         heartRateSamples = if (heartRate == null) 0 else 6,
         meanG = floatArrayOf(0f, 0f, 1f),
         sdG = floatArrayOf(sdG, sdG, sdG),
-        zAngleMin = 88f,
-        zAngleMax = 90f,
+        zAngleMin = 88f - (zAngleDelta ?: 0f) / 2f,
+        zAngleMax = 90f + (zAngleDelta ?: 0f) / 2f,
         zAngleDelta = zAngleDelta,
     )
 }
