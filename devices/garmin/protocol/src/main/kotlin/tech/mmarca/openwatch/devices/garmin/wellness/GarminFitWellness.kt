@@ -91,6 +91,8 @@ public data class FitMonitoringSummary(
     val stepPoints: List<FitMonitoringPoint> = emptyList(),
     val distancePoints: List<FitMonitoringPoint> = emptyList(),
     val caloriePoints: List<FitMonitoringPoint> = emptyList(),
+    /** Running daily total of the height climbed, in millimetres. One total for the watch, not per type. */
+    val ascentMillimetres: List<Pair<Instant, Int>> = emptyList(),
     /** Running daily totals of intensity minutes. Cumulative, like steps. */
     val moderateMinutes: List<Pair<Instant, Int>> = emptyList(),
     val vigorousMinutes: List<Pair<Instant, Int>> = emptyList(),
@@ -107,6 +109,7 @@ public data class FitMonitoringSummary(
             stepPoints.isEmpty() &&
             distancePoints.isEmpty() &&
             caloriePoints.isEmpty() &&
+            ascentMillimetres.isEmpty() &&
             moderateMinutes.isEmpty() &&
             vigorousMinutes.isEmpty() &&
             stress.isEmpty() &&
@@ -337,6 +340,7 @@ private class FitMonitoringRaw(
     val steps: List<FitMonitoringPoint> = emptyList(),
     val distance: List<FitMonitoringPoint> = emptyList(),
     val calories: List<FitMonitoringPoint> = emptyList(),
+    val ascent: List<Pair<Instant, Int>> = emptyList(),
     val moderateMinutes: List<Pair<Instant, Int>> = emptyList(),
     val vigorousMinutes: List<Pair<Instant, Int>> = emptyList(),
 ) {
@@ -352,6 +356,7 @@ private class FitMonitoringRaw(
         steps = steps + other.steps,
         distance = distance + other.distance,
         calories = calories + other.calories,
+        ascent = ascent + other.ascent,
         moderateMinutes = moderateMinutes + other.moderateMinutes,
         vigorousMinutes = vigorousMinutes + other.vigorousMinutes,
     )
@@ -369,6 +374,7 @@ private class FitMonitoringRaw(
             stepPoints = steps,
             distancePoints = distance,
             caloriePoints = calories,
+            ascentMillimetres = ascent,
             moderateMinutes = moderateMinutes,
             vigorousMinutes = vigorousMinutes,
         )
@@ -656,6 +662,7 @@ private class GarminWellnessInterpreter {
     private val monSteps = mutableListOf<FitMonitoringPoint>()
     private val monDistance = mutableListOf<FitMonitoringPoint>()
     private val monCalories = mutableListOf<FitMonitoringPoint>()
+    private val monAscent = mutableListOf<Pair<Instant, Int>>()
     private val monModerateMinutes = mutableListOf<Pair<Instant, Int>>()
     private val monVigorousMinutes = mutableListOf<Pair<Instant, Int>>()
     private val extras = FitExtrasInterpreter()
@@ -687,6 +694,7 @@ private class GarminWellnessInterpreter {
                 steps = monSteps,
                 distance = monDistance,
                 calories = monCalories,
+                ascent = monAscent,
                 moderateMinutes = monModerateMinutes,
                 vigorousMinutes = monVigorousMinutes,
             ),
@@ -1088,6 +1096,7 @@ private class GarminWellnessInterpreter {
                 FitMonitoringPoint(time = time, activityType = activityType, value = calories.toInt()),
             )
         }
+        values[FitMonitoringTotalAscentFieldNumber]?.let { monAscent.add(time to it.toInt()) }
         val moderate = values[FitMonitoringModerateMinutesFieldNumber]
             ?: values[FitMonitoringModerateMinutesAltFieldNumber]
         if (moderate != null && moderate != FitUint16Invalid) {
@@ -1174,6 +1183,9 @@ private const val FitMonitoringDistanceFieldNumber = 2 // uint32, ÷100 m, cumul
 private const val FitMonitoringStepsFieldNumber = 3 // uint32, raw == steps (walk/run)
 private const val FitMonitoringActivityTypeFieldNumber = 5
 private const val FitMonitoringActiveCaloriesFieldNumber = 19 // uint16, cumulative
+
+// The day's climb so far. Field 31 is one rise on its own; the total also says where a file began.
+private const val FitMonitoringTotalAscentFieldNumber = 35 // uint32, mm, cumulative
 
 // activity_type in the low 5 bits. Most monitoring messages carry the type here.
 private const val FitMonitoringActivityTypeIntensityFieldNumber = 24

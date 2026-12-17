@@ -34,6 +34,12 @@ data class FitCounterWatermark(
      * overlap the previous record. Null means the grid position.
      */
     val openBucketStart: Instant? = null,
+    /**
+     * The day's climb in millimetres. Null on a watermark from before floors were read, or
+     * from a watch with no barometer; the importer then adopts the first reading silently.
+     */
+    val ascent: Int? = null,
+    val openBucketAscent: Int = 0,
     /** Whether the legacy whole-day record has been overwritten by one bucket. */
     val legacyRetired: Boolean = false,
 )
@@ -99,6 +105,9 @@ class GarminCounterWatermarkStore(private val prefs: SharedPreferences) {
             } else {
                 openStartRaw.toLongOrNull()?.let { Instant.ofEpochMilli(it) } ?: continue
             }
+            val ascentRaw = if (parts.size >= 15) parts[13] else "-"
+            val ascent = if (ascentRaw == "-") null else ascentRaw.toIntOrNull() ?: continue
+            val openAscent = if (parts.size >= 15) parts[14].toIntOrNull() ?: continue else 0
 
             marks[parts[0]] = FitCounterWatermark(
                 time = Instant.ofEpochMilli(timeMs),
@@ -112,6 +121,8 @@ class GarminCounterWatermarkStore(private val prefs: SharedPreferences) {
                 openBucketDistance = openDistance,
                 openBucketCalories = openCalories,
                 openBucketStart = openStart,
+                ascent = ascent,
+                openBucketAscent = openAscent,
                 legacyRetired = parts.size >= 6 && parts[5] == "1",
             )
         }
@@ -141,7 +152,8 @@ class GarminCounterWatermarkStore(private val prefs: SharedPreferences) {
                     "|${mark.openBucketSteps}" +
                     "|${mark.openBucketDistance}" +
                     "|${mark.openBucketCalories}" +
-                    "|${mark.openBucketStart?.toEpochMilli() ?: "-"}"
+                    "|${mark.openBucketStart?.toEpochMilli() ?: "-"}" +
+                    "|${mark.ascent ?: "-"}|${mark.openBucketAscent}"
             },
         )
     }
@@ -170,7 +182,7 @@ class GarminCounterWatermarkStore(private val prefs: SharedPreferences) {
         private const val PREFS_KEY = "garmin_counter_watermarks"
 
         /** Every line length ever written, newest last. Older forms stay readable. */
-        private val READABLE_FIELD_COUNTS = setOf(5, 6, 9, 12, 13)
+        private val READABLE_FIELD_COUNTS = setOf(5, 6, 9, 12, 13, 15)
 
         /** Days kept: covers a watch left in a drawer over a holiday. */
         private const val RETAINED_DAYS = 60

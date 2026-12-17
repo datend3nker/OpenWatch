@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.garmin.wellness
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.BasalMetabolicRateRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
@@ -251,15 +252,18 @@ class FitMonitoringCounters(
     val steps: List<FitMonitoringPoint> = emptyList(),
     val distance: List<FitMonitoringPoint> = emptyList(),
     val calories: List<FitMonitoringPoint> = emptyList(),
+    /** `(time, millimetres)`. */
+    val ascent: List<Pair<Instant, Int>> = emptyList(),
 ) {
     val isEmpty: Boolean
-        get() = steps.isEmpty() && distance.isEmpty() && calories.isEmpty()
+        get() = steps.isEmpty() && distance.isEmpty() && calories.isEmpty() && ascent.isEmpty()
 
     fun merge(other: FitMonitoringCounters): FitMonitoringCounters =
         FitMonitoringCounters(
             steps = steps + other.steps,
             distance = distance + other.distance,
             calories = calories + other.calories,
+            ascent = ascent + other.ascent,
         )
 }
 
@@ -269,6 +273,7 @@ fun fitMonitoringCounters(m: FitMonitoringSummary): FitMonitoringCounters =
         steps = m.stepPoints,
         distance = m.distancePoints,
         calories = m.caloriePoints,
+        ascent = m.ascentMillimetres,
     )
 
 /** The counter records, and the watermarks the caller must persist. */
@@ -305,13 +310,15 @@ fun fitMonitoringCounterRecords(
         val steps = dayTypedPoints(counters.steps, day, zone)
         val distance = dayTypedPoints(counters.distance, day, zone)
         val calories = dayTypedPoints(counters.calories, day, zone)
+        val ascentAt = counters.ascent.filter { isOn(it.first, day, zone) }.groupBy({ it.first }, { it.second })
         val carried = carryInto(day, carry, previous)
 
-        // Every instant any counter reported, so the three share a timeline.
+        // Every instant any counter reported, so they share a timeline.
         val instants = buildSet {
             steps.forEach { add(it.time) }
             distance.forEach { add(it.time) }
             calories.forEach { add(it.time) }
+            addAll(ascentAt.keys)
         }.sorted()
         if (instants.isEmpty()) continue
 
@@ -322,18 +329,21 @@ fun fitMonitoringCounterRecords(
         val stepsContext: MutableMap<Int, Int>
         val distanceContext: MutableMap<Int, Int>
         val caloriesContext: MutableMap<Int, Int>
+        val ascentWalk: FitAscentWalk
         if (mark != null) {
             start = mark.time
             adoptSilently = mark.stepsByType == null
             stepsContext = mark.stepsByType.orEmpty().toMutableMap()
             distanceContext = mark.distanceByType.orEmpty().toMutableMap()
             caloriesContext = mark.caloriesByType.orEmpty().toMutableMap()
+            ascentWalk = FitAscentWalk(mark.ascent, adoptSilently = mark.ascent == null)
         } else {
             start = day.start
             adoptSilently = carried.isLegacy
             stepsContext = dayStartContext(carried.stepsByType, steps)
             distanceContext = dayStartContext(carried.distanceByType, distance)
             caloriesContext = dayStartContext(carried.caloriesByType, calories)
+            ascentWalk = FitAscentWalk(carried.ascent, adoptSilently = carried.day != null && carried.ascent == null)
         }
 
         val stepsAt = byInstant(steps)
@@ -344,24 +354,9 @@ fun fitMonitoringCounterRecords(
         val buckets = mutableMapOf<Long, CounterDeltas>()
         var from = start
 
-        // The bucket the previous sync stopped in was written half-filled.
-        // Seed it from Health Connect so the upsert replaces the whole bucket.
-        var seededBucket: Long? = null
-        if (mark != null &&
-            (mark.openBucketSteps > 0 || mark.openBucketDistance > 0 || mark.openBucketCalories > 0)
-        ) {
-            val seed = counterBucketStart(mark.time, day.start)
-            seededBucket = seed
-            // Re-opened at the instant the stored record claims, not the grid position.
-            buckets[seed] = CounterDeltas(
-                mark.openBucketStart ?: Instant.ofEpochMilli(seed),
-            ).apply {
-                this.steps = mark.openBucketSteps
-                this.distance = mark.openBucketDistance
-                this.calories = mark.openBucketCalories
-                stretchTo(mark.time)
-            }
-        }
+        // The bucket the previous sync stopped in was written half-filled: take it up again.
+        val seededBucket = mark?.let { openBucketOf(it, day.start) }
+            ?.also { (bucket, deltas) -> buckets[bucket] = deltas }?.first
 
         for (at in instants) {
             // Already imported. Every sync re-reads the file it was halfway through.
@@ -377,6 +372,7 @@ fun fitMonitoringCounterRecords(
                 steps = instantDelta(stepsAt[at], stepsContext, adoptSilently),
                 distance = instantDelta(distanceAt[at], distanceContext, adoptSilently),
                 calories = instantDelta(caloriesAt[at], caloriesContext, adoptSilently),
+                ascent = ascentWalk.climbedAt(ascentAt[at]),
                 until = at,
             )
 
@@ -418,6 +414,8 @@ fun fitMonitoringCounterRecords(
             openBucketSteps = open?.steps ?: 0,
             openBucketDistance = open?.distance ?: 0,
             openBucketCalories = open?.calories ?: 0,
+            ascent = ascentWalk.total,
+            openBucketAscent = open?.ascent ?: 0,
             openBucketStart = open?.start,
             legacyRetired = legacyRetired,
         )
@@ -428,10 +426,30 @@ fun fitMonitoringCounterRecords(
             stepsByType = if (steps.isEmpty()) carried.stepsByType else stepsContext.toMap(),
             distanceByType = if (distance.isEmpty()) carried.distanceByType else distanceContext.toMap(),
             caloriesByType = if (calories.isEmpty()) carried.caloriesByType else caloriesContext.toMap(),
+            ascent = ascentWalk.total,
         )
     }
 
     return FitCounterImport(records = records, watermarks = watermarks)
+}
+
+/**
+ * The bucket [mark]'s sync stopped in and what it wrote there, so the upsert replaces the
+ * whole bucket. Null when it wrote nothing in it.
+ */
+private fun openBucketOf(mark: FitCounterWatermark, dayStart: Instant): Pair<Long, CounterDeltas>? {
+    val written = listOf(mark.openBucketSteps, mark.openBucketDistance, mark.openBucketCalories, mark.openBucketAscent)
+    if (written.none { it > 0 }) return null
+    val bucket = counterBucketStart(mark.time, dayStart)
+    // Re-opened at the instant the stored record claims, not the grid position.
+    val deltas = CounterDeltas(mark.openBucketStart ?: Instant.ofEpochMilli(bucket)).apply {
+        steps = mark.openBucketSteps
+        distance = mark.openBucketDistance
+        calories = mark.openBucketCalories
+        ascent = mark.openBucketAscent
+        stretchTo(mark.time)
+    }
+    return bucket to deltas
 }
 
 /**
@@ -492,6 +510,8 @@ private class CounterCarry(
     val stepsByType: Map<Int, Int>? = null,
     val distanceByType: Map<Int, Int>? = null,
     val caloriesByType: Map<Int, Int>? = null,
+    /** Millimetres. Null when the watch has no barometer, or the watermark is from before floors. */
+    val ascent: Int? = null,
 ) {
     /** A day WAS carried but its watermark predates the per-type maps. */
     val isLegacy: Boolean
@@ -516,6 +536,7 @@ private fun carryInto(
         stepsByType = mark.stepsByType,
         distanceByType = mark.distanceByType,
         caloriesByType = mark.caloriesByType,
+        ascent = mark.ascent,
     )
 }
 
@@ -543,11 +564,13 @@ private class CounterDeltas(val start: Instant) {
     var steps: Int = 0
     var distance: Int = 0
     var calories: Int = 0
+    var ascent: Int = 0
 
-    fun add(steps: Int, distance: Int, calories: Int, until: Instant) {
+    fun add(steps: Int, distance: Int, calories: Int, ascent: Int, until: Instant) {
         this.steps += steps
         this.distance += distance
         this.calories += calories
+        this.ascent += ascent
         if (until.isAfter(end)) end = until
     }
 
@@ -598,6 +621,18 @@ private class CounterDeltas(val start: Instant) {
                 ),
             )
         }
+        if (ascent > 0) {
+            add(
+                FloorsClimbedRecord(
+                    startTime = start,
+                    startZoneOffset = null,
+                    endTime = end,
+                    endZoneOffset = null,
+                    floors = fitFloorsOf(ascent),
+                    metadata = importMetadata("garmin_fit_floors_$key", salt),
+                ),
+            )
+        }
     }
 }
 
@@ -615,16 +650,18 @@ private class MonitoringDay(
 
 /** The local days the accumulated counters carried readings for. */
 private fun counterDays(counters: FitMonitoringCounters, zone: ZoneId): List<MonitoringDay> =
-    daysOf(listOf(counters.steps, counters.distance, counters.calories), zone)
+    daysOf(
+        listOf(counters.steps, counters.distance, counters.calories).flatMap { points -> points.map { it.time } } +
+            counters.ascent.map { it.first },
+        zone,
+    )
 
-private fun daysOf(series: List<List<FitMonitoringPoint>>, zone: ZoneId): List<MonitoringDay> {
+private fun daysOf(instants: List<Instant>, zone: ZoneId): List<MonitoringDay> {
     val lastByDay = mutableMapOf<LocalDate, Instant>()
-    for (points in series) {
-        for (point in points) {
-            val day = point.time.atZone(zone).toLocalDate()
-            val seen = lastByDay[day]
-            if (seen == null || point.time.isAfter(seen)) lastByDay[day] = point.time
-        }
+    for (time in instants) {
+        val day = time.atZone(zone).toLocalDate()
+        val seen = lastByDay[day]
+        if (seen == null || time.isAfter(seen)) lastByDay[day] = time
     }
 
     return lastByDay.entries
@@ -636,6 +673,9 @@ private fun daysOf(series: List<List<FitMonitoringPoint>>, zone: ZoneId): List<M
         }
         .sortedBy { it.key }
 }
+
+private fun isOn(time: Instant, day: MonitoringDay, zone: ZoneId): Boolean =
+    time.atZone(zone).toLocalDate() == day.localDate
 
 /** A local day as `yyyy-mm-dd`: the watermark key. */
 private fun dayKey(day: LocalDate): String =
@@ -653,7 +693,7 @@ private fun dayTypedPoints(
     val ofDay = mutableListOf<FitMonitoringPoint>()
     var sawDeclaredType = false
     for (point in points) {
-        if (point.time.atZone(zone).toLocalDate() != day.localDate) continue
+        if (!isOn(point.time, day, zone)) continue
         ofDay.add(point)
         if (point.activityType != UNKNOWN_FIT_ACTIVITY_TYPE) sawDeclaredType = true
     }

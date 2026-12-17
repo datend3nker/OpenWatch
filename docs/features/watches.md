@@ -271,6 +271,7 @@ Written to Health Connect, and therefore visible in OpenVitals and other Health 
 - Respiratory rate from a Health Snapshot recording.
 - Basal metabolic rate.
 - Steps, distance, and active calories through the day.
+- Floors climbed, on a watch with a barometer.
 - Body weight, when the watch relays readings from a paired Garmin scale.
 
 Kept in OpenWatch's own storage, because Health Connect has no record type for them: stress, Body Battery, intensity minutes, recovery time, training readiness, training load, functional threshold power, lactate threshold, hill and endurance scores, and the watch's own verdict on a night's sleep, restless moments included.
@@ -305,6 +306,13 @@ Two properties are load-bearing, and both were learned the hard way:
   its own records summed to 1,007.
 - **A day differences from where the day before it ended**, per activity type,
   not from zero — the watch does not roll its counters over at local midnight.
+
+Floors take the same walk. The watch keeps a running total of the metres it
+climbed that day, which restarts at its midnight, and OpenWatch writes three
+metres as one floor, a fraction kept, as it does for a Wear OS watch. The steps
+filter of the Wear OS floors is not applied: a Garmin watch has already left out
+what it does not take for climbing. Floors count from the first sync with a
+version that reads them; what was climbed before it is not written afterwards.
 
 A gap between the live step count and the synced total is normal and is not
 either of the above: the live reading is the wrist's current number, and the

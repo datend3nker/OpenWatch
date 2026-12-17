@@ -1033,7 +1033,7 @@ class FitWellnessImportTest {
 
 // Hand-built FIT byte builders.
 
-private val tsField = listOf(253, 4, 0x86) // timestamp, uint32
+internal val tsField = listOf(253, 4, 0x86) // timestamp, uint32
 private val enumField0 = listOf(0, 1, 0x00) // field 0, enum/uint8
 
 internal fun fitSleepBytes(

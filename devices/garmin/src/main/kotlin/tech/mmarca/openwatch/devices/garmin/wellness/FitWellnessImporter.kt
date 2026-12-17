@@ -195,7 +195,7 @@ class FitWellnessImporter(
         }
         val withheld = writeRecords(mapped.records, granted)
         // Only once the records are in, or those minutes would be skipped for good. One mark
-        // covers steps, distance and calories together, so it moves even when one of them was
+        // covers steps, distance, calories and floors together, so it moves even when one of them was
         // not granted: those minutes of that type stay unwritten, and the card says so.
         watermarkStore.save(mapped.watermarks, salt)
         GarminLog.log(

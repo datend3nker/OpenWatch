@@ -208,6 +208,28 @@ class GarminCounterWatermarkStoreTest {
     }
 
     @Test
+    fun `the ascent survives a round trip, and a line from before it loads it as unknown`() {
+        seedLines("2026-07-30|1753822800000|3400|0|0|1|6:3400|-|-|120|9500|8|-")
+        assertNull(store.load().getValue("2026-07-30").ascent)
+
+        store.save(
+            mapOf(
+                "2026-07-31" to FitCounterWatermark(
+                    time = Instant.ofEpochMilli(1_785_100_000_000),
+                    ascent = 21_336,
+                    openBucketAscent = 3_048,
+                ),
+            ),
+        )
+
+        val marks = GarminCounterWatermarkStore(prefs).load()
+        assertEquals(21_336, marks.getValue("2026-07-31").ascent)
+        assertEquals(3_048, marks.getValue("2026-07-31").openBucketAscent)
+        // Unknown stays unknown: zero would count the day's climb again.
+        assertNull(marks.getValue("2026-07-30").ascent)
+    }
+
+    @Test
     fun `a line from before the open-bucket start loads it as null`() {
         // Correct: those versions began every bucket on the grid, which is what null means.
         seedLines("2026-07-30|1753822800000|3400|0|0|1|6:3400|-|-|120|9500|8")
