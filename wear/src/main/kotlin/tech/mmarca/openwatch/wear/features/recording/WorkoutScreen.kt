@@ -42,6 +42,7 @@ import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.GpsProblem
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
+import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
 import tech.mmarca.openwatch.wear.workout.WorkoutViewModel
 import tech.mmarca.openwatch.wear.workout.sportName
