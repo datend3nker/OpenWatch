@@ -28,5 +28,7 @@
     <string name="connected_apps_capability_settings">Compartir tus objetivos diarios (pasos, energía activa, agua) con OpenWatch, en ambos sentidos, y fijar las unidades que muestra OpenWatch y los tamaños de bebida que ofrece un reloj Garmin</string>
     <string name="connected_apps_capability_elevation">Pasar sus teselas de elevación a OpenWatch, que guarda una copia y corrige con ellas la altitud de las actividades que graba un reloj Garmin</string>
     <string name="connected_apps_capability_ecg">Leer los ECG que grabaste en tu reloj, con sus trazados</string>
+    <string name="connected_apps_capability_plans">Dar a OpenWatch tus planes de carrera, que pasa a tu reloj para seguirlos sin el teléfono</string>
+    <string name="connected_apps_capability_observations">Leer lo que anotaron tu reloj y OpenWatch, como tu valoración matinal del sueño y si había una alarma programada</string>
     <string name="connected_apps_capability_dynamics">Leer la dinámica de tus carreras que el reloj calcula con sus sensores de movimiento (cadencia, contacto con el suelo estimado, impacto, balanceo del brazo)</string>
 </resources>

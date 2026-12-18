@@ -30,7 +30,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   and an estimate of their active calories. The watch app opens on today's dashboard, where
   each figure opens its own day, week and last night; a quick log for water, weight, blood
   pressure and other values entered on the wrist; spot measurements of heart rate, HRV, air
-  pressure and, on a Samsung watch, blood oxygen, an ECG and a body composition; and workouts with heart rate zones,
+  pressure and, on a Samsung watch, blood oxygen, a body composition and an ECG, kept with its trace for the phone; and workouts with heart rate zones,
   a goal set before the start (a time, a distance, a pace, energy, intervals or a heart rate
   zone), auto-pause, a recovery measurement and a summary that matches what the phone writes. A
   run's dynamics (cadence, estimated ground contact, impact, arm swing), a pool swim's lengths
@@ -57,7 +57,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   apps, the paired watches and the scale with battery and last sync, when and which kinds of data
   OpenWatch wrote to Health Connect (never a value), a sync on request, and a
   watch's live heart rate while the other app records an activity, or a workout the watch
-  records for it; a run's dynamics from a Wear OS watch; and, from OpenVitals, the elevation
+  records for it; a run's dynamics and the ECGs from a Wear OS watch; and, from OpenVitals, the elevation
   tiles that correct a Garmin activity's altitudes. OpenVitals connects
   without a prompt; any other app waits for your answer on the Connected apps screen, where
   each thing an app may do has its own switch.

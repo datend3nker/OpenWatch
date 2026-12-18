@@ -28,4 +28,6 @@ data class RecordingUiState(
     val aheadSeconds: Int? = null,
     /** Where an interval workout is: hard or easy, the round and the seconds left in it. */
     val phase: tech.mmarca.openwatch.wear.workout.WorkoutGoal.Interval.Phase? = null,
+    /** Where a plan's workout is: the step and what is left of it. */
+    val step: tech.mmarca.openwatch.wear.workout.StepsTracker.Position? = null,
 )

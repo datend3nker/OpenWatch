@@ -1,6 +1,6 @@
 [submodule "openlink"]
 	path = openlink
-	url = https://github.com/Hale-MTU/openlink
+	url = https://github.com/datend3nker/OpenLink
 [submodule "health-calculations"]
 	path = health-calculations
-	url = https://github.com/Hale-MTU/health-calculations
+	url = https://github.com/datend3nker/health-calculations

@@ -208,22 +208,6 @@ internal class SpotMeasurements(
     private suspend fun <T> onHandler(handler: Handler, block: () -> T): T =
         suspendCancellableCoroutine { done -> handler.post { if (done.isActive) done.resume(block()) } }
 
-    /** The accelerometer's readings through one window, from its sensor thread, judged once at the end. */
-    private class MotionTrace {
-        private val times = ArrayList<Long>()
-        private val magnitudes = ArrayList<Double>()
-
-        @Synchronized
-        fun add(motion: Motion) {
-            if (times.size >= MAX_MOTION_READINGS) return
-            times += motion.timeMillis
-            magnitudes += motion.magnitude
-        }
-
-        @Synchronized
-        fun moved(): Boolean = Stillness.moved(times.toLongArray(), magnitudes.toDoubleArray())
-    }
-
     /** The mean of the first [SpotRules.PRESSURE_READINGS] readings, with the altitude they stand for. */
     private suspend fun ProducerScope<SpotEvent>.airPressure(kind: SpotKind): SpotEvent {
         val sensor = pressure() ?: return SpotEvent.Failed(SpotFailure.NOT_SUPPORTED)
@@ -464,9 +448,6 @@ internal class SpotMeasurements(
 
         /** A source that hands its result over late, the Samsung platform's, waits up to this after the window. */
         const val RESULT_WAIT_MILLIS = 30_000L
-
-        /** Five a second for three minutes is 900; more than this is not kept. */
-        const val MAX_MOTION_READINGS = 2_000
 
         /** A trace goes to the screen after this many new samples: a tenth of a second. */
         const val TRACE_EVERY_SAMPLES = EcgHeartRate.SAMPLE_RATE_HZ / 10

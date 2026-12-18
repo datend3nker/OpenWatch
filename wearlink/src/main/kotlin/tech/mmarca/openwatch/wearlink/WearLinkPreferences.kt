@@ -70,6 +70,9 @@ object WearLinkPreferences {
     /** The night's HRV windows. [OFF] / [ON]. */
     const val NIGHT_HRV: String = "night_hrv"
 
+    /** Short HRV windows by day, from a still wrist. [OFF] / [ON]; off by default. */
+    const val DAYTIME_HRV: String = "daytime_hrv"
+
     /** A workout the watch detects starts and ends by itself. [OFF] / [ON]. */
     const val AUTO_START: String = "auto_start"
 

@@ -29,6 +29,7 @@ import tech.mmarca.openwatch.wear.vendor.Vendors
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
 import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
+import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.RecoveryPlan
 import tech.mmarca.openwatch.wear.workout.RemoteWorkout
 import tech.mmarca.openwatch.wear.workout.WorkoutFigures
@@ -229,6 +230,21 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    val daytimeHrv: DaytimeHrvRecorder by lazy {
+        DaytimeHrvRecorder(
+            app,
+            store,
+            debug,
+            windows = ::spotHrvWindow,
+            heartRate = { liveHeartRate.takeIf { sensors.heartRate }?.let { live -> SpotSensor(live::listen) } },
+            motion = { spotMotion },
+            claim = hrvClaim,
+            isHolding = { linkState.state.value.sleepHoldActive },
+            workoutActive = { workout.isActive || workout.isRecovering },
+            spo2Busy = { spo2Claim.holder != null },
+        )
+    }
+
     val skinTemperature: SkinTemperatureRecorder by lazy {
         // A source that reports only a change says how long its last reading stands. Whether it
         // records all day, the plan says (RecorderPlan.Plan.skinAllDay).
@@ -252,7 +268,7 @@ internal class WearGraph(private val app: Application) {
      * Every recorder, in the order a plan is applied: the heart rate first,
      * because the step counter's variant follows the heart rate in force.
      */
-    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, skinTemperature, spo2) }
+    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, daytimeHrv, skinTemperature, spo2) }
 
     val worn: WornMonitor by lazy {
         WornMonitor(
@@ -437,6 +453,9 @@ internal class WearGraph(private val app: Application) {
         PhoneWristSender(tokenFor = trust::tokenFor, dialer = { phoneDialer }, notifications = phoneNotifications, count = { debug.count(it) })
     }
 
+    /** The workout plans the phone gave the watch, which the goal screen offers. */
+    val workoutPlans: WorkoutPlans by lazy { WorkoutPlans.of(app) }
+
     val link: WearLinkServerHost by lazy {
         WearLinkServerHost(
             adapter = { app.getSystemService(BluetoothManager::class.java)?.adapter },
@@ -463,6 +482,7 @@ internal class WearGraph(private val app: Application) {
                     }
                 }
             },
+            putPlan = workoutPlans::apply,
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             hasGps = { sensors.gps },

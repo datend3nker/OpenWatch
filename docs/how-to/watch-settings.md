@@ -47,7 +47,7 @@ These two are on the watch only.
 
 **Auto-pause** (on by default): a workout with GPS pauses by itself when you stand still for 8 seconds, and goes on when you move, with a buzz each time. A pause you tap stays until you tap again. After you tap Resume, it waits until you move before it can pause again.
 
-**Detect workouts** (on by default): after 10 minutes of brisk walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. It costs no extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.
+**Detect workouts** (on by default): after 10 minutes of walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. It costs no extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.
 
 ## Sources
 

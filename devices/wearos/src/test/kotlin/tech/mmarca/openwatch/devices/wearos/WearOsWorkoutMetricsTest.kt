@@ -86,6 +86,7 @@ class WearOsWorkoutMetricsTest {
         assertEquals("Goal 90 s, reached", WearOsWorkoutMetrics.goalNote("time:90!"))
         assertEquals("Goal 500 m, not reached", WearOsWorkoutMetrics.goalNote("distance:500"))
         assertEquals("Goal 8 x 60 s hard, 60 s easy, reached", WearOsWorkoutMetrics.goalNote("interval:60:60:8!"))
+        assertEquals("Goal plan of 3 steps, reached", WearOsWorkoutMetrics.goalNote("plan:d2000:d3000p240-299:t120!"))
         assertNull(WearOsWorkoutMetrics.goalNote(null))
         assertNull(WearOsWorkoutMetrics.goalNote("swim:3"))
     }

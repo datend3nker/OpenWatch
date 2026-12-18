@@ -392,7 +392,7 @@
     <string name="settings_auto_pause_explained">使用 GPS 的锻炼在你静止 8 秒时自动暂停，移动时自动继续，每次都会振动。你点按的暂停会一直保持，直到你再次点按。点按“继续”后，要等你开始移动，才会再次自动暂停。</string>
     <string name="settings_setting_info">功能说明</string>
     <string name="settings_platform_motion_explained">如果你为心率或 HRV 选择了 Samsung 平台，睡眠分钟会读取它在传感器中枢中收集的动作数据：手表休眠时不会丢失任何数据，逐分钟睡眠记录也不需要唤醒锁。关闭：使用手表自身的加速度计。</string>
-    <string name="settings_auto_detect_explained">快走或跑步 10 分钟后，或心率升高但步数很少持续 10 分钟后（骑行，前提是手机已发送你的最大心率），手表会提议从开始时起将其记录为锻炼。除非你点按“记录”，否则不会记录任何内容。不额外耗电。桑拿、热水澡、划船或发烧也可能看起来像骑行，且每次骑行都会作为不带 GPS 的户外骑行提议。</string>
+    <string name="settings_auto_detect_explained">步行或跑步 10 分钟后，或心率升高但步数很少持续 10 分钟后（骑行，前提是手机已发送你的最大心率），手表会提议从开始时起将其记录为锻炼。除非你点按“记录”，否则不会记录任何内容。不额外耗电。桑拿、热水澡、划船或发烧也可能看起来像骑行，且每次骑行都会作为不带 GPS 的户外骑行提议。</string>
     <string name="settings_sweat_loss_explained">根据手表的传感器和你的步频，估算一次跑步或步行的出汗量，并以 ml 为单位随锻炼保存。需要手机提供你的身高、体重、性别和出生年份；缺少这些信息时不会进行估算。</string>
     <string name="detected_channel_name">检测到的锻炼</string>
     <string name="detected_walk">看起来你在步行</string>

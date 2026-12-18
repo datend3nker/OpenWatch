@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  * the cadence once a minute while it runs ([SweatCadence]), and its one result, which comes
  * after the stop, is written into the workout's stored header ([WorkoutStore.setSweatLoss]).
  * A discarded workout or a recorder going away cancels it; a workout recovered after the app
- * was killed has none.
+ * was killed, and one the watch detected (it begins before its start), have none.
  *
  * The source is spoken to on one thread of its own, kept for the recorder's life, so a result
  * awaited after a workout's thread has ended still lands, and every call to the source comes
