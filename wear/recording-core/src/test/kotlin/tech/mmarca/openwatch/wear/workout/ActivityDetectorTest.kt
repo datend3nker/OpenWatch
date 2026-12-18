@@ -301,29 +301,12 @@ class ActivityDetectorTest {
         assertNull("a run ends nothing", ActivityDetector.takeover(WorkoutSport.RUNNING, rows(*steps), nowAfter(23)))
     }
 
-    private companion object {
-        /** Inside [ActivityDetector.RIDE_SHAKE_BPM_ALLOWANCE]. */
-        const val RIDE_ALLOWANCE_TEST = 5
-    }
     @Test fun `a stroll at eighty-five steps a minute is a walk`() {
         assertEquals(WorkoutSport.WALKING, ActivityDetector.detect(rows(*IntArray(12) { 85 }), nowAfter(12))!!.sport)
     }
 
-    @Test fun `the run at the end of a long walk is found from where it began`() {
-        val steps = IntArray(30) { 110 } + IntArray(8) { 165 }
-
-        assertEquals(WorkoutSport.WALKING, ActivityDetector.detect(rows(*steps), nowAfter(38))!!.sport)
-        val run = ActivityDetector.detectRun(rows(*steps), nowAfter(38))!!
-        assertEquals(t0 + 30 * 60_000L, run.startMillis)
-        assertEquals(8, run.minutes)
-    }
-
-    @Test fun `three minutes of a run's cadence end a ride, a walk needs a run's eight`() {
-        val steps = IntArray(20) { 5 } + IntArray(3) { 165 }
-
-        val next = ActivityDetector.takeover(WorkoutSport.BIKING, rows(*steps), nowAfter(23))!!
-        assertEquals(t0 + 20 * 60_000L, next.startMillis)
-        assertNull(ActivityDetector.takeover(WorkoutSport.WALKING, rows(*(IntArray(20) { 110 } + IntArray(3) { 165 })), nowAfter(23)))
-        assertNull("a run ends nothing", ActivityDetector.takeover(WorkoutSport.RUNNING, rows(*steps), nowAfter(23)))
+    private companion object {
+        /** Inside [ActivityDetector.RIDE_SHAKE_BPM_ALLOWANCE]. */
+        const val RIDE_ALLOWANCE_TEST = 5
     }
 }
