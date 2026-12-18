@@ -39,6 +39,8 @@ data class WatchPreferences(
     val autoDetect: Boolean = true,
     /** The night's HRV windows (the raw PPG for five minutes, a few times a night), which give the breathing rate too. Off saves their power. */
     val nightHrv: Boolean = true,
+    /** Short PPG windows at rest in the day, their pulse-wave features kept ([PulseWaveSchedule]). Off by default. */
+    val pulseWaveLog: Boolean = false,
     /**
      * A walk, a run or a ride the watch sees ([autoDetect]) starts recording by itself, from where it began, and
      * ends by itself when the wearer has stopped. Off: the watch offers it in a notification.
@@ -152,6 +154,7 @@ object WearPreferenceCodec {
         Preferences.AUTO_PAUSE to flag(preferences.autoPause),
         Preferences.AUTO_DETECT to flag(preferences.autoDetect),
         Preferences.NIGHT_HRV to flag(preferences.nightHrv),
+        Preferences.PULSE_WAVE_LOG to flag(preferences.pulseWaveLog),
         Preferences.AUTO_START to flag(preferences.autoStartWorkout),
         Preferences.RUNNING_DYNAMICS to flag(preferences.runningDynamics),
         Preferences.POOL_LENGTH to preferences.poolLengthMetres.toString(),
@@ -196,6 +199,7 @@ object WearPreferenceCodec {
         Preferences.AUTO_PAUSE -> flag(value)?.let { preferences.copy(autoPause = it) }
         Preferences.AUTO_DETECT -> flag(value)?.let { preferences.copy(autoDetect = it) }
         Preferences.NIGHT_HRV -> flag(value)?.let { preferences.copy(nightHrv = it) }
+        Preferences.PULSE_WAVE_LOG -> flag(value)?.let { preferences.copy(pulseWaveLog = it) }
         Preferences.AUTO_START -> flag(value)?.let { preferences.copy(autoStartWorkout = it) }
         Preferences.RUNNING_DYNAMICS -> flag(value)?.let { preferences.copy(runningDynamics = it) }
         Preferences.POOL_LENGTH -> value.toIntOrNull()?.takeIf { it in Preferences.POOL_LENGTHS }?.let { preferences.copy(poolLengthMetres = it) }

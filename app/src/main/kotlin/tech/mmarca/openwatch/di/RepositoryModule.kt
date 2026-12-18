@@ -16,6 +16,7 @@ import tech.mmarca.openwatch.data.repository.GarminWellnessRepositoryImpl
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.data.repository.ScaleWeighInRepositoryImpl
 import tech.mmarca.openwatch.data.repository.WearOsEcgRepositoryImpl
+import tech.mmarca.openwatch.data.repository.WearOsPulseWaveRepositoryImpl
 import tech.mmarca.openwatch.data.repository.WearOsRunDynamicsRepositoryImpl
 import tech.mmarca.openwatch.data.repository.WearOsSyncPreferencesStore
 import tech.mmarca.openwatch.data.repository.contract.ActivityRepository
@@ -25,6 +26,7 @@ import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
 import tech.mmarca.openwatch.data.repository.contract.GarminActivityPreferences
 import tech.mmarca.openwatch.data.repository.contract.WearOsEcgRepository
+import tech.mmarca.openwatch.data.repository.contract.WearOsPulseWaveRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.comaps.CoMapsNavigationRepository
@@ -88,6 +90,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindWearOsRunDynamicsRepository(impl: WearOsRunDynamicsRepositoryImpl): WearOsRunDynamicsRepository
+
+    @Binds
+    abstract fun bindWearOsPulseWaveRepository(impl: WearOsPulseWaveRepositoryImpl): WearOsPulseWaveRepository
 
     /** Where the Wear OS sync keeps a watch's ECGs (:devices:wearos), on ecg_recordings and ecg_trace_chunks. */
     @Binds

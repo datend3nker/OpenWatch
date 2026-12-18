@@ -33,6 +33,7 @@ import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.WearOsEcgRepository
+import tech.mmarca.openwatch.data.repository.contract.WearOsPulseWaveRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.data.repository.insertNewer
@@ -131,6 +132,8 @@ class WearOsWatchSyncService(
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
     /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
+    /** Where the watch's pulse-wave windows are kept; no Health Connect type holds them. */
+    pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
 ) : DeviceSyncPort {
 
     @Inject
@@ -146,6 +149,7 @@ class WearOsWatchSyncService(
         sharedGoals: SharedGoals,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
+        pulseWaveRepository: WearOsPulseWaveRepository,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -158,6 +162,7 @@ class WearOsWatchSyncService(
         { WatchGoals.tokens(sharedGoals.current()) },
         runDynamicsRepository,
         ecgRepository,
+        pulseWaveRepository,
     )
 
     private val syncMutex = Mutex()
@@ -194,6 +199,8 @@ class WearOsWatchSyncService(
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
 
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
+
+    private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)
 
     // The trace before its recording: a recording on the phone has its trace.
     private val ecgTraces = WearOsKeptSeriesSync(WearOsSeries.ECG_TRACE, cursors, ecgRepository::storeChunks)
@@ -246,6 +253,7 @@ class WearOsWatchSyncService(
                 val logged = entries.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 if (logged.withheld.isNotEmpty()) progress.withheld(HealthSeries.RECORDS, logged.withheld)
                 runDynamics.sync(device, reader) { progress.page() } ?: return notPaired(device)
+                pulseWaves.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgTraces.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgRecordings.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 // The workouts stay the last pull: the watch counts a phone's pull by them.

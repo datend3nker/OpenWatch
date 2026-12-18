@@ -32,6 +32,8 @@ internal object SamsungSources {
         val feed = SamsungHeartRateFeed(context, debug) { access }
         val platform = feed.isAvailable
         return VendorSources(
+            // The pulse-wave log's own instance: the night's and a spot's hold their windows' samples.
+            pulseWave = PpgWindowSource(context, debug, windowEvent = "pulse_wave_window"),
             heartRate = if (platform) mapOf(MeasurementSource.SAMSUNG_PLATFORM to SamsungHeartRateSource(feed)) else emptyMap(),
             hrv = listOf(
                 HrvOption(

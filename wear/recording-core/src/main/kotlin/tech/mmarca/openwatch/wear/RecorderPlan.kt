@@ -73,6 +73,8 @@ object RecorderPlan {
         val ascent: Boolean,
         /** The night HRV windows may run; each window still waits for a still arm in a sleep hold. */
         val nightHrv: Boolean,
+        /** The pulse-wave log may run; each window still waits for a still arm in the day. */
+        val pulseWave: Boolean = false,
         val skinTemperature: Boolean,
         /** Skin temperature records all day on the wrist, not only in a sleep hold: the source can, and the wearer switched it on. */
         val skinAllDay: Boolean = false,
@@ -118,6 +120,7 @@ object RecorderPlan {
             ascent = inputs.hasBarometer,
             // The raw PPG sits under the heart rate grant.
             nightHrv = granted && settings.nightHrv,
+            pulseWave = granted && settings.pulseWaveLog && inputs.worn && !active && !inputs.sleepHolding,
             skinTemperature = skin && (night || (skinAllDay && inputs.worn)),
             skinAllDay = skinAllDay,
             spo2 = granted && settings.spo2AtNight && inputs.oxygenSaturationGranted,

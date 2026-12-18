@@ -44,6 +44,17 @@ class RecorderPlanTest {
     }
 
     @Test
+    fun `the pulse-wave log runs only when switched on, on the wrist, outside a workout and a sleep hold`() {
+        val on = day.copy(settings = settings.copy(pulseWaveLog = true))
+        assertFalse("off by default", RecorderPlan.decide(day).pulseWave)
+        assertTrue(RecorderPlan.decide(on).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(worn = false)).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(workout = true)).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(sleepHolding = true)).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(heartRateGranted = false)).pulseWave)
+    }
+
+    @Test
     fun `the minutes read the vendor's movement only where the wearer chose its platform`() {
         val offered = day.copy(hasPlatformMotion = true)
         assertFalse("never asked without the opt-in", RecorderPlan.decide(offered).platformMotion)

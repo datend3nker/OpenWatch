@@ -14,6 +14,8 @@ import tech.mmarca.openwatch.wear.DebugProtocol
 import tech.mmarca.openwatch.wear.SensorTime
 import tech.mmarca.openwatch.wear.sources.HrvWindowSource
 import tech.mmarca.openwatch.wear.sources.NightWindowResult
+import tech.mmarca.openwatch.wear.sources.RawPpgWindow
+import tech.mmarca.openwatch.wear.sources.RawPpgWindowSource
 
 /**
  * Samsung's raw PPG, `com.samsung.sensor.hr_raw`, found by its string type,
@@ -31,7 +33,7 @@ internal class PpgWindowSource(
     private val minCleanBeats: Int = HrvRmssd.MIN_CLEAN_BEATS,
     /** The debug event a finished window is logged as. */
     private val windowEvent: String = "ppg_window",
-) : HrvWindowSource, SensorEventListener {
+) : HrvWindowSource, RawPpgWindowSource, SensorEventListener {
 
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val sensor: Sensor? = sensorManager.getSensorList(Sensor.TYPE_ALL).firstOrNull {
@@ -92,6 +94,13 @@ internal class PpgWindowSource(
         )
         // Both routes when they agree, one alone when only it found a clear peak (health-calculations' RespiratoryRate.Window).
         onResult(NightWindowResult(result, breathing.value, breathing.routes))
+    }
+
+    override fun takeWindow(): RawPpgWindow? {
+        if (startedAt == 0L) return null
+        val window = RawPpgWindow(times.copyOf(count), values.copyOf(count))
+        cancel()
+        return window
     }
 
     override fun cancel() {

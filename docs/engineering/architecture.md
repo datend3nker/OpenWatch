@@ -41,7 +41,7 @@ OpenWatch seams noted.
 - UI stack: Jetpack Compose + Material 3 + Navigation Compose + `ViewModel` + coroutines.
 - Health data backend: the Health Connect AndroidX client, behind
   [`HealthConnectGateway`](../../core/health/src/main/kotlin/tech/mmarca/openwatch/healthconnect/HealthConnectGateway.kt).
-- Room is at version 4, with eight tables: `devices` (the registry) and `device_state` (what an
+- Room is at version 5, with nine tables: `devices` (the registry) and `device_state` (what an
   integration keeps per device, gone with its device), and `garmin_wellness_samples`,
   `garmin_sleep_minutes`, `scale_weigh_ins`, each keyed by the device's id salt as well
   (`OpenWatchMigrations.MIGRATION_1_2`; a family's first device has the empty salt, so the rows
@@ -53,6 +53,11 @@ OpenWatch seams noted.
   sample and gone with the device, which no Health Connect type holds either and OpenLink hands on
   for the last 90 days (`link/LinkEcgRecordings`, OpenLink version 5, capability `ecg`), holding a
   recording back while its trace has not all come.
+  Since `MIGRATION_4_5`, `pulse_wave_windows`: the pulse-wave features of the short PPG windows
+  the watch records at rest when its opt-in pulse wave log is on (`WearLinkPulseWaves`, series
+  `pw`; the watch keeps four weeks), keyed by the device's id and the window's start. No Health
+  Connect type holds them, nothing shows them and OpenLink does not hand them on: they wait for
+  a later comparison with cuff readings.
 
 ### Top-Level Package Map
 

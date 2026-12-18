@@ -64,6 +64,14 @@ class WearMetricsTest {
     }
 
     @Test
+    fun `the pulse-wave log is kept four weeks and served by key`() {
+        assertEquals(28L * 24 * 60 * 60 * 1000, WearMetrics.PULSE_WAVE.retentionMillis)
+        assertTrue(WearMetrics.PULSE_WAVE in WearMetrics.SERIES)
+        val window = tech.mmarca.openwatch.wearlink.WearLinkPulseWave(1_700_000_000_000, 24, 26, 80, 800, 1_900, null, -500, null, 30)
+        assertEquals(window, roundTrip(WearMetrics.PULSE_WAVE, window))
+    }
+
+    @Test
     fun `a row another build wrote and this one cannot read decodes to nothing`() {
         assertNull(WearMetrics.HEART_RATE.decode("HR not-a-time 83"))
         assertNull(WearMetrics.SLEEP_MINUTES.decode("XX 1 2 3"))
@@ -76,7 +84,7 @@ class WearMetricsTest {
         assertEquals(
             listOf(WearLinkProtocol.CAP_HEART_RATE, WearLinkProtocol.CAP_SLEEP_MINUTES, WearLinkProtocol.CAP_STEPS, WearLinkProtocol.CAP_ASCENT, WearLinkProtocol.CAP_HRV,
                 WearLinkProtocol.CAP_RESPIRATORY_RATE, WearLinkProtocol.CAP_SKIN_TEMPERATURE, WearLinkProtocol.CAP_SPO2,
-                WearLinkProtocol.CAP_ENTRIES, WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG,
+                WearLinkProtocol.CAP_ENTRIES, WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE, WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG,
                 WearLinkProtocol.CAP_WORKOUTS, "wp", "wr", "wl",
             ),
             keys,

@@ -228,6 +228,20 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    /** The pulse-wave log: short raw PPG windows at rest by day, their features kept for a later study ([PulseWaveRecorder]). */
+    val pulseWave: PulseWaveRecorder by lazy {
+        PulseWaveRecorder(
+            app,
+            store,
+            debug,
+            source = vendor.pulseWave,
+            heartRate = { liveHeartRate.takeIf { sensors.heartRate }?.let { live -> SpotSensor(live::listen) } },
+            motion = { spotMotion },
+            claim = hrvClaim,
+            busy = { linkState.state.value.sleepHoldActive || spo2Claim.holder != null },
+        )
+    }
+
     val skinTemperature: SkinTemperatureRecorder by lazy {
         // A source that reports only a change says how long its last reading stands. Whether it
         // records all day, the plan says (RecorderPlan.Plan.skinAllDay).
@@ -251,7 +265,7 @@ internal class WearGraph(private val app: Application) {
      * Every recorder, in the order a plan is applied: the heart rate first,
      * because the step counter's variant follows the heart rate in force.
      */
-    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, skinTemperature, spo2) }
+    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, pulseWave, skinTemperature, spo2) }
 
     val worn: WornMonitor by lazy {
         WornMonitor(
@@ -470,6 +484,7 @@ internal class WearGraph(private val app: Application) {
                     sweatLossListed = vendor.sweatLoss?.isListed == true,
                     platformMotionAvailable = vendor.motion != null,
                     rawMotionAvailable = debug.isEnabled,
+                    pulseWaveAvailable = pulseWave.hasSensor,
                 )
             },
         )

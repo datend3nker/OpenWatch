@@ -414,6 +414,7 @@
     <string name="settings_running_dynamics_explained">An: Während eines Laufs, beim Schwimmen im Becken, auf Rudergerät, Crosstrainer oder Stepper oder beim Krafttraining liest die Uhr 50-mal pro Sekunde Beschleunigungssensor und Gyroskop. Nach einem Lauf berechnet sie Minute für Minute Kadenz, Gleichmäßigkeit der Schritte, eine Schätzung der Bodenkontaktzeit, den Aufprall am Handgelenk und den Armschwung; nach dem Schwimmen die Bahnen, Züge, Zugfrequenz und Lage (Kraul, Brust, Rücken, Schmetterling) und mit der Beckenlänge die Strecke; nach einem Gerät Minute für Minute die Züge oder Schritte; nach dem Krafttraining die Sätze und ihre Wiederholungen. Die Rohdaten werden danach gelöscht; nur die Ergebnisse gehen ans Telefon. Braucht während des Trainings etwas mehr Strom.</string>
     <string name="settings_record_motion_explained">Für die Entwicklung. An: Ein Workout hält zusätzlich die rohen Daten von Beschleunigungsmesser und Gyroskop fest, 50 Mal pro Sekunde, in einer Datei auf der Uhr (die letzten zehn Workouts), und braucht mehr Strom. Nichts verlässt die Uhr von selbst.</string>
     <string name="settings_night_hrv_explained">An: Die Uhr liest nachts einige Male fünf Minuten das rohe Pulslicht, um die Herzfrequenzvariabilität und die Atemfrequenz zu berechnen. Aus: nachts keines von beiden, weniger Strom.</string>
+    <string name="settings_pulse_wave_explained">An: Tagsüber, solange der Arm ruhig liegt, liest die Uhr alle 15 Minuten 30 Sekunden lang das rohe Pulslicht (höchstens 40 Mal am Tag) und behält die Form der Pulswelle vier Wochen lang als wenige Zahlen. Für eine spätere Auswertung auf dem Handy; nichts wird angezeigt und nichts geht an Health Connect. Aus: keine Messungen.</string>
     <string name="phone_settings_power_save">Puls im Sparmodus</string>
     <string name="phone_settings_power_save_body">Misst tagsüber etwa alle 10 Minuten, um Akku zu sparen. Die Tageskurve wird grob, und Einschlafen ohne Schlafenszeitmodus fällt eventuell nicht auf. Schlaf und Training messen weiter häufig.</string>
     <string name="phone_settings_synced">Gebündeltes Aufwecken im Schlaf</string>
@@ -439,6 +440,7 @@
     <string name="phone_settings_auto_pause">Auto-Pause</string>
     <string name="phone_settings_auto_detect">Trainings erkennen</string>
     <string name="phone_settings_night_hrv">HRV in der Nacht</string>
+    <string name="phone_settings_pulse_wave">Pulswellen-Protokoll</string>
     <string name="phone_settings_platform_motion">Bewegung von der Plattform der Uhr</string>
     <string name="phone_settings_auto_start">Trainings selbst starten</string>
     <string name="phone_settings_running_dynamics">Sportanalyse</string>
@@ -449,6 +451,7 @@
     <string name="settings_move_reminder_explained">Nach 50 Minuten Sitzen, zwischen 8 und 21 Uhr, erinnert dich die Uhr ans Aufstehen. Nicht im Schlaf und nicht während eines Workouts.</string>
     <string name="settings_toggle_synced_wake">Synchrones Aufwachen</string>
     <string name="settings_toggle_night_hrv">HRV in der Nacht</string>
+    <string name="settings_toggle_pulse_wave">Pulswellen-Protokoll</string>
     <string name="settings_toggle_auto_pause">Auto-Pause</string>
     <string name="settings_toggle_auto_detect">Workouts erkennen</string>
     <string name="settings_toggle_auto_start">Selbst starten</string>

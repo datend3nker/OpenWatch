@@ -47,6 +47,9 @@ internal interface RecordingSettingsPort {
     /** Whether a workout's raw motion can be kept: a debuggable build, the only one whose files adb reads. */
     fun rawMotion(): Boolean
 
+    /** Whether the watch has the raw PPG the pulse-wave log reads. */
+    fun pulseWave(): Boolean = false
+
     /** Whether the watch's vendor collects the wrist's movement itself. */
     fun motion(): Boolean = false
 
@@ -73,6 +76,8 @@ internal data class RecordingSettingsUiState(
     val rawMotion: Boolean = false,
     /** The watch's vendor collects the wrist's movement itself: the switch for the sleep minutes to read it. */
     val motion: Boolean = false,
+    /** The watch has the raw PPG: the switch for the pulse-wave log. */
+    val pulseWave: Boolean = false,
     /** Until when the move reminder is paused, epoch millis; 0 for not paused. */
     val movePausedUntil: Long = 0L,
 )
@@ -95,7 +100,7 @@ internal class RecordingSettingsViewModel(
     /** What the watch offers, read once, and the refusal as it changes: its first value loads a file. */
     private val offered: Flow<Offered> = flow {
         val choices = port.choices()
-        val offered = Offered(choices, port.skin(), port.skinAllDay(), port.spo2(), port.sweatLoss(), port.rawMotion(), port.motion(), refused = false)
+        val offered = Offered(choices, port.skin(), port.skinAllDay(), port.spo2(), port.sweatLoss(), port.rawMotion(), port.motion(), refused = false, pulseWave = port.pulseWave())
         emit(offered)
         choices?.refused?.collect { emit(offered.copy(refused = it)) }
     }.flowOn(io)
@@ -109,6 +114,7 @@ internal class RecordingSettingsViewModel(
         val rawMotion: Boolean,
         val motion: Boolean,
         val refused: Boolean,
+        val pulseWave: Boolean = false,
     )
 
     val state: StateFlow<RecordingSettingsUiState> =
@@ -125,6 +131,7 @@ internal class RecordingSettingsViewModel(
                 sweatLoss = offered.sweatLoss,
                 rawMotion = offered.rawMotion,
                 motion = offered.motion,
+                pulseWave = offered.pulseWave,
                 movePausedUntil = movePausedUntil,
             )
         }
@@ -156,6 +163,8 @@ internal class RecordingSettingsViewModel(
     fun setAutoDetect(on: Boolean) = change { it.copy(autoDetect = on) }
 
     fun setNightHrv(on: Boolean) = change { it.copy(nightHrv = on) }
+
+    fun setPulseWaveLog(on: Boolean) = change { it.copy(pulseWaveLog = on) }
     fun setRecordMotion(on: Boolean) = change { it.copy(recordMotion = on) }
     fun setRunningDynamics(on: Boolean) = change { it.copy(runningDynamics = on) }
 
@@ -208,6 +217,8 @@ internal class GraphRecordingSettingsPort(private val context: Context, private 
     override fun sweatLoss(): Boolean = graph.vendor.sweatLoss?.isListed == true
 
     override fun rawMotion(): Boolean = graph.debug.isEnabled
+
+    override fun pulseWave(): Boolean = graph.pulseWave.hasSensor
 
     override fun motion(): Boolean = graph.vendor.motion != null
 

@@ -425,6 +425,7 @@
     <string name="settings_section_day">All day</string>
     <string name="settings_auto_start_explained">On: a walk, a run or a ride the watch detects is recorded from where it began, without asking, and ends by itself when you have stopped for a few minutes. Off: the watch offers it in a notification.</string>
     <string name="settings_night_hrv_explained">On: a few times a night the watch reads the raw pulse light for five minutes to work out the heart rate variability and the breathing rate. Off: neither at night, and less power used.</string>
+    <string name="settings_pulse_wave_explained">On: while your arm is still, in the daytime, the watch reads the raw pulse light for 30 seconds every 15 minutes, at most 40 times a day, and keeps the shape of the pulse as a few numbers for four weeks. For a later study on your phone; nothing is shown and nothing goes to Health Connect. Off: no readings.</string>
     <string name="phone_settings_power_save">Power-save heart rate</string>
     <string name="phone_settings_power_save_body">Measures about every 10 minutes by day, to save battery. The day\'s curve gets coarse, and falling asleep without bedtime mode may go unnoticed. Sleep and workouts still measure often.</string>
     <string name="phone_settings_synced">Synced wake-ups during sleep</string>
@@ -452,6 +453,7 @@
     <string name="settings_running_dynamics_explained">On: during a run, a pool swim, a session on a rowing machine, an elliptical or a stepper, or a strength workout the watch reads its accelerometer and gyroscope 50 times a second. After a run it works out cadence, step regularity, an estimate of ground contact, the impact at the wrist and the arm\'s swing, minute by minute; after a swim its lengths, strokes, stroke rate and stroke (freestyle, breaststroke, backstroke, butterfly) and, with the pool\'s length, its distance; after a machine its strokes or steps, minute by minute; after a strength workout its sets and their repetitions. The raw readings are deleted afterwards; only the results reach the phone. Uses a little more power during the workout.</string>
     <string name="settings_record_motion_explained">For development. On: a workout also keeps its raw accelerometer and gyroscope readings, 50 times a second, in a file on the watch (the last ten workouts), and uses more power. Nothing leaves the watch by itself.</string>
     <string name="phone_settings_night_hrv">Night HRV</string>
+    <string name="phone_settings_pulse_wave">Pulse wave log</string>
     <string name="phone_settings_platform_motion">Movement from the watch\'s platform</string>
     <string name="phone_settings_auto_start">Start workouts by itself</string>
     <string name="phone_settings_running_dynamics">Sport analysis</string>
@@ -462,6 +464,7 @@
     <string name="settings_move_reminder_explained">After 50 minutes of sitting, between 8:00 and 21:00, the watch reminds you to get up. Not while you sleep or record a workout.</string>
     <string name="settings_toggle_synced_wake">Synced wake-ups</string>
     <string name="settings_toggle_night_hrv">Night HRV</string>
+    <string name="settings_toggle_pulse_wave">Pulse wave log</string>
     <string name="settings_toggle_auto_pause">Auto-pause</string>
     <string name="settings_toggle_auto_detect">Detect workouts</string>
     <string name="settings_toggle_auto_start">Start by itself</string>

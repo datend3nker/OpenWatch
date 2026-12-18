@@ -46,7 +46,7 @@ class WearGraphTest {
 
         assertSame(app.wearGraph.heartRate, recorders[0])
         assertSame(app.wearGraph.steps, recorders[1])
-        assertEquals(7, recorders.toSet().size)
+        assertEquals(8, recorders.toSet().size)
     }
 
     @Test
