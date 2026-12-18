@@ -40,6 +40,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
  *   loss estimate, where the watch lists one; off by default.
  * - `move_reminder` ([WatchPreferences.moveReminder]): a reminder to move
  *   after fifty minutes of sitting by day (`MoveReminder`); on by default.
+ * - `sleep_rating_prompt` ([WatchPreferences.sleepRatingPrompt]): one notification
+ *   in the morning asking for the night's rating (`SleepRatingPrompt`); on by default.
  * - `pool_length` ([WatchPreferences.poolLengthMetres]): the pool a swim is
  *   in, 25 or 50 metres, which turns its lengths into a distance; 25 by default.
  */
@@ -87,6 +89,7 @@ internal object WearSettings {
     private const val KEY_POOL_LENGTH = "pool_length"
     private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_MOVE_REMINDER = "move_reminder"
+    private const val KEY_SLEEP_RATING_PROMPT = "sleep_rating_prompt"
     private const val KEY_MOVE_PAUSED_UNTIL = "move_reminder_paused_until"
     private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
@@ -217,6 +220,7 @@ internal object WearSettings {
         sweatLoss = prefs(context).getBoolean(KEY_SWEAT_LOSS, false),
         platformMotion = prefs(context).getBoolean(KEY_PLATFORM_MOTION, true),
         moveReminder = prefs(context).getBoolean(KEY_MOVE_REMINDER, true),
+        sleepRatingPrompt = prefs(context).getBoolean(KEY_SLEEP_RATING_PROMPT, true),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
         activeKcalGoal = goal(context, KEY_GOAL_KCAL, WatchPreferences.DEFAULT_ACTIVE_KCAL_GOAL),
         waterGoalMl = goal(context, KEY_GOAL_WATER, WatchPreferences.DEFAULT_WATER_GOAL_ML) ?: WatchPreferences.DEFAULT_WATER_GOAL_ML,
@@ -227,6 +231,14 @@ internal object WearSettings {
      * phone changes one setting at a time and this writes them all, so the
      * sleep hold is recorded as a choice only when it changed.
      */
+    private val updateLock = Any()
+
+    /** Reads, edits and writes the whole record under one lock, so the watch's and the phone's edits do not overwrite each other. */
+    fun update(context: Context, edit: (WatchPreferences) -> WatchPreferences): WatchPreferences = synchronized(updateLock) {
+        val held = read(context)
+        edit(held).also { if (it != held) write(context, it) }
+    }
+
     fun write(context: Context, preferences: WatchPreferences) {
         setHeartRateDay(context, preferences.heartRateDay)
         setHeartRateSource(context, preferences.heartRateSource)
@@ -252,6 +264,7 @@ internal object WearSettings {
             .putBoolean(KEY_SKIN_ALL_DAY, preferences.skinAllDay)
             .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
             .putBoolean(KEY_MOVE_REMINDER, preferences.moveReminder)
+            .putBoolean(KEY_SLEEP_RATING_PROMPT, preferences.sleepRatingPrompt)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
             .putInt(KEY_GOAL_KCAL, preferences.activeKcalGoal ?: 0)
             .putInt(KEY_GOAL_WATER, preferences.waterGoalMl)

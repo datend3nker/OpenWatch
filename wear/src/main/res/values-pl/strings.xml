@@ -470,6 +470,11 @@
     <string name="settings_toggle_skin_all_day">Temperatura skóry cały dzień</string>
     <string name="settings_toggle_spo2">SpO2 w nocy</string>
     <string name="settings_toggle_sweat">Utrata potu</string>
+    <string name="settings_toggle_sleep_rating">Ocena snu</string>
+    <string name="settings_sleep_rating_explained">Raz rano, po przebudzeniu z nocnego snu, zegarek dyskretnie pyta, jak spałeś, w skali od 1 do 5. Nie, jeśli już oceniłeś, i nigdy w nocy.</string>
+    <string name="sleep_rating_channel">Ocena snu</string>
+    <string name="sleep_rating_title">Jak spałeś?</string>
+    <string name="sleep_rating_body">Oceń ostatnią noc w skali od 1 do 5.</string>
     <string name="move_reminder_channel">Przypomnienie o ruchu</string>
     <string name="move_reminder_title">Czas się poruszać</string>
     <string name="move_reminder_body">%1$d min siedzenia. Wstań i trochę się przejdź.</string>

@@ -470,6 +470,11 @@
     <string name="settings_toggle_skin_all_day">Teplota kůže celý den</string>
     <string name="settings_toggle_spo2">SpO2 v noci</string>
     <string name="settings_toggle_sweat">Ztráta potu</string>
+    <string name="settings_toggle_sleep_rating">Hodnocení spánku</string>
+    <string name="settings_sleep_rating_explained">Jednou za ráno, po probuzení z noci spánku, se vás hodinky nenápadně zeptají, jak jste spali, od 1 do 5. Ne, pokud jste už hodnotili, a nikdy v noci.</string>
+    <string name="sleep_rating_channel">Hodnocení spánku</string>
+    <string name="sleep_rating_title">Jak jste spali?</string>
+    <string name="sleep_rating_body">Ohodnoťte minulou noc od 1 do 5.</string>
     <string name="move_reminder_channel">Připomínka pohybu</string>
     <string name="move_reminder_title">Čas se hýbat</string>
     <string name="move_reminder_body">%1$d min sezení. Vstaňte a trochu se projděte.</string>

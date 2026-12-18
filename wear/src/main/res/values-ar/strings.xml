@@ -495,6 +495,11 @@
     <string name="settings_toggle_skin_all_day">حرارة الجلد طوال اليوم</string>
     <string name="settings_toggle_spo2">قياس SpO2 ليلًا</string>
     <string name="settings_toggle_sweat">فقدان العرق</string>
+    <string name="settings_toggle_sleep_rating">تقييم النوم</string>
+    <string name="settings_sleep_rating_explained">مرة واحدة كل صباح، بعد الاستيقاظ من نوم الليل، تسألك الساعة بهدوء كيف نمت، من 1 إلى 5. لا تسأل إذا قيّمت من قبل، ولا تسأل أبدًا ليلًا.</string>
+    <string name="sleep_rating_channel">تقييم النوم</string>
+    <string name="sleep_rating_title">كيف نمت؟</string>
+    <string name="sleep_rating_body">قيّم الليلة الماضية من 1 إلى 5.</string>
     <string name="move_reminder_channel">تذكير بالحركة</string>
     <string name="move_reminder_title">حان وقت الحركة</string>
     <string name="move_reminder_body">%1$d دقيقة من الجلوس. انهض وامشِ قليلًا.</string>

@@ -474,6 +474,11 @@
     <string name="settings_toggle_skin_all_day">Temp. cutanée toute la journée</string>
     <string name="settings_toggle_spo2">SpO2 la nuit</string>
     <string name="settings_toggle_sweat">Perte de sueur</string>
+    <string name="settings_toggle_sleep_rating">Évaluation du sommeil</string>
+    <string name="settings_sleep_rating_explained">Une fois par matin, après le réveil d\'une nuit de sommeil, la montre demande discrètement comment vous avez dormi, de 1 à 5. Pas si vous avez déjà noté, et jamais la nuit.</string>
+    <string name="sleep_rating_channel">Évaluation du sommeil</string>
+    <string name="sleep_rating_title">Comment avez-vous dormi ?</string>
+    <string name="sleep_rating_body">Notez la nuit dernière de 1 à 5.</string>
     <string name="move_reminder_channel">Rappel pour bouger</string>
     <string name="move_reminder_title">C\'est l\'heure de bouger</string>
     <string name="move_reminder_body">%1$d min assis. Levez-vous et marchez un peu.</string>

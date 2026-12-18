@@ -167,6 +167,8 @@ internal class RecordingSettingsViewModel(
 
     fun setMoveReminder(on: Boolean) = change { it.copy(moveReminder = on) }
 
+    fun setSleepRatingPrompt(on: Boolean) = change { it.copy(sleepRatingPrompt = on) }
+
     /** Whether a run or a walk asks the watch for its sweat loss; a workout that runs keeps what it started with. */
     fun setSweatLoss(on: Boolean) = change { it.copy(sweatLoss = on) }
 
@@ -214,7 +216,7 @@ internal class GraphRecordingSettingsPort(private val context: Context, private 
     override fun motion(): Boolean = graph.vendor.motion != null
 
     override fun change(change: (WatchPreferences) -> WatchPreferences) {
-        WearSettings.write(context, change(WearSettings.read(context)))
+        WearSettings.update(context, change)
         WearAppService.settingsChanged(context)
     }
 }
