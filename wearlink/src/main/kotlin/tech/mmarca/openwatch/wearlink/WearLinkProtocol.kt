@@ -231,16 +231,10 @@ object WearLinkProtocol {
     /** The watch keeps each run's dynamics from its motion sensors, a line a minute: `SINCE rd` ([WearLinkDynamics]). */
     const val CAP_RUN_DYNAMICS: String = "rd"
 
-    /**
-     * The watch keeps the pulse-wave features of the short PPG windows it records at rest, when the wearer
-     * switched that on, a line a window: `SINCE pw` ([WearLinkPulseWaves]). A phone that does not know the
-     * key never asks for the series, and one that learns it later reads the lines the watch still keeps.
-     */
+    /** The watch keeps the pulse-wave features of its short PPG windows, a line a window: `SINCE pw` ([WearLinkPulseWaves]). */
     const val CAP_PULSE_WAVE: String = "pw"
-
     /** The watch keeps the ECGs recorded on it: `SINCE ec` for each recording, `SINCE et` for its trace ([WearLinkEcg]). */
     const val CAP_ECG: String = "ec"
-
     /** The ECGs' traces, in chunks a line each ([WearLinkEcg]); read with [CAP_ECG]. */
     const val CAP_ECG_TRACE: String = "et"
 

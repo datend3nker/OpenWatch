@@ -134,9 +134,8 @@ class WearOsWatchSyncService(
     private val plans: () -> List<SharedPlan> = { emptyList() },
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
-    /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
+    /** Where the watch's ECGs and pulse-wave windows are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
-    /** Where the watch's pulse-wave windows are kept; no Health Connect type holds them. */
     pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
     onSleepRating: (SleepRating) -> Unit = {},
 ) : DeviceSyncPort {
@@ -168,9 +167,7 @@ class WearOsWatchSyncService(
         { bodyProfile.declared() },
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
-        runDynamicsRepository,
-        ecgRepository,
-        pulseWaveRepository,
+        runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add,
     )
 
@@ -204,11 +201,8 @@ class WearOsWatchSyncService(
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating)
-
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
-
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
-
     private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)
 
     // The trace before its recording: a recording on the phone has its trace.
@@ -216,7 +210,6 @@ class WearOsWatchSyncService(
     private val ecgRecordings = WearOsKeptSeriesSync(WearOsSeries.ECG, cursors, ecgRepository::storeRecordings)
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
-
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
 
     private val linkRetry = object : WearOsLinkRetry {
