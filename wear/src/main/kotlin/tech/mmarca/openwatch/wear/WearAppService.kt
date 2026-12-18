@@ -132,6 +132,7 @@ class WearAppService : Service(), WearGraph.Host {
         graph.syncReminder.start()
         graph.detection.start()
         graph.moveReminder.start()
+        graph.sleepRatingPrompt.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -432,6 +433,7 @@ class WearAppService : Service(), WearGraph.Host {
             graph.syncReminder.stop()
             graph.detection.stop()
             graph.moveReminder.stop()
+            graph.sleepRatingPrompt.stop()
             bedtimeMonitor.stop()
             debugSnapshots.stop()
             mainHandler.removeCallbacksAndMessages(null)
@@ -450,7 +452,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val CHANNEL_ID = "phone_link"
         private const val WORKOUT_CHANNEL_ID = "workout"
         private const val NOTIFICATION_ID = 1
-        // 2 is WearPhoneRequests.NOTIFICATION_ID, 4 SyncReminder's, 5 ActivityDetectionMonitor's, 6 MoveReminderMonitor's. The phone's
+        // 2 is WearPhoneRequests.NOTIFICATION_ID, 4 SyncReminder's, 5 ActivityDetectionMonitor's, 6 MoveReminderMonitor's, 7 SleepRatingPromptMonitor's. The phone's
         // notifications (PhoneNotifications) are tagged `phone`, their summaries `phone_group`, so their ids never meet these.
         private const val WORKOUT_NOTIFICATION_ID = 3
         private const val MILLIS_PER_SECOND = 1_000L

@@ -70,10 +70,11 @@ object WearRoutes {
 
     /**
      * Whether a caller outside the app, a tile, may open [route]
-     * (`MainActivity.EXTRA_ROUTE`): a logging or a measuring screen, a
+     * (`MainActivity.EXTRA_ROUTE`): a logging or a measuring screen, the
+     * sleep rating's stepper (the morning's prompt), a
      * measurement only by a kind this build has. Anything else is ignored, and
      * the app opens where it would have.
      */
     fun isDeepLinkable(route: String?): Boolean =
-        route in DEEP_LINKABLE || SpotKind.entries.any { route == measurement(it) }
+        route in DEEP_LINKABLE || route == logValue(WearLinkEntry.Type.SLEEP_RATING) || SpotKind.entries.any { route == measurement(it) }
 }

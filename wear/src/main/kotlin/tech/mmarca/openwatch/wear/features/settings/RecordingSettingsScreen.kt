@@ -92,6 +92,7 @@ internal class RecordingSettingsActions(
     val onSweatLoss: (Boolean) -> Unit = {},
     val onPlatformMotion: (Boolean) -> Unit = {},
     val onMoveReminder: (Boolean) -> Unit = {},
+    val onSleepRatingPrompt: (Boolean) -> Unit = {},
     val onPoolLength: (Int) -> Unit = {},
 )
 
@@ -151,6 +152,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onPoolLength = viewModel::setPoolLength,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
             onMoveReminder = viewModel::setMoveReminder,
+            onSleepRatingPrompt = viewModel::setSleepRatingPrompt,
             onSweatLoss = viewModel::setSweatLoss,
             onPlatformMotion = viewModel::setPlatformMotion,
         )
@@ -247,6 +249,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
                 add(Toggle(R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_explained, settings.moveReminder, Icons.Outlined.EventSeat, actions.onMoveReminder, paused))
             }
             RecordingPage.SLEEP -> {
+                add(Toggle(R.string.settings_toggle_sleep_rating, R.string.settings_sleep_rating_explained, settings.sleepRatingPrompt, Icons.Outlined.Bedtime, actions.onSleepRatingPrompt))
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
                 if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))

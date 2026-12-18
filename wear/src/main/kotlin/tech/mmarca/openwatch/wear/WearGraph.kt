@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.NotificationManager
 import android.bluetooth.BluetoothManager
 import android.content.ComponentName
 import android.content.Intent
@@ -285,6 +286,16 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    /** The morning's question for the night's rating. The service starts it. */
+    val sleepRatingPrompt: SleepRatingPromptMonitor by lazy {
+        SleepRatingPromptMonitor(
+            app, store, debug, settings = { settings.value },
+            sleepHolding = { linkState.state.value.sleepHoldActive },
+            workoutRunning = { workout.isActive || workout.isRecovering },
+            screenTaken = { phoneNotifications.isCallRinging || spot.isRunning },
+        )
+    }
+
     /** A vendor's research capture of a raw signal, for debuggable builds; null on a watch without one. */
     val debugCapture: DebugCapture? get() = vendor.debugCapture
 
@@ -561,6 +572,8 @@ internal class WearGraph(private val app: Application) {
     /** An entry was written: the quick log tile's ring follows the water. Any thread. */
     private fun entryLogged(type: WearLinkEntry.Type) {
         if (type == WearLinkEntry.Type.WATER) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
+        // Rated, from the prompt or the quick log: the morning's question is answered.
+        if (type == WearLinkEntry.Type.SLEEP_RATING) app.getSystemService(NotificationManager::class.java)?.cancel(SleepRatingPromptMonitor.NOTIFICATION_ID)
     }
 
     /** The steps stored for the minute that starts at [minuteStartMillis]. Any thread. */

@@ -34,6 +34,9 @@ enum class HapticCue(
 
     /** Time to get up after sitting: two firm pulses and a long one, felt as a nudge and not as a message. */
     MOVE_REMINDER(longArrayOf(0, 200, 150, 200, 150, 450)),
+
+    /** A question in the morning, not an alert: one soft, short pulse. */
+    CHECK_IN(longArrayOf(0, 60)),
 }
 
 /** The cue for the end of a workout: a pulse when it was saved, nothing for a slip that was dropped. */
