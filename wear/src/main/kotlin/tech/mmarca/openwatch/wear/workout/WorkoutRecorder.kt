@@ -9,6 +9,7 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
@@ -90,6 +91,10 @@ class WorkoutRecorder internal constructor(
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
     private var tracker: WorkoutTracker? = null
+
+    /** The running workout records in the GPS saving mode ([GpsSaver]). */
+    private var gpsSaver = false
+    private var lowBattery = LowBatteryWarning()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
@@ -167,7 +172,9 @@ class WorkoutRecorder internal constructor(
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
         val prefs = settings()
-        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
+        gpsSaver = usesGps && GpsSaver.applies(sport, prefs.gpsSaver)
+        lowBattery = LowBatteryWarning()
+        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = gpsSaver)
         tracker = t
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         // A goal this watch cannot measure (a distance without GPS, energy without a weight, a zone without a
@@ -352,6 +359,7 @@ class WorkoutRecorder internal constructor(
                 Log.w(TAG, "Location refused", e)
                 usesGps = false
                 tracker = tracker?.let { WorkoutTracker(it.sport, it.startMillis, useGps = false) }
+                gpsSaver = false
                 // Nor with a distance to reach.
                 if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace || goal is WorkoutGoal.Steps) {
                     goal = WorkoutGoal.Open
@@ -368,7 +376,7 @@ class WorkoutRecorder internal constructor(
     @SuppressLint("MissingPermission")
     private fun requestLocation(h: Handler) {
         try {
-            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MILLIS, 0f, this, h.looper)
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GpsSaver.intervalMillis(gpsSaver), 0f, this, h.looper)
         } catch (e: IllegalArgumentException) {
             Log.w(TAG, "No GPS provider", e)
         }
@@ -401,6 +409,7 @@ class WorkoutRecorder internal constructor(
                 return
             }
             checkGps(now)
+            warnLowBattery()
             if (t.autoPauseStep(now)) {
                 val paused = t.isPaused
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
@@ -445,6 +454,17 @@ class WorkoutRecorder internal constructor(
         }
     }
 
+    /** One buzz when the charge falls to 15 percent in a workout; the workout goes on. */
+    private fun warnLowBattery() {
+        val battery = context.getSystemService(BatteryManager::class.java) ?: return
+        val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        // Reads the charge, never `isCharging` alone: a property that is not there reads as Int.MIN_VALUE.
+        if (lowBattery.check(if (percent in 0..100) percent else -1, battery.isCharging)) {
+            debug.event("Workout", "low_battery")
+            Haptics.play(context, HapticCue.LOW_BATTERY)
+        }
+    }
+
     private fun publish(t: WorkoutTracker, now: Long = System.currentTimeMillis()): WorkoutSnapshot {
         val snapshot = t.snapshot(now)
         state.update { it.copy(snapshot = snapshot, gps = usesGps, gpsProblem = gpsProblem.takeIf { usesGps }) }
@@ -465,6 +485,7 @@ class WorkoutRecorder internal constructor(
                 val hpa = event.values.firstOrNull() ?: return
                 if (SensorTime.isStale(at)) return
                 ascent?.onPressure(at, hpa)?.let(t::onAscentMinute)
+                t.onPressure(at, hpa)
             }
         }
     }
@@ -623,6 +644,7 @@ class WorkoutRecorder internal constructor(
         ascent = null
         isActive = false
         usesGps = false
+        gpsSaver = false
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
         thread?.quitSafely()
@@ -634,7 +656,6 @@ class WorkoutRecorder internal constructor(
 
     private companion object {
         const val TAG = "WorkoutRecorder"
-        const val GPS_INTERVAL_MILLIS = 1_000L
         const val GPS_CHECK_MILLIS = 3_000L
         const val CHECKPOINT_MILLIS = 10_000L
 

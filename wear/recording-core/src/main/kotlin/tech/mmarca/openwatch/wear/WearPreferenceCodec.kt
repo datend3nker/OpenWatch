@@ -65,6 +65,11 @@ data class WatchPreferences(
     /** One low-key notification in the morning asking for the night's 1 to 5 rating (`SleepRatingPrompt`). On the watch only. */
     val sleepRatingPrompt: Boolean = true,
     /**
+     * Every workout with a route records in the GPS saving mode (`GpsSaver`): a fix every ten seconds, no route kept.
+     * A ski sport does so whatever this says. On the watch only.
+     */
+    val gpsSaver: Boolean = false,
+    /**
      * The sleep minutes read the wrist's movement from the vendor's own collector where the watch has one
      * and the wearer chose that vendor's platform for the heart rate or the HRV (`RecorderPlan`): no reading
      * is lost while the processor sleeps, and a sleep hold needs no lasting wake lock.
