@@ -130,7 +130,10 @@ class WorkoutTracker(
 
     fun pause(now: Long) {
         autoPaused = false
-        if (pausedSince == null) pausedSince = now.coerceAtLeast(startMillis)
+        if (pausedSince == null) {
+            pausedSince = now.coerceAtLeast(startMillis)
+            descent.rebase()
+        }
     }
 
     /**

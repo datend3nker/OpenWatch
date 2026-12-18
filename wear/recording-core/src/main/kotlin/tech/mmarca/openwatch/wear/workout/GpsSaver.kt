@@ -60,8 +60,23 @@ class DescentMeter {
     private var highest: Double? = null
     private var descent = 0.0
 
-    /** Metres descended so far. */
-    val metres: Int get() = descent.roundToInt()
+    /** Metres descended so far, with the fall of the reading bucket still open, which is not applied to the meter itself. */
+    val metres: Int get() = (descent + pendingFall()).roundToInt()
+
+    private fun pendingFall(): Double {
+        val high = highest
+        if (bucketCount == 0) return 0.0
+        val fall = (high ?: return 0.0) - altitudeOf(bucketSum / bucketCount)
+        return if (fall >= DEAD_BAND_METRES) fall else 0.0
+    }
+
+    /** Forgets the altitude the descent is measured from, and the open bucket, keeping the metres counted: after a pause, whatever moved meanwhile adds nothing. */
+    fun rebase() {
+        highest = null
+        bucketStart = NO_BUCKET
+        bucketSum = 0.0
+        bucketCount = 0
+    }
 
     /** Whether a reading was taken at all. */
     var hasReadings: Boolean = false

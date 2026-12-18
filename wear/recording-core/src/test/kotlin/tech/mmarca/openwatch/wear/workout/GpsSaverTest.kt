@@ -89,6 +89,23 @@ class GpsSaverTest {
         assertEquals(66.0, meter.metres.toDouble(), 3.0)
     }
 
+    @Test fun `the fall of the last open bucket counts without another reading`() {
+        val meter = DescentMeter()
+        for (s in 0 until 10) meter.onPressure(t0 + s * 1000L, 900f)
+        for (s in 10 until 20) meter.onPressure(t0 + s * 1000L, 907.2f)
+        assertEquals(66.0, meter.metres.toDouble(), 3.0)
+    }
+
+    @Test fun `a fall during a pause adds no descent`() {
+        val tracker = WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = true, gpsSaver = true)
+        for (s in 0 until 20) tracker.onPressure(t0 + s * 1000L, 900f)
+        tracker.pause(t0 + 20_000)
+        for (s in 20 until 60) tracker.onPressure(t0 + s * 1000L, 907.2f)
+        tracker.resume(t0 + 60_000)
+        for (s in 60 until 90) tracker.onPressure(t0 + s * 1000L, 907.2f)
+        assertEquals(0, tracker.snapshot(t0 + 90_000).descentMetres)
+    }
+
     @Test fun `no reading no descent`() {
         val meter = DescentMeter()
         assertFalse(meter.hasReadings)
