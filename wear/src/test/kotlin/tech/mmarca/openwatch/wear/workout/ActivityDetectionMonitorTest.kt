@@ -198,6 +198,16 @@ class ActivityDetectionMonitorTest {
         assertEquals(runStart, found?.startMillis)
     }
 
+    @Test
+    fun `a run already offered is not offered again after a slower stretch`() {
+        walk(t0 + 60_000L, 9, steps = 165)
+        assertEquals(WorkoutSport.RUNNING, monitor.look()?.sport)
+        walk(t0 + 10 * 60_000L, 2)
+        walk(t0 + 12 * 60_000L, 8, steps = 165)
+
+        assertNull(monitor.look())
+    }
+
     private companion object {
         val SETTINGS = WatchPreferences(
             heartRateDay = HeartRateInterval.EVERY_10_SECONDS,

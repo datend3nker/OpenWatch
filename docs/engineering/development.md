@@ -368,8 +368,10 @@ By hand, once, outside the repository:
 2. Play Console: create the app `tech.mmarca.openwatch`, enrol it in Play App Signing with
    this key as the upload key, add the Wear OS form factor (Advanced settings, Form factors)
    so the `wear:*` tracks exist, create internal testing and open testing for both form
-   factors, fill the store listing (`fastlane/metadata/android/` holds the text and the
-   512 px icon; the feature graphic and screenshots are added in the Console), the content
+   factors, fill the store listing (`fastlane/metadata/android/` holds the text, the
+   512 px icon, the feature graphic and the Wear OS screenshots, which every production
+   promotion uploads again when they changed, replacing the Console's; the phone
+   screenshots are added in the Console), the content
    rating, the Data safety form and the Health Connect declaration, and set the privacy
    policy URL to
    `https://github.com/Hale-MTU/OpenWatch/blob/main/PRIVACY.md`. Play refuses an API

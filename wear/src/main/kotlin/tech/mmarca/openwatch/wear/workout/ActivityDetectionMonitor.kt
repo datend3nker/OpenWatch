@@ -45,9 +45,11 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * An activity is offered once: [ignoreBefore] moves past it when it is
  * offered, and past every minute during which a workout or its recovery
  * ran, so a walk after a workout, or one the wearer left unanswered, does not
- * come back until a pause in it breaks it. A workout that starts takes the
+ * come back until a pause in it breaks it. A run at the end of a walk already offered is offered on its own
+ * ([ActivityDetector.detectRun]). A workout that starts takes the
  * offer away. With `auto_start_workout` on, the workout starts at once instead of the offer, and ends by itself when
- * the wearer has stopped ([ActivityDetector.ended]), cut to where they did. Notification id 5, channel `detected_activity`. One per
+ * the wearer has stopped ([ActivityDetector.ended]), cut to where they did, or where a run took over from it
+ * ([ActivityDetector.takeover]); the next look then reads from that end. Notification id 5, channel `detected_activity`. One per
  * process, held by `WearGraph`; the service starts and stops it.
  */
 internal class ActivityDetectionMonitor(
@@ -77,6 +79,13 @@ internal class ActivityDetectionMonitor(
      */
     @Volatile
     private var resumeFrom: Long? = null
+
+    /**
+     * The last activity offered or started was a run, and no workout has run since: the run [ActivityDetector.detectRun]
+     * finds after a slower stretch of it (a hill, a walk break) is that run, not a new one. IO dispatcher.
+     */
+    @Volatile
+    private var offeredRun = false
 
     /** When [due] last let a look through. IO dispatcher. */
     @Volatile
@@ -205,6 +214,7 @@ internal class ActivityDetectionMonitor(
             // The stop this monitor sent is still on its way, unless the wearer has started one of their own since.
             if (runningStartMillis()?.let { start -> resumeFrom?.let { start >= it } } == true) resumeFrom = null
             if (resumeFrom == null) ignoreBefore = now
+            offeredRun = false
             return null
         }
         resumeFrom?.let { ignoreBefore = it - 1 }
@@ -212,14 +222,16 @@ internal class ActivityDetectionMonitor(
         if (!settings().autoDetect) return null
         val rows = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
         val movement = store.since(WearMetrics.MOVEMENT, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
-        // The run at the end of a walk already offered or recorded is new: the walk's start alone would refuse it.
+        // The run at the end of a walk already offered or recorded is new: the walk's start alone would refuse it. The one
+        // at the end of a run already offered is that run: offered again, it would replace the first offer and its start.
         val found = sequenceOf(
             { ActivityDetector.detectSwim(movement, now) },
             { ActivityDetector.detect(rows, now, movement) },
             { detectRide(rows, movement, now) },
-            { ActivityDetector.detectRun(rows, now, movement) },
+            { if (offeredRun) null else ActivityDetector.detectRun(rows, now, movement) },
         ).mapNotNull { it() }.firstOrNull { it.startMillis > ignoreBefore } ?: return null
         ignoreBefore = now
+        offeredRun = found.sport == WorkoutSport.RUNNING
         return found
     }
 
