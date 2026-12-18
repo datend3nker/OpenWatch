@@ -86,6 +86,7 @@ internal class RecordingSettingsActions(
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
+    val onDaytimeHrv: (Boolean) -> Unit = {},
     val onRecordMotion: (Boolean) -> Unit = {},
     val onRunningDynamics: (Boolean) -> Unit = {},
     val onAutoStartWorkout: (Boolean) -> Unit = {},
@@ -146,6 +147,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
+            onDaytimeHrv = viewModel::setDaytimeHrv,
             onRecordMotion = viewModel::setRecordMotion,
             onRunningDynamics = viewModel::setRunningDynamics,
             onPoolLength = viewModel::setPoolLength,
@@ -249,6 +251,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
             RecordingPage.SLEEP -> {
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
+                add(Toggle(R.string.settings_toggle_daytime_hrv, R.string.settings_daytime_hrv_explained, settings.daytimeHrv, Icons.Outlined.MonitorHeart, actions.onDaytimeHrv))
                 if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
                 // All day follows the skin switch, where the source can.
                 if (state.skin && state.skinAllDay && settings.skinTemperature) {

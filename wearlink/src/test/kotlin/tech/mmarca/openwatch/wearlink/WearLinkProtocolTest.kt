@@ -305,6 +305,31 @@ class WearLinkProtocolTest {
     }
 
     @Test
+    fun `a daytime HRV window has its own tag and an old line reads as night`() {
+        val day = WearLinkProtocol.HrvWindow(1_700_000_100_000L, 452, 120, daytime = true)
+        assertEquals("HD 1700000100000 452 120", WearLinkProtocol.formatHrvWindow(day))
+        assertEquals(day, WearLinkProtocol.parseHrvWindow("HD 1700000100000 452 120"))
+        val night = WearLinkProtocol.parseHrvWindow("HV 1700000100000 452 280")!!
+        assertEquals(false, night.daytime)
+        assertEquals("HV 1700000100000 452 280", WearLinkProtocol.formatHrvWindow(night))
+        assertNull(WearLinkProtocol.parseHrvWindow("HD 1700000100000 0 120"))
+        assertNull(WearLinkProtocol.parseHrvWindow("HX 1700000100000 452 120"))
+    }
+
+    @Test
+    fun `a reader that knows only HV skips an HD line and ignores a trailing field`() {
+        // What an older phone does: its parser is the HV branch alone, over the first four fields.
+        val older = { line: String ->
+            val f = line.trim().split(' ').filter { it.isNotEmpty() }
+            if (f.size >= 4 && f[0] == "HV") f[1].toLongOrNull() else null
+        }
+        assertNull(older(WearLinkProtocol.formatHrvWindow(WearLinkProtocol.HrvWindow(1_700_000_100_000L, 452, 120, daytime = true))))
+        assertEquals(1_700_000_100_000L, older(WearLinkProtocol.formatHrvWindow(WearLinkProtocol.HrvWindow(1_700_000_100_000L, 452, 280))))
+        // A newer line with an unknown trailing field still reads here, as the window it is.
+        assertEquals(WearLinkProtocol.HrvWindow(1_700_000_100_000L, 452, 280), WearLinkProtocol.parseHrvWindow("HV 1700000100000 452 280 q"))
+    }
+
+    @Test
     fun `ping tolerates surrounding whitespace`() {
         assertTrue(WearLinkProtocol.isPing(" PING\r"))
     }

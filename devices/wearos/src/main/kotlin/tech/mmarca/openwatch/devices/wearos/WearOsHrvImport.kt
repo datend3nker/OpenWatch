@@ -10,7 +10,9 @@ import tech.mmarca.openwatch.devices.core.saltedRecordId
 /**
  * Maps the watch's night-time HRV windows to Health Connect: one
  * `HeartRateVariabilityRmssdRecord` per window, at the window's start,
- * keyed `wearos_hrv_<start millis>`. A window is final, so a re-pull of the
+ * keyed `wearos_hrv_<start millis>`; a daytime window (a short one from a still
+ * wrist, only with the watch's setting on) is keyed `wearos_hrvday_<start millis>`,
+ * so the two never meet and a reader can tell them apart by the prefix. A window is final, so a re-pull of the
  * same one is the same record and is skipped as present.
  *
  * Pure, so it is testable without a device.
@@ -18,6 +20,8 @@ import tech.mmarca.openwatch.devices.core.saltedRecordId
 object WearOsHrvImport {
 
     const val CLIENT_ID_PREFIX = "wearos_hrv_"
+
+    const val DAYTIME_CLIENT_ID_PREFIX = "wearos_hrvday_"
 
     val writePermission: String = HealthPermission.getWritePermission(HeartRateVariabilityRmssdRecord::class)
 
@@ -40,5 +44,5 @@ object WearOsHrvImport {
         null
     }
 
-    fun clientRecordId(window: WearOsHrvWindow, salt: String = ""): String = saltedRecordId("$CLIENT_ID_PREFIX${window.start.toEpochMilli()}", salt)
+    fun clientRecordId(window: WearOsHrvWindow, salt: String = ""): String = saltedRecordId("${if (window.daytime) DAYTIME_CLIENT_ID_PREFIX else CLIENT_ID_PREFIX}${window.start.toEpochMilli()}", salt)
 }
