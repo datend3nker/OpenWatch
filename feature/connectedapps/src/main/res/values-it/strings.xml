@@ -28,5 +28,6 @@
     <string name="connected_apps_capability_settings">Condividere i tuoi obiettivi giornalieri (passi, energia attiva, acqua) con OpenWatch, in entrambe le direzioni, e impostare le unità che OpenWatch mostra e i formati di bevanda che offre un orologio Garmin</string>
     <string name="connected_apps_capability_elevation">Passare i suoi riquadri di elevazione a OpenWatch, che ne conserva una copia e li usa per correggere l\'altitudine delle attività registrate da un orologio Garmin</string>
     <string name="connected_apps_capability_ecg">Leggere gli ECG che hai registrato sull\'orologio, con i loro tracciati</string>
+    <string name="connected_apps_capability_observations">Leggere ciò che il tuo orologio e OpenWatch hanno annotato, come la valutazione del sonno al mattino e se era impostata una sveglia</string>
     <string name="connected_apps_capability_dynamics">Leggere la dinamica delle tue corse che l\'orologio calcola dai suoi sensori di movimento (cadenza, contatto con il suolo stimato, impatto, oscillazione del braccio)</string>
 </resources>

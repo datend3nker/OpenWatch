@@ -7,6 +7,8 @@ import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Whether the phone had an alarm clock set when it was looked at: [setForMillis] is when the
@@ -35,11 +37,17 @@ class AlarmClockSampler(
         { (context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager)?.nextAlarmClock?.triggerTime },
     )
 
+    private val kept = MutableStateFlow(samples())
+
+    /** The kept samples as they change, for a reader that answers from memory (OpenLink's observations). */
+    val samplesFlow: StateFlow<List<AlarmClockSample>> get() = kept
+
     /** Looks now and keeps what it saw. A failing lookup counts as no alarm. */
     fun sample(): AlarmClockSample {
         val sample = AlarmClockSample(now(), runCatching(nextAlarmMillis).getOrNull())
-        val kept = (samples() + sample).takeLast(MAX_SAMPLES)
-        prefs.edit { putString(KEY_SAMPLES, kept.joinToString(SEPARATOR) { "${it.sampledAtMillis}:${it.setForMillis ?: 0L}" }) }
+        val all = (samples() + sample).takeLast(MAX_SAMPLES)
+        prefs.edit { putString(KEY_SAMPLES, all.joinToString(SEPARATOR) { "${it.sampledAtMillis}:${it.setForMillis ?: 0L}" }) }
+        kept.value = all
         return sample
     }
 

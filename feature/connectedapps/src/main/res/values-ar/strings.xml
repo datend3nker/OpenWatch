@@ -28,5 +28,6 @@
     <string name="connected_apps_capability_settings">مشاركة أهدافك اليومية (الخطوات والطاقة النشطة والماء) مع OpenWatch في الاتجاهين، وضبط الوحدات التي يعرضها OpenWatch وأحجام المشروبات التي تقدّمها ساعة Garmin</string>
     <string name="connected_apps_capability_elevation">تسليم مربّعات الارتفاع الخاصة به إلى OpenWatch، الذي يحتفظ بنسخة منها ويصحّح بها ارتفاع الأنشطة التي تسجّلها ساعة Garmin</string>
     <string name="connected_apps_capability_ecg">قراءة تخطيطات القلب التي سجّلتها على ساعتك، مع منحنياتها</string>
+    <string name="connected_apps_capability_observations">قراءة ما سجّلته ساعتك وOpenWatch، مثل تقييمك لنومك في الصباح وما إذا كان المنبّه مضبوطًا</string>
     <string name="connected_apps_capability_dynamics">قراءة ديناميكيات جريك التي تحسبها الساعة من مستشعرات الحركة فيها (الإيقاع، وملامسة الأرض التقديرية، والصدمة، وتأرجح الذراع)</string>
 </resources>
