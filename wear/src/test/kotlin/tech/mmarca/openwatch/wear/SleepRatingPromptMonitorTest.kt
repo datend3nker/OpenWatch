@@ -36,12 +36,13 @@ class SleepRatingPromptMonitorTest {
     private var holding = false
     private var workout = false
     private var screenTaken = false
+    private var onScreenCheck: () -> Unit = {}
     private val monitor = SleepRatingPromptMonitor(
         app, store, DebugProtocol.of(app),
         settings = { WearSettings.read(app) },
         sleepHolding = { holding },
         workoutRunning = { workout },
-        screenTaken = { screenTaken },
+        screenTaken = { screenTaken.also { onScreenCheck() } },
         clock = { now },
     )
 
@@ -148,5 +149,50 @@ class SleepRatingPromptMonitorTest {
         now = at(8, 9, 45)
         monitor.check()
         assertFalse(shown != null)
+    }
+
+    @Test
+    fun `a rating buried under hundreds of other entries today still means no question`() {
+        for (i in 0 until 600) EntryLog(store).log(WearLinkEntry.Type.WATER, 250.0, atMillis = at(8, 0) + i * 1000L)
+        EntryLog(store).log(WearLinkEntry.Type.SLEEP_RATING, 4.0, atMillis = at(8, 6, 35))
+        for (i in 0 until 600) EntryLog(store).log(WearLinkEntry.Type.WATER, 250.0, atMillis = at(8, 6, 36) + i * 1000L)
+        nightThenLook(at(8, 6, 41))
+        assertNull(shown)
+    }
+
+    @Test
+    fun `a recorder restart in the night keeps the night's prompt`() {
+        holding = true
+        now = at(7, 23)
+        monitor.check()
+        now = at(8, 4, 30)
+        monitor.check()
+        // The restart: the hold is found again ten minutes later and runs to the morning.
+        holding = false
+        now = at(8, 4, 31)
+        monitor.check()
+        holding = true
+        now = at(8, 4, 40)
+        monitor.check()
+        now = at(8, 6, 30)
+        monitor.check()
+        holding = false
+        now = at(8, 6, 41)
+        monitor.check()
+        assertNotNull(shown)
+    }
+
+    @Test
+    fun `a rating logged while the prompt is being posted takes it down again`() {
+        onScreenCheck = { EntryLog(store).log(WearLinkEntry.Type.SLEEP_RATING, 4.0, atMillis = at(8, 6, 40)) }
+        nightThenLook(at(8, 6, 41))
+        assertNull(shown)
+    }
+
+    @Test
+    fun `switched off while the prompt is being posted takes it down again`() {
+        onScreenCheck = { WearSettings.write(app, WearSettings.read(app).copy(sleepRatingPrompt = false)) }
+        nightThenLook(at(8, 6, 41))
+        assertNull(shown)
     }
 }

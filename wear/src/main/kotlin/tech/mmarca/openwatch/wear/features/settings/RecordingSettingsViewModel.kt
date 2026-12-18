@@ -216,7 +216,7 @@ internal class GraphRecordingSettingsPort(private val context: Context, private 
     override fun motion(): Boolean = graph.vendor.motion != null
 
     override fun change(change: (WatchPreferences) -> WatchPreferences) {
-        WearSettings.write(context, change(WearSettings.read(context)))
+        WearSettings.update(context, change)
         WearAppService.settingsChanged(context)
     }
 }

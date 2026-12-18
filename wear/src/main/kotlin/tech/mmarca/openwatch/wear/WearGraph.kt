@@ -576,15 +576,20 @@ internal class WearGraph(private val app: Application) {
 
     /** A setting the phone changed: stored, and the running service follows. Link thread. */
     private fun applyPhonePreference(key: String, value: String): Boolean {
-        val held = WearSettings.read(app)
-        val next = WearPreferenceCodec.apply(held, abilities(), key, value) ?: return false
+        var before: WatchPreferences? = null
+        var accepted = false
+        val after = WearSettings.update(app) { current ->
+            before = current
+            WearPreferenceCodec.apply(current, abilities(), key, value)?.also { accepted = true } ?: current
+        }
+        val held = before
+        if (!accepted || held == null) return false
         // The phone sends its shared settings, the goals, with every sync: one that changes nothing resets nothing.
-        if (next == held) return true
-        WearSettings.write(app, next)
-        if (next.stepGoal != held.stepGoal) {
+        if (after == held) return true
+        if (after.stepGoal != held.stepGoal) {
             ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, StepsComplicationService::class.java)).requestUpdateAll()
         }
-        if (next.waterGoalMl != held.waterGoalMl) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
+        if (after.waterGoalMl != held.waterGoalMl) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
         tellHost { onSettingsChanged() }
         return true
     }

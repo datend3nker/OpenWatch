@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
@@ -77,17 +78,13 @@ internal class SleepRatingPromptMonitor(
         val now = clock()
         if (sleepHolding()) {
             // The first look of a hold is its start; every look is the latest that held.
-            if (!state.contains(KEY_HOLD_FROM)) state.edit().putLong(KEY_HOLD_FROM, now).apply()
-            state.edit().putLong(KEY_HOLD_SEEN, now).apply()
+            state.edit {
+                if (!state.contains(KEY_HOLD_FROM)) putLong(KEY_HOLD_FROM, now)
+                putLong(KEY_HOLD_SEEN, now)
+            }
             return
         }
-        if (state.contains(KEY_HOLD_FROM)) {
-            state.edit()
-                .putLong(KEY_NIGHT_FROM, state.getLong(KEY_HOLD_FROM, now))
-                .putLong(KEY_NIGHT_WOKE, state.getLong(KEY_HOLD_SEEN, now))
-                .remove(KEY_HOLD_FROM).remove(KEY_HOLD_SEEN)
-                .apply()
-        }
+        if (state.contains(KEY_HOLD_FROM)) archiveHold(now)
         val night = if (state.contains(KEY_NIGHT_WOKE)) SleepRatingPrompt.Night(state.getLong(KEY_NIGHT_FROM, 0L), state.getLong(KEY_NIGHT_WOKE, 0L)) else null
         val asked = state.getLong(KEY_ASKED, 0L).takeIf { it > 0L }
         val day = zone()
@@ -97,17 +94,47 @@ internal class SleepRatingPromptMonitor(
         if (workoutRunning() || screenTaken() || manager.isDoNotDisturbOn) return
         if (!manager.areNotificationsEnabled() || !makeChannel(manager)) return
         // Asked, shown or not: a blocked channel is the wearer's answer for the morning.
-        state.edit().putLong(KEY_ASKED, now).apply()
+        state.edit { putLong(KEY_ASKED, now) }
         debug.event("SleepRatingPrompt", "due")
         Haptics.play(context, HapticCue.CHECK_IN)
         manager.notify(NOTIFICATION_ID, notification())
+        // A rating or the switch-off that landed after the due check cancelled nothing: take the prompt down.
+        if (!settings().sleepRatingPrompt || lastRating(now, day) != null) manager.cancel(NOTIFICATION_ID)
+    }
+
+    /**
+     * Keeps the hold that just ended as the night. A hold that starts within [MERGE_GAP_MILLIS] of the saved night's
+     * wake (the recorder restarted at 04:30 and found the sleep again) continues that night instead of replacing
+     * it with a shorter one that [SleepRatingPrompt.due] would reject.
+     */
+    private fun archiveHold(now: Long) {
+        val from = state.getLong(KEY_HOLD_FROM, now)
+        val seen = state.getLong(KEY_HOLD_SEEN, now)
+        val previousWoke = state.getLong(KEY_NIGHT_WOKE, Long.MIN_VALUE)
+        val continues = state.contains(KEY_NIGHT_WOKE) && from - previousWoke in 0..MERGE_GAP_MILLIS
+        state.edit {
+            if (!continues) putLong(KEY_NIGHT_FROM, from)
+            putLong(KEY_NIGHT_WOKE, seen)
+            remove(KEY_HOLD_FROM)
+            remove(KEY_HOLD_SEEN)
+        }
     }
 
     /** The newest rating logged on the watch today, from the quick log or this prompt; null for none. */
     private fun lastRating(now: Long, day: ZoneId): Long? {
         val startOfDay = Instant.ofEpochMilli(now).atZone(day).toLocalDate().atStartOfDay(day).toInstant().toEpochMilli()
-        return store.since(WearMetrics.ENTRIES, startOfDay - 1, ENTRIES)
-            .filter { it.type == WearLinkEntry.Type.SLEEP_RATING }.maxOfOrNull { it.epochMillis }
+        // The store's limit counts every entry, so read on, page by page, until a rating or today's end.
+        var after = startOfDay - 1
+        var newest: Long? = null
+        while (true) {
+            val page = store.since(WearMetrics.ENTRIES, after, ENTRIES)
+            page.filter { it.type == WearLinkEntry.Type.SLEEP_RATING }.maxOfOrNull { it.epochMillis }?.let { newest = maxOf(newest ?: it, it) }
+            if (page.size < ENTRIES) break
+            val last = page.last().epochMillis
+            if (last <= after) break
+            after = last
+        }
+        return newest
     }
 
     /** False when the wearer switched the channel off. Low importance: no sound, no heads-up. */
@@ -155,6 +182,9 @@ internal class SleepRatingPromptMonitor(
         /** At most one look a minute, as the minutes arrive. */
         private const val CHECK_MILLIS = 60_000L
         private const val ENTRIES = 500
+
+        /** A hold this soon after the saved night's wake is the same night. */
+        private const val MERGE_GAP_MILLIS = 90 * 60_000L
 
         /** Left unanswered, the question is gone after this. */
         private const val TIMEOUT_MILLIS = 2 * 60 * 60_000L

@@ -231,6 +231,14 @@ internal object WearSettings {
      * phone changes one setting at a time and this writes them all, so the
      * sleep hold is recorded as a choice only when it changed.
      */
+    private val updateLock = Any()
+
+    /** Reads, edits and writes the whole record under one lock, so the watch's and the phone's edits do not overwrite each other. */
+    fun update(context: Context, edit: (WatchPreferences) -> WatchPreferences): WatchPreferences = synchronized(updateLock) {
+        val held = read(context)
+        edit(held).also { if (it != held) write(context, it) }
+    }
+
     fun write(context: Context, preferences: WatchPreferences) {
         setHeartRateDay(context, preferences.heartRateDay)
         setHeartRateSource(context, preferences.heartRateSource)
