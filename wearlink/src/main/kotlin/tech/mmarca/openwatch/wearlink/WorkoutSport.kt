@@ -9,6 +9,15 @@ package tech.mmarca.openwatch.wearlink
  * sport. [steps] and [floors] are what the watch counts while it records.
  * The watch measures a distance only with GPS; the phone derives an indoor
  * one afterwards.
+ *
+ * [savesGps] marks a sport recorded for a whole day at a time with the GPS in its
+ * saving mode (a longer fix interval, no route kept, see `GpsSaver` in the watch app's
+ * recording core), on whatever the watch's setting says. [autoPause] is whether the
+ * sport pauses by itself when the wearer stops: false where a stop is part of the
+ * activity (a lift ride). Health Connect has no cross-country type of its own, so the
+ * cross-country sports to come (classic, skating) take [EXERCISE_TYPE_SKIING] too, with
+ * their own [id], `gps = true`, `steps = false`, no [savesGps] and [autoPause] left on;
+ * [fromExerciseType] then has to tell them apart by more than the type.
  */
 enum class WorkoutSport(
     /** The phone's entry type id. Stored in its preferences, so never renamed. */
@@ -20,11 +29,19 @@ enum class WorkoutSport(
     val elevation: Boolean,
     val steps: Boolean,
     val floors: Boolean = false,
+    val savesGps: Boolean = false,
+    val autoPause: Boolean = gps,
 ) {
     WALKING("79", 79, gps = true, distance = true, elevation = true, steps = true),
     RUNNING("56", 56, gps = true, distance = true, elevation = true, steps = true),
     HIKING("37", 37, gps = true, distance = true, elevation = true, steps = true),
     BIKING("8", 8, gps = true, distance = true, elevation = true, steps = false),
+
+    /** Downhill (alpine) skiing: Health Connect's `EXERCISE_TYPE_SKIING` (61), its only skiing type besides snowboarding. */
+    DOWNHILL_SKIING("61", 61, gps = true, distance = true, elevation = true, steps = false, savesGps = true, autoPause = false),
+
+    /** Snowboarding: Health Connect's `EXERCISE_TYPE_SNOWBOARDING` (62), recorded like downhill skiing. */
+    SNOWBOARDING("62", 62, gps = true, distance = true, elevation = true, steps = false, savesGps = true, autoPause = false),
 
     TREADMILL("treadmill", 57, gps = false, distance = true, elevation = false, steps = true),
     STAIR_CLIMBING("68", 68, gps = false, distance = true, elevation = true, steps = true, floors = true),

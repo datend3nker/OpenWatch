@@ -97,6 +97,7 @@ internal object PhoneSettings {
             if (pulseWaveAvailable) {
                 add(setting(recording, Preferences.PULSE_WAVE_LOG, R.string.phone_settings_pulse_wave, onOff, info = text(R.string.settings_pulse_wave_explained)))
             }
+            add(setting(recording, Preferences.DAYTIME_HRV, R.string.phone_settings_daytime_hrv, onOff, info = text(R.string.settings_daytime_hrv_explained)))
             if (platformMotionAvailable) {
                 add(
                     setting(

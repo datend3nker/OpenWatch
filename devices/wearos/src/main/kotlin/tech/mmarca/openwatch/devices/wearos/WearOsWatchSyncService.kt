@@ -40,6 +40,8 @@ import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.insertWithOutcomes
 import tech.mmarca.openwatch.data.repository.replaceImportedRecord
 import tech.mmarca.openwatch.devices.core.SharedGoals
+import tech.mmarca.openwatch.devices.core.SharedPlans
+import tech.mmarca.openwatch.devices.core.SharedPlan
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncProgress
@@ -48,6 +50,8 @@ import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.devices.core.sync.syncBudgetSpent
+import tech.mmarca.openwatch.devices.core.SleepRating
+import tech.mmarca.openwatch.devices.core.SleepRatingStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
@@ -95,7 +99,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkSince
  * dynamics and the ECGs into the app's database ([WearOsKeptSeriesSync]), and the
  * workouts last. After them the watch gets what the phone knows: the heart
  * rate zones' basis ([WearOsZoneSync]) and the last week's figures
- * ([WearOsDaySync]), neither of which can fail the sync.
+ * ([WearOsDaySync]), then the workout plans the connected apps share
+ * ([WearOsPlanSync]); none of them can fail the sync.
  *
  * If the user withheld the write permission for an estimate, it is skipped
  * and the sync goes on, as a [DeviceSyncResult.Succeeded.skipped] entry.
@@ -121,19 +126,19 @@ class WearOsWatchSyncService(
     private val writeSleepBesideOthers: () -> Boolean = { true },
     /** The body for a workout's calories: sex, age and weight. Strict like [weightKg]. */
     private val profile: suspend () -> BodyProfile = { BodyProfile(weightKg = weightKg()) },
-    /**
-     * The body for the watch's heart rate zones: the declared profile, no Health Connect
-     * read, since the zones take no weight and a sync with nothing to estimate reads none.
-     */
+    /** The body for the watch's heart rate zones: the declared profile, no Health Connect read. */
     private val zoneProfile: suspend () -> BodyProfile = { BodyProfile() },
     /** The daily goals the connected apps share, as watch settings. */
     private val goals: suspend () -> List<Pair<String, String>> = { emptyList() },
+    /** The workout plans the connected apps share, which the watch runs without the phone. */
+    private val plans: () -> List<SharedPlan> = { emptyList() },
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
     /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
     /** Where the watch's pulse-wave windows are kept; no Health Connect type holds them. */
     pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
+    onSleepRating: (SleepRating) -> Unit = {},
 ) : DeviceSyncPort {
 
     @Inject
@@ -147,9 +152,11 @@ class WearOsWatchSyncService(
         bodyProfile: BodyProfileRepository,
         preferences: WearOsSyncPreferences,
         sharedGoals: SharedGoals,
+        sharedPlans: SharedPlans,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
+        sleepRatings: SleepRatingStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -160,9 +167,11 @@ class WearOsWatchSyncService(
         { bodyProfile.resolve() },
         { bodyProfile.declared() },
         { WatchGoals.tokens(sharedGoals.current()) },
+        sharedPlans::current,
         runDynamicsRepository,
         ecgRepository,
         pulseWaveRepository,
+        sleepRatings::add,
     )
 
     private val syncMutex = Mutex()
@@ -194,7 +203,7 @@ class WearOsWatchSyncService(
 
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
-    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone)
+    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating)
 
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
 
@@ -205,6 +214,8 @@ class WearOsWatchSyncService(
     // The trace before its recording: a recording on the phone has its trace.
     private val ecgTraces = WearOsKeptSeriesSync(WearOsSeries.ECG_TRACE, cursors, ecgRepository::storeChunks)
     private val ecgRecordings = WearOsKeptSeriesSync(WearOsSeries.ECG, cursors, ecgRepository::storeRecordings)
+
+    private val planSync = WearOsPlanSync(nodePort) { plans() }
 
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
 
@@ -260,6 +271,7 @@ class WearOsWatchSyncService(
                 if (!pullWorkouts(device, progress)) return notPaired(device)
                 zones.sync(device, linkRetry)
                 days.sync(device, linkRetry)
+                planSync.sync(device, linkRetry)
             }
         } catch (error: CancellationException) {
             throw error

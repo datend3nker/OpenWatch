@@ -467,6 +467,11 @@
     <string name="settings_toggle_skin_all_day">Temperatura da pel todo o día</string>
     <string name="settings_toggle_spo2">SpO2 pola noite</string>
     <string name="settings_toggle_sweat">Perda de suor</string>
+    <string name="settings_toggle_sleep_rating">Valoración do sono</string>
+    <string name="settings_sleep_rating_explained">Unha vez pola mañá, ao espertar dunha noite de sono, o reloxo pregunta con discreción como durmiches, de 1 a 5. Non se xa valoraches, e nunca de noite.</string>
+    <string name="sleep_rating_channel">Valoración do sono</string>
+    <string name="sleep_rating_title">Como durmiches?</string>
+    <string name="sleep_rating_body">Valora a noite pasada de 1 a 5.</string>
     <string name="move_reminder_channel">Lembrete para moverse</string>
     <string name="move_reminder_title">Hora de moverse</string>
     <string name="move_reminder_body">%1$d min sentado. Levántate e camiña un pouco.</string>

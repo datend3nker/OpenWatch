@@ -6,6 +6,9 @@ import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkElevationTiles
 import tech.mmarca.openlink.OpenLinkLiveSubscription
+import tech.mmarca.openlink.OpenLinkObservation
+import tech.mmarca.openlink.OpenLinkObservationKey
+import tech.mmarca.openlink.OpenLinkPlans
 import tech.mmarca.openlink.OpenLinkProfile
 import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingRequest
@@ -28,6 +31,8 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val elevation: LinkElevationTiles,
     private val runDynamics: LinkRunDynamics,
     private val ecgRecordings: LinkEcgRecordings,
+    private val plans: LinkPlansStore,
+    private val observations: LinkObservations,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -82,5 +87,13 @@ class OpenWatchLinkCapabilities @Inject constructor(
     /** The library keeps the runs after [sinceMillis], a page at a time. */
     override fun runDynamics(sinceMillis: Long): List<OpenLinkRunDynamics> = runDynamics.runs.value.orEmpty()
 
+    /** The store keeps the caller's list; the next sync of a watch hands it on. */
+    override fun setPlans(caller: OpenLinkCaller, plans: OpenLinkPlans) = this.plans.accept(caller.packageName, plans)
+
     override fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = ecgRecordings.current()
+
+    override fun observationKeys(): List<OpenLinkObservationKey> = observations.keys()
+
+    /** From memory; the library drops what is not offered, sorts and pages. */
+    override fun observations(key: String?, sinceMillis: Long): List<OpenLinkObservation> = observations.observations(key, sinceMillis)
 }

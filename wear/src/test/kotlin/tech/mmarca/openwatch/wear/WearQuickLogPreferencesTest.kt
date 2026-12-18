@@ -19,7 +19,7 @@ class WearQuickLogPreferencesTest {
     fun `nothing chosen yet is every entry, in the order the quick log always listed them`() {
         assertEquals(QuickLogItem.Defaults, WearQuickLogPreferences(prefs).chosen.value)
         assertEquals(
-            listOf("WATER", "WEIGHT", "BLOOD_PRESSURE", "BODY_FAT", "BLOOD_OXYGEN", "RESPIRATORY_RATE", "BODY_TEMPERATURE", "BLOOD_GLUCOSE", "HEIGHT", "BREATHE"),
+            listOf("WATER", "WEIGHT", "BLOOD_PRESSURE", "BODY_FAT", "BLOOD_OXYGEN", "RESPIRATORY_RATE", "BODY_TEMPERATURE", "BLOOD_GLUCOSE", "HEIGHT", "SLEEP_RATING", "BREATHE"),
             QuickLogItem.entries.map { it.name },
         )
     }

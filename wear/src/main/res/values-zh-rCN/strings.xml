@@ -460,6 +460,11 @@
     <string name="settings_toggle_skin_all_day">全天皮肤温度</string>
     <string name="settings_toggle_spo2">夜间 SpO2</string>
     <string name="settings_toggle_sweat">出汗量</string>
+    <string name="settings_toggle_sleep_rating">睡眠评分</string>
+    <string name="settings_sleep_rating_explained">每天早晨，在你从夜间睡眠中醒来后，手表会悄悄询问你睡得如何，评分 1 到 5。已评分则不再询问，夜间也绝不询问。</string>
+    <string name="sleep_rating_channel">睡眠评分</string>
+    <string name="sleep_rating_title">你睡得怎么样？</string>
+    <string name="sleep_rating_body">请为昨晚的睡眠打 1 到 5 分。</string>
     <string name="move_reminder_channel">活动提醒</string>
     <string name="move_reminder_title">该活动一下了</string>
     <string name="move_reminder_body">已久坐 %1$d 分钟。起身走动一下吧。</string>

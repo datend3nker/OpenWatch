@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.app.NotificationManager
 import android.bluetooth.BluetoothManager
 import android.content.ComponentName
 import android.content.Intent
@@ -28,6 +29,7 @@ import tech.mmarca.openwatch.wear.vendor.Vendors
 import tech.mmarca.openwatch.wear.workout.ActivityDetectionMonitor
 import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
+import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.RecoveryPlan
 import tech.mmarca.openwatch.wear.workout.RemoteWorkout
 import tech.mmarca.openwatch.wear.workout.WorkoutFigures
@@ -242,6 +244,21 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    val daytimeHrv: DaytimeHrvRecorder by lazy {
+        DaytimeHrvRecorder(
+            app,
+            store,
+            debug,
+            windows = ::spotHrvWindow,
+            heartRate = { liveHeartRate.takeIf { sensors.heartRate }?.let { live -> SpotSensor(live::listen) } },
+            motion = { spotMotion },
+            claim = hrvClaim,
+            isHolding = { linkState.state.value.sleepHoldActive },
+            workoutActive = { workout.isActive || workout.isRecovering },
+            spo2Busy = { spo2Claim.holder != null },
+        )
+    }
+
     val skinTemperature: SkinTemperatureRecorder by lazy {
         // A source that reports only a change says how long its last reading stands. Whether it
         // records all day, the plan says (RecorderPlan.Plan.skinAllDay).
@@ -265,7 +282,7 @@ internal class WearGraph(private val app: Application) {
      * Every recorder, in the order a plan is applied: the heart rate first,
      * because the step counter's variant follows the heart rate in force.
      */
-    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, pulseWave, skinTemperature, spo2) }
+    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, pulseWave, daytimeHrv, skinTemperature, spo2) }
 
     val worn: WornMonitor by lazy {
         WornMonitor(
@@ -295,6 +312,16 @@ internal class WearGraph(private val app: Application) {
             sleepHolding = { linkState.state.value.sleepHoldActive },
             workoutRunning = { workout.isActive || workout.isRecovering },
             stepsRecorded = { steps.isRunning },
+            screenTaken = { phoneNotifications.isCallRinging || spot.isRunning },
+        )
+    }
+
+    /** The morning's question for the night's rating. The service starts it. */
+    val sleepRatingPrompt: SleepRatingPromptMonitor by lazy {
+        SleepRatingPromptMonitor(
+            app, store, debug, settings = { settings.value },
+            sleepHolding = { linkState.state.value.sleepHoldActive },
+            workoutRunning = { workout.isActive || workout.isRecovering },
             screenTaken = { phoneNotifications.isCallRinging || spot.isRunning },
         )
     }
@@ -440,6 +467,9 @@ internal class WearGraph(private val app: Application) {
         PhoneWristSender(tokenFor = trust::tokenFor, dialer = { phoneDialer }, notifications = phoneNotifications, count = { debug.count(it) })
     }
 
+    /** The workout plans the phone gave the watch, which the goal screen offers. */
+    val workoutPlans: WorkoutPlans by lazy { WorkoutPlans.of(app) }
+
     val link: WearLinkServerHost by lazy {
         WearLinkServerHost(
             adapter = { app.getSystemService(BluetoothManager::class.java)?.adapter },
@@ -466,6 +496,7 @@ internal class WearGraph(private val app: Application) {
                     }
                 }
             },
+            putPlan = workoutPlans::apply,
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             hasGps = { sensors.gps },
@@ -560,15 +591,20 @@ internal class WearGraph(private val app: Application) {
 
     /** A setting the phone changed: stored, and the running service follows. Link thread. */
     private fun applyPhonePreference(key: String, value: String): Boolean {
-        val held = WearSettings.read(app)
-        val next = WearPreferenceCodec.apply(held, abilities(), key, value) ?: return false
+        var before: WatchPreferences? = null
+        var accepted = false
+        val after = WearSettings.update(app) { current ->
+            before = current
+            WearPreferenceCodec.apply(current, abilities(), key, value)?.also { accepted = true } ?: current
+        }
+        val held = before
+        if (!accepted || held == null) return false
         // The phone sends its shared settings, the goals, with every sync: one that changes nothing resets nothing.
-        if (next == held) return true
-        WearSettings.write(app, next)
-        if (next.stepGoal != held.stepGoal) {
+        if (after == held) return true
+        if (after.stepGoal != held.stepGoal) {
             ComplicationDataSourceUpdateRequester.create(app, ComponentName(app, StepsComplicationService::class.java)).requestUpdateAll()
         }
-        if (next.waterGoalMl != held.waterGoalMl) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
+        if (after.waterGoalMl != held.waterGoalMl) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
         tellHost { onSettingsChanged() }
         return true
     }
@@ -576,6 +612,8 @@ internal class WearGraph(private val app: Application) {
     /** An entry was written: the quick log tile's ring follows the water. Any thread. */
     private fun entryLogged(type: WearLinkEntry.Type) {
         if (type == WearLinkEntry.Type.WATER) TileService.getUpdater(app).requestUpdate(QuickLogTileService::class.java)
+        // Rated, from the prompt or the quick log: the morning's question is answered.
+        if (type == WearLinkEntry.Type.SLEEP_RATING) app.getSystemService(NotificationManager::class.java)?.cancel(SleepRatingPromptMonitor.NOTIFICATION_ID)
     }
 
     /** The steps stored for the minute that starts at [minuteStartMillis]. Any thread. */

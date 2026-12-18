@@ -9,6 +9,7 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
@@ -90,6 +91,10 @@ class WorkoutRecorder internal constructor(
     private var thread: HandlerThread? = null
     private var handler: Handler? = null
     private var tracker: WorkoutTracker? = null
+
+    /** The running workout records in the GPS saving mode ([GpsSaver]). */
+    private var gpsSaver = false
+    private var lowBattery = LowBatteryWarning()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
@@ -117,6 +122,12 @@ class WorkoutRecorder internal constructor(
     }
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null
+    private var stepsTracker: StepsTracker? = null
+    private var lastStepIndex = -1
+    private var paceGuard: PaceGuard? = null
+
+    /** The heart rate range of the plan's step the wearer is on, held under [ZoneGuard]'s rule. */
+    private var stepHeartGuard: ZoneGuard? = null
 
     private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
         val basis = prefs.zoneBasis() ?: return null
@@ -161,7 +172,9 @@ class WorkoutRecorder internal constructor(
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
         val prefs = settings()
-        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause)
+        gpsSaver = usesGps && GpsSaver.applies(sport, prefs.gpsSaver)
+        lowBattery = LowBatteryWarning()
+        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = gpsSaver)
         tracker = t
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         // A goal this watch cannot measure (a distance without GPS, energy without a weight, a zone without a
@@ -169,6 +182,8 @@ class WorkoutRecorder internal constructor(
         val kept = goal.takeIf {
             when (it) {
                 is WorkoutGoal.Distance, is WorkoutGoal.Pace -> usesGps
+                // A pace needs a speed, and a distance a fix: a plan with either waits on the GPS.
+                is WorkoutGoal.Steps -> usesGps || it.steps.none { step -> step.byDistance || step.hasPace }
                 is WorkoutGoal.Calories -> prefs.bodyProfile().weightKg != null
                 is WorkoutGoal.Zone -> zoneGuard != null
                 else -> true
@@ -178,6 +193,10 @@ class WorkoutRecorder internal constructor(
         this.goal = kept
         lastPhase = null
         intervalGoal = kept as? WorkoutGoal.Interval
+        stepsTracker = (kept as? WorkoutGoal.Steps)?.let(::StepsTracker)
+        lastStepIndex = -1
+        paceGuard = null
+        stepHeartGuard = null
         ascent = AscentMinuteCounter(null)
         wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
@@ -198,6 +217,39 @@ class WorkoutRecorder internal constructor(
         state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = kept) }
         onActiveChange()
         return true
+    }
+
+    /** A plan's tick: the step the wearer is on goes to the screens, a new one is felt, and a pace or a heart rate off its range is nudged. */
+    private fun onStepsTick(position: StepsTracker.Position, snapshot: WorkoutSnapshot, now: Long) {
+        state.update { it.copy(steps = position) }
+        if (position.done) {
+            paceGuard = null
+            stepHeartGuard = null
+            if (goalWatch?.reach() == true) {
+                state.update { it.copy(goalReached = true) }
+                Haptics.play(context, HapticCue.GOAL_REACHED)
+            }
+            return
+        }
+        val step = position.step ?: return
+        if (position.index != lastStepIndex) {
+            lastStepIndex = position.index
+            paceGuard = step.paceFast?.let { fast -> step.paceSlow?.let { slow -> PaceGuard(fast, slow) } }
+            stepHeartGuard = step.hrLow?.let { low -> step.hrHigh?.let { high -> ZoneGuard(low, high) } }
+            // A step with a pace or a heart rate to hold is the hard one; the others are easy.
+            if (position.index > 0) Haptics.play(context, if (step.hasTarget) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+        }
+        when (stepHeartGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
+            ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
+            ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            null -> Unit
+        }
+        // Too fast is "ease off", as a heart rate above its zone; too slow is the low pulse.
+        when (paceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })) {
+            PaceGuard.Drift.TOO_FAST -> Haptics.play(context, HapticCue.ZONE_HIGH)
+            PaceGuard.Drift.TOO_SLOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            null -> Unit
+        }
     }
 
     fun pause() = post {
@@ -307,9 +359,11 @@ class WorkoutRecorder internal constructor(
                 Log.w(TAG, "Location refused", e)
                 usesGps = false
                 tracker = tracker?.let { WorkoutTracker(it.sport, it.startMillis, useGps = false) }
+                gpsSaver = false
                 // Nor with a distance to reach.
-                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace) {
+                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace || goal is WorkoutGoal.Steps) {
                     goal = WorkoutGoal.Open
+                    stepsTracker = null
                     goalWatch = GoalWatch(WorkoutGoal.Open)
                     state.update { it.copy(goal = WorkoutGoal.Open) }
                 }
@@ -322,7 +376,7 @@ class WorkoutRecorder internal constructor(
     @SuppressLint("MissingPermission")
     private fun requestLocation(h: Handler) {
         try {
-            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GPS_INTERVAL_MILLIS, 0f, this, h.looper)
+            locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GpsSaver.intervalMillis(gpsSaver), 0f, this, h.looper)
         } catch (e: IllegalArgumentException) {
             Log.w(TAG, "No GPS provider", e)
         }
@@ -355,6 +409,7 @@ class WorkoutRecorder internal constructor(
                 return
             }
             checkGps(now)
+            warnLowBattery()
             if (t.autoPauseStep(now)) {
                 val paused = t.isPaused
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
@@ -380,6 +435,7 @@ class WorkoutRecorder internal constructor(
                 }
                 lastPhase = phase
             }
+            stepsTracker?.let { tracker -> onStepsTick(tracker.advance(snapshot), snapshot, now) }
             when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
                 ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
                 ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
@@ -395,6 +451,17 @@ class WorkoutRecorder internal constructor(
                 store.saveCheckpoint(t.checkpoint(now).copy(goal = goalWatch?.header()))
             }
             handler?.postDelayed(this, 1_000)
+        }
+    }
+
+    /** One buzz when the charge falls to 15 percent in a workout; the workout goes on. */
+    private fun warnLowBattery() {
+        val battery = context.getSystemService(BatteryManager::class.java) ?: return
+        val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        // Reads the charge, never `isCharging` alone: a property that is not there reads as Int.MIN_VALUE.
+        if (lowBattery.check(if (percent in 0..100) percent else -1, battery.isCharging)) {
+            debug.event("Workout", "low_battery")
+            Haptics.play(context, HapticCue.LOW_BATTERY)
         }
     }
 
@@ -418,6 +485,7 @@ class WorkoutRecorder internal constructor(
                 val hpa = event.values.firstOrNull() ?: return
                 if (SensorTime.isStale(at)) return
                 ascent?.onPressure(at, hpa)?.let(t::onAscentMinute)
+                t.onPressure(at, hpa)
             }
         }
     }
@@ -576,6 +644,7 @@ class WorkoutRecorder internal constructor(
         ascent = null
         isActive = false
         usesGps = false
+        gpsSaver = false
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
         thread?.quitSafely()
@@ -587,7 +656,6 @@ class WorkoutRecorder internal constructor(
 
     private companion object {
         const val TAG = "WorkoutRecorder"
-        const val GPS_INTERVAL_MILLIS = 1_000L
         const val GPS_CHECK_MILLIS = 3_000L
         const val CHECKPOINT_MILLIS = 10_000L
 

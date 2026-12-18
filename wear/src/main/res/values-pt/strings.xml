@@ -463,6 +463,11 @@
     <string name="settings_toggle_skin_all_day">Temp. da pele todo o dia</string>
     <string name="settings_toggle_spo2">SpO2 à noite</string>
     <string name="settings_toggle_sweat">Perda de suor</string>
+    <string name="settings_toggle_sleep_rating">Avaliação do sono</string>
+    <string name="settings_sleep_rating_explained">Uma vez por manhã, depois de acordar de uma noite de sono, o relógio pergunta discretamente como dormiu, de 1 a 5. Não se já avaliou, e nunca à noite.</string>
+    <string name="sleep_rating_channel">Avaliação do sono</string>
+    <string name="sleep_rating_title">Como dormiu?</string>
+    <string name="sleep_rating_body">Avalie a noite passada de 1 a 5.</string>
     <string name="move_reminder_channel">Lembrete para se mexer</string>
     <string name="move_reminder_title">Hora de se mexer</string>
     <string name="move_reminder_body">%1$d min sentado. Levante-se e caminhe um pouco.</string>

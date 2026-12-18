@@ -474,6 +474,11 @@
     <string name="settings_toggle_skin_all_day">טמפ׳ העור כל היום</string>
     <string name="settings_toggle_spo2">מדידת SpO2 בלילה</string>
     <string name="settings_toggle_sweat">איבוד זיעה</string>
+    <string name="settings_toggle_sleep_rating">דירוג שינה</string>
+    <string name="settings_sleep_rating_explained">פעם בבוקר, אחרי שהתעוררת מלילה של שינה, השעון שואל בשקט איך ישנת, מ-1 עד 5. לא אם כבר דירגת, ואף פעם לא בלילה.</string>
+    <string name="sleep_rating_channel">דירוג שינה</string>
+    <string name="sleep_rating_title">איך ישנת?</string>
+    <string name="sleep_rating_body">דרג את הלילה האחרון מ-1 עד 5.</string>
     <string name="move_reminder_channel">תזכורת לזוז</string>
     <string name="move_reminder_title">הגיע הזמן לזוז</string>
     <string name="move_reminder_body">%1$d דק׳ של ישיבה. כדאי לקום וללכת קצת.</string>

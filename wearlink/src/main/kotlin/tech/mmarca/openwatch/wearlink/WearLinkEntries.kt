@@ -5,7 +5,7 @@ import kotlin.math.roundToLong
 /**
  * One entry made on the watch: a value the wearer logged by hand (a glass of
  * water, a weight, a blood pressure, a body fat, a blood oxygen, a breathing
- * rate, a body temperature, a blood glucose, a height, a breathing session) or one a
+ * rate, a body temperature, a blood glucose, a height, a breathing session, a sleep rating) or one a
  * spot measurement took (a heart rate, an HRV, a body composition's body fat, lean
  * body mass and body water), as `SINCE lg` carries it.
  *
@@ -78,6 +78,9 @@ data class WearLinkEntry(
 
         /** Total body water, kilograms. */
         BODY_WATER("bodywater"),
+
+        /** How the wearer rates the night's sleep on waking, a whole number from 1 to 5. Health Connect has no record for it. */
+        SLEEP_RATING("sleeprating"),
         ;
 
         companion object {
@@ -100,7 +103,7 @@ data class WearLinkEntry(
  * `LG <epochMillis> <type> <value1000> <second1000|-> <m|h>`
  *
  * `type` is a [WearLinkEntry.Type] token (`water`, `weight`, `bp`, `mindful`,
- * `hr`, `hrv`, `bodyfat`, `spo2`, `breath`, `temp`, `glucose`, `height`, `lean`, `bodywater`); `value1000` and `second1000` are whole thousandths of its
+ * `hr`, `hrv`, `bodyfat`, `spo2`, `breath`, `temp`, `glucose`, `height`, `lean`, `bodywater`, `sleeprating`); `value1000` and `second1000` are whole thousandths of its
  * unit, `-` for no second value; `m` marks a value a sensor measured, `h` one
  * entered by hand. A reader takes the six fields it knows and ignores any
  * after them, so the line may grow at its end.
@@ -118,6 +121,10 @@ object WearLinkEntries {
     /** A million units: above any value a type can have, far below a `Long`'s end. */
     const val MAX_VALUE1000: Long = 1_000_000_000L
 
+    /** A sleep rating's stars, in thousandths: 1 to 5. */
+    const val SLEEP_RATING_MIN1000: Long = 1_000L
+    const val SLEEP_RATING_MAX1000: Long = 5_000L
+
     private const val NO_VALUE = "-"
     private const val FIELDS = 6
 
@@ -127,8 +134,8 @@ object WearLinkEntries {
 
     /**
      * Null unless [line] is a well-formed `LG` line: a time, a type this build
-     * knows, a value above zero, a second value where the type has one (the
-     * diastolic of `bp`), and the flag.
+     * knows, a value above zero (a whole 1 to 5 for `sleeprating`), a second value where the
+     * type has one (the diastolic of `bp`), and the flag.
      */
     fun parse(line: String): WearLinkEntry? {
         val f = line.trim().split(' ').filter { it.isNotEmpty() }
@@ -138,6 +145,7 @@ object WearLinkEntries {
         val value = f[3].toLongOrNull()?.takeIf { it in 1..MAX_VALUE1000 } ?: return null
         val second = if (f[4] == NO_VALUE) null else f[4].toLongOrNull()?.takeIf { it in 1..MAX_VALUE1000 } ?: return null
         if (type == WearLinkEntry.Type.BLOOD_PRESSURE && second == null) return null
+        if (type == WearLinkEntry.Type.SLEEP_RATING && (value !in SLEEP_RATING_MIN1000..SLEEP_RATING_MAX1000 || value % SLEEP_RATING_MIN1000 != 0L)) return null
         val measured = when (f[5]) {
             MEASURED -> true
             BY_HAND -> false

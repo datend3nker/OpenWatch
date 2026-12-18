@@ -37,13 +37,24 @@ class WearLinkEntriesTest {
 
     @Test fun `every type keeps its token, which is what the line carries`() {
         assertEquals(
-            listOf("water", "weight", "bp", "mindful", "hr", "hrv", "bodyfat", "spo2", "breath", "temp", "glucose", "height", "lean", "bodywater"),
+            listOf("water", "weight", "bp", "mindful", "hr", "hrv", "bodyfat", "spo2", "breath", "temp", "glucose", "height", "lean", "bodywater", "sleeprating"),
             Type.entries.map { it.token },
         )
         for (type in Type.entries) {
             val entry = WearLinkEntry.of(t, type, 1.0, if (type == Type.BLOOD_PRESSURE) 1.0 else null)
             assertEquals(entry, WearLinkEntries.parse(WearLinkEntries.format(entry)))
         }
+    }
+
+    @Test fun `a sleep rating is a whole number from 1 to 5`() {
+        for (stars in 1..5) {
+            val entry = WearLinkEntry.of(t, Type.SLEEP_RATING, stars.toDouble())
+            assertEquals("LG $t sleeprating ${stars * 1000} - h", WearLinkEntries.format(entry))
+            assertEquals(entry, WearLinkEntries.parse(WearLinkEntries.format(entry)))
+        }
+        assertNull(WearLinkEntries.parse("LG $t sleeprating 0 - h"))
+        assertNull(WearLinkEntries.parse("LG $t sleeprating 6000 - h"))
+        assertNull(WearLinkEntries.parse("LG $t sleeprating 3500 - h"))
     }
 
     @Test fun `a type this build does not know is skipped, and a line may grow at its end`() {

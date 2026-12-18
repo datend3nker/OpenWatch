@@ -301,6 +301,10 @@ class ActivityDetectorTest {
         assertNull("a run ends nothing", ActivityDetector.takeover(WorkoutSport.RUNNING, rows(*steps), nowAfter(23)))
     }
 
+    @Test fun `a stroll at eighty-five steps a minute is a walk`() {
+        assertEquals(WorkoutSport.WALKING, ActivityDetector.detect(rows(*IntArray(12) { 85 }), nowAfter(12))!!.sport)
+    }
+
     private companion object {
         /** Inside [ActivityDetector.RIDE_SHAKE_BPM_ALLOWANCE]. */
         const val RIDE_ALLOWANCE_TEST = 5

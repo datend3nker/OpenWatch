@@ -19,6 +19,9 @@ enum class QuickLogItem(val type: WearLinkEntry.Type) {
     BLOOD_GLUCOSE(WearLinkEntry.Type.BLOOD_GLUCOSE),
     HEIGHT(WearLinkEntry.Type.HEIGHT),
 
+    /** The morning's rating of the night, 1 to 5. */
+    SLEEP_RATING(WearLinkEntry.Type.SLEEP_RATING),
+
     /** The guided breathing minute, logged as a mindful session. */
     BREATHE(WearLinkEntry.Type.MINDFULNESS),
     ;

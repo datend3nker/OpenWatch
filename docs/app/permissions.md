@@ -117,7 +117,7 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_ELEVATION_GAINED` |  |
 | `WRITE_SLEEP` | One estimated session per night and per nap. |
 | `WRITE_RESTING_HEART_RATE` |  |
-| `WRITE_HEART_RATE_VARIABILITY` | At night, on a watch that can measure it. |
+| `WRITE_HEART_RATE_VARIABILITY` | At night, on a watch that can measure it; by day too, short windows taken while your wrist is still, only when you switch on "Daytime HRV" on the watch (off by default). |
 | `WRITE_EXERCISE` | A workout you record on the watch, with its route and distance. |
 | `WRITE_EXERCISE_ROUTE` |  |
 | `WRITE_DISTANCE` |  |
@@ -181,7 +181,7 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 
 | Permission | When, or what for |
 | --- | --- |
-| `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability and the sleep estimate. |
+| `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability (and, with "Daytime HRV" on, short windows by day) and the sleep estimate. |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
 | `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night; on a Pixel Watch also by day, if you switch on skin temperature all day. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
@@ -263,6 +263,15 @@ notification twice while one of them relays it too.
 
 `READ_CALENDAR`, for the Garmin calendar glance: read only while answering a watch that asked,
 behind a per-watch toggle that is off by default.
+
+## OpenLink Observations
+
+The OpenLink capability `observations` (a switch on the Connected apps screen, off until allowed)
+hands a connected app two keys, read from OpenWatch's memory, no permission of the phone: `sleep.rating`
+(1 to 5, the morning rating the wearer gave on the Wear OS watch, kept on the phone since no Health
+Connect record holds it, the newest 400) and `sleep.alarm_set` (1 when `AlarmManager.getNextAlarmClock()`
+showed an alarm at that time, else 0, from the last 30 looks; no permission, and never the alarm's time).
+No Health Connect permission is added.
 
 ## Foreground Service Permissions
 

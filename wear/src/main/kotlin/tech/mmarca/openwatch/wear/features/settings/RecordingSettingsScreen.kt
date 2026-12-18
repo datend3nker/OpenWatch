@@ -87,12 +87,15 @@ internal class RecordingSettingsActions(
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
     val onPulseWaveLog: (Boolean) -> Unit = {},
+    val onDaytimeHrv: (Boolean) -> Unit = {},
     val onRecordMotion: (Boolean) -> Unit = {},
     val onRunningDynamics: (Boolean) -> Unit = {},
     val onAutoStartWorkout: (Boolean) -> Unit = {},
     val onSweatLoss: (Boolean) -> Unit = {},
     val onPlatformMotion: (Boolean) -> Unit = {},
     val onMoveReminder: (Boolean) -> Unit = {},
+    val onGpsSaver: (Boolean) -> Unit = {},
+    val onSleepRatingPrompt: (Boolean) -> Unit = {},
     val onPoolLength: (Int) -> Unit = {},
 )
 
@@ -148,11 +151,14 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
             onPulseWaveLog = viewModel::setPulseWaveLog,
+            onDaytimeHrv = viewModel::setDaytimeHrv,
             onRecordMotion = viewModel::setRecordMotion,
             onRunningDynamics = viewModel::setRunningDynamics,
             onPoolLength = viewModel::setPoolLength,
             onAutoStartWorkout = viewModel::setAutoStartWorkout,
             onMoveReminder = viewModel::setMoveReminder,
+            onGpsSaver = viewModel::setGpsSaver,
+            onSleepRatingPrompt = viewModel::setSleepRatingPrompt,
             onSweatLoss = viewModel::setSweatLoss,
             onPlatformMotion = viewModel::setPlatformMotion,
         )
@@ -250,8 +256,10 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
                 if (state.pulseWave) add(Toggle(R.string.settings_toggle_pulse_wave, R.string.settings_pulse_wave_explained, settings.pulseWaveLog, Icons.Outlined.MonitorHeart, actions.onPulseWaveLog))
             }
             RecordingPage.SLEEP -> {
+                add(Toggle(R.string.settings_toggle_sleep_rating, R.string.settings_sleep_rating_explained, settings.sleepRatingPrompt, Icons.Outlined.Bedtime, actions.onSleepRatingPrompt))
                 add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
+                add(Toggle(R.string.settings_toggle_daytime_hrv, R.string.settings_daytime_hrv_explained, settings.daytimeHrv, Icons.Outlined.MonitorHeart, actions.onDaytimeHrv))
                 if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
                 // All day follows the skin switch, where the source can.
                 if (state.skin && state.skinAllDay && settings.skinTemperature) {
@@ -261,6 +269,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
             }
             RecordingPage.WORKOUTS -> {
                 add(Toggle(R.string.settings_toggle_auto_pause, R.string.settings_auto_pause_explained, settings.autoPause, Icons.Outlined.PauseCircle, actions.onAutoPause))
+                add(Toggle(R.string.settings_toggle_gps_saver, R.string.settings_gps_saver_explained, settings.gpsSaver, Icons.Outlined.BatterySaver, actions.onGpsSaver))
                 add(Toggle(R.string.settings_toggle_auto_detect, R.string.settings_auto_detect_explained, settings.autoDetect, Icons.AutoMirrored.Outlined.DirectionsWalk, actions.onAutoDetect))
                 // Starting by itself follows detecting.
                 if (settings.autoDetect) add(Toggle(R.string.settings_toggle_auto_start, R.string.settings_auto_start_explained, settings.autoStartWorkout, Icons.Outlined.PlayCircle, actions.onAutoStartWorkout))

@@ -108,6 +108,8 @@
     <string name="workout_field_kcal">%1$s kcal</string>
     <string name="workout_field_pace_minutes">in %1$s Min.</string>
     <string name="workout_field_zone">Zone %1$s</string>
+    <string name="workout_step_line">Schritt %1$d von %2$d · %3$s</string>
+    <string name="workout_step_pace">%1$s–%2$s %3$s</string>
     <string name="workout_interval_go">Start</string>
     <string name="workout_pace_ahead">%1$s voraus</string>
     <string name="workout_pace_behind">%1$s zurück</string>
@@ -459,6 +461,11 @@
     <string name="settings_toggle_skin_all_day">Hauttemperatur ganztags</string>
     <string name="settings_toggle_spo2">SpO2 in der Nacht</string>
     <string name="settings_toggle_sweat">Schweißverlust</string>
+    <string name="settings_toggle_sleep_rating">Schlafbewertung</string>
+    <string name="settings_sleep_rating_explained">Einmal am Morgen, nach dem Aufwachen von einer Nacht, fragt die Uhr dezent, wie du geschlafen hast, von 1 bis 5. Nicht, wenn du schon bewertet hast, und nie nachts.</string>
+    <string name="sleep_rating_channel">Schlafbewertung</string>
+    <string name="sleep_rating_title">Wie hast du geschlafen?</string>
+    <string name="sleep_rating_body">Bewerte die letzte Nacht von 1 bis 5.</string>
     <string name="move_reminder_channel">Bewegungserinnerung</string>
     <string name="move_reminder_title">Zeit für Bewegung</string>
     <string name="move_reminder_body">%1$d min gesessen. Steh auf und geh ein paar Schritte.</string>
@@ -473,4 +480,10 @@
     <string name="settings_pool_length_metres">%d m</string>
     <string name="phone_settings_pool_length">Beckenlänge</string>
     <string name="settings_pool_length_explained">Mit der Sportanalyse ergeben die Bahnen eines Schwimmtrainings mal die Beckenlänge die Strecke. Wähle das Becken, in dem du schwimmst.</string>
+    <string name="workout_sport_downhill_skiing">Abfahrtski</string>
+    <string name="workout_sport_snowboarding">Snowboard</string>
+    <string name="settings_toggle_gps_saver">GPS sparen</string>
+    <string name="settings_gps_saver_explained">Fragt alle 10 Sekunden statt jede Sekunde eine GPS-Position ab und speichert keine Route. Strecke, Durchschnitts- und Höchstgeschwindigkeit stammen aus diesen Positionen und fallen daher eher zu niedrig aus, die Höchstgeschwindigkeit gilt als mindestens. Abfahrtski und Snowboard zeichnen immer so auf und pausieren nicht von selbst. Eine Akkuersparnis wurde nicht gemessen.</string>
+    <string name="recording_max_speed_least">Höchstgeschw., mindestens</string>
+    <string name="recording_descent">Abstieg</string>
 </resources>

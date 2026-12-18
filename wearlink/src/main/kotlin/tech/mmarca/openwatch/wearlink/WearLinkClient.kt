@@ -122,6 +122,22 @@ class WearLinkSession internal constructor(
         }
 
     /**
+     * Hands the watch the phone's workout plans ([WearLinkPlans]): each of [plans] in its slot, then the
+     * keep that removes the slots after them. Only call when the peer advertised [WearLinkProtocol.CAP_PLANS].
+     */
+    fun putPlans(plans: List<WearLinkPlans.Plan>): WearLinkOutcome<Unit> {
+        val lines = plans.take(WearLinkPlans.MAX_PLANS).mapIndexed { slot, plan -> WearLinkPlans.Line.Put(slot, plan) } +
+            WearLinkPlans.Line.Keep(plans.size.coerceAtMost(WearLinkPlans.MAX_PLANS))
+        for (line in lines) {
+            val outcome = exchange(WearLinkProtocol.Request.PlanLine(line)) { reply ->
+                if (reply.trim() == WearLinkPlans.OK) Reply.Done(Unit) else Reply.Unexpected
+            }
+            if (outcome !is WearLinkOutcome.Ok) return outcome
+        }
+        return WearLinkOutcome.Ok(Unit)
+    }
+
+    /**
      * Hands the watch the phone's notifications in one go ([WearLinkNotifications]): the reconcile
      * first when [keep] is given, then the removals, then each of [posted], line by line. A line the
      * watch refuses leaves that notification out (its other lines are not sent) and the rest go on;

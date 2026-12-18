@@ -72,6 +72,8 @@ object WearLinkPreferences {
 
     /** Short PPG windows at rest every 15 minutes in the day, their pulse-wave features kept for study. [OFF] / [ON]; off until the wearer switches it on. */
     const val PULSE_WAVE_LOG: String = "pulse_wave_log"
+    /** Short HRV windows by day, from a still wrist. [OFF] / [ON]; off by default. */
+    const val DAYTIME_HRV: String = "daytime_hrv"
 
     /** A workout the watch detects starts and ends by itself. [OFF] / [ON]. */
     const val AUTO_START: String = "auto_start"

@@ -185,12 +185,11 @@ class ActivityDetectionMonitorTest {
     }
 
     @Test
-    fun `a run at the end of an offered walk is offered on its own`() {
+    fun `a run already part of an offered walk is offered on its own`() {
         walk(t0 + 60_000L, 12)
         assertEquals(WorkoutSport.WALKING, monitor.look()?.sport)
-        // No minute without steps between them: to the detector it is one walk, offered already.
-        walk(t0 + 13 * 60_000L, 2)
-        val runStart = t0 + 15 * 60_000L
+        walk(now - 30_000L, 1)
+        val runStart = now + 30_000L
         walk(runStart, 8, steps = 165)
 
         val found = monitor.look()

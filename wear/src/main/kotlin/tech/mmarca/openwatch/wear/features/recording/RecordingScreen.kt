@@ -21,7 +21,9 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Terrain
+import androidx.compose.material.icons.outlined.TrendingDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -87,6 +89,7 @@ import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 import tech.mmarca.openwatch.wear.ui.theme.StepsColor
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
+import tech.mmarca.openwatch.wear.workout.StepsTracker
 
 internal enum class WorkoutPage { CONTROLS, OVERVIEW, HEART, PACE }
 
@@ -325,6 +328,7 @@ private fun OverviewPage(
                 color = if (phase.work) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        state.step?.takeUnless { it.done }?.let { position -> StepLines(position, unitSystem) }
         state.aheadSeconds?.let { ahead ->
             val clock = DateUtils.formatElapsedTime(kotlin.math.abs(ahead).toLong())
             Text(
@@ -382,6 +386,41 @@ private fun OverviewPage(
     }
 }
 
+/** A plan's step: which of how many, what is left of it, and the pace or heart rate to hold where it has one. */
+@Composable
+private fun StepLines(position: StepsTracker.Position, unitSystem: UnitSystem) {
+    val step = position.step ?: return
+    val left = if (step.byDistance) {
+        formatWorkoutDistance(position.remaining, unitSystem) + " " + stringResource(metricUnitLabel(MetricTile.DISTANCE, unitSystem))
+    } else {
+        DateUtils.formatElapsedTime(position.remaining.toLong())
+    }
+    val hard = step.hasTarget
+    Text(
+        text = stringResource(R.string.workout_step_line, position.index + 1, position.count, left),
+        style = MaterialTheme.typography.titleSmall,
+        color = if (hard) WorkoutColor else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val fast = step.paceFast?.let { formatPace(1000.0 / it, unitSystem) }
+    val slow = step.paceSlow?.let { formatPace(1000.0 / it, unitSystem) }
+    if (fast != null && slow != null) {
+        Text(
+            text = stringResource(R.string.workout_step_pace, fast, slow, stringResource(paceUnit(unitSystem))),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    val low = step.hrLow
+    val high = step.hrHigh
+    if (low != null && high != null) {
+        Text(
+            text = stringResource(R.string.workout_step_heart_rate, low, high),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun HeartPage(state: RecordingUiState, zoneBasis: HeartRateZones.Basis?) {
     // Without a basis there is no reading to place: the arc stays dim and no zone is named.
@@ -435,7 +474,8 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                 unit = stringResource(speedUnit(unitSystem)),
             )
         }
-        if (WorkoutField.ELEVATION in fields) {
+        // A day on the piste shows the metres down and the top speed, not three rows of height on a round face.
+        if (WorkoutField.ELEVATION in fields && WorkoutField.DESCENT !in fields) {
             FieldRow(
                 icon = Icons.Outlined.Terrain,
                 color = ElevationColor,
@@ -443,6 +483,25 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                     formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem)
                 },
                 unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
+        if (WorkoutField.DESCENT in fields) {
+            FieldRow(
+                icon = Icons.Outlined.TrendingDown,
+                color = ElevationColor,
+                value = state.descentMeters?.let { formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem) },
+                unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
+        if (WorkoutField.MAX_SPEED in fields) {
+            // At least: with sparse fixes a peak between two of them is not seen.
+            FieldRow(
+                icon = Icons.Outlined.Speed,
+                color = DistanceColor,
+                value = state.maxSpeedMetersPerSecond?.let { "≥" + formatSpeed(it, unitSystem) },
+                unit = stringResource(speedUnit(unitSystem)),
                 style = MaterialTheme.typography.numeralSmall,
             )
         }
