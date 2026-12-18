@@ -9,7 +9,7 @@ import org.junit.Test
  *
  * Screens (`features`, `ui`, `navigation`) sit on top and nothing imports them. One device
  * integration never imports another, and the device core and the platform sources
- * (notifications, media, weather) import none. The layers below the device integrations
+ * (notifications, media, weather, alarm) import none. The layers below the device integrations
  * (`data`, `healthconnect`, `core`, `comaps`, `activityimport`, `sensors`) import no
  * integration. OpenLink still names the integrations; the allow-list holds those files and
  * only shrinks.
@@ -72,7 +72,7 @@ class PackageDirectionTest {
         val ImportLine = Regex("""^import tech\.mmarca\.openwatch\.([\w.]+)""", RegexOption.MULTILINE)
         val Screens = setOf("features", "ui", "navigation")
         /** The `devices` subpackages every family shares. Every other one is a family's own, named here or not. */
-        val SharedDevicePackages = setOf("core", "notifications", "media", "weather")
+        val SharedDevicePackages = setOf("core", "notifications", "media", "weather", "alarm")
 
         /** A family's package under `devices`: a new family is held to the direction without a line here. */
         fun isIntegration(segment: String): Boolean = segment.first().isLowerCase() && segment !in SharedDevicePackages

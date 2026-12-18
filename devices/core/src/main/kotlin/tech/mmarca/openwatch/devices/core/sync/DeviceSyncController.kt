@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 
@@ -59,6 +60,7 @@ class DeviceSyncController @Inject constructor(
     private val syncPort: DeviceSyncPort,
     @param:ApplicationScope private val scope: CoroutineScope,
     private val wakeLock: SyncWakeLock = SyncWakeLock.None,
+    private val alarmClock: AlarmClockSampler? = null,
 ) {
 
     private val _state = MutableStateFlow(DeviceSyncUiState())
@@ -132,6 +134,8 @@ class DeviceSyncController @Inject constructor(
         } catch (error: Exception) {
             DeviceSyncResult.Failed(SyncFailure.Unknown(error))
         }
+        // The sleep inputs ride on the phone's syncs: whether an alarm is set, with the time it was seen.
+        alarmClock?.sample()
         val attempt = SyncAttempt(result, System.currentTimeMillis())
         // In the same update as the end: a connected app sees the device stop syncing and its result together.
         _state.update { current ->

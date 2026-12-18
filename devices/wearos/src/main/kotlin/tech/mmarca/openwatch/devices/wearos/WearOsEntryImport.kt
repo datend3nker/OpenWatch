@@ -52,8 +52,11 @@ internal object WearOsEntryImport {
 
     const val CLIENT_ID_PREFIX = "wearos_entry_"
 
-    /** The record type an entry of [type] becomes. */
-    fun recordType(type: Type): KClass<out Record> = when (type) {
+    /**
+     * The record type an entry of [type] becomes; null for a sleep rating, which Health Connect
+     * has no record for (the phone drops it, see [isStorable]).
+     */
+    fun recordType(type: Type): KClass<out Record>? = when (type) {
         Type.WATER -> HydrationRecord::class
         Type.WEIGHT -> WeightRecord::class
         Type.BLOOD_PRESSURE -> BloodPressureRecord::class
@@ -68,17 +71,23 @@ internal object WearOsEntryImport {
         Type.HEIGHT -> HeightRecord::class
         Type.LEAN_BODY_MASS -> LeanBodyMassRecord::class
         Type.BODY_WATER -> BodyWaterMassRecord::class
+        Type.SLEEP_RATING -> null
     }
 
-    /** The write grant an entry of [type] needs. */
-    fun writePermission(type: Type): String = HealthPermission.getWritePermission(recordType(type))
+    /** The write grant an entry of [type] needs, or null for one that is not written to Health Connect. */
+    fun writePermission(type: Type): String? = recordType(type)?.let { HealthPermission.getWritePermission(it) }
 
     /**
      * Whether this phone's Health Connect can keep an entry of [type] at all: a breathing session
-     * only where it stores mindfulness sessions ([mindfulness]). One it cannot keep is dropped,
+     * only where it stores mindfulness sessions ([mindfulness]), and a sleep rating never (no
+     * record holds it, and no OpenLink capability hands it to an app yet). One it cannot keep is dropped,
      * not held back: no grant would ever let it in.
      */
-    fun isStorable(type: Type, mindfulness: Boolean): Boolean = type != Type.MINDFULNESS || mindfulness
+    fun isStorable(type: Type, mindfulness: Boolean): Boolean = when (type) {
+        Type.MINDFULNESS -> mindfulness
+        Type.SLEEP_RATING -> false
+        else -> true
+    }
 
     /**
      * The record of [entry], or null when Health Connect would refuse the value. A null is
@@ -129,6 +138,7 @@ internal object WearOsEntryImport {
             Type.HEIGHT -> HeightRecord(time = at, zoneOffset = offset, height = Length.meters(entry.value / CM_PER_METRE), metadata = metadata)
             Type.LEAN_BODY_MASS -> LeanBodyMassRecord(time = at, zoneOffset = offset, mass = Mass.kilograms(entry.value), metadata = metadata)
             Type.BODY_WATER -> BodyWaterMassRecord(time = at, zoneOffset = offset, mass = Mass.kilograms(entry.value), metadata = metadata)
+            Type.SLEEP_RATING -> null
         }
     } catch (_: IllegalArgumentException) {
         null
