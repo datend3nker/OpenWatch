@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear.features.quicklog
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Insights
@@ -48,6 +49,7 @@ val Type.icon: ImageVector
         Type.BLOOD_GLUCOSE -> Icons.Outlined.Opacity
         Type.HEIGHT -> Icons.Outlined.Straighten
         Type.LEAN_BODY_MASS, Type.BODY_WATER -> Icons.Outlined.MonitorWeight
+        Type.SLEEP_RATING -> Icons.Outlined.Bedtime
     }
 
 val Type.color: Color
@@ -65,6 +67,7 @@ val Type.color: Color
         Type.BLOOD_GLUCOSE -> ActiveCaloriesColor
         Type.HEIGHT -> WeightColor
         Type.LEAN_BODY_MASS, Type.BODY_WATER -> WeightColor
+        Type.SLEEP_RATING -> MindfulnessColor
     }
 
 /** The entry's value with its unit, such as "72.4 kg" or "121/79 mmHg", in [unitSystem]. */
@@ -81,7 +84,7 @@ fun formatEntry(entry: WearLinkEntry, unitSystem: UnitSystem): String = when (en
         formatCount(entry.value.roundToInt()),
         formatCount(entry.second?.roundToInt() ?: 0),
     )
-    Type.BODY_FAT, Type.BLOOD_OXYGEN, Type.RESPIRATORY_RATE, Type.BODY_TEMPERATURE, Type.BLOOD_GLUCOSE, Type.HEIGHT ->
+    Type.BODY_FAT, Type.BLOOD_OXYGEN, Type.RESPIRATORY_RATE, Type.BODY_TEMPERATURE, Type.BLOOD_GLUCOSE, Type.HEIGHT, Type.SLEEP_RATING ->
         LogValueSpecs.getValue(entry.type).let { spec ->
             "${spec.format(spec.toDisplay(entry.value, unitSystem), unitSystem)} ${stringResource(spec.unit(unitSystem))}"
         }

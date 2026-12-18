@@ -376,6 +376,8 @@
     <string name="quicklog_editor_move_hint">Move an entry with its arrows. Tap it to remove it.</string>
     <string name="metric_height">Height</string>
     <string name="unit_cm">cm</string>
+    <string name="metric_sleep_rating">Sleep rating</string>
+    <string name="unit_out_of_five">of 5</string>
     <string name="unit_inch">in</string>
     <string name="recovery_ask">Measure heart rate recovery?</string>
     <string name="recovery_instruction">Keep walking slowly for two minutes.</string>
