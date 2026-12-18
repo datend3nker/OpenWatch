@@ -8,4 +8,10 @@ enum class WorkoutField {
     SPEED,
     ELEVATION,
     STEPS,
+
+    /** The highest speed any fix gave; a lower bound with sparse fixes (`GpsSaver`). */
+    MAX_SPEED,
+
+    /** Metres descended by the barometer. */
+    DESCENT,
 }

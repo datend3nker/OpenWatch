@@ -117,6 +117,25 @@ fun WorkoutSummaryScreen(
                     )
                 }
             }
+            val topSpeed = state.maxSpeedMetersPerSecond
+            if (WorkoutField.MAX_SPEED in fields && topSpeed != null) {
+                item {
+                    SummaryRow(
+                        label = stringResource(R.string.recording_max_speed_least),
+                        value = formatSpeed(topSpeed, unitSystem),
+                        unit = stringResource(speedUnit(unitSystem)),
+                    )
+                }
+            }
+            if (WorkoutField.DESCENT in fields && state.descentMeters != null) {
+                item {
+                    SummaryRow(
+                        label = stringResource(R.string.recording_descent),
+                        value = formatMetricValue(MetricTile.ELEVATION, state.descentMeters.toDouble(), unitSystem),
+                        unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                    )
+                }
+            }
             if (WorkoutField.STEPS in fields && state.steps != null) {
                 item {
                     SummaryRow(

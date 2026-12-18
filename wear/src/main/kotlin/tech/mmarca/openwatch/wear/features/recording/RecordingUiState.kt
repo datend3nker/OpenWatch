@@ -16,6 +16,10 @@ data class RecordingUiState(
     val speedMetersPerSecond: Double? = null,
     /** Distance over active time, for the summary. */
     val averageSpeedMetersPerSecond: Double? = null,
+    /** The highest speed any fix gave: at least that, since a peak between two fixes is not seen. */
+    val maxSpeedMetersPerSecond: Double? = null,
+    /** Metres descended by the barometer. */
+    val descentMeters: Int? = null,
     val averageHeartRateBpm: Int? = null,
     val paused: Boolean = false,
     /** A route sport without a usable GPS fix yet. */

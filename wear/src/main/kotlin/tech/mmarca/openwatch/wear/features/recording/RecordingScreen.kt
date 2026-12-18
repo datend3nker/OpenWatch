@@ -21,7 +21,9 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Terrain
+import androidx.compose.material.icons.outlined.TrendingDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -480,6 +482,25 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                     formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem)
                 },
                 unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
+        if (WorkoutField.DESCENT in fields) {
+            FieldRow(
+                icon = Icons.Outlined.TrendingDown,
+                color = ElevationColor,
+                value = state.descentMeters?.let { formatMetricValue(MetricTile.ELEVATION, it.toDouble(), unitSystem) },
+                unit = stringResource(metricUnitLabel(MetricTile.ELEVATION, unitSystem)),
+                style = MaterialTheme.typography.numeralSmall,
+            )
+        }
+        if (WorkoutField.MAX_SPEED in fields) {
+            // At least: with sparse fixes a peak between two of them is not seen.
+            FieldRow(
+                icon = Icons.Outlined.Speed,
+                color = DistanceColor,
+                value = state.maxSpeedMetersPerSecond?.let { "≥" + formatSpeed(it, unitSystem) },
+                unit = stringResource(speedUnit(unitSystem)),
                 style = MaterialTheme.typography.numeralSmall,
             )
         }

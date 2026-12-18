@@ -44,6 +44,13 @@ data class WorkoutSnapshot(
     val autoPaused: Boolean = false,
     /** Energy above rest so far, kcal, where the recorder estimated it for a calorie goal; the tracker leaves it null. */
     val activeKcal: Double? = null,
+    /**
+     * The highest speed any accepted fix gave, in m/s; null without a fix. Not smoothed: with sparse fixes ([GpsSaver])
+     * it is a lower bound, since a peak between two fixes is not seen.
+     */
+    val maxSpeedMetresPerSecond: Double? = null,
+    /** Metres descended by the barometer ([DescentMeter]); null without a reading or for a sport without height. */
+    val descentMetres: Int? = null,
 )
 
 /**
@@ -73,6 +80,8 @@ class WorkoutTracker(
     val useGps: Boolean = sport.gps,
     /** False when the wearer switched auto-pause off; it also needs a sport that pauses by itself and the GPS. */
     useAutoPause: Boolean = true,
+    /** The GPS saving mode ([GpsSaver]): no route is kept, no auto-pause, a speed is current for longer. Needs [useGps]. */
+    val gpsSaver: Boolean = false,
 ) {
     private val pauses = ArrayList<WearLinkWorkout.Pause>()
     private var pausedSince: Long? = null
@@ -84,6 +93,8 @@ class WorkoutTracker(
     private var speed: Double? = null
     private var speedAt = 0L
     private val points = ArrayList<WearLinkWorkout.RoutePoint>()
+    private var topSpeed: Double? = null
+    private val descent = DescentMeter()
 
     private var stepBaseline: Long? = null
     private var stepBaselineStale = false
@@ -106,7 +117,7 @@ class WorkoutTracker(
     /** The last [REST_LOOKBACK_MILLIS] of heart rate, where a rest's recovery is read. */
     private val recentBeats = ArrayDeque<WorkoutMetrics.Beat>()
 
-    private val autoPause = if (useAutoPause && useGps && AutoPause.appliesTo(sport)) AutoPause(sport) else null
+    private val autoPause = if (useAutoPause && useGps && !gpsSaver && AutoPause.appliesTo(sport)) AutoPause(sport) else null
 
     /** True while the pause in force is [autoPause]'s. */
     private var autoPaused = false
@@ -176,6 +187,7 @@ class WorkoutTracker(
         val last = anchor
         if (last == null) {
             anchor = fix
+            noteTop(fix, null)
             return keep(fix)
         }
         val seconds = (fix.epochMillis - last.epochMillis) / 1000.0
@@ -192,7 +204,19 @@ class WorkoutTracker(
         distance += metres
         anchor = fix
         noteSpeed(fix, implied)
+        noteTop(fix, implied)
         return keep(fix)
+    }
+
+    /** The highest speed so far: the fix's own speed where it has a usable one, else the one between two fixes. Never smoothed. */
+    private fun noteTop(fix: WorkoutFix, derived: Double?) {
+        val seen = fix.speedMetresPerSecond?.takeIf { it >= 0.0 && it <= maxSpeed() } ?: derived ?: return
+        if (seen > (topSpeed ?: 0.0)) topSpeed = seen
+    }
+
+    /** A barometer reading, for the metres descended. */
+    fun onPressure(epochMillis: Long, hectopascals: Float) {
+        if (!isPaused) descent.onPressure(epochMillis, hectopascals)
     }
 
     private fun noteSpeed(fix: WorkoutFix, derived: Double) {
@@ -208,7 +232,7 @@ class WorkoutTracker(
      * carries when it is read ([thinned]), so a long workout keeps its end.
      */
     private fun keep(fix: WorkoutFix): WearLinkWorkout.RoutePoint? {
-        if (points.size >= MAX_STORED_POINTS) return null
+        if (!GpsSaver.keepsRoute(gpsSaver) || points.size >= MAX_STORED_POINTS) return null
         val before = lastKept
         if (before != null) {
             val gap = fix.epochMillis - before.epochMillis
@@ -325,7 +349,7 @@ class WorkoutTracker(
         val activeSeconds = activeMillis / 1000
         val gps = useGps
         val metres = distance.roundToInt()
-        val recentSpeed = speed?.takeIf { !isPaused && now - speedAt <= SPEED_STALE_MILLIS }
+        val recentSpeed = speed?.takeIf { !isPaused && now - speedAt <= (if (gpsSaver) GpsSaver.SPEED_STALE_MILLIS else SPEED_STALE_MILLIS) }
         val ascent = ascentDecimetres()
         return WorkoutSnapshot(
             activeSeconds = activeSeconds,
@@ -347,6 +371,8 @@ class WorkoutTracker(
             waitingForFix = gps && !hadFix,
             rest = restRecovery(now),
             autoPaused = autoPaused,
+            maxSpeedMetresPerSecond = topSpeed.takeIf { gps && hadFix },
+            descentMetres = descent.metres.takeIf { sport.elevation && descent.hasReadings },
         )
     }
 
@@ -383,9 +409,14 @@ class WorkoutTracker(
         ascentDecimetres = ascentDecimetres().takeIf { ascentByMinute.isNotEmpty() },
         pauses = pauses.toList(),
         pausedSince = pausedSince,
+        gpsSaver = useGps && gpsSaver,
     )
 
-    private fun maxSpeed(): Double = if (sport == WorkoutSport.BIKING) MAX_SPEED_BIKE else MAX_SPEED_FOOT
+    private fun maxSpeed(): Double = when {
+        sport.savesGps -> MAX_SPEED_SNOW
+        sport == WorkoutSport.BIKING -> MAX_SPEED_BIKE
+        else -> MAX_SPEED_FOOT
+    }
 
     private fun minuteOf(epochMillis: Long): Long = epochMillis - Math.floorMod(epochMillis, MINUTE_MILLIS)
 
@@ -401,6 +432,9 @@ class WorkoutTracker(
 
         /** Faster than 25 m/s (90 km/h) on a bike is a glitch. */
         const val MAX_SPEED_BIKE = 25.0
+
+        /** Faster than 45 m/s (162 km/h) on skis or a board is a glitch; a fast downhill run is well under it. */
+        const val MAX_SPEED_SNOW = 45.0
 
         private const val RESET_AFTER_SECONDS = 60.0
         private const val MIN_POINT_GAP_MILLIS = 5_000L

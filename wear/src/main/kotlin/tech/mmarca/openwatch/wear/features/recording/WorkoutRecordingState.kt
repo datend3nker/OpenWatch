@@ -19,6 +19,8 @@ internal fun WorkoutSnapshot.toRecordingState(sport: WorkoutSport, title: Int): 
     // No speed now (paused, or no fix for a while) stays none: the average is the summary's, not a live value.
     speedMetersPerSecond = speedMetresPerSecond,
     averageSpeedMetersPerSecond = averageSpeedMetresPerSecond,
+    maxSpeedMetersPerSecond = maxSpeedMetresPerSecond,
+    descentMeters = descentMetres,
     averageHeartRateBpm = averageHeartRateBpm,
     paused = paused,
     waitingForFix = waitingForFix,
@@ -41,6 +43,9 @@ internal fun workoutFieldsOf(sport: WorkoutSport, gps: Boolean, sensors: WatchSe
         add(if (sport.pace) WorkoutField.PACE else WorkoutField.SPEED)
     }
     if (sport.elevation && sensors?.barometer != false) add(WorkoutField.ELEVATION)
+    // The snow sports: the day's highest speed and the metres down, the figures of a day on the piste.
+    if (sport.savesGps && sport.gps && gps) add(WorkoutField.MAX_SPEED)
+    if (sport.savesGps && sport.elevation && sensors?.barometer != false) add(WorkoutField.DESCENT)
     if (sport.steps && sensors?.stepCounter != false) add(WorkoutField.STEPS)
 }
 

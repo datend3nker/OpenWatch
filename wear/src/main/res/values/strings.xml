@@ -492,4 +492,10 @@
     <string name="settings_pool_length_metres">%d m</string>
     <string name="phone_settings_pool_length">Pool length</string>
     <string name="settings_pool_length_explained">With the sport analysis on, a pool swim\'s lengths times the pool\'s length make its distance. Choose the pool you swim in.</string>
+    <string name="workout_sport_downhill_skiing">Downhill skiing</string>
+    <string name="workout_sport_snowboarding">Snowboarding</string>
+    <string name="settings_toggle_gps_saver">GPS saving</string>
+    <string name="settings_gps_saver_explained">Asks for a GPS fix every 10 seconds instead of every second and keeps no route. Distance, average speed and top speed come from those fixes, so they read low, the top speed as at least that. Downhill skiing and snowboarding always record this way, and do not pause by themselves. No battery saving was measured.</string>
+    <string name="recording_max_speed_least">Top speed, at least</string>
+    <string name="recording_descent">Descent</string>
 </resources>

@@ -36,6 +36,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
  *   [WatchPreferences.autoDetect]): a workout's pause by itself and the
  *   offer of a walk or run seen in the step minutes, or of a ride seen in the
  *   heart rate (with the phone's maximum), both on by default.
+ * - `gps_saver` ([WatchPreferences.gpsSaver]): every workout with a route in
+ *   the GPS saving mode (`GpsSaver`); off by default, and always on for skiing.
  * - `sweat_loss` ([WatchPreferences.sweatLoss]): a run's or a walk's sweat
  *   loss estimate, where the watch lists one; off by default.
  * - `move_reminder` ([WatchPreferences.moveReminder]): a reminder to move
@@ -87,6 +89,7 @@ internal object WearSettings {
     private const val KEY_POOL_LENGTH = "pool_length"
     private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_MOVE_REMINDER = "move_reminder"
+    private const val KEY_GPS_SAVER = "gps_saver"
     private const val KEY_MOVE_PAUSED_UNTIL = "move_reminder_paused_until"
     private const val KEY_SWEAT_LOSS = "sweat_loss"
     private const val KEY_GOAL_STEPS = "goal_steps"
@@ -217,6 +220,7 @@ internal object WearSettings {
         sweatLoss = prefs(context).getBoolean(KEY_SWEAT_LOSS, false),
         platformMotion = prefs(context).getBoolean(KEY_PLATFORM_MOTION, true),
         moveReminder = prefs(context).getBoolean(KEY_MOVE_REMINDER, true),
+        gpsSaver = prefs(context).getBoolean(KEY_GPS_SAVER, false),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
         activeKcalGoal = goal(context, KEY_GOAL_KCAL, WatchPreferences.DEFAULT_ACTIVE_KCAL_GOAL),
         waterGoalMl = goal(context, KEY_GOAL_WATER, WatchPreferences.DEFAULT_WATER_GOAL_ML) ?: WatchPreferences.DEFAULT_WATER_GOAL_ML,
@@ -252,6 +256,7 @@ internal object WearSettings {
             .putBoolean(KEY_SKIN_ALL_DAY, preferences.skinAllDay)
             .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
             .putBoolean(KEY_MOVE_REMINDER, preferences.moveReminder)
+            .putBoolean(KEY_GPS_SAVER, preferences.gpsSaver)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
             .putInt(KEY_GOAL_KCAL, preferences.activeKcalGoal ?: 0)
             .putInt(KEY_GOAL_WATER, preferences.waterGoalMl)
