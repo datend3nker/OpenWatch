@@ -26,6 +26,16 @@ class WearSettingsTest {
     private val prefs = context.getSharedPreferences("wear_settings", Context.MODE_PRIVATE)
 
     @Test
+    fun `an update edits the record just read, so one edit cannot restore what another switched off`() {
+        WearSettings.update(context) { it.copy(sleepRatingPrompt = true) }
+        WearSettings.update(context) { it.copy(sleepRatingPrompt = false) }
+        val updated = WearSettings.update(context) { it.copy(maxHeartRate = 181) }
+        assertFalse(updated.sleepRatingPrompt)
+        assertFalse(WearSettings.read(context).sleepRatingPrompt)
+        assertEquals(181, WearSettings.read(context).maxHeartRate)
+    }
+
+    @Test
     fun `without a choice the hold is synced exactly where the heart rate sensor wakes the watch`() {
         assertTrue(WearSettings.syncedSleepHoldOf(choice = null, legacySynced = false, wakeUpHeartRate = true))
         assertFalse(WearSettings.syncedSleepHoldOf(choice = null, legacySynced = false, wakeUpHeartRate = false))

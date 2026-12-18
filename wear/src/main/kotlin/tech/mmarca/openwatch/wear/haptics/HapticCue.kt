@@ -37,6 +37,8 @@ enum class HapticCue(
 
     /** The battery is at 15 percent during a workout: four short pulses, once. */
     LOW_BATTERY(longArrayOf(0, 100, 100, 100, 100, 100, 100, 100)),
+    /** A question in the morning, not an alert: one soft, short pulse. */
+    CHECK_IN(longArrayOf(0, 60)),
 }
 
 /** The cue for the end of a workout: a pulse when it was saved, nothing for a slip that was dropped. */

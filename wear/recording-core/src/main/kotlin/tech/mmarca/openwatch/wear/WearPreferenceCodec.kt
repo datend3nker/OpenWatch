@@ -62,6 +62,8 @@ data class WatchPreferences(
     val sweatLoss: Boolean = false,
     /** A reminder to move after fifty minutes of sitting by day (`MoveReminder`). On the watch only. */
     val moveReminder: Boolean = true,
+    /** One low-key notification in the morning asking for the night's 1 to 5 rating (`SleepRatingPrompt`). On the watch only. */
+    val sleepRatingPrompt: Boolean = true,
     /**
      * Every workout with a route records in the GPS saving mode (`GpsSaver`): a fix every ten seconds, no route kept.
      * A ski sport does so whatever this says. On the watch only.

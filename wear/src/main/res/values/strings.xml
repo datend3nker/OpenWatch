@@ -478,6 +478,11 @@
     <string name="settings_toggle_skin_all_day">Skin temp all day</string>
     <string name="settings_toggle_spo2">SpO2 at night</string>
     <string name="settings_toggle_sweat">Sweat loss</string>
+    <string name="settings_toggle_sleep_rating">Sleep rating prompt</string>
+    <string name="settings_sleep_rating_explained">Once a morning, after you wake from a night\'s sleep, the watch quietly asks how you slept, from 1 to 5. Not if you already rated, and never at night.</string>
+    <string name="sleep_rating_channel">Sleep rating</string>
+    <string name="sleep_rating_title">How did you sleep?</string>
+    <string name="sleep_rating_body">Rate last night from 1 to 5.</string>
     <string name="move_reminder_channel">Move reminder</string>
     <string name="move_reminder_title">Time to move</string>
     <string name="move_reminder_body">%1$d min of sitting. Get up and walk a little.</string>
