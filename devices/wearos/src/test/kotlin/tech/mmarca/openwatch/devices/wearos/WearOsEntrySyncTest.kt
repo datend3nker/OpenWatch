@@ -36,7 +36,8 @@ class WearOsEntrySyncTest {
     private val cursors = WearOsSyncCursorStore(FakeDeviceStateRepository())
     private val store = MemoryStore()
     private val healthConnect = mockk<HealthConnectReads>(relaxed = true)
-    private val sync = WearOsEntrySync(store, healthConnect, cursors) { ZoneOffset.UTC }
+    private val ratings = mutableListOf<tech.mmarca.openwatch.devices.core.SleepRating>()
+    private val sync = WearOsEntrySync(store, healthConnect, cursors, { ZoneOffset.UTC }, { ratings += it })
 
     /** The watch's `lg` lines in pages, each page ending with the cursor `s.<page>`; what each pull asked with. */
     private val pages = mutableListOf<List<String>>()
@@ -76,6 +77,18 @@ class WearOsEntrySyncTest {
 
     private fun granted(vararg records: KClass<out Record>) {
         coEvery { healthConnect.grantedPermissions() } returns records.map { HealthPermission.getWritePermission(it) }.toSet()
+    }
+
+    @Test
+    fun `a sleep rating is kept for OpenLink and not written, and the cursor moves past it`() = runTest {
+        granted(HydrationRecord::class)
+        pages += listOf(line(0, Type.SLEEP_RATING, 4.0), line(1, Type.WATER, 250.0))
+
+        val outcome = sync.sync(WATCH, reader)!!
+
+        assertEquals(1, outcome.written)
+        assertEquals(listOf(tech.mmarca.openwatch.devices.core.SleepRating(t0, 4, WATCH.id)), ratings)
+        assertEquals("s.1", cursors.seriesCursor(WATCH.id, WearLinkProtocol.CAP_ENTRIES))
     }
 
     @Test

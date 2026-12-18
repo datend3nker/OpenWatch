@@ -28,5 +28,6 @@
     <string name="connected_apps_capability_settings">Jagada sinu päevaeesmärke (sammud, aktiivne energia, vesi) OpenWatchiga mõlemas suunas ning määrata, milliseid ühikuid OpenWatch näitab ja milliseid joogikoguseid Garmini kell pakub</string>
     <string name="connected_apps_capability_elevation">Anda oma kõrguspaanid OpenWatchile, mis hoiab neist koopiat ja korrigeerib nende abil Garmini kellaga salvestatud treeningute kõrgust</string>
     <string name="connected_apps_capability_ecg">Lugeda kellaga salvestatud EKG-sid koos nende kõveratega</string>
+    <string name="connected_apps_capability_observations">Lugeda, mida su kell ja OpenWatch märkisid, näiteks hommikune unehinnang ja kas äratus oli seatud</string>
     <string name="connected_apps_capability_dynamics">Lugeda sinu jooksude dünaamikat, mille kell oma liikumisanduritest arvutab (sammusagedus, hinnanguline maapinnakontakt, põrutus, käe õõtsumine)</string>
 </resources>
