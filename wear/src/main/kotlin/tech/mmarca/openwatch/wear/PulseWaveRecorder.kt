@@ -40,16 +40,19 @@ internal class PulseWaveRecorder(
         .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         .apply { setReferenceCounted(false) }
 
-    private var thread: HandlerThread? = null
-    private var handler: Handler? = null
-    private val tick = Runnable { onTick() }
+    @Volatile private var thread: HandlerThread? = null
+    @Volatile private var handler: Handler? = null
+
+    // The tick of the worker now running; a tick left over from an earlier worker acts on nothing.
+    @Volatile private var tick: Runnable? = null
 
     // Handler thread only.
-    private var lastStartMillis: Long? = null
-    private var startsToday = 0
+    // Kept across a stop and a start: a try that kept no row still spaces the next one and counts for the day.
+    @Volatile private var lastStartMillis: Long? = null
+    @Volatile private var startsToday = 0
     private var dayStartMillis = 0L
     private var windowStartedAt = 0L
-    private var contactLost = false
+    @Volatile private var contactLost = false
     private var heartRateHandle: AutoCloseable? = null
     private var motionHandle: AutoCloseable? = null
     private val moves = MotionTrace()
@@ -72,32 +75,40 @@ internal class PulseWaveRecorder(
         if (thread != null) return
         val worker = HandlerThread("PulseWaveRecorder").apply { start() }
         val workerHandler = Handler(worker.looper)
+        val workerTick = object : Runnable {
+            override fun run() = onTick(workerHandler, this)
+        }
         thread = worker
         handler = workerHandler
+        tick = workerTick
         workerHandler.post {
             // A restart must not break the interval, nor lose the day's count.
             val now = clock()
-            dayStartMillis = PulseWaveSchedule.dayStartMillis(now, zone())
+            val day = PulseWaveSchedule.dayStartMillis(now, zone())
+            if (day != dayStartMillis) startsToday = 0
+            dayStartMillis = day
             val today = store.since(WearMetrics.PULSE_WAVE, dayStartMillis, PulseWaveSchedule.MAX_WINDOWS_PER_DAY * 2)
-            startsToday = today.size
-            lastStartMillis = store.latest(WearMetrics.PULSE_WAVE)?.epochMillis
-            workerHandler.postDelayed(tick, TICK_MILLIS)
+            // The stored rows only restore what a restart of the process lost; tries of this one count more.
+            startsToday = maxOf(startsToday, today.size)
+            lastStartMillis = maxOf(lastStartMillis ?: 0L, store.latest(WearMetrics.PULSE_WAVE)?.epochMillis ?: 0L).takeIf { it != 0L }
+            workerHandler.postDelayed(workerTick, TICK_MILLIS)
         }
         debug.event(TAG, "on")
     }
 
     override fun stop() {
         val worker = thread ?: return
-        handler?.removeCallbacks(tick)
+        tick?.let { handler?.removeCallbacks(it) }
         handler?.post { endWindow() }
         worker.quitSafely()
         thread = null
         handler = null
+        tick = null
         debug.event(TAG, "off")
     }
 
-    private fun onTick() {
-        val workerHandler = handler ?: return
+    private fun onTick(workerHandler: Handler, self: Runnable) {
+        if (handler !== workerHandler) return
         val now = clock()
         if (windowStartedAt != 0L) {
             if (busy()) {
@@ -114,7 +125,7 @@ internal class PulseWaveRecorder(
             }
             if (!busy() && PulseWaveSchedule.mayStart(now, zone(), lastStartMillis, startsToday)) beginWindow(now)
         }
-        workerHandler.postDelayed(tick, if (windowStartedAt != 0L) WINDOW_TICK_MILLIS else TICK_MILLIS)
+        workerHandler.postDelayed(self, if (windowStartedAt != 0L) WINDOW_TICK_MILLIS else TICK_MILLIS)
     }
 
     private fun beginWindow(now: Long) {
@@ -143,8 +154,7 @@ internal class PulseWaveRecorder(
         val started = windowStartedAt
         val raw = source?.takeWindow()
         val lost = contactLost
-        val times = moves.times()
-        val magnitudes = moves.magnitudes()
+        val (times, magnitudes) = moves.snapshot()
         endWindow()
         if (raw == null) return drop("no_samples")
         if (lost) return drop("no_contact")
@@ -192,11 +202,9 @@ internal class PulseWaveRecorder(
             magnitudes.clear()
         }
 
+        /** Both arrays from one moment, so they are as long as each other. */
         @Synchronized
-        fun times(): LongArray = times.toLongArray()
-
-        @Synchronized
-        fun magnitudes(): DoubleArray = magnitudes.toDoubleArray()
+        fun snapshot(): Pair<LongArray, DoubleArray> = times.toLongArray() to magnitudes.toDoubleArray()
     }
 
     private companion object {

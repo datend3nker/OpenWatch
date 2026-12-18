@@ -443,7 +443,7 @@ internal class WearGraph(private val app: Application) {
     private fun pruneKeptSeries(at: Long) {
         if (at - keptSeriesPrunedAt < SyncRetention.DAY_MILLIS) return
         keptSeriesPrunedAt = at
-        for (metric in listOf(WearMetrics.ECG, WearMetrics.ECG_TRACE, WearMetrics.RUN_DYNAMICS)) store.prune(metric, at)
+        for (metric in listOf(WearMetrics.ECG, WearMetrics.ECG_TRACE, WearMetrics.RUN_DYNAMICS, WearMetrics.PULSE_WAVE)) store.prune(metric, at)
     }
 
     /** The phone's figures for the last days (`PUT_DAY`): the night, the resting heart rate, energy and distance. The first read loads their file. */
