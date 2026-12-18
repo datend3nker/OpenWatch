@@ -29,5 +29,6 @@
     <string name="connected_apps_capability_elevation">Předat OpenWatch své výškové dlaždice; OpenWatch si uchová jejich kopii a podle nich opraví nadmořskou výšku aktivit, které zaznamenají hodinky Garmin</string>
     <string name="connected_apps_capability_ecg">Číst EKG, která jste nahráli na hodinkách, s jejich křivkami</string>
     <string name="connected_apps_capability_plans">Předat OpenWatch tvé běžecké plány, které pošle do hodinek, aby ses jimi řídil bez telefonu</string>
+    <string name="connected_apps_capability_observations">Číst, co si zapsaly hodinky a OpenWatch, například tvé ranní hodnocení spánku a zda byl nastaven budík</string>
     <string name="connected_apps_capability_dynamics">Číst dynamiku vašich běhů, kterou hodinky vypočítají ze svých pohybových snímačů (kadence, odhadovaný kontakt se zemí, náraz, švih paže)</string>
 </resources>

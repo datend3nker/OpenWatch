@@ -49,6 +49,8 @@ import tech.mmarca.openwatch.devices.core.sync.HealthSeries
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.devices.core.sync.syncBudgetSpent
+import tech.mmarca.openwatch.devices.core.SleepRating
+import tech.mmarca.openwatch.devices.core.SleepRatingStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
@@ -123,10 +125,7 @@ class WearOsWatchSyncService(
     private val writeSleepBesideOthers: () -> Boolean = { true },
     /** The body for a workout's calories: sex, age and weight. Strict like [weightKg]. */
     private val profile: suspend () -> BodyProfile = { BodyProfile(weightKg = weightKg()) },
-    /**
-     * The body for the watch's heart rate zones: the declared profile, no Health Connect
-     * read, since the zones take no weight and a sync with nothing to estimate reads none.
-     */
+    /** The body for the watch's heart rate zones: the declared profile, no Health Connect read. */
     private val zoneProfile: suspend () -> BodyProfile = { BodyProfile() },
     /** The daily goals the connected apps share, as watch settings. */
     private val goals: suspend () -> List<Pair<String, String>> = { emptyList() },
@@ -136,6 +135,7 @@ class WearOsWatchSyncService(
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
     /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
+    onSleepRating: (SleepRating) -> Unit = {},
 ) : DeviceSyncPort {
 
     @Inject
@@ -152,6 +152,7 @@ class WearOsWatchSyncService(
         sharedPlans: SharedPlans,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
+        sleepRatings: SleepRatingStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -165,6 +166,7 @@ class WearOsWatchSyncService(
         sharedPlans::current,
         runDynamicsRepository,
         ecgRepository,
+        sleepRatings::add,
     )
 
     private val syncMutex = Mutex()
@@ -196,7 +198,7 @@ class WearOsWatchSyncService(
 
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
-    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone)
+    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating)
 
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
 

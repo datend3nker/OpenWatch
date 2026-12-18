@@ -23,6 +23,14 @@ class AlarmClockSamplerTest {
         assertEquals(listOf(AlarmClockSample(1_000L, 5_000L), AlarmClockSample(2_000L, null)), sampler().samples())
     }
 
+    @Test fun `the samples flow follows each sample`() {
+        val s = sampler()
+        next = 5_000L
+        s.sample()
+        assertEquals(listOf(AlarmClockSample(1_000L, 5_000L)), s.samplesFlow.value)
+        assertEquals(s.samples(), sampler().samplesFlow.value)
+    }
+
     @Test fun `the sample from before a time is not replaced by a later one`() {
         val s = sampler()
         next = 9_000L

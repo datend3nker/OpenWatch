@@ -29,5 +29,6 @@
     <string name="connected_apps_capability_elevation">להעביר את אריחי הגובה שלה ל-OpenWatch, ששומר עותק ומתקן בעזרתם את הגובה של הפעילויות ששעון Garmin מקליט</string>
     <string name="connected_apps_capability_ecg">לקרוא את תרשימי ה-ECG שהקלטת בשעון, עם העקומות שלהם</string>
     <string name="connected_apps_capability_plans">מסירת תוכניות הריצה שלך ל-OpenWatch, שמעביר אותן לשעון שלך כדי לבצע אותן בלי הטלפון</string>
+    <string name="connected_apps_capability_observations">לקרוא מה שהשעון שלך ו-OpenWatch רשמו, כמו דירוג השינה שלך בבוקר והאם הוגדר שעון מעורר</string>
     <string name="connected_apps_capability_dynamics">לקרוא את הדינמיקה של הריצות שלך שהשעון מחשב מחיישני התנועה שלו (קדנס, הערכה של מגע בקרקע, עוצמת פגיעה, תנופת הזרוע)</string>
 </resources>

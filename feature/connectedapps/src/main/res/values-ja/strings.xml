@@ -29,5 +29,6 @@
     <string name="connected_apps_capability_elevation">標高タイルを OpenWatch に渡し、OpenWatch がそのコピーを保持して、Garmin ウォッチで記録したアクティビティの高度をタイルで補正できるようにする</string>
     <string name="connected_apps_capability_ecg">ウォッチで記録した心電図を波形とともに読み取る</string>
     <string name="connected_apps_capability_plans">ランニングプランを OpenWatch に渡し、スマートフォンなしで時計から実行できるようにする</string>
+    <string name="connected_apps_capability_observations">時計と OpenWatch が記録した内容(朝の睡眠評価やアラームが設定されていたかどうか)を読み取る</string>
     <string name="connected_apps_capability_dynamics">ウォッチがモーションセンサーから算出するランニングのダイナミクス（ケイデンス、接地の推定値、衝撃、腕の振り）を読み取る</string>
 </resources>

@@ -264,6 +264,15 @@ notification twice while one of them relays it too.
 `READ_CALENDAR`, for the Garmin calendar glance: read only while answering a watch that asked,
 behind a per-watch toggle that is off by default.
 
+## OpenLink Observations
+
+The OpenLink capability `observations` (a switch on the Connected apps screen, off until allowed)
+hands a connected app two keys, read from OpenWatch's memory, no permission of the phone: `sleep.rating`
+(1 to 5, the morning rating the wearer gave on the Wear OS watch, kept on the phone since no Health
+Connect record holds it, the newest 400) and `sleep.alarm_set` (1 when `AlarmManager.getNextAlarmClock()`
+showed an alarm at that time, else 0, from the last 30 looks; no permission, and never the alarm's time).
+No Health Connect permission is added.
+
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second

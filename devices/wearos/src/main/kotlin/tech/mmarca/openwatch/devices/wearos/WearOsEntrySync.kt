@@ -8,8 +8,11 @@ import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.partitionByWriteGrant
+import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
+import tech.mmarca.openwatch.wearlink.WearLinkEntries
+import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
 /**
@@ -34,6 +37,8 @@ internal class WearOsEntrySync(
     private val healthConnect: HealthConnectReads,
     private val cursors: WearOsSyncCursorStore,
     private val zone: () -> ZoneId,
+    /** Where a sleep rating goes: no Health Connect record holds one, so the phone keeps it for OpenLink. */
+    private val onSleepRating: (SleepRating) -> Unit = {},
 ) {
 
     /** [written] records, and the write grants the entries held back wait for. */
@@ -50,6 +55,11 @@ internal class WearOsEntrySync(
         val withheld = sortedSetOf<String>()
         val found = reader.pages(device, series, start) { page ->
             onPage()
+            for (entry in page.values) {
+                if (entry.type == WearLinkEntry.Type.SLEEP_RATING) {
+                    onSleepRating(SleepRating(entry.epochMillis, (entry.value1000 / WearLinkEntries.SLEEP_RATING_MIN1000).toInt(), device.id))
+                }
+            }
             val storable = page.values.filter { WearOsEntryImport.isStorable(it.type, mindfulness) }
             val records = storable.mapNotNull { WearOsEntryImport.record(it, zone(), device.idSalt) }
             dropped += page.values.size - records.size

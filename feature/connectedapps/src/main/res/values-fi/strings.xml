@@ -29,5 +29,6 @@
     <string name="connected_apps_capability_elevation">Antaa korkeusruutunsa OpenWatchille, joka säilyttää niistä kopion ja korjaa niiden avulla Garmin-kellon tallentamien aktiviteettien korkeuden</string>
     <string name="connected_apps_capability_ecg">Lukea kellollasi tallentamasi EKG:t käyrineen</string>
     <string name="connected_apps_capability_plans">Anna OpenWatchille juoksusuunnitelmasi, jotka se välittää kellollesi ilman puhelinta seurattaviksi</string>
+    <string name="connected_apps_capability_observations">Lukea, mitä kellosi ja OpenWatch kirjasivat, kuten aamun unenarvio ja oliko herätys asetettu</string>
     <string name="connected_apps_capability_dynamics">Lukea juoksujesi dynamiikkaa, jonka kello laskee liikeantureistaan (kadenssi, arvioitu maakontakti, isku, käden heilahdus)</string>
 </resources>

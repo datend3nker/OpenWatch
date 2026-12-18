@@ -6,6 +6,8 @@ import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkElevationTiles
 import tech.mmarca.openlink.OpenLinkLiveSubscription
+import tech.mmarca.openlink.OpenLinkObservation
+import tech.mmarca.openlink.OpenLinkObservationKey
 import tech.mmarca.openlink.OpenLinkPlans
 import tech.mmarca.openlink.OpenLinkProfile
 import tech.mmarca.openlink.OpenLinkRecordingMode
@@ -30,6 +32,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val runDynamics: LinkRunDynamics,
     private val ecgRecordings: LinkEcgRecordings,
     private val plans: LinkPlansStore,
+    private val observations: LinkObservations,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -88,4 +91,9 @@ class OpenWatchLinkCapabilities @Inject constructor(
     override fun setPlans(caller: OpenLinkCaller, plans: OpenLinkPlans) = this.plans.accept(caller.packageName, plans)
 
     override fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = ecgRecordings.current()
+
+    override fun observationKeys(): List<OpenLinkObservationKey> = observations.keys()
+
+    /** From memory; the library drops what is not offered, sorts and pages. */
+    override fun observations(key: String?, sinceMillis: Long): List<OpenLinkObservation> = observations.observations(key, sinceMillis)
 }
