@@ -474,7 +474,8 @@ private fun PacePage(state: RecordingUiState, fields: Set<WorkoutField>, unitSys
                 unit = stringResource(speedUnit(unitSystem)),
             )
         }
-        if (WorkoutField.ELEVATION in fields) {
+        // A day on the piste shows the metres down and the top speed, not three rows of height on a round face.
+        if (WorkoutField.ELEVATION in fields && WorkoutField.DESCENT !in fields) {
             FieldRow(
                 icon = Icons.Outlined.Terrain,
                 color = ElevationColor,
