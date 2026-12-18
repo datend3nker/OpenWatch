@@ -97,6 +97,8 @@ internal class VendorSources(
     /** The HRV windows' sources; the one under [MeasurementSource.RAW_SENSOR] is the default. */
     val hrv: List<HrvOption> = emptyList(),
     val skin: SkinSource? = null,
+    /** The raw PPG of the pulse-wave log's windows, an instance of its own; null where the watch has none. */
+    val pulseWave: RawPpgWindowSource? = null,
     /** The SpO2 source of the night's measurements, and a spot one's own instance of it. */
     val nightSpo2: SpotSource<Spo2Reading>? = null,
     val spotSpo2: SpotSource<Spo2Reading>? = null,
@@ -118,6 +120,7 @@ internal class VendorSources(
         heartRate = other.heartRate + heartRate,
         hrv = hrv + other.hrv.filter { theirs -> hrv.none { it.id == theirs.id } },
         skin = skin ?: other.skin,
+        pulseWave = pulseWave ?: other.pulseWave,
         nightSpo2 = nightSpo2 ?: other.nightSpo2,
         spotSpo2 = spotSpo2 ?: other.spotSpo2,
         sweatLoss = sweatLoss ?: other.sweatLoss,

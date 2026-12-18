@@ -73,6 +73,8 @@ object RecorderPlan {
         val ascent: Boolean,
         /** The night HRV windows may run; each window still waits for a still arm in a sleep hold. */
         val nightHrv: Boolean,
+        /** The pulse-wave log may run; each window still waits for a still arm in the day. */
+        val pulseWave: Boolean = false,
         /** The daytime HRV windows may run; each still waits for a still wrist, outside a workout and the charger. */
         val daytimeHrv: Boolean = false,
         val skinTemperature: Boolean,
@@ -120,6 +122,7 @@ object RecorderPlan {
             ascent = inputs.hasBarometer,
             // The raw PPG sits under the heart rate grant.
             nightHrv = granted && settings.nightHrv,
+            pulseWave = granted && settings.pulseWaveLog && inputs.worn && !active && !inputs.sleepHolding,
             // Only on the wrist, and not in a workout, whose recorder holds the heart rate sensor.
             daytimeHrv = granted && settings.daytimeHrv && inputs.worn && !active,
             skinTemperature = skin && (night || (skinAllDay && inputs.worn)),

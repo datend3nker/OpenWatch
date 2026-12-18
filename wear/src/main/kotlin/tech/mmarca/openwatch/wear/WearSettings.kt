@@ -85,6 +85,7 @@ internal object WearSettings {
     private const val KEY_PLATFORM_MOTION = "platform_motion"
     private const val KEY_AUTO_DETECT = "auto_detect"
     private const val KEY_NIGHT_HRV = "night_hrv"
+    private const val KEY_PULSE_WAVE_LOG = "pulse_wave_log"
     private const val KEY_DAYTIME_HRV = "daytime_hrv"
     private const val KEY_RECORD_MOTION = "record_motion"
     private const val KEY_RUNNING_DYNAMICS = "running_dynamics"
@@ -214,6 +215,7 @@ internal object WearSettings {
         autoPause = prefs(context).getBoolean(KEY_AUTO_PAUSE, true),
         autoDetect = prefs(context).getBoolean(KEY_AUTO_DETECT, true),
         nightHrv = prefs(context).getBoolean(KEY_NIGHT_HRV, true),
+        pulseWaveLog = prefs(context).getBoolean(KEY_PULSE_WAVE_LOG, false),
         daytimeHrv = prefs(context).getBoolean(KEY_DAYTIME_HRV, false),
         recordMotion = prefs(context).getBoolean(KEY_RECORD_MOTION, false),
         runningDynamics = prefs(context).getBoolean(KEY_RUNNING_DYNAMICS, true),
@@ -259,6 +261,7 @@ internal object WearSettings {
             .putBoolean(KEY_AUTO_PAUSE, preferences.autoPause)
             .putBoolean(KEY_AUTO_DETECT, preferences.autoDetect)
             .putBoolean(KEY_NIGHT_HRV, preferences.nightHrv)
+            .putBoolean(KEY_PULSE_WAVE_LOG, preferences.pulseWaveLog)
             .putBoolean(KEY_DAYTIME_HRV, preferences.daytimeHrv)
             .putBoolean(KEY_RECORD_MOTION, preferences.recordMotion)
             .putBoolean(KEY_RUNNING_DYNAMICS, preferences.runningDynamics)

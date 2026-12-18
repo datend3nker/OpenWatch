@@ -6,6 +6,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkEcgChunk
 import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWaves
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutLines
 
 /**
@@ -44,6 +45,9 @@ class WearMetric<T>(
     companion object {
         /** A week: long enough to miss a few days of syncing, small enough to stay bounded. */
         const val WEEK_MILLIS: Long = 7L * 24 * 60 * 60 * 1000
+
+        /** Four weeks: what the pulse-wave log keeps, long enough to pair with the cuff readings of a month. */
+        const val FOUR_WEEKS_MILLIS: Long = 28L * 24 * 60 * 60 * 1000
 
         /** A month: what a workout or an entry made by hand is worth keeping, longer than a week of minutes. */
         const val MONTH_MILLIS: Long = 30L * 24 * 60 * 60 * 1000
@@ -255,12 +259,25 @@ object WearMetrics {
     )
 
     /**
+     * One row per pulse-wave window of the daytime log, keyed on its start; see `PulseWaveRecorder`.
+     * Final once measured. Kept four weeks, which is what a comparison with cuff readings needs.
+     */
+    val PULSE_WAVE = WearMetric(
+        key = WearLinkProtocol.CAP_PULSE_WAVE,
+        encode = WearLinkPulseWaves::format,
+        decode = WearLinkPulseWaves::parse,
+        timeOf = { it.epochMillis },
+        onSameTime = WearMetric.OnSameTime.KEEP,
+        retentionMillis = WearMetric.FOUR_WEEKS_MILLIS,
+    )
+
+    /**
      * The series whose row is one value and one whole protocol line: what the link serves to
      * `SINCE` by key, straight from the store. A workout is a header with its pauses and route
      * under three keys, so it keeps its own request.
      */
     val SERIES: List<WearMetric<*>> = listOf(
-        HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES, RUN_DYNAMICS,
+        HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, HRV, RESPIRATORY_RATE, SKIN_TEMPERATURE, SPO2, ENTRIES, RUN_DYNAMICS, PULSE_WAVE,
         ECG_TRACE, ECG,
     )
 

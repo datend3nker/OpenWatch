@@ -15,6 +15,8 @@ import tech.mmarca.openwatch.data.local.scale.ScaleWeighInEntity
 import tech.mmarca.openwatch.data.local.wearos.EcgDao
 import tech.mmarca.openwatch.data.local.wearos.EcgRecordingEntity
 import tech.mmarca.openwatch.data.local.wearos.EcgTraceChunkEntity
+import tech.mmarca.openwatch.data.local.wearos.PulseWaveDao
+import tech.mmarca.openwatch.data.local.wearos.PulseWaveEntity
 import tech.mmarca.openwatch.data.local.wearos.RunDynamicsDao
 import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
 
@@ -25,9 +27,9 @@ import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
  * tables were named as OpenVitals' are; since version 2 each also keys its rows by the device's
  * id salt, which OpenVitals' do not. Since version 3 it also keeps a Wear OS watch's run
  * dynamics, which Health Connect has no record type for either, and since version 4 its ECGs
- * with their traces.
+ * with their traces, and since version 5 the pulse-wave features of its short PPG windows.
  *
- * Room is at version 4. A change means the next `MIGRATION_n_n+1` and a bump, never
+ * Room is at version 5. A change means the next `MIGRATION_n_n+1` and a bump, never
  * `fallbackToDestructiveMigration`; [OpenWatchMigrations] holds them.
  */
 @Database(
@@ -40,6 +42,7 @@ import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
         RunDynamicsMinuteEntity::class,
         EcgRecordingEntity::class,
         EcgTraceChunkEntity::class,
+        PulseWaveEntity::class,
     ],
     version = OpenWatchDatabase.VERSION,
     exportSchema = true,
@@ -52,9 +55,10 @@ abstract class OpenWatchDatabase : RoomDatabase() {
     abstract fun deviceStateDao(): DeviceStateDao
     abstract fun runDynamicsDao(): RunDynamicsDao
     abstract fun ecgDao(): EcgDao
+    abstract fun pulseWaveDao(): PulseWaveDao
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
         const val NAME = "openwatch.db"
     }
 }

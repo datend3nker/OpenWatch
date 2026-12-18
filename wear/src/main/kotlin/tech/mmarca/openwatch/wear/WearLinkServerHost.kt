@@ -251,6 +251,7 @@ class WearLinkServerHost(
                 if (!hrvAvailable) {
                     remove(WearLinkProtocol.CAP_HRV)
                     remove(WearLinkProtocol.CAP_RESPIRATORY_RATE)
+                    remove(WearLinkProtocol.CAP_PULSE_WAVE)
                 }
                 if (!skinAvailable) remove(WearLinkProtocol.CAP_SKIN_TEMPERATURE)
                 if (!spo2Available) remove(WearLinkProtocol.CAP_SPO2)

@@ -44,6 +44,17 @@ class RecorderPlanTest {
     }
 
     @Test
+    fun `the pulse-wave log runs only when switched on, on the wrist, outside a workout and a sleep hold`() {
+        val on = day.copy(settings = settings.copy(pulseWaveLog = true))
+        assertFalse("off by default", RecorderPlan.decide(day).pulseWave)
+        assertTrue(RecorderPlan.decide(on).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(worn = false)).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(workout = true)).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(sleepHolding = true)).pulseWave)
+        assertFalse(RecorderPlan.decide(on.copy(heartRateGranted = false)).pulseWave)
+    }
+
+    @Test
     fun `the daytime HRV is off by default, and on only with the setting, on the wrist and outside a workout`() {
         assertFalse(RecorderPlan.decide(day).daytimeHrv)
         val on = day.copy(settings = settings.copy(daytimeHrv = true))

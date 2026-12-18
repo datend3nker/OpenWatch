@@ -33,6 +33,7 @@ import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.contract.BodyProfileRepository
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
 import tech.mmarca.openwatch.data.repository.contract.WearOsEcgRepository
+import tech.mmarca.openwatch.data.repository.contract.WearOsPulseWaveRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepository
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.data.repository.insertNewer
@@ -133,8 +134,9 @@ class WearOsWatchSyncService(
     private val plans: () -> List<SharedPlan> = { emptyList() },
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
-    /** Where the watch's ECGs are kept; no Health Connect type holds them either. */
+    /** Where the watch's ECGs and pulse-wave windows are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
+    pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
     onSleepRating: (SleepRating) -> Unit = {},
 ) : DeviceSyncPort {
 
@@ -152,6 +154,7 @@ class WearOsWatchSyncService(
         sharedPlans: SharedPlans,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
+        pulseWaveRepository: WearOsPulseWaveRepository,
         sleepRatings: SleepRatingStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
@@ -164,8 +167,7 @@ class WearOsWatchSyncService(
         { bodyProfile.declared() },
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
-        runDynamicsRepository,
-        ecgRepository,
+        runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add,
     )
 
@@ -199,17 +201,15 @@ class WearOsWatchSyncService(
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating)
-
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
-
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
+    private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)
 
     // The trace before its recording: a recording on the phone has its trace.
     private val ecgTraces = WearOsKeptSeriesSync(WearOsSeries.ECG_TRACE, cursors, ecgRepository::storeChunks)
     private val ecgRecordings = WearOsKeptSeriesSync(WearOsSeries.ECG, cursors, ecgRepository::storeRecordings)
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
-
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
 
     private val linkRetry = object : WearOsLinkRetry {
@@ -257,6 +257,7 @@ class WearOsWatchSyncService(
                 val logged = entries.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 if (logged.withheld.isNotEmpty()) progress.withheld(HealthSeries.RECORDS, logged.withheld)
                 runDynamics.sync(device, reader) { progress.page() } ?: return notPaired(device)
+                pulseWaves.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgTraces.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgRecordings.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 // The workouts stay the last pull: the watch counts a phone's pull by them.

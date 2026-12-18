@@ -13,6 +13,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkEcgRecording
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWave
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWaves
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
 /**
@@ -163,6 +165,17 @@ object WearOsSeries {
         lineBytes = 50,
     )
 
+    /**
+     * The pulse-wave windows of the watch's opt-in daytime log, a line a window ([WearLinkPulseWaves]); kept
+     * in the phone's database ([WearOsKeptSeriesSync]), not in Health Connect, which has no type for them.
+     */
+    val PULSE_WAVE = WearSeries<WearLinkPulseWave>(
+        key = WearLinkProtocol.CAP_PULSE_WAVE,
+        parse = WearLinkPulseWaves::parse,
+        timeOf = { Instant.ofEpochMilli(it.epochMillis) },
+        lineBytes = 80,
+    )
+
     val ALL: List<WearSeries<*>> =
-        listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS, ECG_TRACE, ECG)
+        listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS, PULSE_WAVE, ECG_TRACE, ECG)
 }

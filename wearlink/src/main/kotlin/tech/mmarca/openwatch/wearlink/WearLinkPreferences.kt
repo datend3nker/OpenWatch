@@ -70,6 +70,8 @@ object WearLinkPreferences {
     /** The night's HRV windows. [OFF] / [ON]. */
     const val NIGHT_HRV: String = "night_hrv"
 
+    /** Short PPG windows at rest every 15 minutes in the day, their pulse-wave features kept for study. [OFF] / [ON]; off until the wearer switches it on. */
+    const val PULSE_WAVE_LOG: String = "pulse_wave_log"
     /** Short HRV windows by day, from a still wrist. [OFF] / [ON]; off by default. */
     const val DAYTIME_HRV: String = "daytime_hrv"
 

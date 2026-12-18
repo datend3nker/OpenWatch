@@ -157,7 +157,7 @@ class WearOsWatchSyncServiceTest {
                 // The entries pass has its own test (WearOsEntrySyncTest); here the watch holds none.
                 WearLinkProtocol.CAP_ENTRIES -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 // As are a run's dynamics and the ECGs (WearOsKeptSeriesSyncTest).
-                WearLinkProtocol.CAP_RUN_DYNAMICS -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
+                WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 else -> error("no such series: $series")
             }

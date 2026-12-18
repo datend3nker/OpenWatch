@@ -230,6 +230,20 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    /** The pulse-wave log: short raw PPG windows at rest by day, their features kept for a later study ([PulseWaveRecorder]). */
+    val pulseWave: PulseWaveRecorder by lazy {
+        PulseWaveRecorder(
+            app,
+            store,
+            debug,
+            source = vendor.pulseWave,
+            heartRate = { liveHeartRate.takeIf { sensors.heartRate }?.let { live -> SpotSensor(live::listen) } },
+            motion = { spotMotion },
+            claim = hrvClaim,
+            busy = { linkState.state.value.sleepHoldActive || spo2Claim.holder != null },
+        )
+    }
+
     val daytimeHrv: DaytimeHrvRecorder by lazy {
         DaytimeHrvRecorder(
             app,
@@ -268,7 +282,7 @@ internal class WearGraph(private val app: Application) {
      * Every recorder, in the order a plan is applied: the heart rate first,
      * because the step counter's variant follows the heart rate in force.
      */
-    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, daytimeHrv, skinTemperature, spo2) }
+    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, pulseWave, daytimeHrv, skinTemperature, spo2) }
 
     val worn: WornMonitor by lazy {
         WornMonitor(
@@ -429,7 +443,7 @@ internal class WearGraph(private val app: Application) {
     private fun pruneKeptSeries(at: Long) {
         if (at - keptSeriesPrunedAt < SyncRetention.DAY_MILLIS) return
         keptSeriesPrunedAt = at
-        for (metric in listOf(WearMetrics.ECG, WearMetrics.ECG_TRACE, WearMetrics.RUN_DYNAMICS)) store.prune(metric, at)
+        for (metric in listOf(WearMetrics.ECG, WearMetrics.ECG_TRACE, WearMetrics.RUN_DYNAMICS, WearMetrics.PULSE_WAVE)) store.prune(metric, at)
     }
 
     /** The phone's figures for the last days (`PUT_DAY`): the night, the resting heart rate, energy and distance. The first read loads their file. */
@@ -501,6 +515,7 @@ internal class WearGraph(private val app: Application) {
                     sweatLossListed = vendor.sweatLoss?.isListed == true,
                     platformMotionAvailable = vendor.motion != null,
                     rawMotionAvailable = debug.isEnabled,
+                    pulseWaveAvailable = pulseWave.hasSensor,
                 )
             },
         )

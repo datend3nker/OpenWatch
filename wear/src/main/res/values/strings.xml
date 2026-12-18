@@ -431,6 +431,7 @@
     <string name="settings_section_day">All day</string>
     <string name="settings_auto_start_explained">On: a walk, a run or a ride the watch detects is recorded from where it began, without asking, and ends by itself when you have stopped for a few minutes. Off: the watch offers it in a notification.</string>
     <string name="settings_night_hrv_explained">On: a few times a night the watch reads the raw pulse light for five minutes to work out the heart rate variability and the breathing rate. Off: neither at night, and less power used.</string>
+    <string name="settings_pulse_wave_explained">On: while your arm is still, in the daytime, the watch reads the raw pulse light for 30 seconds every 15 minutes, at most 40 times a day, and keeps the shape of the pulse as a few numbers for four weeks. For a later study on your phone; nothing is shown and nothing goes to Health Connect. Off: no readings.</string>
     <string name="phone_settings_power_save">Power-save heart rate</string>
     <string name="phone_settings_power_save_body">Measures about every 10 minutes by day, to save battery. The day\'s curve gets coarse, and falling asleep without bedtime mode may go unnoticed. Sleep and workouts still measure often.</string>
     <string name="phone_settings_synced">Synced wake-ups during sleep</string>
@@ -459,6 +460,7 @@
     <string name="settings_record_motion_explained">For development. On: a workout also keeps its raw accelerometer and gyroscope readings, 50 times a second, in a file on the watch (the last ten workouts), and uses more power. Nothing leaves the watch by itself.</string>
     <string name="settings_daytime_hrv_explained">On: while you sit still by day, the watch reads the raw pulse light for two minutes about every 12 minutes, up to 40 times a day, to work out the heart rate variability. A window is dropped when you move. Off by default: it uses power.</string>
     <string name="phone_settings_night_hrv">Night HRV</string>
+    <string name="phone_settings_pulse_wave">Pulse wave log</string>
     <string name="phone_settings_daytime_hrv">Daytime HRV</string>
     <string name="phone_settings_platform_motion">Movement from the watch\'s platform</string>
     <string name="phone_settings_auto_start">Start workouts by itself</string>
@@ -470,6 +472,7 @@
     <string name="settings_move_reminder_explained">After 50 minutes of sitting, between 8:00 and 21:00, the watch reminds you to get up. Not while you sleep or record a workout.</string>
     <string name="settings_toggle_synced_wake">Synced wake-ups</string>
     <string name="settings_toggle_night_hrv">Night HRV</string>
+    <string name="settings_toggle_pulse_wave">Pulse wave log</string>
     <string name="settings_toggle_daytime_hrv">Daytime HRV</string>
     <string name="settings_toggle_auto_pause">Auto-pause</string>
     <string name="settings_toggle_auto_detect">Detect workouts</string>

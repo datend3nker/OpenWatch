@@ -1,0 +1,224 @@
+package tech.mmarca.openwatch.wear
+
+import android.content.Context
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.PowerManager
+import java.time.ZoneId
+import tech.mmarca.healthcalculations.signal.PulseWaveFeatures
+import tech.mmarca.openwatch.wear.sources.RawPpgWindowSource
+
+/**
+ * The pulse-wave log: while the wearer has switched it on and the arm is still, a 30 second window of the
+ * raw PPG every 15 minutes in the daytime ([PulseWaveSchedule]), its features worked out here
+ * (health-calculations' [PulseWaveFeatures]) and one small row kept per window ([WearMetrics.PULSE_WAVE], four
+ * weeks) for the phone to fetch. The raw samples are never kept. Nothing is shown and nothing goes to Health
+ * Connect: the rows are for a later comparison with a cuff.
+ *
+ * The raw signal gets light only while the heart rate sensor runs, so the window keeps it registered beside
+ * the raw one, as a spot HRV does. A window is dropped, and never kept, when the watch lost contact with the
+ * skin, when the accelerometer says the arm moved ([Stillness]) or when the features come back null. It shares
+ * [claim] with the night's and the spot HRV windows: one window at a time reads the sensor.
+ */
+internal class PulseWaveRecorder(
+    context: Context,
+    private val store: MetricStore,
+    private val debug: DebugProtocol,
+    /** The raw PPG of the log's windows; null where the watch has none. */
+    private val source: RawPpgWindowSource?,
+    /** The heart rate sensor, kept registered beside the raw one and watched for contact; null without one. */
+    private val heartRate: () -> SpotSensor<LiveHeartRate.Reading>?,
+    private val motion: () -> SpotSensor<Motion>?,
+    private val claim: SensorClaim,
+    /** Whether a sleep hold, an SpO2 measurement or the like needs the watch quiet now; read on the recorder's thread. */
+    private val busy: () -> Boolean = { false },
+    private val zone: () -> ZoneId = { ZoneId.systemDefault() },
+    private val clock: () -> Long = System::currentTimeMillis,
+) : Recorder {
+
+    private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
+        .apply { setReferenceCounted(false) }
+
+    @Volatile private var thread: HandlerThread? = null
+    @Volatile private var handler: Handler? = null
+
+    // The tick of the worker now running; a tick left over from an earlier worker acts on nothing.
+    @Volatile private var tick: Runnable? = null
+
+    // Handler thread only.
+    // Kept across a stop and a start: a try that kept no row still spaces the next one and counts for the day.
+    @Volatile private var lastStartMillis: Long? = null
+    @Volatile private var startsToday = 0
+    private var dayStartMillis = 0L
+    private var windowStartedAt = 0L
+    @Volatile private var contactLost = false
+    private var heartRateHandle: AutoCloseable? = null
+    private var motionHandle: AutoCloseable? = null
+    private val moves = MotionTrace()
+
+    /** Whether the watch has the raw PPG. Without it there is nothing to log. */
+    val hasSensor: Boolean
+        get() = source?.isAvailable == true
+
+    override val isRunning: Boolean
+        get() = thread != null
+
+    override fun apply(plan: RecorderPlan.Plan) = setEnabled(plan.pulseWave)
+
+    /** Starts or stops the recorder. Main thread. Does nothing without a source. */
+    fun setEnabled(enabled: Boolean) {
+        if (enabled && hasSensor) start() else stop()
+    }
+
+    private fun start() {
+        if (thread != null) return
+        val worker = HandlerThread("PulseWaveRecorder").apply { start() }
+        val workerHandler = Handler(worker.looper)
+        val workerTick = object : Runnable {
+            override fun run() = onTick(workerHandler, this)
+        }
+        thread = worker
+        handler = workerHandler
+        tick = workerTick
+        workerHandler.post {
+            // A restart must not break the interval, nor lose the day's count.
+            val now = clock()
+            val day = PulseWaveSchedule.dayStartMillis(now, zone())
+            if (day != dayStartMillis) startsToday = 0
+            dayStartMillis = day
+            val today = store.since(WearMetrics.PULSE_WAVE, dayStartMillis, PulseWaveSchedule.MAX_WINDOWS_PER_DAY * 2)
+            // The stored rows only restore what a restart of the process lost; tries of this one count more.
+            startsToday = maxOf(startsToday, today.size)
+            lastStartMillis = maxOf(lastStartMillis ?: 0L, store.latest(WearMetrics.PULSE_WAVE)?.epochMillis ?: 0L).takeIf { it != 0L }
+            workerHandler.postDelayed(workerTick, TICK_MILLIS)
+        }
+        debug.event(TAG, "on")
+    }
+
+    override fun stop() {
+        val worker = thread ?: return
+        tick?.let { handler?.removeCallbacks(it) }
+        handler?.post { endWindow() }
+        worker.quitSafely()
+        thread = null
+        handler = null
+        tick = null
+        debug.event(TAG, "off")
+    }
+
+    private fun onTick(workerHandler: Handler, self: Runnable) {
+        if (handler !== workerHandler) return
+        val now = clock()
+        if (windowStartedAt != 0L) {
+            if (busy()) {
+                debug.event(TAG, "window_dropped", "why" to "busy")
+                endWindow()
+            } else if (now - windowStartedAt >= PulseWaveSchedule.WINDOW_MILLIS) {
+                completeWindow(now)
+            }
+        } else {
+            val day = PulseWaveSchedule.dayStartMillis(now, zone())
+            if (day != dayStartMillis) {
+                dayStartMillis = day
+                startsToday = 0
+            }
+            if (!busy() && PulseWaveSchedule.mayStart(now, zone(), lastStartMillis, startsToday)) beginWindow(now)
+        }
+        workerHandler.postDelayed(self, if (windowStartedAt != 0L) WINDOW_TICK_MILLIS else TICK_MILLIS)
+    }
+
+    private fun beginWindow(now: Long) {
+        val raw = source ?: return
+        val workerHandler = handler ?: return
+        if (!claim.take(CLAIM)) return
+        // Every try counts and spaces the next one, so a source that keeps failing does not run the light all day.
+        lastStartMillis = now
+        startsToday++
+        contactLost = false
+        moves.clear()
+        heartRateHandle = heartRate()?.listen { if (it == LiveHeartRate.Reading.NoContact) contactLost = true }
+        motionHandle = motion()?.listen(moves::add)
+        if (!raw.begin(workerHandler, now)) {
+            closeListeners()
+            claim.release(CLAIM)
+            debug.event(TAG, "window_dropped", "why" to "refused")
+            return
+        }
+        windowStartedAt = now
+        wakeLock.acquire(PulseWaveSchedule.WINDOW_MILLIS + WAKE_LOCK_SLACK_MILLIS)
+        debug.event(TAG, "window_started")
+    }
+
+    private fun completeWindow(now: Long) {
+        val started = windowStartedAt
+        val raw = source?.takeWindow()
+        val lost = contactLost
+        val (times, magnitudes) = moves.snapshot()
+        endWindow()
+        if (raw == null) return drop("no_samples")
+        if (lost) return drop("no_contact")
+        if (times.isEmpty() || Stillness.moved(times, magnitudes)) return drop("movement")
+        val level = PulseWaveSchedule.motionLevel(times, magnitudes)
+        val features = PulseWaveFeatures.extract(raw.timesMillis, raw.values, motionLevel = level)
+            ?: return drop("no_value")
+        store.put(WearMetrics.PULSE_WAVE, PulseWaveRow.of(started, features, level))
+        store.prune(WearMetrics.PULSE_WAVE, now)
+        debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)
+    }
+
+    private fun drop(why: String) = debug.event(TAG, "window_dropped", "why" to why)
+
+    private fun endWindow() {
+        source?.cancel()
+        closeListeners()
+        if (wakeLock.isHeld) wakeLock.release()
+        windowStartedAt = 0L
+        claim.release(CLAIM)
+    }
+
+    private fun closeListeners() {
+        heartRateHandle?.close()
+        motionHandle?.close()
+        heartRateHandle = null
+        motionHandle = null
+    }
+
+    /** The accelerometer's readings through one window, from its sensor thread, read once at the end. */
+    private class MotionTrace {
+        private val times = ArrayList<Long>()
+        private val magnitudes = ArrayList<Double>()
+
+        @Synchronized
+        fun add(motion: Motion) {
+            if (times.size >= MAX_MOTION_READINGS) return
+            times += motion.timeMillis
+            magnitudes += motion.magnitude
+        }
+
+        @Synchronized
+        fun clear() {
+            times.clear()
+            magnitudes.clear()
+        }
+
+        /** Both arrays from one moment, so they are as long as each other. */
+        @Synchronized
+        fun snapshot(): Pair<LongArray, DoubleArray> = times.toLongArray() to magnitudes.toDoubleArray()
+    }
+
+    private companion object {
+        const val TAG = "PulseWave"
+        const val WAKE_LOCK_TAG = "OpenWatch:pulseWave"
+
+        /** The log's name on [SensorClaim]. */
+        const val CLAIM = "pulseWave"
+
+        const val TICK_MILLIS = 30_000L
+        const val WINDOW_TICK_MILLIS = 5_000L
+        const val WAKE_LOCK_SLACK_MILLIS = 30_000L
+
+        /** 30 seconds of the accelerometer at its normal rate is a few hundred readings. */
+        const val MAX_MOTION_READINGS = 3_000
+    }
+}

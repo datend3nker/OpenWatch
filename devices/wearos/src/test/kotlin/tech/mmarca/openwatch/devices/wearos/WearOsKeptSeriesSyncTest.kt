@@ -14,6 +14,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
 import tech.mmarca.openwatch.wearlink.WearLinkEcg
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWave
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWaves
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
 /** A series no Health Connect type holds into the phone's database: page by page, the cursor after each stored page. */
@@ -92,6 +94,18 @@ class WearOsKeptSeriesSyncTest {
         runCatching { sync.sync(WATCH, reader) }
 
         assertNull(cursors.seriesCursor(WATCH.id, WearLinkProtocol.CAP_RUN_DYNAMICS))
+    }
+
+    @Test
+    fun `the pulse-wave windows are kept as the link carries them, and a line that cannot be read is dropped`() = runTest {
+        val window = WearLinkPulseWave(t0, 24, 26, 87, 812, 1_960, 3_400, -640, -310, 42)
+        val kept = mutableListOf<WearLinkPulseWave>()
+        key = WearLinkProtocol.CAP_PULSE_WAVE
+        pages += listOf(WearLinkPulseWaves.format(window), "PW broken")
+
+        assertEquals(1, WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors) { _, values -> kept.addAll(values) }.sync(WATCH, reader))
+
+        assertEquals(listOf(window), kept)
     }
 
     @Test

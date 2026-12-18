@@ -86,6 +86,7 @@ internal class RecordingSettingsActions(
     val onAutoPause: (Boolean) -> Unit = {},
     val onAutoDetect: (Boolean) -> Unit = {},
     val onNightHrv: (Boolean) -> Unit = {},
+    val onPulseWaveLog: (Boolean) -> Unit = {},
     val onDaytimeHrv: (Boolean) -> Unit = {},
     val onRecordMotion: (Boolean) -> Unit = {},
     val onRunningDynamics: (Boolean) -> Unit = {},
@@ -149,6 +150,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onAutoPause = viewModel::setAutoPause,
             onAutoDetect = viewModel::setAutoDetect,
             onNightHrv = viewModel::setNightHrv,
+            onPulseWaveLog = viewModel::setPulseWaveLog,
             onDaytimeHrv = viewModel::setDaytimeHrv,
             onRecordMotion = viewModel::setRecordMotion,
             onRunningDynamics = viewModel::setRunningDynamics,
@@ -251,6 +253,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
                 add(Toggle(R.string.settings_toggle_power_save, powerSaveExplained, powerSave, Icons.Outlined.BatterySaver, actions.onHeartRatePowerSave))
                 val paused = R.string.move_reminder_paused_today.takeIf { settings.moveReminder && System.currentTimeMillis() < state.movePausedUntil }
                 add(Toggle(R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_explained, settings.moveReminder, Icons.Outlined.EventSeat, actions.onMoveReminder, paused))
+                if (state.pulseWave) add(Toggle(R.string.settings_toggle_pulse_wave, R.string.settings_pulse_wave_explained, settings.pulseWaveLog, Icons.Outlined.MonitorHeart, actions.onPulseWaveLog))
             }
             RecordingPage.SLEEP -> {
                 add(Toggle(R.string.settings_toggle_sleep_rating, R.string.settings_sleep_rating_explained, settings.sleepRatingPrompt, Icons.Outlined.Bedtime, actions.onSleepRatingPrompt))

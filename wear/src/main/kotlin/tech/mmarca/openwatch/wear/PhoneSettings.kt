@@ -27,6 +27,8 @@ internal object PhoneSettings {
         sweatLossListed: Boolean,
         platformMotionAvailable: Boolean,
         rawMotionAvailable: Boolean,
+        /** The watch has the raw PPG: the pulse-wave log is offered. */
+        pulseWaveAvailable: Boolean = false,
         /** The skin source can record all day on the wrist, not only asleep: the all-day setting is offered. */
         skinAllDay: Boolean = false,
     ): List<Setting> {
@@ -92,6 +94,9 @@ internal object PhoneSettings {
                 )
             }
             add(setting(recording, Preferences.NIGHT_HRV, R.string.phone_settings_night_hrv, onOff, info = text(R.string.settings_night_hrv_explained)))
+            if (pulseWaveAvailable) {
+                add(setting(recording, Preferences.PULSE_WAVE_LOG, R.string.phone_settings_pulse_wave, onOff, info = text(R.string.settings_pulse_wave_explained)))
+            }
             add(setting(recording, Preferences.DAYTIME_HRV, R.string.phone_settings_daytime_hrv, onOff, info = text(R.string.settings_daytime_hrv_explained)))
             if (platformMotionAvailable) {
                 add(
