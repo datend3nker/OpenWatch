@@ -460,6 +460,11 @@
     <string name="settings_toggle_skin_all_day">終日の皮膚温</string>
     <string name="settings_toggle_spo2">夜間の SpO2</string>
     <string name="settings_toggle_sweat">発汗量</string>
+    <string name="settings_toggle_sleep_rating">睡眠の評価</string>
+    <string name="settings_sleep_rating_explained">朝に一度、夜の睡眠から目覚めたあと、時計が静かに睡眠の具合を1から5でたずねます。すでに評価済みの場合や夜間はたずねません。</string>
+    <string name="sleep_rating_channel">睡眠の評価</string>
+    <string name="sleep_rating_title">よく眠れましたか？</string>
+    <string name="sleep_rating_body">昨夜の睡眠を1から5で評価してください。</string>
     <string name="move_reminder_channel">座りすぎリマインダー</string>
     <string name="move_reminder_title">体を動かしましょう</string>
     <string name="move_reminder_body">%1$d 分間座っています。立ち上がって少し歩きましょう。</string>

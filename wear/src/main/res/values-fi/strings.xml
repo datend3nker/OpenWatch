@@ -467,6 +467,11 @@
     <string name="settings_toggle_skin_all_day">Ihon lämpötila koko päivän</string>
     <string name="settings_toggle_spo2">SpO2 yöllä</string>
     <string name="settings_toggle_sweat">Hikihävikki</string>
+    <string name="settings_toggle_sleep_rating">Unen arvio</string>
+    <string name="settings_sleep_rating_explained">Kerran aamussa, yöunilta heräämisen jälkeen, kello kysyy hiljaa, miten nukuit, asteikolla 1–5. Ei, jos olet jo arvioinut, eikä koskaan yöllä.</string>
+    <string name="sleep_rating_channel">Unen arvio</string>
+    <string name="sleep_rating_title">Miten nukuit?</string>
+    <string name="sleep_rating_body">Arvioi viime yö asteikolla 1–5.</string>
     <string name="move_reminder_channel">Liikkumismuistutus</string>
     <string name="move_reminder_title">Aika liikkua</string>
     <string name="move_reminder_body">%1$d min istumista. Nouse ylös ja kävele vähän.</string>

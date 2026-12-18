@@ -456,6 +456,11 @@
     <string name="settings_toggle_skin_all_day">Hauttemperatur ganztags</string>
     <string name="settings_toggle_spo2">SpO2 in der Nacht</string>
     <string name="settings_toggle_sweat">Schweißverlust</string>
+    <string name="settings_toggle_sleep_rating">Schlafbewertung</string>
+    <string name="settings_sleep_rating_explained">Einmal am Morgen, nach dem Aufwachen von einer Nacht, fragt die Uhr dezent, wie du geschlafen hast, von 1 bis 5. Nicht, wenn du schon bewertet hast, und nie nachts.</string>
+    <string name="sleep_rating_channel">Schlafbewertung</string>
+    <string name="sleep_rating_title">Wie hast du geschlafen?</string>
+    <string name="sleep_rating_body">Bewerte die letzte Nacht von 1 bis 5.</string>
     <string name="move_reminder_channel">Bewegungserinnerung</string>
     <string name="move_reminder_title">Zeit für Bewegung</string>
     <string name="move_reminder_body">%1$d min gesessen. Steh auf und geh ein paar Schritte.</string>

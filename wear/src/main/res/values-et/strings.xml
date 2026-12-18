@@ -467,6 +467,11 @@
     <string name="settings_toggle_skin_all_day">Nahatemperatuur kogu päeva</string>
     <string name="settings_toggle_spo2">SpO2 öösel</string>
     <string name="settings_toggle_sweat">Higikadu</string>
+    <string name="settings_toggle_sleep_rating">Une hinnang</string>
+    <string name="settings_sleep_rating_explained">Kord hommikul, pärast öisest unest ärkamist, küsib kell vaikselt, kuidas sa magasid, skaalal 1–5. Mitte siis, kui oled juba hinnanud, ja mitte kunagi öösel.</string>
+    <string name="sleep_rating_channel">Une hinnang</string>
+    <string name="sleep_rating_title">Kuidas sa magasid?</string>
+    <string name="sleep_rating_body">Hinda eelmist ööd skaalal 1–5.</string>
     <string name="move_reminder_channel">Liikumise meeldetuletus</string>
     <string name="move_reminder_title">Aeg liikuda</string>
     <string name="move_reminder_body">%1$d min istumist. Tõuse püsti ja kõnni natuke.</string>
