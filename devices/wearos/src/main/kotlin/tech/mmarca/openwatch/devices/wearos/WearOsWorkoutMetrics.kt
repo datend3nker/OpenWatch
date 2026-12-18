@@ -160,6 +160,8 @@ internal object WearOsWorkoutMetrics {
     fun goalNote(goal: String?): String? {
         val reached = goal?.endsWith("!") == true
         val parts = goal?.removeSuffix("!")?.split(':') ?: return null
+        // A plan is named by its count of steps; what each one asks is the watch's own.
+        if (parts[0] == "plan") return "Goal plan of ${parts.size - 1} steps, ${if (reached) "reached" else "not reached"}"
         val n = parts.drop(1).map { it.toIntOrNull() ?: return null }
         fun time(seconds: Int) = if (seconds % 60 == 0) "${seconds / 60} min" else "$seconds s"
         fun distance(metres: Int) = if (metres % 1000 == 0) "${metres / 1000} km" else "$metres m"

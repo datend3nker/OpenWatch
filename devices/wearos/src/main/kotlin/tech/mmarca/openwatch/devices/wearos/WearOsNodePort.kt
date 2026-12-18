@@ -73,8 +73,11 @@ data class WearOsStepMinute(val start: Instant, val steps: Int)
 /** The height the watch's barometer climbed in the clock minute starting at [start], elevators included. */
 data class WearOsAscentMinute(val start: Instant, val metres: Double)
 
-/** One night-time HRV window the watch measured: its start, the RMSSD and the clean beats it rests on. */
-data class WearOsHrvWindow(val start: Instant, val rmssdMillis: Double, val beats: Int)
+/**
+ * One HRV window the watch measured: its start, the RMSSD and the clean beats it rests on. A [daytime]
+ * window is a short one from a still wrist by day (the `HD` line), not a night's.
+ */
+data class WearOsHrvWindow(val start: Instant, val rmssdMillis: Double, val beats: Int, val daytime: Boolean = false)
 
 /** One GPS fix of a watch workout. Altitude and accuracy in metres, null when the fix had none. */
 data class WearOsWorkoutPoint(
@@ -268,6 +271,17 @@ interface WearOsNodePort {
         targetName: String?,
         days: List<DaySummary>,
     ): Boolean
+
+    /**
+     * Hands the watch the phone's workout plans (`PLAN_PUT`, `PLAN_KEEP`): [plans] replace the
+     * watch's. False when no bonded watch matches or the watch app does not take plans (`pn`),
+     * which is also the answer of a port that has none. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pushPlans(
+        targetAddress: String?,
+        targetName: String?,
+        plans: List<tech.mmarca.openwatch.wearlink.WearLinkPlans.Plan>,
+    ): Boolean = false
 
     /**
      * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch

@@ -46,8 +46,9 @@ class ActivityDetectorTest {
         assertNull(ActivityDetector.detect(rows(*IntArray(7) { 165 }), nowAfter(7)))
     }
 
-    @Test fun `a strolling pace is no workout`() {
-        assertNull(ActivityDetector.detect(rows(*IntArray(20) { 60 }), nowAfter(20)))
+    @Test fun `a stroll at eighty steps a minute is a walk, a slower pace is no workout`() {
+        assertEquals(WorkoutSport.WALKING, ActivityDetector.detect(rows(*IntArray(12) { 80 }), nowAfter(12))!!.sport)
+        assertNull(ActivityDetector.detect(rows(*IntArray(20) { 79 }), nowAfter(20)))
     }
 
     @Test fun `one slow minute at a crossing does not break the walk`() {
@@ -280,6 +281,28 @@ class ActivityDetectorTest {
 
         val pedalling = asleep.map { it.copy(sdG = 0.15, shakeG = 0.2) }
         assertEquals(25, ActivityDetector.detectRide(rows(*IntArray(25) { 0 }), heartRate(*IntArray(25) { 115 }), nowAfter(25), light, pedalling)!!.minutes)
+    }
+
+    @Test fun `the run at the end of a long walk is found from where it began`() {
+        val steps = IntArray(30) { 110 } + IntArray(8) { 165 }
+
+        assertEquals(WorkoutSport.WALKING, ActivityDetector.detect(rows(*steps), nowAfter(38))!!.sport)
+        val run = ActivityDetector.detectRun(rows(*steps), nowAfter(38))!!
+        assertEquals(t0 + 30 * 60_000L, run.startMillis)
+        assertEquals(8, run.minutes)
+    }
+
+    @Test fun `three minutes of a run's cadence end a ride, a walk needs a run's eight`() {
+        val steps = IntArray(20) { 5 } + IntArray(3) { 165 }
+
+        val next = ActivityDetector.takeover(WorkoutSport.BIKING, rows(*steps), nowAfter(23))!!
+        assertEquals(t0 + 20 * 60_000L, next.startMillis)
+        assertNull(ActivityDetector.takeover(WorkoutSport.WALKING, rows(*(IntArray(20) { 110 } + IntArray(3) { 165 })), nowAfter(23)))
+        assertNull("a run ends nothing", ActivityDetector.takeover(WorkoutSport.RUNNING, rows(*steps), nowAfter(23)))
+    }
+
+    @Test fun `a stroll at eighty-five steps a minute is a walk`() {
+        assertEquals(WorkoutSport.WALKING, ActivityDetector.detect(rows(*IntArray(12) { 85 }), nowAfter(12))!!.sport)
     }
 
     private companion object {

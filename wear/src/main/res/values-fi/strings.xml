@@ -398,7 +398,7 @@
     <string name="settings_auto_pause_explained">Keskeyttää GPS-treenin, kun seisot paikallasi 8 sekuntia, ja jatkaa, kun liikut, joka kerta värinällä. Napauttamalla tehty tauko pysyy, kunnes napautat uudelleen. Kun olet napauttanut Jatka, se odottaa, että liikut, ennen kuin voi taas pitää tauon.</string>
     <string name="settings_setting_info">Mitä se tekee</string>
     <string name="settings_platform_motion_explained">Jos valitsit Samsung-alustan sykkeelle tai HRV:lle, uniminuutit lukevat liikkeen, jonka se kerää anturikeskittimeen: mitään ei katoa kellon nukkuessa, eikä unen minuuttitallennus vaadi hereillä pitämistä. Pois: kellon oma kiihtyvyysanturi.</string>
-    <string name="settings_auto_detect_explained">Kun olet kävellyt reippaasti tai juossut 10 minuuttia tai sykkeesi on ollut 10 minuuttia koholla vähin askelin (pyöräily, kun puhelimesi on lähettänyt maksimisykkeesi), kello tarjoutuu tallentamaan sen treeninä sen alusta lähtien. Mitään ei tallenneta, ellet napauta Tallenna. Ei kuluta lisää akkua. Sauna, kuuma kylpy, soutu tai kuume voivat myös näyttää pyöräilyltä, ja jokainen pyöräily tarjotaan ulkopyöräilynä ilman GPS:ää.</string>
+    <string name="settings_auto_detect_explained">Kun olet kävellyt tai juossut 10 minuuttia tai sykkeesi on ollut 10 minuuttia koholla vähin askelin (pyöräily, kun puhelimesi on lähettänyt maksimisykkeesi), kello tarjoutuu tallentamaan sen treeninä sen alusta lähtien. Mitään ei tallenneta, ellet napauta Tallenna. Ei kuluta lisää akkua. Sauna, kuuma kylpy, soutu tai kuume voivat myös näyttää pyöräilyltä, ja jokainen pyöräily tarjotaan ulkopyöräilynä ilman GPS:ää.</string>
     <string name="settings_sweat_loss_explained">Arvioi kellon antureiden ja kadenssisi perusteella, kuinka paljon hikeä juoksu tai kävely vie, ja tallentaa sen treenin yhteyteen millilitroina. Tarvitsee puhelimesta pituutesi, painosi, sukupuolesi ja syntymävuotesi; ilman niitä arviota ei tehdä.</string>
     <string name="detected_channel_name">Tunnistetut treenit</string>
     <string name="detected_walk">Näyttää kävelyltä</string>
@@ -467,6 +467,11 @@
     <string name="settings_toggle_skin_all_day">Ihon lämpötila koko päivän</string>
     <string name="settings_toggle_spo2">SpO2 yöllä</string>
     <string name="settings_toggle_sweat">Hikihävikki</string>
+    <string name="settings_toggle_sleep_rating">Unen arvio</string>
+    <string name="settings_sleep_rating_explained">Kerran aamussa, yöunilta heräämisen jälkeen, kello kysyy hiljaa, miten nukuit, asteikolla 1–5. Ei, jos olet jo arvioinut, eikä koskaan yöllä.</string>
+    <string name="sleep_rating_channel">Unen arvio</string>
+    <string name="sleep_rating_title">Miten nukuit?</string>
+    <string name="sleep_rating_body">Arvioi viime yö asteikolla 1–5.</string>
     <string name="move_reminder_channel">Liikkumismuistutus</string>
     <string name="move_reminder_title">Aika liikkua</string>
     <string name="move_reminder_body">%1$d min istumista. Nouse ylös ja kävele vähän.</string>

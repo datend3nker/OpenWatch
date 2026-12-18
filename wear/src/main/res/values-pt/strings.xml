@@ -393,7 +393,7 @@
     <string name="settings_auto_pause_explained">Pausa um treino com GPS quando não se mexe durante 8 segundos e retoma-o quando se mexe, com uma vibração de cada vez. Uma pausa feita por toque mantém-se até voltar a tocar. Depois de tocar em Retomar, espera que se mexa antes de poder pausar de novo.</string>
     <string name="settings_setting_info">O que faz</string>
     <string name="settings_platform_motion_explained">Se escolheu a plataforma Samsung para a pulsação ou a VFC, os minutos de sono leem o movimento que ela recolhe no hub de sensores: nada se perde enquanto o relógio dorme, e o registo do sono não precisa de bloqueio de ativação. Desativado: o acelerómetro do próprio relógio.</string>
-    <string name="settings_auto_detect_explained">Após 10 minutos de caminhada rápida ou corrida, ou de pulsação elevada com poucos passos (um passeio de bicicleta, depois de o telemóvel ter enviado o seu máximo), o relógio propõe registá-lo como treino, desde o início. Nada é registado a menos que toque em Registar. Sem gasto extra de bateria. Uma sauna, um banho quente, remo ou febre também podem parecer um passeio de bicicleta, e cada passeio de bicicleta é proposto como ciclismo ao ar livre sem GPS.</string>
+    <string name="settings_auto_detect_explained">Após 10 minutos de caminhada ou corrida, ou de pulsação elevada com poucos passos (um passeio de bicicleta, depois de o telemóvel ter enviado o seu máximo), o relógio propõe registá-lo como treino, desde o início. Nada é registado a menos que toque em Registar. Sem gasto extra de bateria. Uma sauna, um banho quente, remo ou febre também podem parecer um passeio de bicicleta, e cada passeio de bicicleta é proposto como ciclismo ao ar livre sem GPS.</string>
     <string name="settings_sweat_loss_explained">Estima o suor que uma corrida ou uma caminhada custa, a partir dos sensores do relógio e da sua cadência, e guarda-o com o treino em ml. Precisa da sua altura, peso, sexo e ano de nascimento a partir do telemóvel; sem eles não é feita nenhuma estimativa.</string>
     <string name="detected_channel_name">Treinos detetados</string>
     <string name="detected_walk">Parece uma caminhada</string>
@@ -463,6 +463,11 @@
     <string name="settings_toggle_skin_all_day">Temp. da pele todo o dia</string>
     <string name="settings_toggle_spo2">SpO2 à noite</string>
     <string name="settings_toggle_sweat">Perda de suor</string>
+    <string name="settings_toggle_sleep_rating">Avaliação do sono</string>
+    <string name="settings_sleep_rating_explained">Uma vez por manhã, depois de acordar de uma noite de sono, o relógio pergunta discretamente como dormiu, de 1 a 5. Não se já avaliou, e nunca à noite.</string>
+    <string name="sleep_rating_channel">Avaliação do sono</string>
+    <string name="sleep_rating_title">Como dormiu?</string>
+    <string name="sleep_rating_body">Avalie a noite passada de 1 a 5.</string>
     <string name="move_reminder_channel">Lembrete para se mexer</string>
     <string name="move_reminder_title">Hora de se mexer</string>
     <string name="move_reminder_body">%1$d min sentado. Levante-se e caminhe um pouco.</string>

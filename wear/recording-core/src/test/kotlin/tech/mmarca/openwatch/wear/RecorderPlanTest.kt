@@ -44,6 +44,16 @@ class RecorderPlanTest {
     }
 
     @Test
+    fun `the daytime HRV is off by default, and on only with the setting, on the wrist and outside a workout`() {
+        assertFalse(RecorderPlan.decide(day).daytimeHrv)
+        val on = day.copy(settings = settings.copy(daytimeHrv = true))
+        assertTrue(RecorderPlan.decide(on).daytimeHrv)
+        assertFalse("off the wrist", RecorderPlan.decide(on.copy(worn = false)).daytimeHrv)
+        assertFalse("in a workout", RecorderPlan.decide(on.copy(workout = true)).daytimeHrv)
+        assertFalse("no heart rate grant", RecorderPlan.decide(on.copy(heartRateGranted = false)).daytimeHrv)
+    }
+
+    @Test
     fun `the minutes read the vendor's movement only where the wearer chose its platform`() {
         val offered = day.copy(hasPlatformMotion = true)
         assertFalse("never asked without the opt-in", RecorderPlan.decide(offered).platformMotion)

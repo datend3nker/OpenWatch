@@ -404,7 +404,7 @@
     <string name="settings_auto_pause_explained">משהה אימון עם GPS כשעומדים במקום 8 שניות, וממשיך כשזזים, עם רטט בכל פעם. השהיה בהקשה נשארת עד ההקשה הבאה. אחרי הקשה על \"המשך\", הוא ממתין לתזוזה לפני שיוכל להשהות שוב.</string>
     <string name="settings_setting_info">מה זה עושה</string>
     <string name="settings_platform_motion_explained">אם בחרת בפלטפורמת Samsung לדופק או ל-HRV, דקות השינה קוראות את התנועה שהיא אוספת במרכז החיישנים: שום דבר לא הולך לאיבוד בזמן שהשעון ישן, והקלטת שינה של כל דקה לא צריכה נעילת ערות. כבוי: מד התאוצה של השעון עצמו.</string>
-    <string name="settings_auto_detect_explained">אחרי 10 דקות של הליכה מהירה או ריצה, או של דופק מוגבר עם מעט צעדים (רכיבה, אחרי שהטלפון שלח את הדופק המרבי שלך), השעון מציע להקליט את זה כאימון, מהרגע שבו זה התחיל. שום דבר לא מוקלט בלי הקשה על \"הקלטה\". ללא צריכת סוללה נוספת. סאונה, אמבטיה חמה, חתירה או חום גבוה יכולים גם הם להיראות כמו רכיבה, וכל רכיבה מוצעת כרכיבת אופניים בחוץ ללא GPS.</string>
+    <string name="settings_auto_detect_explained">אחרי 10 דקות של הליכה או ריצה, או של דופק מוגבר עם מעט צעדים (רכיבה, אחרי שהטלפון שלח את הדופק המרבי שלך), השעון מציע להקליט את זה כאימון, מהרגע שבו זה התחיל. שום דבר לא מוקלט בלי הקשה על \"הקלטה\". ללא צריכת סוללה נוספת. סאונה, אמבטיה חמה, חתירה או חום גבוה יכולים גם הם להיראות כמו רכיבה, וכל רכיבה מוצעת כרכיבת אופניים בחוץ ללא GPS.</string>
     <string name="settings_sweat_loss_explained">מעריך את כמות הזיעה שריצה או הליכה עולות, לפי חיישני השעון והקדנס שלך, ושומר אותה עם האימון במ״ל. נדרשים הגובה, המשקל, המין ושנת הלידה שלך מהטלפון; בלעדיהם לא מתבצעת הערכה.</string>
     <string name="detected_channel_name">אימונים שזוהו</string>
     <string name="detected_walk">נראה כמו הליכה</string>
@@ -474,6 +474,11 @@
     <string name="settings_toggle_skin_all_day">טמפ׳ העור כל היום</string>
     <string name="settings_toggle_spo2">מדידת SpO2 בלילה</string>
     <string name="settings_toggle_sweat">איבוד זיעה</string>
+    <string name="settings_toggle_sleep_rating">דירוג שינה</string>
+    <string name="settings_sleep_rating_explained">פעם בבוקר, אחרי שהתעוררת מלילה של שינה, השעון שואל בשקט איך ישנת, מ-1 עד 5. לא אם כבר דירגת, ואף פעם לא בלילה.</string>
+    <string name="sleep_rating_channel">דירוג שינה</string>
+    <string name="sleep_rating_title">איך ישנת?</string>
+    <string name="sleep_rating_body">דרג את הלילה האחרון מ-1 עד 5.</string>
     <string name="move_reminder_channel">תזכורת לזוז</string>
     <string name="move_reminder_title">הגיע הזמן לזוז</string>
     <string name="move_reminder_body">%1$d דק׳ של ישיבה. כדאי לקום וללכת קצת.</string>

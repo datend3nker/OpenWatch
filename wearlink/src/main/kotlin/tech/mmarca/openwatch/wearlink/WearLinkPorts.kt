@@ -100,6 +100,13 @@ interface WearLinkRequestHandler {
     fun putDay(day: DaySummary): Boolean
 
     /**
+     * Keeps one line of the phone's workout plans ([WearLinkPlans]): a plan in its slot, or the
+     * removal of the slots from a count on. False when the watch cannot keep them, which the phone
+     * sees as `ERROR bad_request`. Only called when the watch advertised [WearLinkProtocol.CAP_PLANS].
+     */
+    fun putPlan(line: WearLinkPlans.Line): Boolean = false
+
+    /**
      * One `NT_PUT` line of a notification from the phone at [peerAddress] ([WearLinkNotifications]):
      * the watch puts the notification together and shows it on its last line. False when the watch
      * does not take the line, which the phone sees as `ERROR bad_request`. Only called when the

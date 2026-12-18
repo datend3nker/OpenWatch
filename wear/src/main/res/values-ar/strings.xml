@@ -422,7 +422,7 @@
     <string name="settings_auto_pause_explained">يوقف التمرين الذي يستخدم GPS مؤقتًا عندما تقف ساكنًا لمدة 8 ثوانٍ، ويستأنفه عندما تتحرك، مع اهتزاز في كل مرة. الإيقاف المؤقت الذي تنقر عليه يبقى حتى تنقر مجددًا. بعد النقر على «استئناف»، ينتظر حتى تتحرك قبل أن يتمكن من الإيقاف المؤقت مجددًا.</string>
     <string name="settings_setting_info">ما يفعله</string>
     <string name="settings_platform_motion_explained">حيث اخترت منصة Samsung لمعدل نبض القلب أو HRV، تقرأ دقائق النوم الحركة التي تجمعها المنصة في مركز المستشعرات: لا يضيع شيء منها أثناء سكون الساعة، ولا يحتاج تسجيل النوم كل دقيقة إلى قفل التنشيط. عند الإيقاف: مقياس التسارع الخاص بالساعة.</string>
-    <string name="settings_auto_detect_explained">بعد 10 دقائق من المشي السريع أو الجري، أو من ارتفاع معدل نبض القلب مع قلة الخطوات (ركوب دراجة، بعد أن يرسل هاتفك الحد الأقصى لمعدل نبضك)، تعرض الساعة تسجيله كتمرين، من حيث بدأ. لا يُسجَّل شيء ما لم تنقر على «تسجيل». بلا استهلاك إضافي للبطارية. قد تبدو الساونا أو الحمّام الساخن أو التجديف أو الحمّى مثل ركوب الدراجة أيضًا، وكل ركوب دراجة يُعرض كركوب دراجة في الهواء الطلق بدون GPS.</string>
+    <string name="settings_auto_detect_explained">بعد 10 دقائق من المشي أو الجري، أو من ارتفاع معدل نبض القلب مع قلة الخطوات (ركوب دراجة، بعد أن يرسل هاتفك الحد الأقصى لمعدل نبضك)، تعرض الساعة تسجيله كتمرين، من حيث بدأ. لا يُسجَّل شيء ما لم تنقر على «تسجيل». بلا استهلاك إضافي للبطارية. قد تبدو الساونا أو الحمّام الساخن أو التجديف أو الحمّى مثل ركوب الدراجة أيضًا، وكل ركوب دراجة يُعرض كركوب دراجة في الهواء الطلق بدون GPS.</string>
     <string name="settings_sweat_loss_explained">يقدّر كمية العرق التي يكلّفها الجري أو المشي، من مستشعرات الساعة وإيقاع خطواتك، ويحفظها مع التمرين بوحدة مل. يحتاج إلى طولك ووزنك وجنسك وسنة ميلادك من الهاتف؛ وبدونها لا يُجرى أي تقدير.</string>
     <string name="detected_channel_name">التمارين المكتشفة</string>
     <string name="detected_walk">يبدو أنك تمشي</string>
@@ -495,6 +495,11 @@
     <string name="settings_toggle_skin_all_day">حرارة الجلد طوال اليوم</string>
     <string name="settings_toggle_spo2">قياس SpO2 ليلًا</string>
     <string name="settings_toggle_sweat">فقدان العرق</string>
+    <string name="settings_toggle_sleep_rating">تقييم النوم</string>
+    <string name="settings_sleep_rating_explained">مرة واحدة كل صباح، بعد الاستيقاظ من نوم الليل، تسألك الساعة بهدوء كيف نمت، من 1 إلى 5. لا تسأل إذا قيّمت من قبل، ولا تسأل أبدًا ليلًا.</string>
+    <string name="sleep_rating_channel">تقييم النوم</string>
+    <string name="sleep_rating_title">كيف نمت؟</string>
+    <string name="sleep_rating_body">قيّم الليلة الماضية من 1 إلى 5.</string>
     <string name="move_reminder_channel">تذكير بالحركة</string>
     <string name="move_reminder_title">حان وقت الحركة</string>
     <string name="move_reminder_body">%1$d دقيقة من الجلوس. انهض وامشِ قليلًا.</string>

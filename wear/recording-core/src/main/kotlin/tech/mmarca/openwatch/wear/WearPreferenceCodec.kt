@@ -39,6 +39,8 @@ data class WatchPreferences(
     val autoDetect: Boolean = true,
     /** The night's HRV windows (the raw PPG for five minutes, a few times a night), which give the breathing rate too. Off saves their power. */
     val nightHrv: Boolean = true,
+    /** Short HRV windows by day, each only from a still wrist, a few an hour at most; they cost power, so off by default. */
+    val daytimeHrv: Boolean = false,
     /**
      * A walk, a run or a ride the watch sees ([autoDetect]) starts recording by itself, from where it began, and
      * ends by itself when the wearer has stopped. Off: the watch offers it in a notification.
@@ -60,6 +62,8 @@ data class WatchPreferences(
     val sweatLoss: Boolean = false,
     /** A reminder to move after fifty minutes of sitting by day (`MoveReminder`). On the watch only. */
     val moveReminder: Boolean = true,
+    /** One low-key notification in the morning asking for the night's 1 to 5 rating (`SleepRatingPrompt`). On the watch only. */
+    val sleepRatingPrompt: Boolean = true,
     /**
      * The sleep minutes read the wrist's movement from the vendor's own collector where the watch has one
      * and the wearer chose that vendor's platform for the heart rate or the HRV (`RecorderPlan`): no reading
@@ -152,6 +156,7 @@ object WearPreferenceCodec {
         Preferences.AUTO_PAUSE to flag(preferences.autoPause),
         Preferences.AUTO_DETECT to flag(preferences.autoDetect),
         Preferences.NIGHT_HRV to flag(preferences.nightHrv),
+        Preferences.DAYTIME_HRV to flag(preferences.daytimeHrv),
         Preferences.AUTO_START to flag(preferences.autoStartWorkout),
         Preferences.RUNNING_DYNAMICS to flag(preferences.runningDynamics),
         Preferences.POOL_LENGTH to preferences.poolLengthMetres.toString(),
@@ -196,6 +201,7 @@ object WearPreferenceCodec {
         Preferences.AUTO_PAUSE -> flag(value)?.let { preferences.copy(autoPause = it) }
         Preferences.AUTO_DETECT -> flag(value)?.let { preferences.copy(autoDetect = it) }
         Preferences.NIGHT_HRV -> flag(value)?.let { preferences.copy(nightHrv = it) }
+        Preferences.DAYTIME_HRV -> flag(value)?.let { preferences.copy(daytimeHrv = it) }
         Preferences.AUTO_START -> flag(value)?.let { preferences.copy(autoStartWorkout = it) }
         Preferences.RUNNING_DYNAMICS -> flag(value)?.let { preferences.copy(runningDynamics = it) }
         Preferences.POOL_LENGTH -> value.toIntOrNull()?.takeIf { it in Preferences.POOL_LENGTHS }?.let { preferences.copy(poolLengthMetres = it) }

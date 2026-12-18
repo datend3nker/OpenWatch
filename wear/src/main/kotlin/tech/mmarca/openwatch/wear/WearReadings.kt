@@ -166,7 +166,8 @@ internal object WearReadings {
      * skin temperature's quarter hours, broken at a missing one.
      */
     fun night(rows: NightRows): Map<MetricTile, NightValue> = buildMap {
-        val hrv = rows.hrv.filter { it.rmssdMillis > 0.0 }
+        // A daytime window is the phone's, not the night's.
+        val hrv = rows.hrv.filter { it.rmssdMillis > 0.0 && !it.daytime }
         hrv.timeBucketedAverageOrNull(time = { Instant.ofEpochMilli(it.epochMillis) }, value = { it.rmssdMillis })?.let { mean ->
             put(MetricTile.HRV, nightValue(mean, hrv.map { it.epochMillis to it.rmssdMillis }))
         }

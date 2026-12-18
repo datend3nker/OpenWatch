@@ -399,7 +399,7 @@
     <string name="settings_auto_pause_explained">Wstrzymuje trening z GPS, gdy stoisz w miejscu przez 8 sekund, i wznawia go, gdy ruszysz, za każdym razem z wibracją. Pauza włączona dotknięciem trwa do ponownego dotknięcia. Po dotknięciu Wznów czeka, aż ruszysz, zanim znów może wstrzymać trening.</string>
     <string name="settings_setting_info">Co to robi</string>
     <string name="settings_platform_motion_explained">Jeśli dla tętna lub HRV wybrano platformę Samsung, minuty snu odczytują ruch, który platforma zbiera w sensor hubie: nic nie ginie, gdy zegarek śpi, a zapis snu co minutę nie wymaga blokady uśpienia. Wyłączone: własny akcelerometr zegarka.</string>
-    <string name="settings_auto_detect_explained">Po 10 minutach szybkiego marszu lub biegu albo podwyższonego tętna przy niewielu krokach (jazda na rowerze, gdy telefon przyśle Twoje tętno maksymalne) zegarek proponuje nagranie tego jako treningu, od chwili, w której się zaczął. Nic nie jest nagrywane, dopóki nie dotkniesz Nagraj. Bez dodatkowego zużycia baterii. Sauna, gorąca kąpiel, wiosłowanie lub gorączka też mogą wyglądać jak jazda na rowerze, a każda jazda jest proponowana jako jazda na rowerze na zewnątrz bez GPS.</string>
+    <string name="settings_auto_detect_explained">Po 10 minutach marszu lub biegu albo podwyższonego tętna przy niewielu krokach (jazda na rowerze, gdy telefon przyśle Twoje tętno maksymalne) zegarek proponuje nagranie tego jako treningu, od chwili, w której się zaczął. Nic nie jest nagrywane, dopóki nie dotkniesz Nagraj. Bez dodatkowego zużycia baterii. Sauna, gorąca kąpiel, wiosłowanie lub gorączka też mogą wyglądać jak jazda na rowerze, a każda jazda jest proponowana jako jazda na rowerze na zewnątrz bez GPS.</string>
     <string name="settings_sweat_loss_explained">Szacuje utratę potu podczas biegu lub marszu na podstawie czujników zegarka i Twojej kadencji i zapisuje ją z treningiem w ml. Wymaga wzrostu, masy ciała, płci i roku urodzenia z telefonu; bez nich szacunek nie powstaje.</string>
     <string name="detected_channel_name">Wykryte treningi</string>
     <string name="detected_walk">Wygląda na spacer</string>
@@ -470,6 +470,11 @@
     <string name="settings_toggle_skin_all_day">Temperatura skóry cały dzień</string>
     <string name="settings_toggle_spo2">SpO2 w nocy</string>
     <string name="settings_toggle_sweat">Utrata potu</string>
+    <string name="settings_toggle_sleep_rating">Ocena snu</string>
+    <string name="settings_sleep_rating_explained">Raz rano, po przebudzeniu z nocnego snu, zegarek dyskretnie pyta, jak spałeś, w skali od 1 do 5. Nie, jeśli już oceniłeś, i nigdy w nocy.</string>
+    <string name="sleep_rating_channel">Ocena snu</string>
+    <string name="sleep_rating_title">Jak spałeś?</string>
+    <string name="sleep_rating_body">Oceń ostatnią noc w skali od 1 do 5.</string>
     <string name="move_reminder_channel">Przypomnienie o ruchu</string>
     <string name="move_reminder_title">Czas się poruszać</string>
     <string name="move_reminder_body">%1$d min siedzenia. Wstań i trochę się przejdź.</string>

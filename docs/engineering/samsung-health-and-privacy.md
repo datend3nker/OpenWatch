@@ -225,10 +225,11 @@ asks for it when one of them is first chosen.
 **Sweat loss (code; not yet run on a watch).** A run's or a walk's sweat loss, from the
 platform's `SWEAT_LOSS` tracker, as Health Platform 1.7.00.05's code lays it out. Opt-in (the
 watch's `sweat_loss` setting, off by default), offered only where the kept tracker list holds
-`SWEAT_LOSS`, and started only for a run or a walk with the wearer's height, weight, sex and
-birth year from the phone; without all four nothing is started (a debug event counts what is
-missing, never the values). `vendor/samsung/SamsungSweatLossSource` behind the neutral
-`sources/SweatLossSource`, driven by `workout/WorkoutSweatLoss`:
+`SWEAT_LOSS`, and started only for a run or a walk the wearer started (a detected one began
+before it could start), with the wearer's height, weight, sex and birth year from the phone;
+without all four nothing is started (a debug event counts what is missing, never the values).
+`vendor/samsung/SamsungSweatLossSource` behind the neutral `sources/SweatLossSource`, driven by
+`workout/WorkoutSweatLoss`:
 - *Create* (code 1) takes the profile, which this tracker requires, and the exercise as the last
   string, `RUNNING` or `WALKING`; the listener (code 2) follows, on which the platform starts its
   sensors.

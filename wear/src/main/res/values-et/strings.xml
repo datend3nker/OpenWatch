@@ -398,7 +398,7 @@
     <string name="settings_auto_pause_explained">Peatab GPS-iga treeningu, kui seisad 8 sekundit paigal, ja jätkab, kui liigud, iga kord värinaga. Puudutusega tehtud paus kestab, kuni puudutad uuesti. Pärast „Jätka“ puudutamist ootab see, kuni liigud, enne kui saab uuesti peatada.</string>
     <string name="settings_setting_info">Mida see teeb</string>
     <string name="settings_platform_motion_explained">Kui valisid pulsi või HRV jaoks Samsungi platvormi, loevad uneminutid liikumist, mida see andurijaoturis kogub: kella uinumise ajal ei lähe midagi kaotsi ja minutipõhine une salvestamine ei vaja ärkvel hoidmist. Väljas: kella enda kiirendusmõõtur.</string>
-    <string name="settings_auto_detect_explained">Pärast 10 minutit reipat kõndi või jooksu või kõrgenenud pulssi vähese sammuarvuga (rattasõit, kui telefon on saatnud sinu maksimaalse pulsi) pakub kell selle salvestamist treeninguna alates selle algusest. Midagi ei salvestata, kui sa ei puuduta „Salvesta“. Lisaakut ei kulu. Saun, kuum vann, sõudmine või palavik võivad samuti rattasõidu moodi välja näha ja iga rattasõitu pakutakse välirattasõiduna ilma GPS-ita.</string>
+    <string name="settings_auto_detect_explained">Pärast 10 minutit kõndi või jooksu või kõrgenenud pulssi vähese sammuarvuga (rattasõit, kui telefon on saatnud sinu maksimaalse pulsi) pakub kell selle salvestamist treeninguna alates selle algusest. Midagi ei salvestata, kui sa ei puuduta „Salvesta“. Lisaakut ei kulu. Saun, kuum vann, sõudmine või palavik võivad samuti rattasõidu moodi välja näha ja iga rattasõitu pakutakse välirattasõiduna ilma GPS-ita.</string>
     <string name="settings_sweat_loss_explained">Hindab kella andurite ja sinu sammusageduse põhjal, kui palju higi jooks või kõnd maksab, ning salvestab selle treeningu juurde ml-des. Vajab telefonist sinu pikkust, kehakaalu, sugu ja sünniaastat; ilma nendeta hinnangut ei tehta.</string>
     <string name="detected_channel_name">Tuvastatud treeningud</string>
     <string name="detected_walk">Tundub, et kõnnid</string>
@@ -467,6 +467,11 @@
     <string name="settings_toggle_skin_all_day">Nahatemperatuur kogu päeva</string>
     <string name="settings_toggle_spo2">SpO2 öösel</string>
     <string name="settings_toggle_sweat">Higikadu</string>
+    <string name="settings_toggle_sleep_rating">Une hinnang</string>
+    <string name="settings_sleep_rating_explained">Kord hommikul, pärast öisest unest ärkamist, küsib kell vaikselt, kuidas sa magasid, skaalal 1–5. Mitte siis, kui oled juba hinnanud, ja mitte kunagi öösel.</string>
+    <string name="sleep_rating_channel">Une hinnang</string>
+    <string name="sleep_rating_title">Kuidas sa magasid?</string>
+    <string name="sleep_rating_body">Hinda eelmist ööd skaalal 1–5.</string>
     <string name="move_reminder_channel">Liikumise meeldetuletus</string>
     <string name="move_reminder_title">Aeg liikuda</string>
     <string name="move_reminder_body">%1$d min istumist. Tõuse püsti ja kõnni natuke.</string>

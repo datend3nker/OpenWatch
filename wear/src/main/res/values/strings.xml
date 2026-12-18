@@ -68,6 +68,7 @@
     <string name="workout_back">Back</string>
     <string name="workout_goal_pick">Set a goal</string>
     <string name="workout_goal_open">No goal</string>
+    <string name="workout_goal_plan">Training plan</string>
     <string name="workout_goal_progress">Goal %1$d%%</string>
     <string name="workout_interval_work">Hard %1$d · %2$s</string>
     <string name="workout_interval_rest">Easy %1$d · %2$s</string>
@@ -85,6 +86,9 @@
     <string name="workout_field_kcal">%1$s kcal</string>
     <string name="workout_field_pace_minutes">in %1$s min</string>
     <string name="workout_field_zone">Zone %1$s</string>
+    <string name="workout_step_line">Step %1$d of %2$d · %3$s</string>
+    <string name="workout_step_pace">%1$s–%2$s %3$s</string>
+    <string name="workout_step_heart_rate">%1$d–%2$d bpm</string>
     <string name="workout_interval_go">Start</string>
     <string name="workout_pace_ahead">%1$s ahead</string>
     <string name="workout_pace_behind">%1$s behind</string>
@@ -402,7 +406,7 @@
     <string name="settings_auto_pause_explained">Pauses a workout with GPS when you stand still for 8 seconds, and goes on when you move, with a buzz each time. A pause you tap stays until you tap again. After you tap Resume, it waits until you move before it can pause again.</string>
     <string name="settings_setting_info">What it does</string>
     <string name="settings_platform_motion_explained">Where you chose the Samsung platform for the heart rate or the HRV, the sleep minutes read the movement it collects in the sensor hub: none is lost while the watch sleeps, and a sleep hold needs no wake lock. Off: the watch\'s own accelerometer.</string>
-    <string name="settings_auto_detect_explained">After 10 minutes of brisk walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. No extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.</string>
+    <string name="settings_auto_detect_explained">After 10 minutes of walking or running, or of a raised heart rate with few steps (a ride, once your phone has sent your maximum), the watch offers to record it as a workout, from where it began. Nothing is recorded unless you tap Record. No extra battery. A sauna, a hot bath, rowing or a fever can look like a ride too, and every ride is offered as outdoor cycling without GPS.</string>
     <string name="settings_sweat_loss_explained">Estimates the sweat a run or a walk costs, from the watch\'s sensors and your cadence, and keeps it with the workout in ml. Needs your height, weight, sex and birth year from the phone; without them no estimate is made.</string>
     <string name="detected_channel_name">Detected workouts</string>
     <string name="detected_walk">Looks like a walk</string>
@@ -453,7 +457,9 @@
     <string name="phone_settings_auto_detect">Detect workouts</string>
     <string name="settings_running_dynamics_explained">On: during a run, a pool swim, a session on a rowing machine, an elliptical or a stepper, or a strength workout the watch reads its accelerometer and gyroscope 50 times a second. After a run it works out cadence, step regularity, an estimate of ground contact, the impact at the wrist and the arm\'s swing, minute by minute; after a swim its lengths, strokes, stroke rate and stroke (freestyle, breaststroke, backstroke, butterfly) and, with the pool\'s length, its distance; after a machine its strokes or steps, minute by minute; after a strength workout its sets and their repetitions. The raw readings are deleted afterwards; only the results reach the phone. Uses a little more power during the workout.</string>
     <string name="settings_record_motion_explained">For development. On: a workout also keeps its raw accelerometer and gyroscope readings, 50 times a second, in a file on the watch (the last ten workouts), and uses more power. Nothing leaves the watch by itself.</string>
+    <string name="settings_daytime_hrv_explained">On: while you sit still by day, the watch reads the raw pulse light for two minutes about every 12 minutes, up to 40 times a day, to work out the heart rate variability. A window is dropped when you move. Off by default: it uses power.</string>
     <string name="phone_settings_night_hrv">Night HRV</string>
+    <string name="phone_settings_daytime_hrv">Daytime HRV</string>
     <string name="phone_settings_platform_motion">Movement from the watch\'s platform</string>
     <string name="phone_settings_auto_start">Start workouts by itself</string>
     <string name="phone_settings_running_dynamics">Sport analysis</string>
@@ -464,6 +470,7 @@
     <string name="settings_move_reminder_explained">After 50 minutes of sitting, between 8:00 and 21:00, the watch reminds you to get up. Not while you sleep or record a workout.</string>
     <string name="settings_toggle_synced_wake">Synced wake-ups</string>
     <string name="settings_toggle_night_hrv">Night HRV</string>
+    <string name="settings_toggle_daytime_hrv">Daytime HRV</string>
     <string name="settings_toggle_auto_pause">Auto-pause</string>
     <string name="settings_toggle_auto_detect">Detect workouts</string>
     <string name="settings_toggle_auto_start">Start by itself</string>
@@ -471,6 +478,11 @@
     <string name="settings_toggle_skin_all_day">Skin temp all day</string>
     <string name="settings_toggle_spo2">SpO2 at night</string>
     <string name="settings_toggle_sweat">Sweat loss</string>
+    <string name="settings_toggle_sleep_rating">Sleep rating prompt</string>
+    <string name="settings_sleep_rating_explained">Once a morning, after you wake from a night\'s sleep, the watch quietly asks how you slept, from 1 to 5. Not if you already rated, and never at night.</string>
+    <string name="sleep_rating_channel">Sleep rating</string>
+    <string name="sleep_rating_title">How did you sleep?</string>
+    <string name="sleep_rating_body">Rate last night from 1 to 5.</string>
     <string name="move_reminder_channel">Move reminder</string>
     <string name="move_reminder_title">Time to move</string>
     <string name="move_reminder_body">%1$d min of sitting. Get up and walk a little.</string>

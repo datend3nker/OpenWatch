@@ -31,16 +31,18 @@ class ActivityDetectionMonitorTest {
     private var now = t0
     private var settings = SETTINGS
     private var running = false
+    private var runningStart: Long? = null
     private val monitor = ActivityDetectionMonitor(
         app, store, DebugProtocol.of(app), settings = { settings }, workoutRunning = { running }, clock = { now },
+        runningStartMillis = { runningStart },
     )
 
     @After
     fun close() = store.close()
 
-    /** [minutes] of a brisk walk from [from], and now half a minute after the last. */
-    private fun walk(from: Long, minutes: Int) {
-        store.putAll(WearMetrics.STEPS, List(minutes) { WearLinkProtocol.StepMinute(from + it * 60_000L, 110) })
+    /** [minutes] of a brisk walk from [from], at [steps] a minute, and now half a minute after the last. */
+    private fun walk(from: Long, minutes: Int, steps: Int = 110) {
+        store.putAll(WearMetrics.STEPS, List(minutes) { WearLinkProtocol.StepMinute(from + it * 60_000L, steps) })
         now = from + minutes * 60_000L + 30_000L
     }
 
@@ -156,6 +158,54 @@ class ActivityDetectionMonitorTest {
         now += 60_000L
         monitor.check()
         assertFalse("the workout is over and forgotten", monitor.heartRateWakes())
+    }
+
+    @Test
+    fun `a run after a walk it started ends the walk where the run began, and the run is found next`() {
+        settings = SETTINGS.copy(autoStartWorkout = true)
+        walk(t0 + 60_000L, 12)
+        monitor.check()
+        running = true
+        runningStart = t0 + 60_000L
+        val runStart = now - 30_000L
+        walk(runStart, 8, steps = 165)
+
+        monitor.check()
+        assertFalse("the walk is ended", monitor.heartRateWakes())
+        now += 60_000L
+        monitor.check()
+        assertNull("the stop is still on its way", monitor.look())
+
+        running = false
+        runningStart = null
+        walk(runStart, 10, steps = 165)
+        val found = monitor.look()
+        assertEquals(WorkoutSport.RUNNING, found?.sport)
+        assertEquals(runStart, found?.startMillis)
+    }
+
+    @Test
+    fun `a run already part of an offered walk is offered on its own`() {
+        walk(t0 + 60_000L, 12)
+        assertEquals(WorkoutSport.WALKING, monitor.look()?.sport)
+        walk(now - 30_000L, 1)
+        val runStart = now + 30_000L
+        walk(runStart, 8, steps = 165)
+
+        val found = monitor.look()
+
+        assertEquals(WorkoutSport.RUNNING, found?.sport)
+        assertEquals(runStart, found?.startMillis)
+    }
+
+    @Test
+    fun `a run already offered is not offered again after a slower stretch`() {
+        walk(t0 + 60_000L, 9, steps = 165)
+        assertEquals(WorkoutSport.RUNNING, monitor.look()?.sport)
+        walk(t0 + 10 * 60_000L, 2)
+        walk(t0 + 12 * 60_000L, 8, steps = 165)
+
+        assertNull(monitor.look())
     }
 
     private companion object {

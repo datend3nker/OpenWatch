@@ -399,7 +399,7 @@
     <string name="settings_auto_pause_explained">Pozastaví trénink s GPS, když 8 sekund stojíte, a pokračuje, jakmile se pohnete, pokaždé se zavibrováním. Pauza, kterou zapnete klepnutím, trvá, dokud znovu neklepnete. Po klepnutí na Pokračovat čeká, až se pohnete, než může znovu pozastavit.</string>
     <string name="settings_setting_info">Co to dělá</string>
     <string name="settings_platform_motion_explained">Pokud jste pro tep nebo HRV zvolili platformu Samsung, minuty spánku čtou pohyb, který platforma sbírá v sensor hubu: nic se neztratí, když hodinky spí, a záznam spánku každou minutu nepotřebuje blokování uspání. Vypnuto: vlastní akcelerometr hodinek.</string>
-    <string name="settings_auto_detect_explained">Po 10 minutách svižné chůze nebo běhu, nebo zvýšeného tepu s malým počtem kroků (jízda na kole, jakmile telefon pošle váš maximální tep), hodinky nabídnou zaznamenat to jako trénink, od chvíle, kdy začal. Nic se nezaznamená, dokud neklepnete na Zaznamenat. Žádná spotřeba baterie navíc. Jako jízda na kole může vypadat i sauna, horká koupel, veslování nebo horečka a každá jízda se nabízí jako venkovní cyklistika bez GPS.</string>
+    <string name="settings_auto_detect_explained">Po 10 minutách chůze nebo běhu, nebo zvýšeného tepu s malým počtem kroků (jízda na kole, jakmile telefon pošle váš maximální tep), hodinky nabídnou zaznamenat to jako trénink, od chvíle, kdy začal. Nic se nezaznamená, dokud neklepnete na Zaznamenat. Žádná spotřeba baterie navíc. Jako jízda na kole může vypadat i sauna, horká koupel, veslování nebo horečka a každá jízda se nabízí jako venkovní cyklistika bez GPS.</string>
     <string name="settings_sweat_loss_explained">Odhaduje, kolik potu stojí běh nebo chůze, ze snímačů hodinek a vaší kadence a ukládá to k tréninku v ml. Potřebuje z telefonu vaši výšku, hmotnost, pohlaví a rok narození; bez nich se odhad neprovádí.</string>
     <string name="detected_channel_name">Rozpoznané tréninky</string>
     <string name="detected_walk">Vypadá to na chůzi</string>
@@ -470,6 +470,11 @@
     <string name="settings_toggle_skin_all_day">Teplota kůže celý den</string>
     <string name="settings_toggle_spo2">SpO2 v noci</string>
     <string name="settings_toggle_sweat">Ztráta potu</string>
+    <string name="settings_toggle_sleep_rating">Hodnocení spánku</string>
+    <string name="settings_sleep_rating_explained">Jednou za ráno, po probuzení z noci spánku, se vás hodinky nenápadně zeptají, jak jste spali, od 1 do 5. Ne, pokud jste už hodnotili, a nikdy v noci.</string>
+    <string name="sleep_rating_channel">Hodnocení spánku</string>
+    <string name="sleep_rating_title">Jak jste spali?</string>
+    <string name="sleep_rating_body">Ohodnoťte minulou noc od 1 do 5.</string>
     <string name="move_reminder_channel">Připomínka pohybu</string>
     <string name="move_reminder_title">Čas se hýbat</string>
     <string name="move_reminder_body">%1$d min sezení. Vstaňte a trochu se projděte.</string>

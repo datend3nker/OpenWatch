@@ -44,6 +44,8 @@ class WearRoutesTest {
         }
         for (kind in SpotKind.entries) assertTrue(WearRoutes.isDeepLinkable(WearRoutes.measurement(kind)))
 
+        assertTrue(WearRoutes.isDeepLinkable(WearRoutes.logValue(WearLinkEntry.Type.SLEEP_RATING)))
+        assertFalse(WearRoutes.isDeepLinkable(WearRoutes.logValue(WearLinkEntry.Type.WATER)))
         assertFalse(WearRoutes.isDeepLinkable(WearRoutes.STATUS))
         assertFalse(WearRoutes.isDeepLinkable(WearRoutes.QUICK_LOG_EDITOR))
         assertEquals(WearLinkEntry.Type.HEIGHT, WearRoutes.entryTypeOf(WearRoutes.logValue(WearLinkEntry.Type.HEIGHT).substringAfter('/')))

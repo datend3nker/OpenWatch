@@ -28,5 +28,7 @@
     <string name="connected_apps_capability_settings">Обмениваться дневными целями (шаги, активная энергия, вода) с OpenWatch в обе стороны и задавать единицы измерения, которые показывает OpenWatch, и объёмы напитков, которые предлагают часы Garmin</string>
     <string name="connected_apps_capability_elevation">Передавать OpenWatch свои тайлы высот: OpenWatch хранит их копию и корректирует по ним высоту в активностях, записанных часами Garmin</string>
     <string name="connected_apps_capability_ecg">Читать ЭКГ, записанные вами на часах, вместе с их кривыми</string>
+    <string name="connected_apps_capability_plans">Передавать OpenWatch ваши беговые планы, которые он отправит на часы, чтобы бегать без телефона</string>
+    <string name="connected_apps_capability_observations">Читать то, что записали ваши часы и OpenWatch, например утреннюю оценку сна и был ли заведён будильник</string>
     <string name="connected_apps_capability_dynamics">Читать динамику ваших пробежек, которую часы вычисляют по своим датчикам движения (каденс, оценка контакта с землёй, удар, мах руки)</string>
 </resources>

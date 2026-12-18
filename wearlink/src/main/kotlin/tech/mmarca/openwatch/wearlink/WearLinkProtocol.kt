@@ -67,6 +67,9 @@ import java.util.UUID
  *   less than the watch's idle timeout), one `HR` line as each reading
  *   arrives, then `END <count> 0`. Only a watch announcing `hl` serves it; a
  *   watch off the wrist answers `END 0 0` at once. Nothing is stored for it.
+ * - `PLAN_PUT <slot> <goal> <name>` and `PLAN_KEEP <count>` → `PLAN_OK` each: the phone's
+ *   workout plans, which the watch runs without the phone ([WearLinkPlans]). Only a watch
+ *   announcing `pn` is sent them; added without a version bump.
  * - `NT_PUT <id> <seq> <last> <field> <chunk>`, `NT_DEL <id>` and
  *   `NT_KEEP <seq> <last> <ids>` → `END 0 0` each: the phone's notifications
  *   on the watch, a notification's text and its actions in base64url over as
@@ -83,6 +86,8 @@ import java.util.UUID
  * - `AS <minuteMillis> <decimetres>` — the height the barometer climbed in one clock minute.
  * - `HV <epochMillis> <rmssd10> <beats>` — one night-time window: its start,
  *   the RMSSD in tenths of a millisecond and the clean beats it rests on.
+ * - `HD <epochMillis> <rmssd10> <beats>` — the same for a daytime window (a still wrist, a short
+ *   window), in the same `hv` series as `HV`. A reader that does not know `HD` skips the line.
  * - `RR <epochMillis> <breaths10> <routes>` — the breathing rate of one
  *   night-time window, in tenths of a breath a minute, and how many routes
  *   (beat intervals, signal baseline) agreed on it.
@@ -159,6 +164,13 @@ object WearLinkProtocol {
     const val STEP_MINUTE: String = "ST"
     const val ASCENT_MINUTE: String = "AS"
     const val HRV_WINDOW: String = "HV"
+
+    /**
+     * The tag of a daytime HRV window, in the same series (`hv`) as [HRV_WINDOW]. A tag of its own, not a
+     * trailing field: an older phone reads the first four fields of an `HV` line and ignores the rest, so a
+     * marker after them would be stored as a night window; an unknown tag it drops, and its cursor moves on.
+     */
+    const val HRV_DAY_WINDOW: String = "HD"
     const val RESPIRATORY_WINDOW: String = "RR"
     const val SPO2_MEASUREMENT: String = "O2"
     const val SKIN_MINUTE: String = "SK"
@@ -227,6 +239,9 @@ object WearLinkProtocol {
 
     /** The watch takes `PUT_DAY`: it shows the phone's figures for a day ([WearLinkDaily]). */
     const val CAP_DAY_SUMMARY: String = "dy"
+
+    /** The watch takes `PLAN_PUT` and `PLAN_KEEP`: it keeps the phone's workout plans to run alone ([WearLinkPlans]). */
+    const val CAP_PLANS: String = "pn"
 
     /** The watch takes `NT_PUT`, `NT_DEL` and `NT_KEEP`: it shows the phone's notifications ([WearLinkNotifications]). */
     const val CAP_NOTIFICATIONS: String = "nt"
@@ -300,6 +315,9 @@ object WearLinkProtocol {
         data class LiveHeartRate(val seconds: Int) : Request()
         data class SeriesSince(val key: String, val cursor: String, val limit: Int) : Request()
         data class PutDay(val day: DaySummary) : Request()
+
+        /** One `PLAN_PUT` or `PLAN_KEEP` ([WearLinkPlans]). */
+        data class PlanLine(val line: WearLinkPlans.Line) : Request()
 
         /** One line of a notification ([WearLinkNotifications.PutLine]). */
         data class NotificationPut(val line: WearLinkNotifications.PutLine) : Request()
@@ -375,6 +393,10 @@ object WearLinkProtocol {
         is Request.LiveHeartRate -> "$HEART_RATE_LIVE ${request.seconds.coerceIn(1, MAX_LIVE_SECONDS)}"
         is Request.SeriesSince -> WearLinkSince.formatRequest(request)
         is Request.PutDay -> WearLinkDaily.format(request.day)
+        is Request.PlanLine -> when (val plan = request.line) {
+            is WearLinkPlans.Line.Put -> WearLinkPlans.formatPut(plan.slot, plan.plan)
+            is WearLinkPlans.Line.Keep -> WearLinkPlans.formatKeep(plan.count)
+        }
         is Request.NotificationPut -> WearLinkNotifications.format(request.line)
         is Request.NotificationDelete -> WearLinkNotifications.formatDelete(request.id)
         is Request.NotificationKeep -> WearLinkNotifications.format(request.line)
@@ -393,6 +415,7 @@ object WearLinkProtocol {
         parsePreferenceRequest(line)?.let { return it }
         parseLiveRequest(line)?.let { return Request.LiveHeartRate(it) }
         WearLinkDaily.parse(line)?.let { return Request.PutDay(it) }
+        WearLinkPlans.parse(line)?.let { return Request.PlanLine(it) }
         WearLinkNotifications.parsePut(line)?.let { return Request.NotificationPut(it) }
         WearLinkNotifications.parseDelete(line)?.let { return Request.NotificationDelete(it) }
         WearLinkNotifications.parseKeep(line)?.let { return Request.NotificationKeep(it) }
@@ -437,7 +460,7 @@ object WearLinkProtocol {
      * RMSSD in tenths of a millisecond (integers on the wire) and the clean
      * beats it rests on.
      */
-    data class HrvWindow(val epochMillis: Long, val rmssd10: Int, val beats: Int) {
+    data class HrvWindow(val epochMillis: Long, val rmssd10: Int, val beats: Int, val daytime: Boolean = false) {
         val rmssdMillis: Double get() = rmssd10 / 10.0
     }
 
@@ -608,17 +631,18 @@ object WearLinkProtocol {
         return SkinMinute(at, skin, ambient)
     }
 
-    fun formatHrvWindow(window: HrvWindow): String = "$HRV_WINDOW ${window.epochMillis} ${window.rmssd10} ${window.beats}"
+    fun formatHrvWindow(window: HrvWindow): String =
+        "${if (window.daytime) HRV_DAY_WINDOW else HRV_WINDOW} ${window.epochMillis} ${window.rmssd10} ${window.beats}"
 
-    /** Null unless [line] is a well-formed `HV` line: a time, a plausible RMSSD and a plausible beat count. */
+    /** Null unless [line] is a well-formed `HV` or `HD` line: a time, a plausible RMSSD and a plausible beat count. */
     fun parseHrvWindow(line: String): HrvWindow? {
         val fields = fields(line)
-        if (fields.size < 4 || fields[0] != HRV_WINDOW) return null
+        if (fields.size < 4 || (fields[0] != HRV_WINDOW && fields[0] != HRV_DAY_WINDOW)) return null
         val at = fields[1].toLongOrNull() ?: return null
         val rmssd10 = fields[2].toIntOrNull() ?: return null
         val beats = fields[3].toIntOrNull() ?: return null
         if (at <= 0 || rmssd10 !in MIN_RMSSD10..MAX_RMSSD10 || beats !in 1..MAX_HRV_BEATS) return null
-        return HrvWindow(at, rmssd10, beats)
+        return HrvWindow(at, rmssd10, beats, daytime = fields[0] == HRV_DAY_WINDOW)
     }
 
     fun formatAscentMinute(minute: AscentMinute): String = "$ASCENT_MINUTE ${minute.epochMillis} ${minute.decimetres}"

@@ -156,6 +156,8 @@ internal class RecordingSettingsViewModel(
     fun setAutoDetect(on: Boolean) = change { it.copy(autoDetect = on) }
 
     fun setNightHrv(on: Boolean) = change { it.copy(nightHrv = on) }
+
+    fun setDaytimeHrv(on: Boolean) = change { it.copy(daytimeHrv = on) }
     fun setRecordMotion(on: Boolean) = change { it.copy(recordMotion = on) }
     fun setRunningDynamics(on: Boolean) = change { it.copy(runningDynamics = on) }
 
@@ -164,6 +166,8 @@ internal class RecordingSettingsViewModel(
     fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
 
     fun setMoveReminder(on: Boolean) = change { it.copy(moveReminder = on) }
+
+    fun setSleepRatingPrompt(on: Boolean) = change { it.copy(sleepRatingPrompt = on) }
 
     /** Whether a run or a walk asks the watch for its sweat loss; a workout that runs keeps what it started with. */
     fun setSweatLoss(on: Boolean) = change { it.copy(sweatLoss = on) }
@@ -212,7 +216,7 @@ internal class GraphRecordingSettingsPort(private val context: Context, private 
     override fun motion(): Boolean = graph.vendor.motion != null
 
     override fun change(change: (WatchPreferences) -> WatchPreferences) {
-        WearSettings.write(context, change(WearSettings.read(context)))
+        WearSettings.update(context, change)
         WearAppService.settingsChanged(context)
     }
 }

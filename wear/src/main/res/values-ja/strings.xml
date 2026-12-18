@@ -392,7 +392,7 @@
     <string name="settings_auto_pause_explained">GPS を使うワークアウトで 8 秒間立ち止まると一時停止し、動き出すと再開します。そのたびに振動します。タップでの一時停止は、もう一度タップするまで続きます。「再開」をタップした後は、動き出すまで再び一時停止しません。</string>
     <string name="settings_setting_info">機能の説明</string>
     <string name="settings_platform_motion_explained">心拍数または HRV に Samsung プラットフォームを選んだ場合、睡眠の各分はプラットフォームがセンサーハブに蓄積した動きを読み取ります。ウォッチのスリープ中も欠落せず、睡眠の毎分記録にウェイクロックは不要です。オフ: ウォッチ自身の加速度計。</string>
-    <string name="settings_auto_detect_explained">早歩きやランニングが 10 分続くか、歩数が少ないまま心拍数の高い状態が 10 分続くと（サイクリング。スマートフォンから最大心拍数が送られている場合）、ウォッチは開始時点からワークアウトとして記録するよう提案します。「記録」をタップしない限り何も記録されません。追加のバッテリー消費はありません。サウナ、熱いお風呂、ローイング、発熱もサイクリングのように見えることがあり、サイクリングはすべて GPS なしの屋外サイクリングとして提案されます。</string>
+    <string name="settings_auto_detect_explained">ウォーキングやランニングが 10 分続くか、歩数が少ないまま心拍数の高い状態が 10 分続くと（サイクリング。スマートフォンから最大心拍数が送られている場合）、ウォッチは開始時点からワークアウトとして記録するよう提案します。「記録」をタップしない限り何も記録されません。追加のバッテリー消費はありません。サウナ、熱いお風呂、ローイング、発熱もサイクリングのように見えることがあり、サイクリングはすべて GPS なしの屋外サイクリングとして提案されます。</string>
     <string name="settings_sweat_loss_explained">ウォッチのセンサーとケイデンスから、ランニングやウォーキングでの発汗量を推定し、ワークアウトに ml 単位で保存します。スマートフォンから身長、体重、性別、生年を受け取る必要があり、それがない場合は推定しません。</string>
     <string name="detected_channel_name">検出したワークアウト</string>
     <string name="detected_walk">ウォーキング中のようです</string>
@@ -460,6 +460,11 @@
     <string name="settings_toggle_skin_all_day">終日の皮膚温</string>
     <string name="settings_toggle_spo2">夜間の SpO2</string>
     <string name="settings_toggle_sweat">発汗量</string>
+    <string name="settings_toggle_sleep_rating">睡眠の評価</string>
+    <string name="settings_sleep_rating_explained">朝に一度、夜の睡眠から目覚めたあと、時計が静かに睡眠の具合を1から5でたずねます。すでに評価済みの場合や夜間はたずねません。</string>
+    <string name="sleep_rating_channel">睡眠の評価</string>
+    <string name="sleep_rating_title">よく眠れましたか？</string>
+    <string name="sleep_rating_body">昨夜の睡眠を1から5で評価してください。</string>
     <string name="move_reminder_channel">座りすぎリマインダー</string>
     <string name="move_reminder_title">体を動かしましょう</string>
     <string name="move_reminder_body">%1$d 分間座っています。立ち上がって少し歩きましょう。</string>
