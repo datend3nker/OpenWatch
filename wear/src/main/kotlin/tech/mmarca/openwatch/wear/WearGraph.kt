@@ -228,6 +228,21 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    val daytimeHrv: DaytimeHrvRecorder by lazy {
+        DaytimeHrvRecorder(
+            app,
+            store,
+            debug,
+            windows = ::spotHrvWindow,
+            heartRate = { liveHeartRate.takeIf { sensors.heartRate }?.let { live -> SpotSensor(live::listen) } },
+            motion = { spotMotion },
+            claim = hrvClaim,
+            isHolding = { linkState.state.value.sleepHoldActive },
+            workoutActive = { workout.isActive || workout.isRecovering },
+            spo2Busy = { spo2Claim.holder != null },
+        )
+    }
+
     val skinTemperature: SkinTemperatureRecorder by lazy {
         // A source that reports only a change says how long its last reading stands. Whether it
         // records all day, the plan says (RecorderPlan.Plan.skinAllDay).
@@ -251,7 +266,7 @@ internal class WearGraph(private val app: Application) {
      * Every recorder, in the order a plan is applied: the heart rate first,
      * because the step counter's variant follows the heart rate in force.
      */
-    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, skinTemperature, spo2) }
+    val recorders: List<Recorder> by lazy { listOf(heartRate, steps, sleepMinutes, ascent, nightHrv, daytimeHrv, skinTemperature, spo2) }
 
     val worn: WornMonitor by lazy {
         WornMonitor(

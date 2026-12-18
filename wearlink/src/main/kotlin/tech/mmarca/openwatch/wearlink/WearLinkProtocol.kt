@@ -83,6 +83,8 @@ import java.util.UUID
  * - `AS <minuteMillis> <decimetres>` — the height the barometer climbed in one clock minute.
  * - `HV <epochMillis> <rmssd10> <beats>` — one night-time window: its start,
  *   the RMSSD in tenths of a millisecond and the clean beats it rests on.
+ * - `HD <epochMillis> <rmssd10> <beats>` — the same for a daytime window (a still wrist, a short
+ *   window), in the same `hv` series as `HV`. A reader that does not know `HD` skips the line.
  * - `RR <epochMillis> <breaths10> <routes>` — the breathing rate of one
  *   night-time window, in tenths of a breath a minute, and how many routes
  *   (beat intervals, signal baseline) agreed on it.
@@ -159,6 +161,13 @@ object WearLinkProtocol {
     const val STEP_MINUTE: String = "ST"
     const val ASCENT_MINUTE: String = "AS"
     const val HRV_WINDOW: String = "HV"
+
+    /**
+     * The tag of a daytime HRV window, in the same series (`hv`) as [HRV_WINDOW]. A tag of its own, not a
+     * trailing field: an older phone reads the first four fields of an `HV` line and ignores the rest, so a
+     * marker after them would be stored as a night window; an unknown tag it drops, and its cursor moves on.
+     */
+    const val HRV_DAY_WINDOW: String = "HD"
     const val RESPIRATORY_WINDOW: String = "RR"
     const val SPO2_MEASUREMENT: String = "O2"
     const val SKIN_MINUTE: String = "SK"
@@ -437,7 +446,7 @@ object WearLinkProtocol {
      * RMSSD in tenths of a millisecond (integers on the wire) and the clean
      * beats it rests on.
      */
-    data class HrvWindow(val epochMillis: Long, val rmssd10: Int, val beats: Int) {
+    data class HrvWindow(val epochMillis: Long, val rmssd10: Int, val beats: Int, val daytime: Boolean = false) {
         val rmssdMillis: Double get() = rmssd10 / 10.0
     }
 
@@ -608,17 +617,18 @@ object WearLinkProtocol {
         return SkinMinute(at, skin, ambient)
     }
 
-    fun formatHrvWindow(window: HrvWindow): String = "$HRV_WINDOW ${window.epochMillis} ${window.rmssd10} ${window.beats}"
+    fun formatHrvWindow(window: HrvWindow): String =
+        "${if (window.daytime) HRV_DAY_WINDOW else HRV_WINDOW} ${window.epochMillis} ${window.rmssd10} ${window.beats}"
 
-    /** Null unless [line] is a well-formed `HV` line: a time, a plausible RMSSD and a plausible beat count. */
+    /** Null unless [line] is a well-formed `HV` or `HD` line: a time, a plausible RMSSD and a plausible beat count. */
     fun parseHrvWindow(line: String): HrvWindow? {
         val fields = fields(line)
-        if (fields.size < 4 || fields[0] != HRV_WINDOW) return null
+        if (fields.size < 4 || (fields[0] != HRV_WINDOW && fields[0] != HRV_DAY_WINDOW)) return null
         val at = fields[1].toLongOrNull() ?: return null
         val rmssd10 = fields[2].toIntOrNull() ?: return null
         val beats = fields[3].toIntOrNull() ?: return null
         if (at <= 0 || rmssd10 !in MIN_RMSSD10..MAX_RMSSD10 || beats !in 1..MAX_HRV_BEATS) return null
-        return HrvWindow(at, rmssd10, beats)
+        return HrvWindow(at, rmssd10, beats, daytime = fields[0] == HRV_DAY_WINDOW)
     }
 
     fun formatAscentMinute(minute: AscentMinute): String = "$ASCENT_MINUTE ${minute.epochMillis} ${minute.decimetres}"

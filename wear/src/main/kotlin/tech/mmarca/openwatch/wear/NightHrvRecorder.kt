@@ -144,7 +144,7 @@ internal class NightHrvRecorder(
         handler = workerHandler
         workerHandler.post {
             // A restart must not break the 30-minute gap.
-            store.latest(WearMetrics.HRV)?.let { nextAllowedAt = NightHrvSchedule.nextStartAfter(it.epochMillis, spoiled = false) }
+            store.since(WearMetrics.HRV, System.currentTimeMillis() - NightHrvSchedule.MIN_GAP_MILLIS, GAP_LOOKBACK_ROWS).lastOrNull { !it.daytime }?.let { nextAllowedAt = NightHrvSchedule.nextStartAfter(it.epochMillis, spoiled = false) }
             workerHandler.postDelayed(tick, TICK_MILLIS)
         }
         Log.i(TAG, "Night HRV on")
@@ -290,6 +290,9 @@ internal class NightHrvRecorder(
         const val CLAIM = "night"
 
         const val TICK_MILLIS = 30_000L
+
+        /** Rows read at a start to find the last night window, daytime ones among them. */
+        const val GAP_LOOKBACK_ROWS = 40
         const val WINDOW_TICK_MILLIS = 10_000L
 
         /** Covers the source's wait for its last points after the window. */

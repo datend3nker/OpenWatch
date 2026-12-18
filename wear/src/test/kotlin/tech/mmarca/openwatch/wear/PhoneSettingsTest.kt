@@ -108,6 +108,7 @@ class PhoneSettingsTest {
         assertFalse("raw motion only in a debuggable build", Preferences.RECORD_MOTION in keys)
         assertTrue(Preferences.HEART_RATE_DAY in keys)
         assertTrue(Preferences.NIGHT_HRV in keys)
+        assertTrue(Preferences.DAYTIME_HRV in keys)
     }
 
     @Test

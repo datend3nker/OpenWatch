@@ -92,6 +92,7 @@ internal object PhoneSettings {
                 )
             }
             add(setting(recording, Preferences.NIGHT_HRV, R.string.phone_settings_night_hrv, onOff, info = text(R.string.settings_night_hrv_explained)))
+            add(setting(recording, Preferences.DAYTIME_HRV, R.string.phone_settings_daytime_hrv, onOff, info = text(R.string.settings_daytime_hrv_explained)))
             if (platformMotionAvailable) {
                 add(
                     setting(
