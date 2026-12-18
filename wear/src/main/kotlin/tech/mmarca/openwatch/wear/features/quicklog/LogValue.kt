@@ -121,6 +121,15 @@ internal val LogValueSpecs: Map<Type, LogValueSpec> = linkedMapOf(
         decimals = 0,
         imperialScale = 1.0 / CM_PER_INCH,
     ),
+    // A whole number from 1 to 5, the morning's rating of the night; the stepper holds it as it is.
+    Type.SLEEP_RATING to LogValueSpec(
+        label = R.string.metric_sleep_rating,
+        metricUnit = R.string.unit_out_of_five,
+        imperialUnit = R.string.unit_out_of_five,
+        metricRange = 1.0..5.0,
+        metricDefault = 3.0,
+        decimals = 0,
+    ),
 )
 
 /** One inch is 2.54 cm. */
