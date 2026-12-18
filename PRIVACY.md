@@ -99,7 +99,7 @@ The complete list, by Health Connect permission. The app shows the same list und
 | `WRITE_ELEVATION_GAINED` |  |
 | `WRITE_SLEEP` | One estimated session per night and per nap. |
 | `WRITE_RESTING_HEART_RATE` |  |
-| `WRITE_HEART_RATE_VARIABILITY` | At night, on a watch that can measure it. |
+| `WRITE_HEART_RATE_VARIABILITY` | At night, on a watch that can measure it; by day too, short windows taken while your wrist is still, only when you switch on "Daytime HRV" on the watch (off by default). |
 | `WRITE_EXERCISE` | A workout you record on the watch, with its route and distance. |
 | `WRITE_EXERCISE_ROUTE` |  |
 | `WRITE_DISTANCE` |  |
@@ -163,7 +163,7 @@ The complete list, by Health Connect permission. The app shows the same list und
 
 | Permission | When, or what for |
 | --- | --- |
-| `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability and the sleep estimate. |
+| `READ_HEART_RATE` | The watch's heart rate sensor: heart rate, the night's heart rate variability (and, with "Daytime HRV" on, short windows by day) and the sleep estimate. |
 | `READ_HEALTH_DATA_IN_BACKGROUND` | To keep recording with the watch's screen off. |
 | `READ_SKIN_TEMPERATURE` | Only on a Samsung watch or a Pixel Watch, and only when you switch on skin temperature at night; on a Pixel Watch also by day, if you switch on skin temperature all day. |
 | `READ_OXYGEN_SATURATION` | Only on a Samsung watch: when you switch on SpO2 at night, and when you measure your blood oxygen on the watch. |
@@ -183,7 +183,7 @@ If you switch them on, and only then:
 
 The watch app records with the watch's own sensors and keeps what it records on the watch until the phone collects it, and what you log on it (a glass of water, a weight, a blood pressure, a body fat, a blood oxygen, a breathing rate, a body temperature, a blood glucose, a height, a breathing session) or measure on the spot, for a month. It keeps the figures the phone sends it for your last two weeks (sleep, resting heart rate, active calories, distance), to show them, and the weight, height, birth year and sex of your body profile, which the phone sends for a workout's figures and a body composition. Like the phone app, it has no internet permission. It asks, on the watch:
 
-- The heart rate sensor (Android's body sensors or heart rate permission, and its background form), for heart rate, the night's heart rate variability and the sleep estimate.
+- The heart rate sensor (Android's body sensors or heart rate permission, and its background form), for heart rate, the night's heart rate variability (and, with "Daytime HRV" on, short windows by day) and the sleep estimate.
 - Physical activity, for steps.
 - Location, only while you record a workout with GPS on the watch, for its route.
 - On a Samsung watch, and only if you switch the option on: skin temperature and blood oxygen at night; and blood oxygen when you measure it on the spot. For these, and optionally for heart rate, the watch app asks the health service Samsung ships on the watch for the reading. OpenWatch sends nothing to Samsung.

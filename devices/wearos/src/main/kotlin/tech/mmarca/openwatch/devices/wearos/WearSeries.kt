@@ -96,7 +96,7 @@ object WearOsSeries {
 
     val HRV = WearSeries(
         key = WearLinkProtocol.CAP_HRV,
-        parse = { line -> WearLinkProtocol.parseHrvWindow(line)?.let { WearOsHrvWindow(Instant.ofEpochMilli(it.epochMillis), it.rmssdMillis, it.beats) } },
+        parse = { line -> WearLinkProtocol.parseHrvWindow(line)?.let { WearOsHrvWindow(Instant.ofEpochMilli(it.epochMillis), it.rmssdMillis, it.beats, it.daytime) } },
         timeOf = { it.start },
         writes = WearSeries.Writes("hrv", HealthSeries.HEART_RATE_VARIABILITY, WearOsHrvImport.writePermission, WearOsHrvImport::record),
         lineBytes = 30,
