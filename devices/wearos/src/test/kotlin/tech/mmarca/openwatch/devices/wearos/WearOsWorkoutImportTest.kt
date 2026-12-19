@@ -80,6 +80,15 @@ class WearOsWorkoutImportTest {
     }
 
     @Test
+    fun `a ski workout recorded without GPS has no distance or route and asks only for the session`() {
+        val ski = run(route = false, distance = null).copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SKIING)
+        val records = WearOsWorkoutImport.records(ski, zone)
+
+        assertTrue(records.single() is ExerciseSessionRecord)
+        assertEquals(setOf(WearOsWorkoutImport.sessionPermission), WearOsWorkoutImport.permissions(ski))
+    }
+
+    @Test
     fun `an indoor workout asks only for the session`() {
         val records = WearOsWorkoutImport.records(run(route = false, distance = null), zone)
         assertTrue(records.single() is ExerciseSessionRecord)

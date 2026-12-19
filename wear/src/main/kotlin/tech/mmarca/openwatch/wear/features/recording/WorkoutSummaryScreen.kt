@@ -83,10 +83,10 @@ fun WorkoutSummaryScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            if (state.gpsSaver) {
+            if (state.gpsSaver || state.gpsOff) {
                 item {
                     Text(
-                        text = stringResource(R.string.workout_summary_gps_saver),
+                        text = stringResource(if (state.gpsOff) R.string.workout_summary_gps_off else R.string.workout_summary_gps_saver),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

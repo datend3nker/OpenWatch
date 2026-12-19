@@ -115,7 +115,12 @@
     <string name="workout_pace_behind">%1$s zurück</string>
     <string name="workout_goal_done">Ziel erreicht</string>
     <string name="workout_gps_saver">GPS sparen</string>
-    <string name="workout_gps_saver_note">Aus: Route wird gespeichert und synchronisiert</string>
+    <string name="workout_gps_saver_note">Alle 10 s eine Position, keine Route</string>
+    <string name="workout_gps_on">GPS an</string>
+    <string name="workout_gps_on_note">Route wird gespeichert und synchronisiert</string>
+    <string name="workout_gps_off">GPS aus</string>
+    <string name="workout_gps_off_note">Ohne GPS: kein Tempo, keine Höchstgeschwindigkeit, keine Strecke. Höhe, Abfahrt, Puls und Zeit bleiben.</string>
+    <string name="workout_summary_gps_off">Ohne GPS aufgezeichnet: kein Tempo, keine Höchstgeschwindigkeit, keine Strecke.</string>
     <string name="workout_gps_saver_active">GPS spart</string>
     <string name="workout_summary_gps_saver">Im GPS-Sparmodus aufgezeichnet: Strecke und Durchschnittsgeschwindigkeit fallen eher zu niedrig aus.</string>
     <string name="workout_waiting_for_gps">Warte auf GPS …</string>

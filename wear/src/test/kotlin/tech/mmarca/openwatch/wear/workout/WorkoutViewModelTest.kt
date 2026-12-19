@@ -99,6 +99,15 @@ class WorkoutViewModelTest {
     }
 
     @Test
+    fun `a start without GPS carries no saving choice`() {
+        val gps = WorkoutSport.entries.first { it.gps }
+
+        viewModel.start(gps, gps = false, gpsSaver = GpsSaver.Mode.OFF.saver)
+
+        assertEquals(listOf("start ${gps.id} false"), control.calls)
+    }
+
+    @Test
     fun `a refused location starts the sport without a route, and a sport without one never asks the GPS`() {
         val gps = WorkoutSport.entries.first { it.gps }
         val indoor = WorkoutSport.entries.first { !it.gps }

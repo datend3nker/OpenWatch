@@ -13,6 +13,7 @@ import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
 import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
+import tech.mmarca.openwatch.devices.core.SkiMinute
 import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.devices.core.SleepRatingStore
 
@@ -21,13 +22,17 @@ class LinkObservationsTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val ratings = MutableStateFlow<List<SleepRating>>(emptyList())
     private val alarms = MutableStateFlow<List<AlarmClockSample>>(emptyList())
-    private val observations = LinkObservations(ratings, alarms, scope)
+    private val ski = MutableStateFlow<List<SkiMinute>>(emptyList())
+    private val observations = LinkObservations(ratings, alarms, ski, scope)
 
     @After fun stop() = scope.cancel()
 
-    @Test fun `exactly the two keys are offered, with their units`() {
+    @Test fun `exactly these keys are offered, with their units`() {
         assertEquals(
-            listOf(OpenLinkObservationKey("sleep.rating", "rating 1-5"), OpenLinkObservationKey("sleep.alarm_set", "flag")),
+            listOf(OpenLinkObservationKey("sleep.rating", "rating 1-5"), OpenLinkObservationKey("sleep.alarm_set", "flag"),
+                OpenLinkObservationKey("ascent.minute", "m"),
+                OpenLinkObservationKey("steps.minute", "steps"),
+            ),
             observations.keys(),
         )
     }
@@ -53,7 +58,7 @@ class LinkObservationsTest {
         var clock = 10_000L
         val sampler = AlarmClockSampler(phonePrefs, { null }, { clock })
         val watch = WatchAlarmSampleStore(FakeSharedPreferences())
-        val fed = LinkObservations(SleepRatingStore(FakeSharedPreferences()), sampler, watch, scope)
+        val fed = LinkObservations(SleepRatingStore(FakeSharedPreferences()), sampler, watch, tech.mmarca.openwatch.devices.core.SkiMinuteStore(FakeSharedPreferences()), scope)
         sampler.sample()
         assertEquals(listOf(10_000L to 0.0), fed.held.value.map { it.atMillis to it.value })
         watch.add(listOf(AlarmClockSample(5_000L, 90_000L)))
@@ -88,11 +93,49 @@ class LinkObservationsTest {
         val store = SleepRatingStore(FakeSharedPreferences())
         store.add(SleepRating(5L, 3, "w"))
         sampler.sample()
-        val fed = LinkObservations(store, sampler, WatchAlarmSampleStore(FakeSharedPreferences()), scope)
+        val fed = LinkObservations(store, sampler, WatchAlarmSampleStore(FakeSharedPreferences()), tech.mmarca.openwatch.devices.core.SkiMinuteStore(FakeSharedPreferences()), scope)
         assertEquals(listOf("sleep.rating", "sleep.alarm_set"), fed.held.value.map { it.key })
         clock = 20L
         sampler.sample()
         store.add(SleepRating(30L, 5, "w"))
         assertEquals(listOf(5L, 10L, 20L, 30L), fed.held.value.map { it.atMillis })
+    }
+
+    @Test fun `a ski minute becomes an ascent and a steps observation of a minute each, a missing field none`() {
+        ski.value = listOf(SkiMinute(60_000L, 4.5, 0), SkiMinute(120_000L, 0.0, null), SkiMinute(180_000L, null, 20))
+        assertEquals(
+            listOf(
+                OpenLinkObservation("ascent.minute", 60_000L, 4.5, 60_000L, null),
+                OpenLinkObservation("steps.minute", 60_000L, 0.0, 60_000L, null),
+                OpenLinkObservation("ascent.minute", 120_000L, 0.0, 60_000L, null),
+                OpenLinkObservation("steps.minute", 180_000L, 20.0, 60_000L, null),
+            ),
+            observations.observations(null, 0L),
+        )
+        assertEquals(listOf(60_000L, 120_000L), observations.observations("ascent.minute", 0L).map { it.atMillis })
+        // since is exclusive, as for every key.
+        assertEquals(listOf(180_000L), observations.observations("steps.minute", 60_000L).map { it.atMillis })
+        assertEquals(emptyList<OpenLinkObservation>(), observations.observations("ascent.minute", 120_000L))
+    }
+
+    @Test fun `the ski minutes crowd out neither the ratings nor the alarm looks`() {
+        ratings.value = listOf(SleepRating(1L, 3, null))
+        alarms.value = listOf(AlarmClockSample(2L, null))
+        ski.value = (1..SkiMinuteStoreBound).map { SkiMinute(1_000L + it * 60_000L, 1.0, 1) }
+        assertEquals(1, observations.observations("sleep.rating", 0L).size)
+        assertEquals(1, observations.observations("sleep.alarm_set", 0L).size)
+        assertEquals(SkiMinuteStoreBound * 2, observations.held.value.count { it.key.endsWith(".minute") })
+    }
+
+    @Test fun `every observation held is of an offered key, which is all the host lets out behind the observations switch`() {
+        ratings.value = listOf(SleepRating(1L, 3, null))
+        alarms.value = listOf(AlarmClockSample(2L, 5L))
+        ski.value = listOf(SkiMinute(60_000L, 1.0, 2))
+        val offered = observations.keys().map { it.key }.toSet()
+        assertEquals(true, observations.held.value.all { it.key in offered })
+    }
+
+    private companion object {
+        val SkiMinuteStoreBound = tech.mmarca.openwatch.devices.core.SkiMinuteStore.MAX_MINUTES
     }
 }
