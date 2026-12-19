@@ -61,6 +61,19 @@ internal class WearOsSeriesReader(private val nodePort: WearOsNodePort, private 
         return values.takeIf { found }
     }
 
+    /**
+     * The values of [series] whose time lies in [from] until [to], read from the time position at [from]; stops at
+     * the first page that holds a later one. Null when no bonded watch matches.
+     */
+    suspend fun <T : Any> within(device: BleSensorDevice, series: WearSeries<T>, from: Instant, to: Instant): List<T>? {
+        val values = ArrayList<T>()
+        val found = pages(device, series, WearLinkSince.afterTime(from.toEpochMilli() - 1)) { page ->
+            page.values.filterTo(values) { series.timeOf(it) >= from && series.timeOf(it) < to }
+            page.values.none { series.timeOf(it) >= to }
+        }
+        return values.takeIf { found }
+    }
+
     private companion object {
         /** A safety net against a watch that always says "more": a thousand pages, some hundred thousand rows or more. */
         const val MAX_PAGES = 1000
