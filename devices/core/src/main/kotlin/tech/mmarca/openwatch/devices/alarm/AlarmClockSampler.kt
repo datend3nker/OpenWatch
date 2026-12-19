@@ -42,7 +42,8 @@ class AlarmClockSampler(
     /** The kept samples as they change, for a reader that answers from memory (OpenLink's observations). */
     val samplesFlow: StateFlow<List<AlarmClockSample>> get() = kept
 
-    /** Looks now and keeps what it saw. A failing lookup counts as no alarm. */
+    /** Looks now and keeps what it saw. A failing lookup counts as no alarm. Two syncs ending together keep both samples. */
+    @Synchronized
     fun sample(): AlarmClockSample {
         val sample = AlarmClockSample(now(), runCatching(nextAlarmMillis).getOrNull())
         val all = (samples() + sample).takeLast(MAX_SAMPLES)
