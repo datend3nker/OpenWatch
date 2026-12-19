@@ -51,6 +51,7 @@ import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.devices.core.sync.syncBudgetSpent
 import tech.mmarca.openwatch.devices.core.SleepRating
+import tech.mmarca.openwatch.devices.core.SkiMinuteStore
 import tech.mmarca.openwatch.devices.core.SleepRatingStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
@@ -138,6 +139,7 @@ class WearOsWatchSyncService(
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
     pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
     onSleepRating: (SleepRating) -> Unit = {},
+    skiMinutes: SkiMinuteStore? = null,
 ) : DeviceSyncPort {
 
     @Inject
@@ -156,6 +158,7 @@ class WearOsWatchSyncService(
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
         sleepRatings: SleepRatingStore,
+        skiMinutes: SkiMinuteStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -168,7 +171,7 @@ class WearOsWatchSyncService(
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
-        sleepRatings::add,
+        sleepRatings::add, skiMinutes,
     )
 
     private val syncMutex = Mutex()
@@ -217,6 +220,7 @@ class WearOsWatchSyncService(
     }
 
     private val reader = WearOsSeriesReader(nodePort, linkRetry)
+    private val skiMinutes = WearOsSkiMinutes(skiMinutes, reader)
 
     init {
         WearOsLog.installLogcatSink()
@@ -626,7 +630,7 @@ class WearOsWatchSyncService(
         val outcome = workouts.sync(
             deviceId = device.id,
             salt = device.idSalt,
-            afterWritten = { writeWorkoutEnergy(it, progress) },
+            afterWritten = { writeWorkoutEnergy(it, progress); skiMinutes.keep(device, it) },
         ) { since ->
             retryOnce { nodePort.pullWorkouts(device.address, device.bluetoothName, since) }
         } ?: return false
@@ -638,11 +642,7 @@ class WearOsWatchSyncService(
         return true
     }
 
-    /**
-     * A page pull again after one link failure. The first connection to a
-     * watch that has been dozing in bedtime mode is refused now and then and
-     * the next one goes through; a second failure is reported as before.
-     */
+    /** A pull again after one link failure: a watch dozing in bedtime mode refuses the first connection now and then. */
     private suspend fun <T> retryOnce(pull: suspend () -> T): T = try {
         pull()
     } catch (failure: WearOsLinkFailure.NoAnswer) {
