@@ -183,7 +183,7 @@ object WearOsSeries {
      * phone's sleep inputs ([WearOsKeptSeriesSync]), which merge it with the phone's own samples.
      */
     val ALARM_SAMPLES = WearSeries<WearLinkAlarmSample>(
-        key = WearLinkProtocol.CAP_ALARM_SAMPLES,
+        key = WearLinkAlarmSamples.CAP,
         parse = WearLinkAlarmSamples::parse,
         timeOf = { Instant.ofEpochMilli(it.sampledAtMillis) },
         lineBytes = 32,

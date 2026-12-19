@@ -39,11 +39,11 @@ class WearLinkAlarmSampleTest {
 
     @Test
     fun `the series key is its own and the entries line is untouched`() {
-        assertEquals("al", WearLinkProtocol.CAP_ALARM_SAMPLES)
-        assertEquals(WearLinkProtocol.CAP_ALARM_SAMPLES, WearLinkProtocol.CAP_ALARM_SAMPLES.lowercase())
+        assertEquals("al", WearLinkAlarmSamples.CAP)
+        assertEquals(WearLinkAlarmSamples.CAP, WearLinkAlarmSamples.CAP.lowercase())
         val all = listOf(
             WearLinkProtocol.CAP_ENTRIES, WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE,
-            WearLinkProtocol.CAP_ECG, WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ALARM_SAMPLES,
+            WearLinkProtocol.CAP_ECG, WearLinkProtocol.CAP_ECG_TRACE, WearLinkAlarmSamples.CAP,
         )
         assertEquals(all.size, all.toSet().size)
     }

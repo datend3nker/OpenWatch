@@ -233,12 +233,6 @@ object WearLinkProtocol {
 
     /** The watch keeps the pulse-wave features of its short PPG windows, a line a window: `SINCE pw` ([WearLinkPulseWaves]). */
     const val CAP_PULSE_WAVE: String = "pw"
-    /**
-     * The watch keeps what its own alarm clock showed when it looked, a line a look: `SINCE al` ([WearLinkAlarmSamples]).
-     * The phone merges them with its own samples for OpenLink's `sleep.alarm_set`.
-     */
-    const val CAP_ALARM_SAMPLES: String = "al"
-
     /** The watch keeps the ECGs recorded on it: `SINCE ec` for each recording, `SINCE et` for its trace ([WearLinkEcg]). */
     const val CAP_ECG: String = "ec"
     /** The ECGs' traces, in chunks a line each ([WearLinkEcg]); read with [CAP_ECG]. */

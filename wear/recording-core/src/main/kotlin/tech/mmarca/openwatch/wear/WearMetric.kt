@@ -278,7 +278,7 @@ object WearMetrics {
      * `WatchAlarmSampler`. Final once taken. A week, so a phone away for days still gets the nights.
      */
     val ALARM_SAMPLES = WearMetric(
-        key = WearLinkProtocol.CAP_ALARM_SAMPLES,
+        key = WearLinkAlarmSamples.CAP,
         encode = WearLinkAlarmSamples::format,
         decode = WearLinkAlarmSamples::parse,
         timeOf = { it.sampledAtMillis },

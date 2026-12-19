@@ -113,7 +113,7 @@ class WearOsKeptSeriesSyncTest {
     @Test
     fun `the watch's alarm samples are kept as the link carries them, and a line that cannot be read is dropped`() = runTest {
         val kept = mutableListOf<WearLinkAlarmSample>()
-        key = WearLinkProtocol.CAP_ALARM_SAMPLES
+        key = WearLinkAlarmSamples.CAP
         val set = WearLinkAlarmSample(t0, t0 + 3_600_000L)
         val none = WearLinkAlarmSample(t0 + 60_000L, null)
         pages += listOf(WearLinkAlarmSamples.format(set), "AL broken", WearLinkAlarmSamples.format(none))

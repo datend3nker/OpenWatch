@@ -10,7 +10,7 @@ data class WearLinkAlarmSample(val sampledAtMillis: Long, val setForMillis: Long
 }
 
 /**
- * The `AL` line, one a look, served to `SINCE al` ([WearLinkProtocol.CAP_ALARM_SAMPLES]):
+ * The `AL` line, one a look, served to `SINCE al` ([CAP]):
  *
  * `AL <sampledAtMillis> <setForMillis|->`
  *
@@ -19,6 +19,9 @@ data class WearLinkAlarmSample(val sampledAtMillis: Long, val setForMillis: Long
  * later field (the wearer's answer to whether the morning's wake was their own) can be added without a new series.
  */
 object WearLinkAlarmSamples {
+
+    /** The series key the watch announces and the phone pulls: `SINCE al`. */
+    const val CAP: String = "al"
 
     const val WORD: String = "AL"
 

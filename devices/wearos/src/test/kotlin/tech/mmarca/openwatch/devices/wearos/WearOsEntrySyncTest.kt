@@ -23,6 +23,7 @@ import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSamples
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkEntry.Type
@@ -37,7 +38,9 @@ class WearOsEntrySyncTest {
     private val store = MemoryStore()
     private val healthConnect = mockk<HealthConnectReads>(relaxed = true)
     private val ratings = mutableListOf<tech.mmarca.openwatch.devices.core.SleepRating>()
-    private val sync = WearOsEntrySync(store, healthConnect, cursors, { ZoneOffset.UTC }, { ratings += it })
+    private val alarms = mutableListOf<tech.mmarca.openwatch.devices.alarm.AlarmClockSample>()
+    private val alarmLines = mutableListOf<String>()
+    private val sync = WearOsEntrySync(store, healthConnect, cursors, { ZoneOffset.UTC }, { ratings += it }, { alarms += it })
 
     /** The watch's `lg` lines in pages, each page ending with the cursor `s.<page>`; what each pull asked with. */
     private val pages = mutableListOf<List<String>>()
@@ -48,6 +51,9 @@ class WearOsEntrySyncTest {
 
         @Suppress("UNCHECKED_CAST")
         override suspend fun <T : Any> pullSeries(targetAddress: String?, targetName: String?, series: WearSeries<T>, cursor: String): WearOsSeriesPage<T> {
+            if (series.key == WearLinkAlarmSamples.CAP) {
+                return WearOsSeriesPage(alarmLines.mapNotNull(series.parse), "a.1", hasMore = false) as WearOsSeriesPage<T>
+            }
             check(series.key == WearLinkProtocol.CAP_ENTRIES)
             asked += cursor
             val at = if (cursor.startsWith("s.")) cursor.removePrefix("s.").toInt() else 0
@@ -183,6 +189,23 @@ class WearOsEntrySyncTest {
             kind = BleDeviceKind.WATCH,
             integration = DeviceIntegration.WEAROS,
             idSalt = "salt",
+        )
+    }
+
+    @Test
+    fun `the watch's alarm looks go to the phone's sampler after the entries, and a watch without any changes nothing`() = runTest {
+        pages += listOf(emptyList())
+        assertEquals(0, sync.sync(WATCH, reader)!!.written)
+        assertEquals(emptyList<tech.mmarca.openwatch.devices.alarm.AlarmClockSample>(), alarms)
+
+        alarmLines += listOf("AL ${t0 + 1_000} ${t0 + 9_000}", "AL ${t0 + 2_000} -")
+        sync.sync(WATCH, reader)
+        assertEquals(
+            listOf(
+                tech.mmarca.openwatch.devices.alarm.AlarmClockSample(t0 + 1_000, t0 + 9_000),
+                tech.mmarca.openwatch.devices.alarm.AlarmClockSample(t0 + 2_000, null),
+            ),
+            alarms,
         )
     }
 }
