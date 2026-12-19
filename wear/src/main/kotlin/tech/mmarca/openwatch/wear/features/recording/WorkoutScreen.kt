@@ -126,7 +126,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
             val choice = WorkoutSport.fromId(choosing)
             if (choice == null) choosing = null else GoalPicker(
                 sport = choice,
-                measures = GoalMeasures(
+                allMeasures = GoalMeasures(
                     route = sensors?.gps != false,
                     weight = hasWeight,
                     zones = zoneBasis != null,
@@ -189,8 +189,16 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
  * the screen opens when there is one. A plan that needs a route is offered where a route can be had.
  */
 @Composable
-private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal, GpsSaver.Mode?) -> Unit, onBack: () -> Unit) {
+private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (WorkoutGoal, GpsSaver.Mode?) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
+    // The GPS button, for a sport with a route: it starts at what the sport and the setting say.
+    val modeDefault by produceState<GpsSaver.Mode?>(null, sport) {
+        value = withContext(Dispatchers.IO) { GpsSaver.modeFor(sport, WearSettings.read(context).gpsSaver) }
+    }
+    var modeChoice by rememberSaveable { mutableStateOf<GpsSaver.Mode?>(null) }
+    val mode = modeChoice ?: modeDefault
+    // With GPS off a distance or pace goal and a plan with such a step cannot be followed: they are not offered.
+    val measures = if (mode?.usesGps == false) allMeasures.copy(route = false) else allMeasures
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var chosen by rememberSaveable { mutableStateOf(false) }
@@ -200,15 +208,10 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
     // Read off the main thread: the first read of the file waits on the disk.
     val last by produceState(emptyMap<GoalKind, WorkoutGoal>(), kinds) { value = withContext(Dispatchers.IO) { GoalTemplates.read(context, kinds) } }
     val options = listOf<String?>(null) + listOfNotNull(PLAN.takeIf { plans.isNotEmpty() }) + kinds.map { it.key }
-    val current = selected ?: PLAN.takeIf { plans.isNotEmpty() && !chosen }
+    // A goal the stage just chosen cannot follow is dropped, and the button shows "no goal".
+    val current = selected?.takeIf { it in options } ?: PLAN.takeIf { plans.isNotEmpty() && !chosen && selected == null }
     val kind = kinds.firstOrNull { it.key == current }
     val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
-    // The GPS button, for a sport with a route: it starts at what the sport and the setting say.
-    val modeDefault by produceState<GpsSaver.Mode?>(null, sport) {
-        value = withContext(Dispatchers.IO) { GpsSaver.modeFor(sport, WearSettings.read(context).gpsSaver) }
-    }
-    var modeChoice by rememberSaveable { mutableStateOf<GpsSaver.Mode?>(null) }
-    val mode = modeChoice ?: modeDefault
     val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
     GoalEditor(
         goal = goal,
