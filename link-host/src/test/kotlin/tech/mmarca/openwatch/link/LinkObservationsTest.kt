@@ -12,6 +12,7 @@ import tech.mmarca.openlink.OpenLinkObservationKey
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
+import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
 import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.devices.core.SleepRatingStore
 
@@ -47,6 +48,23 @@ class LinkObservationsTest {
         assertEquals(emptyList<OpenLinkObservation>(), observations.observations("sleep.rating", 3_000L))
     }
 
+    @Test fun `the watch's alarm samples are merged into the one alarm observation, each at its own time`() {
+        val phonePrefs = FakeSharedPreferences()
+        var clock = 10_000L
+        val sampler = AlarmClockSampler(phonePrefs, { null }, { clock })
+        val watch = WatchAlarmSampleStore(FakeSharedPreferences())
+        val fed = LinkObservations(SleepRatingStore(FakeSharedPreferences()), sampler, watch, scope)
+        sampler.sample()
+        assertEquals(listOf(10_000L to 0.0), fed.held.value.map { it.atMillis to it.value })
+        watch.add(listOf(AlarmClockSample(5_000L, 90_000L)))
+        clock = 20_000L
+        sampler.sample()
+        assertEquals(
+            listOf(5_000L to 1.0, 10_000L to 1.0, 20_000L to 1.0),
+            fed.held.value.filter { it.key == "sleep.alarm_set" }.map { it.atMillis to it.value },
+        )
+    }
+
     @Test fun `a new rating shows at once and the oldest are dropped past the bound`() {
         alarms.value = (1..LinkObservations.MAX_HELD + 5).map { AlarmClockSample(it.toLong(), null) }
         assertEquals(LinkObservations.MAX_HELD, observations.held.value.size)
@@ -70,7 +88,7 @@ class LinkObservationsTest {
         val store = SleepRatingStore(FakeSharedPreferences())
         store.add(SleepRating(5L, 3, "w"))
         sampler.sample()
-        val fed = LinkObservations(store, sampler, scope)
+        val fed = LinkObservations(store, sampler, WatchAlarmSampleStore(FakeSharedPreferences()), scope)
         assertEquals(listOf("sleep.rating", "sleep.alarm_set"), fed.held.value.map { it.key })
         clock = 20L
         sampler.sample()

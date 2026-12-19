@@ -39,6 +39,8 @@ import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.insertWithOutcomes
 import tech.mmarca.openwatch.data.repository.replaceImportedRecord
+import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
+import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
 import tech.mmarca.openwatch.devices.core.SharedPlan
@@ -138,6 +140,8 @@ class WearOsWatchSyncService(
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
     pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
     onSleepRating: (SleepRating) -> Unit = {},
+    /** Where the samples of the watch's own alarm clock go; the phone merges them with its own for OpenLink. */
+    onAlarmSamples: (List<AlarmClockSample>) -> Unit = {},
 ) : DeviceSyncPort {
 
     @Inject
@@ -156,6 +160,7 @@ class WearOsWatchSyncService(
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
         sleepRatings: SleepRatingStore,
+        watchAlarms: WatchAlarmSampleStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -169,6 +174,7 @@ class WearOsWatchSyncService(
         sharedPlans::current,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add,
+        watchAlarms::add,
     )
 
     private val syncMutex = Mutex()
@@ -203,6 +209,7 @@ class WearOsWatchSyncService(
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating)
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
+    private val alarmSamples = WearOsKeptSeriesSync(WearOsSeries.ALARM_SAMPLES, cursors) { _, samples -> onAlarmSamples(samples.map { AlarmClockSample(it.sampledAtMillis, it.setForMillis) }) }
     private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)
 
     // The trace before its recording: a recording on the phone has its trace.
@@ -258,6 +265,7 @@ class WearOsWatchSyncService(
                 if (logged.withheld.isNotEmpty()) progress.withheld(HealthSeries.RECORDS, logged.withheld)
                 runDynamics.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 pulseWaves.sync(device, reader) { progress.page() } ?: return notPaired(device)
+                alarmSamples.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgTraces.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgRecordings.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 // The workouts stay the last pull: the watch counts a phone's pull by them.

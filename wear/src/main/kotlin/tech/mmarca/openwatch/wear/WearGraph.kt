@@ -316,6 +316,9 @@ internal class WearGraph(private val app: Application) {
         )
     }
 
+    /** What the watch's alarm clock shows, kept for the phone's sleep inputs. The service starts it. */
+    val alarmSampler: WatchAlarmSampler by lazy { WatchAlarmSampler(app, store) }
+
     /** The morning's question for the night's rating. The service starts it. */
     val sleepRatingPrompt: SleepRatingPromptMonitor by lazy {
         SleepRatingPromptMonitor(

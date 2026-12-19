@@ -13,6 +13,8 @@ import tech.mmarca.openlink.OpenLinkObservationKey
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
+import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
+import tech.mmarca.openwatch.devices.alarm.mergeAlarmSamples
 import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.devices.core.SleepRatingStore
 
@@ -36,8 +38,9 @@ class LinkObservations(
     constructor(
         ratings: SleepRatingStore,
         alarmClock: AlarmClockSampler,
+        watchAlarms: WatchAlarmSampleStore,
         @ApplicationScope scope: CoroutineScope,
-    ) : this(ratings.ratings, alarmClock.samplesFlow, scope)
+    ) : this(ratings.ratings, combine(alarmClock.samplesFlow, watchAlarms.samplesFlow, ::mergeAlarmSamples), scope)
 
     private val state = MutableStateFlow<List<OpenLinkObservation>>(emptyList())
 
