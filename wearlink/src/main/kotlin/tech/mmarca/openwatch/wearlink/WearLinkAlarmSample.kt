@@ -15,7 +15,8 @@ data class WearLinkAlarmSample(val sampledAtMillis: Long, val setForMillis: Long
  * `AL <sampledAtMillis> <setForMillis|->`
  *
  * A watch announces the capability only when it keeps such samples, and a phone that does not know
- * it never asks, so neither side of an older pairing changes. Fields after the known ones are ignored.
+ * it never asks, so neither side of an older pairing changes. Fields after the known ones are ignored, so a
+ * later field (the wearer's answer to whether the morning's wake was their own) can be added without a new series.
  */
 object WearLinkAlarmSamples {
 
