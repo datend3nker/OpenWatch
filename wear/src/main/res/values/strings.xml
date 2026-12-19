@@ -94,6 +94,7 @@
     <string name="workout_pace_behind">%1$s behind</string>
     <string name="workout_goal_done">Goal reached</string>
     <string name="workout_gps_saver">GPS saving</string>
+    <string name="workout_gps_saver_note">Off: the route is kept and synced</string>
     <string name="workout_gps_saver_active">GPS saving</string>
     <string name="workout_summary_gps_saver">Recorded in GPS saving mode: distance and average speed read low.</string>
     <string name="workout_waiting_for_gps">Waiting for GPS…</string>
@@ -506,7 +507,7 @@
     <string name="workout_sport_downhill_skiing">Downhill skiing</string>
     <string name="workout_sport_snowboarding">Snowboarding</string>
     <string name="settings_toggle_gps_saver">GPS saving</string>
-    <string name="settings_gps_saver_explained">Asks for a GPS fix every 10 seconds instead of every second and keeps no route. Distance, average speed and top speed come from those fixes, so they read low, the top speed as at least that. Downhill skiing and snowboarding always record this way, and do not pause by themselves. No battery saving was measured.</string>
+    <string name="settings_gps_saver_explained">Asks for a GPS fix every 10 seconds instead of every second and keeps no route. Distance, average speed and top speed come from those fixes, so they read low, the top speed as at least that. Downhill skiing and snowboarding start with it on and do not pause by themselves; the start screen can switch it off, and then the route is kept and synced. No battery saving was measured.</string>
     <string name="recording_max_speed_least">Top speed, at least</string>
     <string name="recording_descent">Descent</string>
 </resources>

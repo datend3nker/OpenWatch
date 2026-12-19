@@ -4,9 +4,11 @@ import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.Record
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.slot
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -104,6 +106,24 @@ class WearOsWorkoutImportTest {
         assertEquals(1, done.written)
         assertEquals(start, cursors.workoutCursor("watch"))
         coVerify(exactly = 1) { repository.insertImportedRecords(any()) }
+    }
+
+    @Test
+    fun `a workout with a route but without the route grant is written without it and the cursor moves`() = runTest {
+        val repository = mockk<HealthRecordStore>(relaxed = true)
+        val written = slot<List<Record>>()
+        coEvery { repository.insertImportedRecords(capture(written)) } returns Unit
+        val cursors = WearOsSyncCursorStore(FakeDeviceStateRepository())
+        val granted = WearOsWorkoutImport.permissions(run()) - WearOsWorkoutImport.routePermission
+        val sync = WearOsWorkoutSync(repository, cursors, { granted }, { zone })
+        val page = WearOsWorkoutPage(listOf(run()), hasMore = false)
+
+        val outcome = sync.sync("watch") { since -> if (since == Instant.EPOCH) page else WearOsWorkoutPage(emptyList(), false) }!!
+
+        assertEquals(1, outcome.written)
+        assertEquals(setOf(WearOsWorkoutImport.routePermission), outcome.withheld)
+        assertTrue(written.captured.filterIsInstance<ExerciseSessionRecord>().single().exerciseRouteResult is androidx.health.connect.client.records.ExerciseRouteResult.NoData)
+        assertEquals(start, cursors.workoutCursor("watch"))
     }
 
     // 30 on that day: Mifflin-St Jeor 1648.75 kcal/day, 33.2 kcal of it in the 29 minutes moved.

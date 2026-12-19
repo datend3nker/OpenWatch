@@ -116,6 +116,7 @@ internal fun GoalEditor(
                         checked = gpsSaver,
                         onCheckedChange = onGpsSaverChange,
                         label = { Text(stringResource(R.string.workout_gps_saver)) },
+                        secondaryLabel = { Text(stringResource(R.string.workout_gps_saver_note)) },
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                         transformation = SurfaceTransformation(spec),
                     )
