@@ -22,7 +22,6 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
-import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -31,6 +30,7 @@ import tech.mmarca.openwatch.wear.ui.components.StepButton
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
+import tech.mmarca.openwatch.wear.workout.GpsSaver
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 
 /** The goal the wearer set last for each kind, offered again as that kind's starting point. */
@@ -53,7 +53,7 @@ internal object GoalTemplates {
 
 /**
  * The goal screen in one: a button that cycles through "no goal", the training plan and the kinds on a tap, the
- * numbers of [goal] as steppers below it, the GPS saving switch where [gpsSaver] is not null (a sport with a route),
+ * numbers of [goal] as steppers below it, the GPS button (on, saving, off) where [gpsMode] is not null (a sport with a route),
  * then the start. With [planMode] the button is the training plan:
  * [plans] are the names the phone gave the watch for this sport, listed under the button with the one at
  * [planIndex] picked, and [goal] is the picked plan. Stateless: the caller keeps the goal and applies each step.
@@ -67,8 +67,8 @@ internal fun GoalEditor(
     planIndex: Int = 0,
     onPickPlan: (Int) -> Unit = {},
     onCycle: () -> Unit,
-    gpsSaver: Boolean? = null,
-    onGpsSaverChange: (Boolean) -> Unit = {},
+    gpsMode: GpsSaver.Mode? = null,
+    onGpsModeChange: (GpsSaver.Mode) -> Unit = {},
     onStart: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -110,13 +110,13 @@ internal fun GoalEditor(
                     }
                 }
             }
-            if (gpsSaver != null) {
-                item(key = "gps_saver") {
-                    SwitchButton(
-                        checked = gpsSaver,
-                        onCheckedChange = onGpsSaverChange,
-                        label = { Text(stringResource(R.string.workout_gps_saver)) },
-                        secondaryLabel = { Text(stringResource(R.string.workout_gps_saver_note)) },
+            if (gpsMode != null) {
+                item(key = "gps_mode") {
+                    Button(
+                        onClick = { onGpsModeChange(gpsMode.next()) },
+                        label = { Text(stringResource(gpsModeLabel(gpsMode))) },
+                        secondaryLabel = { Text(stringResource(gpsModeNote(gpsMode)), maxLines = 4) },
+                        colors = ButtonDefaults.filledTonalButtonColors(),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                         transformation = SurfaceTransformation(spec),
                     )
@@ -164,4 +164,17 @@ private fun GoalEditorPreview() {
     OpenWatchWearTheme {
         AppScaffold { GoalEditor(goal = GoalKind.INTERVAL.default, onGoalChange = {}, onCycle = {}, onStart = {}, onBack = {}) }
     }
+}
+
+private fun gpsModeLabel(mode: GpsSaver.Mode): Int = when (mode) {
+    GpsSaver.Mode.ON -> R.string.workout_gps_on
+    GpsSaver.Mode.SAVER -> R.string.workout_gps_saver
+    GpsSaver.Mode.OFF -> R.string.workout_gps_off
+}
+
+/** One line under the button: what the stage keeps, and for "off" what falls away. */
+private fun gpsModeNote(mode: GpsSaver.Mode): Int = when (mode) {
+    GpsSaver.Mode.ON -> R.string.workout_gps_on_note
+    GpsSaver.Mode.SAVER -> R.string.workout_gps_saver_note
+    GpsSaver.Mode.OFF -> R.string.workout_gps_off_note
 }

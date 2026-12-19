@@ -102,4 +102,14 @@ class WorkoutRecordingStateTest {
             workoutFieldsOf(WorkoutSport.RUNNING, gps = true, sensors = null),
         )
     }
+
+    @Test fun `skiing without GPS keeps the descent and heart rate and drops speed, top speed and distance`() {
+        val fields = workoutFieldsOf(WorkoutSport.DOWNHILL_SKIING, gps = false, WatchSensors.ALL)
+
+        assertTrue(WorkoutField.DESCENT in fields)
+        assertTrue(WorkoutField.HEART_RATE in fields)
+        assertFalse(WorkoutField.MAX_SPEED in fields)
+        assertFalse(WorkoutField.DISTANCE in fields)
+        assertFalse(WorkoutField.SPEED in fields)
+    }
 }

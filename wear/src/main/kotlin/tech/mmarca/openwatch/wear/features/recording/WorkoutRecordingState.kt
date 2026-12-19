@@ -25,6 +25,7 @@ internal fun WorkoutSnapshot.toRecordingState(sport: WorkoutSport, title: Int): 
     paused = paused,
     waitingForFix = waitingForFix,
     gpsSaver = gpsSaver,
+    gpsOff = gpsOff,
 )
 
 /**
