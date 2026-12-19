@@ -135,7 +135,14 @@ class DeviceSyncController @Inject constructor(
             DeviceSyncResult.Failed(SyncFailure.Unknown(error))
         }
         // The sleep inputs ride on the phone's syncs: whether an alarm is set, with the time it was seen.
-        alarmClock?.sample()
+        // The sample is an extra: a failing store never keeps the device busy.
+        try {
+            alarmClock?.sample()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Unit
+        }
         val attempt = SyncAttempt(result, System.currentTimeMillis())
         // In the same update as the end: a connected app sees the device stop syncing and its result together.
         _state.update { current ->
