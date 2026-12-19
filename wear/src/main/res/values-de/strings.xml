@@ -114,6 +114,9 @@
     <string name="workout_pace_ahead">%1$s voraus</string>
     <string name="workout_pace_behind">%1$s zurück</string>
     <string name="workout_goal_done">Ziel erreicht</string>
+    <string name="workout_gps_saver">GPS sparen</string>
+    <string name="workout_gps_saver_active">GPS spart</string>
+    <string name="workout_summary_gps_saver">Im GPS-Sparmodus aufgezeichnet: Strecke und Durchschnittstempo fallen eher zu niedrig aus.</string>
     <string name="workout_waiting_for_gps">Warte auf GPS …</string>
     <string name="workout_location_off">Standort ist aus</string>
     <string name="workout_tap_for_gps">Für GPS tippen</string>

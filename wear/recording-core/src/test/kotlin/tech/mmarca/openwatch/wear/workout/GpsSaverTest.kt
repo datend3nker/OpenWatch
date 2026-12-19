@@ -25,6 +25,27 @@ class GpsSaverTest {
         assertFalse(GpsSaver.applies(WorkoutSport.TREADMILL, true))
     }
 
+    @Test fun `the start switch defaults to the sport and the setting`() {
+        assertTrue(GpsSaver.defaultFor(WorkoutSport.DOWNHILL_SKIING, false))
+        assertTrue(GpsSaver.defaultFor(WorkoutSport.RUNNING, true))
+        assertFalse(GpsSaver.defaultFor(WorkoutSport.RUNNING, false))
+    }
+
+    @Test fun `the choice on the start screen beats the setting and no choice follows it`() {
+        assertTrue(GpsSaver.chosen(WorkoutSport.RUNNING, false, true))
+        assertFalse(GpsSaver.chosen(WorkoutSport.RUNNING, true, false))
+        assertFalse(GpsSaver.chosen(WorkoutSport.DOWNHILL_SKIING, false, false))
+        assertTrue(GpsSaver.chosen(WorkoutSport.DOWNHILL_SKIING, false, null))
+        assertTrue(GpsSaver.chosen(WorkoutSport.RUNNING, true, null))
+        assertFalse(GpsSaver.chosen(WorkoutSport.TREADMILL, true, true))
+    }
+
+    @Test fun `the snapshot says the saver is on only with a route`() {
+        assertTrue(WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = true, gpsSaver = true).snapshot(t0 + 1000).gpsSaver)
+        assertFalse(WorkoutTracker(WorkoutSport.RUNNING, t0, useGps = true, gpsSaver = false).snapshot(t0 + 1000).gpsSaver)
+        assertFalse(WorkoutTracker(WorkoutSport.RUNNING, t0, useGps = false, gpsSaver = true).snapshot(t0 + 1000).gpsSaver)
+    }
+
     @Test fun `the interval is ten seconds in the saver and one otherwise`() {
         assertEquals(10_000L, GpsSaver.intervalMillis(true))
         assertEquals(1_000L, GpsSaver.intervalMillis(false))

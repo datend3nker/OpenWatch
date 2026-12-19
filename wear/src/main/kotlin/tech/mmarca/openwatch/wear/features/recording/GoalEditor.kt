@@ -22,6 +22,7 @@ import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -52,7 +53,8 @@ internal object GoalTemplates {
 
 /**
  * The goal screen in one: a button that cycles through "no goal", the training plan and the kinds on a tap, the
- * numbers of [goal] as steppers below it, then the start. With [planMode] the button is the training plan:
+ * numbers of [goal] as steppers below it, the GPS saving switch where [gpsSaver] is not null (a sport with a route),
+ * then the start. With [planMode] the button is the training plan:
  * [plans] are the names the phone gave the watch for this sport, listed under the button with the one at
  * [planIndex] picked, and [goal] is the picked plan. Stateless: the caller keeps the goal and applies each step.
  */
@@ -65,6 +67,8 @@ internal fun GoalEditor(
     planIndex: Int = 0,
     onPickPlan: (Int) -> Unit = {},
     onCycle: () -> Unit,
+    gpsSaver: Boolean? = null,
+    onGpsSaverChange: (Boolean) -> Unit = {},
     onStart: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -104,6 +108,17 @@ internal fun GoalEditor(
                     item(key = "${kind.key}:$index") {
                         FieldStepper(field, values[index]) { steps -> onGoalChange(kind.stepped(goal, index, steps)) }
                     }
+                }
+            }
+            if (gpsSaver != null) {
+                item(key = "gps_saver") {
+                    SwitchButton(
+                        checked = gpsSaver,
+                        onCheckedChange = onGpsSaverChange,
+                        label = { Text(stringResource(R.string.workout_gps_saver)) },
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
                 }
             }
             item(key = "start") {
