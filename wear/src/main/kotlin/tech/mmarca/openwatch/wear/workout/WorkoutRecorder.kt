@@ -157,9 +157,10 @@ class WorkoutRecorder internal constructor(
     /**
      * Starts [sport]. [useGps] is false when the wearer did not allow location. A [startMillis]
      * in the past begins it then, at most [MAX_CREDIT_MILLIS] back: a walk or run the watch saw.
-     * False if one is already running.
+     * False if one is already running. [gpsSaver] is the wearer's choice of the saving mode on the start
+     * screen ([GpsSaver.chosen]); null follows the sport and the setting.
      */
-    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open): Boolean {
+    fun start(sport: WorkoutSport, useGps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open, gpsSaver: Boolean? = null): Boolean {
         if (isActive) return false
         // A new workout ends a recovery still running: its two minutes are no longer a rest.
         cancelRecovery()
@@ -172,9 +173,9 @@ class WorkoutRecorder internal constructor(
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
         val prefs = settings()
-        gpsSaver = usesGps && GpsSaver.applies(sport, prefs.gpsSaver)
+        this.gpsSaver = usesGps && GpsSaver.chosen(sport, prefs.gpsSaver, gpsSaver)
         lowBattery = LowBatteryWarning()
-        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = gpsSaver)
+        val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = this.gpsSaver)
         tracker = t
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         // A goal this watch cannot measure (a distance without GPS, energy without a weight, a zone without a

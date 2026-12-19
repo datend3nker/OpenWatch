@@ -38,6 +38,15 @@ object GpsSaver {
     /** Whether [sport] records in the saving mode when the wearer's setting is [setting]; a sport without a route never does. */
     fun applies(sport: WorkoutSport, setting: Boolean): Boolean = sport.gps && (sport.savesGps || setting)
 
+    /** What the start screen's switch shows first: the saving mode [sport] records in unless the wearer says otherwise. */
+    fun defaultFor(sport: WorkoutSport, setting: Boolean): Boolean = applies(sport, setting)
+
+    /**
+     * Whether a workout of [sport] started with the wearer's [choice] records in the saving mode: the choice where one
+     * was made on the start screen, else [applies] with the [setting] (a start from the phone or a credited one).
+     */
+    fun chosen(sport: WorkoutSport, setting: Boolean, choice: Boolean?): Boolean = sport.gps && (choice ?: applies(sport, setting))
+
     /** The interval between GPS updates to ask for. */
     fun intervalMillis(saver: Boolean): Long = if (saver) INTERVAL_MILLIS else NORMAL_INTERVAL_MILLIS
 
