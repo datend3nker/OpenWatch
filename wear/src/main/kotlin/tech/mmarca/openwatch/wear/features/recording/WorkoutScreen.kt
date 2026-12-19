@@ -131,9 +131,13 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                     weight = hasWeight,
                     zones = zoneBasis != null,
                 ),
-                onPick = { goal, saver ->
+                onPick = { goal, mode ->
                     choosing = null
-                    if (viewModel.needsLocation(choice)) {
+                    val saver = mode?.saver
+                    if (mode == GpsSaver.Mode.OFF) {
+                        // No location asked for: the workout records without it.
+                        viewModel.start(choice, gps = false, goal = goal)
+                    } else if (viewModel.needsLocation(choice)) {
                         pending = choice.id
                         pendingGoal = goal.id
                         pendingSaver = saver
@@ -185,7 +189,7 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
  * the screen opens when there is one. A plan that needs a route is offered where a route can be had.
  */
 @Composable
-private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal, Boolean?) -> Unit, onBack: () -> Unit) {
+private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal, GpsSaver.Mode?) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -199,12 +203,12 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
     val current = selected ?: PLAN.takeIf { plans.isNotEmpty() && !chosen }
     val kind = kinds.firstOrNull { it.key == current }
     val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
-    // The saving mode's switch, for a sport with a route: it starts at what the sport and the setting say.
-    val saverDefault by produceState<Boolean?>(null, sport) {
-        value = if (sport.gps) withContext(Dispatchers.IO) { GpsSaver.defaultFor(sport, WearSettings.read(context).gpsSaver) } else null
+    // The GPS button, for a sport with a route: it starts at what the sport and the setting say.
+    val modeDefault by produceState<GpsSaver.Mode?>(null, sport) {
+        value = withContext(Dispatchers.IO) { GpsSaver.modeFor(sport, WearSettings.read(context).gpsSaver) }
     }
-    var saverChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val saver = saverChoice ?: saverDefault
+    var modeChoice by rememberSaveable { mutableStateOf<GpsSaver.Mode?>(null) }
+    val mode = modeChoice ?: modeDefault
     val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
     GoalEditor(
         goal = goal,
@@ -217,11 +221,11 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
             chosen = true
             selected = options[(options.indexOf(current) + 1) % options.size]
         },
-        gpsSaver = saver,
-        onGpsSaverChange = { saverChoice = it },
+        gpsMode = mode,
+        onGpsModeChange = { modeChoice = it },
         onStart = {
             GoalTemplates.write(context, goal)
-            onPick(goal, saver)
+            onPick(goal, mode)
         },
         onBack = onBack,
     )

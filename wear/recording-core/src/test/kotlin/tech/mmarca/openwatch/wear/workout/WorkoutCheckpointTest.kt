@@ -42,6 +42,14 @@ class WorkoutCheckpointTest {
         assertNull(WorkoutCheckpoint.decode("v1 70 1 2 0"))
     }
 
+    @Test fun `a workout without GPS round-trips as 0 and the old lines still parse`() {
+        val off = WorkoutCheckpoint("61", 1_700_000_000_000, 1_700_000_015_000, false, null, null, 120, emptyList(), null)
+
+        assertEquals("v1 61 1700000000000 1700000015000 0 - - 120 - -", off.encode())
+        assertEquals(off, WorkoutCheckpoint.decode(off.encode()))
+        assertEquals(false, WorkoutCheckpoint.decode("v1 56 1700000000000 1700000015000 0 - - - - -")!!.useGps)
+    }
+
     @Test fun `the saver round-trips and an older line parses with it off`() {
         val saver = WorkoutCheckpoint("61", 1_700_000_000_000, 1_700_000_015_000, true, 800, null, 120, emptyList(), null, gpsSaver = true)
 

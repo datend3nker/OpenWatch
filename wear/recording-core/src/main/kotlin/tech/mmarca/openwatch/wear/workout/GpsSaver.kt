@@ -26,6 +26,32 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
  * vertical speed are not done.
  */
 object GpsSaver {
+    /** The wearer's three stages for a workout with a route, on the start screen. */
+    enum class Mode {
+        /** A fix every second and the route kept. */
+        ON,
+
+        /** The saving mode: a fix every ten seconds, no route kept. */
+        SAVER,
+
+        /** No location at all: no speed, distance or route; height, descent, heart rate and time stay. */
+        OFF,
+        ;
+
+        /** The next stage a tap on the start screen's button goes to. */
+        fun next(): Mode = entries[(ordinal + 1) % entries.size]
+
+        /** Whether the workout asks for location at all. */
+        val usesGps: Boolean get() = this != OFF
+
+        /** The saving mode's choice to hand the recorder; null where there is no location. */
+        val saver: Boolean? get() = (this == SAVER).takeIf { usesGps }
+    }
+
+    /** The stage the start screen begins at: the saving mode where [applies], else on. A sport without a route has none. */
+    fun modeFor(sport: WorkoutSport, setting: Boolean): Mode? =
+        if (!sport.gps) null else if (applies(sport, setting)) Mode.SAVER else Mode.ON
+
     /** The minimum time between two GPS updates asked for in the saving mode. */
     const val INTERVAL_MILLIS: Long = 10_000L
 

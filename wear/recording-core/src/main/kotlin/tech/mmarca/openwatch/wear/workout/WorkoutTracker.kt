@@ -53,6 +53,8 @@ data class WorkoutSnapshot(
     val descentMetres: Int? = null,
     /** The workout records in the GPS saving mode ([GpsSaver]): distance and average speed read low. */
     val gpsSaver: Boolean = false,
+    /** A sport with a route recorded without location (the wearer chose it, or the watch has no receiver): no speed, distance or route. */
+    val gpsOff: Boolean = false,
 )
 
 /**
@@ -379,6 +381,7 @@ class WorkoutTracker(
             maxSpeedMetresPerSecond = topSpeed.takeIf { gps && hadFix },
             descentMetres = descent.metres.takeIf { sport.elevation && descent.hasReadings },
             gpsSaver = gps && gpsSaver,
+            gpsOff = sport.gps && !gps,
         )
     }
 

@@ -46,6 +46,35 @@ class GpsSaverTest {
         assertFalse(WorkoutTracker(WorkoutSport.RUNNING, t0, useGps = false, gpsSaver = true).snapshot(t0 + 1000).gpsSaver)
     }
 
+    @Test fun `the start button begins at the saver for a ski sport or the setting, else on, and a sport without a route has none`() {
+        assertEquals(GpsSaver.Mode.SAVER, GpsSaver.modeFor(WorkoutSport.DOWNHILL_SKIING, false))
+        assertEquals(GpsSaver.Mode.SAVER, GpsSaver.modeFor(WorkoutSport.RUNNING, true))
+        assertEquals(GpsSaver.Mode.ON, GpsSaver.modeFor(WorkoutSport.RUNNING, false))
+        assertNull(GpsSaver.modeFor(WorkoutSport.TREADMILL, true))
+    }
+
+    @Test fun `the button goes on, saver, off and round, and each stage says what it hands the recorder`() {
+        assertEquals(GpsSaver.Mode.SAVER, GpsSaver.Mode.ON.next())
+        assertEquals(GpsSaver.Mode.OFF, GpsSaver.Mode.SAVER.next())
+        assertEquals(GpsSaver.Mode.ON, GpsSaver.Mode.OFF.next())
+        assertEquals(false, GpsSaver.Mode.ON.saver)
+        assertEquals(true, GpsSaver.Mode.SAVER.saver)
+        assertNull(GpsSaver.Mode.OFF.saver)
+        assertFalse(GpsSaver.Mode.OFF.usesGps)
+    }
+
+    @Test fun `a ski workout without GPS has no speed, distance or fix to wait for, and says it recorded without`() {
+        val s = WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = false).snapshot(t0 + 1000)
+
+        assertTrue(s.gpsOff)
+        assertFalse(s.waitingForFix)
+        assertNull(s.distanceMetres)
+        assertNull(s.speedMetresPerSecond)
+        assertNull(s.maxSpeedMetresPerSecond)
+        assertFalse(WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = true).snapshot(t0 + 1000).gpsOff)
+        assertFalse(WorkoutTracker(WorkoutSport.TREADMILL, t0, useGps = false).snapshot(t0 + 1000).gpsOff)
+    }
+
     @Test fun `the interval is ten seconds in the saver and one otherwise`() {
         assertEquals(10_000L, GpsSaver.intervalMillis(true))
         assertEquals(1_000L, GpsSaver.intervalMillis(false))
