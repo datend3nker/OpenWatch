@@ -51,6 +51,8 @@ data class WorkoutSnapshot(
     val maxSpeedMetresPerSecond: Double? = null,
     /** Metres descended by the barometer ([DescentMeter]); null without a reading or for a sport without height. */
     val descentMetres: Int? = null,
+    /** The workout records in the GPS saving mode ([GpsSaver]): distance and average speed read low. */
+    val gpsSaver: Boolean = false,
 )
 
 /**
@@ -376,6 +378,7 @@ class WorkoutTracker(
             autoPaused = autoPaused,
             maxSpeedMetresPerSecond = topSpeed.takeIf { gps && hadFix },
             descentMetres = descent.metres.takeIf { sport.elevation && descent.hasReadings },
+            gpsSaver = gps && gpsSaver,
         )
     }
 

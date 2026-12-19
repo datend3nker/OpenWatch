@@ -83,6 +83,17 @@ fun WorkoutSummaryScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            if (state.gpsSaver) {
+                item {
+                    Text(
+                        text = stringResource(R.string.workout_summary_gps_saver),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             item {
                 SummaryRow(
                     label = stringResource(R.string.summary_duration),

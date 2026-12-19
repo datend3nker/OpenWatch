@@ -24,6 +24,8 @@ data class RecordingUiState(
     val paused: Boolean = false,
     /** A route sport without a usable GPS fix yet. */
     val waitingForFix: Boolean = false,
+    /** The workout records in the GPS saving mode: a small mark on the live screen, a line in the summary. */
+    val gpsSaver: Boolean = false,
     /** Location is switched off on the watch: no fix will come until it is on. */
     val locationOff: Boolean = false,
     /** How far the workout's goal is, in percent, up to 100; null for a workout with no goal that measures progress. */

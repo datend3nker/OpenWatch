@@ -353,6 +353,14 @@ private fun OverviewPage(
                 textAlign = TextAlign.Center,
             )
         }
+        if (state.gpsSaver && !state.locationOff && !state.waitingForFix) {
+            Text(
+                text = stringResource(R.string.workout_gps_saver_active),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
         if (WorkoutField.HEART_RATE in fields) {
             FieldRow(
                 icon = Icons.Outlined.Favorite,

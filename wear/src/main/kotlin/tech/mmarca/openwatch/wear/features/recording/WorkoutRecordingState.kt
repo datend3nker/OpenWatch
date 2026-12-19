@@ -24,6 +24,7 @@ internal fun WorkoutSnapshot.toRecordingState(sport: WorkoutSport, title: Int): 
     averageHeartRateBpm = averageHeartRateBpm,
     paused = paused,
     waitingForFix = waitingForFix,
+    gpsSaver = gpsSaver,
 )
 
 /**

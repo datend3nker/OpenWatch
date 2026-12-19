@@ -63,10 +63,11 @@ object WearOsWorkoutImport {
         salt: String = "",
         laps: List<ExerciseLap> = emptyList(),
         notes: String? = null,
+        withRoute: Boolean = true,
     ): List<Record> {
         val startOffset = zone.rules.getOffset(workout.start)
         val endOffset = zone.rules.getOffset(workout.end)
-        val route = route(workout)
+        val route = if (withRoute) route(workout) else emptyList()
         val session = ExerciseSessionRecord(
             startTime = workout.start,
             startZoneOffset = startOffset,

@@ -88,6 +88,17 @@ class WorkoutViewModelTest {
     }
 
     @Test
+    fun `the saving mode chosen on the start screen goes with the start, and a start without a route drops it`() {
+        val gps = WorkoutSport.entries.first { it.gps }
+
+        viewModel.start(gps, gpsSaver = true)
+        viewModel.start(gps)
+        viewModel.start(gps, gps = false, gpsSaver = true)
+
+        assertEquals(listOf("start ${gps.id} true saver=true", "start ${gps.id} true", "start ${gps.id} false saver=true"), control.calls)
+    }
+
+    @Test
     fun `a refused location starts the sport without a route, and a sport without one never asks the GPS`() {
         val gps = WorkoutSport.entries.first { it.gps }
         val indoor = WorkoutSport.entries.first { !it.gps }
@@ -188,8 +199,8 @@ class WorkoutViewModelTest {
 
         override fun hasLocation(): Boolean = location
 
-        override fun start(sport: WorkoutSport, gps: Boolean, goal: WorkoutGoal) {
-            calls += "start ${sport.id} $gps" + if (goal == WorkoutGoal.Open) "" else " ${goal.id}"
+        override fun start(sport: WorkoutSport, gps: Boolean, goal: WorkoutGoal, gpsSaver: Boolean?) {
+            calls += "start ${sport.id} $gps" + (if (goal == WorkoutGoal.Open) "" else " ${goal.id}") + (gpsSaver?.let { " saver=$it" } ?: "")
         }
 
         override fun pause() {

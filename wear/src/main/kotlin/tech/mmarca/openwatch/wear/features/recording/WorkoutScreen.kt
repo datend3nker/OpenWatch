@@ -38,9 +38,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
+import tech.mmarca.openwatch.wear.WearSettings
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.GpsProblem
+import tech.mmarca.openwatch.wear.workout.GpsSaver
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
@@ -73,11 +75,12 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
     val figures by viewModel.figures.collectAsStateWithLifecycle()
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingGoal by rememberSaveable { mutableStateOf(WorkoutGoal.Open.id) }
+    var pendingSaver by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var choosing by rememberSaveable { mutableStateOf<String?>(null) }
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val sport = WorkoutSport.fromId(pending) ?: return@rememberLauncherForActivityResult
         pending = null
-        viewModel.start(sport, gps = result[Manifest.permission.ACCESS_FINE_LOCATION] == true, goal = WorkoutGoal.fromId(pendingGoal))
+        viewModel.start(sport, gps = result[Manifest.permission.ACCESS_FINE_LOCATION] == true, goal = WorkoutGoal.fromId(pendingGoal), gpsSaver = pendingSaver)
     }
 
     val snapshot = state.snapshot
@@ -128,14 +131,15 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                     weight = hasWeight,
                     zones = zoneBasis != null,
                 ),
-                onPick = { goal ->
+                onPick = { goal, saver ->
                     choosing = null
                     if (viewModel.needsLocation(choice)) {
                         pending = choice.id
                         pendingGoal = goal.id
+                        pendingSaver = saver
                         askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                     } else {
-                        viewModel.start(choice, goal = goal)
+                        viewModel.start(choice, goal = goal, gpsSaver = saver)
                     }
                 },
                 onBack = { choosing = null },
@@ -181,7 +185,7 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
  * the screen opens when there is one. A plan that needs a route is offered where a route can be had.
  */
 @Composable
-private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal) -> Unit, onBack: () -> Unit) {
+private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (WorkoutGoal, Boolean?) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -195,6 +199,12 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
     val current = selected ?: PLAN.takeIf { plans.isNotEmpty() && !chosen }
     val kind = kinds.firstOrNull { it.key == current }
     val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
+    // The saving mode's switch, for a sport with a route: it starts at what the sport and the setting say.
+    val saverDefault by produceState<Boolean?>(null, sport) {
+        value = if (sport.gps) withContext(Dispatchers.IO) { GpsSaver.defaultFor(sport, WearSettings.read(context).gpsSaver) } else null
+    }
+    var saverChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val saver = saverChoice ?: saverDefault
     val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
     GoalEditor(
         goal = goal,
@@ -207,9 +217,11 @@ private fun GoalPicker(sport: WorkoutSport, measures: GoalMeasures, onPick: (Wor
             chosen = true
             selected = options[(options.indexOf(current) + 1) % options.size]
         },
+        gpsSaver = saver,
+        onGpsSaverChange = { saverChoice = it },
         onStart = {
             GoalTemplates.write(context, goal)
-            onPick(goal)
+            onPick(goal, saver)
         },
         onBack = onBack,
     )
