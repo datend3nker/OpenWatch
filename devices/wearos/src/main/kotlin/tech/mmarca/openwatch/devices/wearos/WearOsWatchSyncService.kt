@@ -39,6 +39,7 @@ import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.insertWithOutcomes
 import tech.mmarca.openwatch.data.repository.replaceImportedRecord
+import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
 import tech.mmarca.openwatch.devices.core.SharedPlan
@@ -138,7 +139,7 @@ class WearOsWatchSyncService(
     /** Where the watch's ECGs and pulse-wave windows are kept; no Health Connect type holds them either. */
     ecgRepository: WearOsEcgRepository = WearOsEcgRepository.None,
     pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
-    onSleepRating: (SleepRating) -> Unit = {},
+    onSleepRating: (SleepRating) -> Unit = {}, onAlarmSamples: AlarmSampleSink = {},
     skiMinutes: SkiMinuteStore? = null,
 ) : DeviceSyncPort {
 
@@ -157,7 +158,7 @@ class WearOsWatchSyncService(
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
-        sleepRatings: SleepRatingStore,
+        sleepRatings: SleepRatingStore, watchAlarms: WatchAlarmSampleStore,
         skiMinutes: SkiMinuteStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
@@ -171,7 +172,7 @@ class WearOsWatchSyncService(
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
-        sleepRatings::add, skiMinutes,
+        sleepRatings::add, watchAlarms::add, skiMinutes,
     )
 
     private val syncMutex = Mutex()
@@ -181,8 +182,7 @@ class WearOsWatchSyncService(
         healthConnect = healthConnect,
         cursors = cursors,
         clock = clock,
-        zone = zone,
-        writeRespiratoryRate = writeRespiratoryRate,
+        zone = zone, writeRespiratoryRate = writeRespiratoryRate,
     )
 
     private val workouts = WearOsWorkoutSync(
@@ -203,7 +203,7 @@ class WearOsWatchSyncService(
 
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
-    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating)
+    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples)
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
     private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)

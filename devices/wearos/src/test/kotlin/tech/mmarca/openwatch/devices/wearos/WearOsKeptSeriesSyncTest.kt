@@ -10,6 +10,8 @@ import tech.mmarca.openwatch.data.repository.contract.WearOsRunDynamicsRepositor
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSample
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSamples
 import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
 import tech.mmarca.openwatch.wearlink.WearLinkEcg
@@ -106,6 +108,19 @@ class WearOsKeptSeriesSyncTest {
         assertEquals(1, WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors) { _, values -> kept.addAll(values) }.sync(WATCH, reader))
 
         assertEquals(listOf(window), kept)
+    }
+
+    @Test
+    fun `the watch's alarm samples are kept as the link carries them, and a line that cannot be read is dropped`() = runTest {
+        val kept = mutableListOf<WearLinkAlarmSample>()
+        key = WearLinkAlarmSamples.CAP
+        val set = WearLinkAlarmSample(t0, t0 + 3_600_000L)
+        val none = WearLinkAlarmSample(t0 + 60_000L, null)
+        pages += listOf(WearLinkAlarmSamples.format(set), "AL broken", WearLinkAlarmSamples.format(none))
+
+        assertEquals(2, WearOsKeptSeriesSync(WearOsSeries.ALARM_SAMPLES, cursors) { _, values -> kept.addAll(values) }.sync(WATCH, reader))
+
+        assertEquals(listOf(set, none), kept)
     }
 
     @Test

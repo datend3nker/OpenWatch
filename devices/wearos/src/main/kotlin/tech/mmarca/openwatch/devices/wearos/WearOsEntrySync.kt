@@ -8,6 +8,7 @@ import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.RecordWrite
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.partitionByWriteGrant
+import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
 import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
@@ -39,7 +40,13 @@ internal class WearOsEntrySync(
     private val zone: () -> ZoneId,
     /** Where a sleep rating goes: no Health Connect record holds one, so the phone keeps it for OpenLink. */
     private val onSleepRating: (SleepRating) -> Unit = {},
+    /** Where the looks of the watch's own alarm clock go (`SINCE al`); the phone merges them with its own for OpenLink. */
+    onAlarmSamples: AlarmSampleSink = {},
 ) {
+
+    private val alarmSamples = WearOsKeptSeriesSync(WearOsSeries.ALARM_SAMPLES, cursors) { _, looks ->
+        onAlarmSamples(looks.map { AlarmClockSample(it.sampledAtMillis, it.setForMillis) })
+    }
 
     /** [written] records, and the write grants the entries held back wait for. */
     class Outcome(val written: Int, val withheld: Set<String>)
@@ -82,6 +89,10 @@ internal class WearOsEntrySync(
             true
         }
         WearOsLog.log("entries: $written written, $dropped dropped, ${withheld.size} grant(s) missing")
+        if (found) alarmSamples.sync(device, reader, onPage)
         return Outcome(written, withheld).takeIf { found }
     }
 }
+
+/** What takes the watch's alarm looks, as the phone's sampler keeps its own. */
+typealias AlarmSampleSink = (List<AlarmClockSample>) -> Unit

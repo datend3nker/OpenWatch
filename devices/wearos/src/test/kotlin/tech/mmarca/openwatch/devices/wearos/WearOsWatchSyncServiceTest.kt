@@ -18,6 +18,7 @@ import org.junit.Test
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSamples
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.data.repository.HealthRecordStore
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
@@ -157,7 +158,7 @@ class WearOsWatchSyncServiceTest {
                 // The entries pass has its own test (WearOsEntrySyncTest); here the watch holds none.
                 WearLinkProtocol.CAP_ENTRIES -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 // As are a run's dynamics and the ECGs (WearOsKeptSeriesSyncTest).
-                WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
+                WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE, WearLinkAlarmSamples.CAP -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG -> page(emptyList<Any>(), hasMore = false, cursor) { Instant.EPOCH }
                 else -> error("no such series: $series")
             }

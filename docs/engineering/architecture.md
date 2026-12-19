@@ -58,6 +58,9 @@ OpenWatch seams noted.
   `pw`; the watch keeps four weeks), keyed by the device's id and the window's start. No Health
   Connect type holds them, nothing shows them and OpenLink does not hand them on: they wait for
   a later comparison with cuff readings.
+  The watch's alarm clock samples (`WearLinkAlarmSamples`, series `al`, a week on the watch) are no table:
+  the phone keeps the newest 200 in preferences (`WatchAlarmSampleStore`) and merges them with its own
+  into OpenLink's `sleep.alarm_set`.
 
 ### Top-Level Package Map
 

@@ -5,6 +5,8 @@ import java.time.Instant
 import java.time.ZoneId
 import tech.mmarca.healthcalculations.model.WearSleepMinute
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSample
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSamples
 import tech.mmarca.openwatch.wearlink.WearLinkDynamics
 import tech.mmarca.openwatch.wearlink.WearLinkDynamicsMinute
 import tech.mmarca.openwatch.wearlink.WearLinkEcg
@@ -176,6 +178,17 @@ object WearOsSeries {
         lineBytes = 80,
     )
 
+    /**
+     * What the watch's own alarm clock showed when it looked, a line a look ([WearLinkAlarmSamples]); kept for the
+     * phone's sleep inputs ([WearOsKeptSeriesSync]), which merge it with the phone's own samples.
+     */
+    val ALARM_SAMPLES = WearSeries<WearLinkAlarmSample>(
+        key = WearLinkAlarmSamples.CAP,
+        parse = WearLinkAlarmSamples::parse,
+        timeOf = { Instant.ofEpochMilli(it.sampledAtMillis) },
+        lineBytes = 32,
+    )
+
     val ALL: List<WearSeries<*>> =
-        listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS, PULSE_WAVE, ECG_TRACE, ECG)
+        listOf(HEART_RATE, SLEEP_MINUTES, STEPS, ASCENT, SKIN_TEMPERATURE, HRV, RESPIRATORY_RATE, SPO2, ENTRIES, RUN_DYNAMICS, PULSE_WAVE, ALARM_SAMPLES, ECG_TRACE, ECG)
 }

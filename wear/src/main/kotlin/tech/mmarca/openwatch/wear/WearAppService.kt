@@ -133,6 +133,7 @@ class WearAppService : Service(), WearGraph.Host {
         graph.detection.start()
         graph.moveReminder.start()
         graph.sleepRatingPrompt.start()
+        graph.alarmSampler.start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -435,6 +436,7 @@ class WearAppService : Service(), WearGraph.Host {
             graph.detection.stop()
             graph.moveReminder.stop()
             graph.sleepRatingPrompt.stop()
+            graph.alarmSampler.stop()
             bedtimeMonitor.stop()
             debugSnapshots.stop()
             mainHandler.removeCallbacksAndMessages(null)

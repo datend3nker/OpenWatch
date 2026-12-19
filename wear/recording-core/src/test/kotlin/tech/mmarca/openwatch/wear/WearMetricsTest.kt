@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSamples
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
@@ -84,7 +85,7 @@ class WearMetricsTest {
         assertEquals(
             listOf(WearLinkProtocol.CAP_HEART_RATE, WearLinkProtocol.CAP_SLEEP_MINUTES, WearLinkProtocol.CAP_STEPS, WearLinkProtocol.CAP_ASCENT, WearLinkProtocol.CAP_HRV,
                 WearLinkProtocol.CAP_RESPIRATORY_RATE, WearLinkProtocol.CAP_SKIN_TEMPERATURE, WearLinkProtocol.CAP_SPO2,
-                WearLinkProtocol.CAP_ENTRIES, WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE, WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG,
+                WearLinkProtocol.CAP_ENTRIES, WearLinkProtocol.CAP_RUN_DYNAMICS, WearLinkProtocol.CAP_PULSE_WAVE, WearLinkProtocol.CAP_ECG_TRACE, WearLinkProtocol.CAP_ECG, WearLinkAlarmSamples.CAP,
                 WearLinkProtocol.CAP_WORKOUTS, "wp", "wr", "wl",
             ),
             keys,
