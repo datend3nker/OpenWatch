@@ -126,6 +126,7 @@ class NapCandidateStore(
             commit((others + next).take(MAX_CANDIDATES), now)
         }
         notify(events)
+        observers.forEach { runCatching { it.onRefresh(now) } }
     }
 
     /** The wearer's answer of [deviceId] for the span [from] to [to]. Returns the candidates it settled. */

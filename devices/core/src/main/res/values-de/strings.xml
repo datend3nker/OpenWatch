@@ -69,4 +69,11 @@
     <string name="hc_exercise_type_weightlifting">Gewichtheben</string>
     <string name="hc_exercise_type_yoga">Yoga</string>
     <string name="hc_segment_squat">Kniebeuge</string>
+    <string name="nap_question_channel">Nickerchen-Frage</string>
+    <string name="nap_question_title">Ein Nickerchen?</string>
+    <string name="nap_question_text">Hast du geschlafen von %1$s bis %2$s?</string>
+    <string name="nap_question_yes">Ja</string>
+    <string name="nap_question_no">Nein</string>
+    <string name="nap_auto_taken">Ein eindeutiges Nickerchen von %1$s bis %2$s wurde ohne Frage übernommen.</string>
+    <string name="nap_auto_undo">Rückgängig</string>
 </resources>

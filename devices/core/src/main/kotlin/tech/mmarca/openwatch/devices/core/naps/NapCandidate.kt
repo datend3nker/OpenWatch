@@ -41,9 +41,12 @@ enum class NapState(val token: String) {
     EXPIRED("expired"),
 }
 
-/** Told of each candidate's first sight and of each way it ended or was confirmed. */
+/** Told of each candidate's first sight and of each way it ended or was confirmed, and after each estimate. */
 fun interface NapCandidateObserver {
     fun onState(candidate: NapCandidate, state: NapState)
+
+    /** After an estimate ([NapCandidateStore.update]), whatever it changed: the time for what repeats. */
+    fun onRefresh(now: java.time.Instant) = Unit
 }
 
 internal const val SECONDS_PER_MINUTE = 60L
