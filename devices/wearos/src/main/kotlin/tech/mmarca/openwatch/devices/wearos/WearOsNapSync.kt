@@ -24,6 +24,8 @@ internal class WearOsNapSync(
     private val write: suspend (Record) -> Unit,
     private val workoutRanges: suspend (Instant, Instant) -> List<ClosedRange<Instant>>?,
     private val clock: () -> Instant,
+    /** The write gate as it is now, null when other apps' sessions cannot be read (nothing is written then). */
+    private val sessionsNow: suspend () -> WearOsSleepSessionWrites?,
 ) {
 
     /** Updates the store from [minutes] and writes the confirmed naps unless [writeSessions] is false. Returns how many were written. */
@@ -44,6 +46,12 @@ internal class WearOsNapSync(
         WearOsLog.log("nap: ${fresh.size} candidate(s), ${store.confirmed().size} confirmed, ${store.candidates.value.count { !it.confirmed }} open")
         if (!writeSessions) return 0
         return writeConfirmed(salt, sessions, now)
+    }
+
+    /** An answer arrived with this sync's entries, after the sleep pull: the naps it confirmed are written now, those it refused removed. */
+    suspend fun writeAfterAnswers(salt: String) {
+        val sessions = sessionsNow() ?: return
+        writeConfirmed(salt, sessions)
     }
 
     /** Writes what is confirmed now and removes what is not (any more); also the sessions after an answer that came between syncs. */

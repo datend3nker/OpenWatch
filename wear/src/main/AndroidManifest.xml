@@ -118,6 +118,11 @@
             android:name=".WearPhoneConfirmReceiver"
             android:exported="false" />
 
+        <!-- Yes or No on a nap question (NapQuestionPrompt): logged as an answer for the phone. -->
+        <receiver
+            android:name=".NapAnswerReceiver"
+            android:exported="false" />
+
         <!-- The wearer's dismissal, button or reply on one of the phone's notifications, sent back to that phone. -->
         <receiver
             android:name=".PhoneNotificationActionReceiver"

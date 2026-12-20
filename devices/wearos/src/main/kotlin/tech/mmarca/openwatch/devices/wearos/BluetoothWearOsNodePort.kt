@@ -26,6 +26,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
+import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
 import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkSession
@@ -200,6 +201,15 @@ class BluetoothWearOsNodePort internal constructor(
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
         val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, WearLinkProtocol.CAP_PLANS) { session ->
             session.putPlans(plans)
+        } ?: return@onIo false
+        unwrap(outcome)
+        true
+    }
+
+    override suspend fun pushNapQuestions(targetAddress: String?, targetName: String?, questions: List<WearLinkNapQuestions.Question>): Boolean = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
+        val outcome = exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkNapQuestions.CAP) { session ->
+            session.setPreference(WearLinkNapQuestions.KEY, WearLinkNapQuestions.format(questions))
         } ?: return@onIo false
         unwrap(outcome)
         true

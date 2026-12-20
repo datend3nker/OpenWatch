@@ -495,4 +495,9 @@
     <string name="settings_gps_saver_explained">Fragt alle 10 Sekunden statt jede Sekunde eine GPS-Position ab und speichert keine Route. Strecke, Durchschnitts- und Höchstgeschwindigkeit stammen aus diesen Positionen und fallen daher eher zu niedrig aus, die Höchstgeschwindigkeit gilt als mindestens. Abfahrtski und Snowboard starten damit und pausieren nicht von selbst; auf dem Startbildschirm lässt es sich ausschalten, dann wird die Route gespeichert und synchronisiert. Eine Akkuersparnis wurde nicht gemessen.</string>
     <string name="recording_max_speed_least">Höchstgeschw., mindestens</string>
     <string name="recording_descent">Abstieg</string>
+    <string name="nap_question_channel">Nickerchen-Frage</string>
+    <string name="nap_question_title">Ein Nickerchen?</string>
+    <string name="nap_question_text">Hast du geschlafen von %1$s bis %2$s?</string>
+    <string name="nap_question_yes">Ja</string>
+    <string name="nap_question_no">Nein</string>
 </resources>

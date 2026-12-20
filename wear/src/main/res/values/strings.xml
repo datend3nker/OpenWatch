@@ -515,4 +515,9 @@
     <string name="settings_gps_saver_explained">Asks for a GPS fix every 10 seconds instead of every second and keeps no route. Distance, average speed and top speed come from those fixes, so they read low, the top speed as at least that. Downhill skiing and snowboarding start with it on and do not pause by themselves; the start screen can switch it off, and then the route is kept and synced. No battery saving was measured.</string>
     <string name="recording_max_speed_least">Top speed, at least</string>
     <string name="recording_descent">Descent</string>
+    <string name="nap_question_channel">Nap question</string>
+    <string name="nap_question_title">A nap?</string>
+    <string name="nap_question_text">Did you sleep from %1$s to %2$s?</string>
+    <string name="nap_question_yes">Yes</string>
+    <string name="nap_question_no">No</string>
 </resources>

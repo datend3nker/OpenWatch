@@ -71,7 +71,7 @@ internal object WearOsEntryImport {
         Type.HEIGHT -> HeightRecord::class
         Type.LEAN_BODY_MASS -> LeanBodyMassRecord::class
         Type.BODY_WATER -> BodyWaterMassRecord::class
-        Type.SLEEP_RATING -> null
+        Type.SLEEP_RATING, Type.NAP_ANSWER -> null
     }
 
     /** The write grant an entry of [type] needs, or null for one that is not written to Health Connect. */
@@ -85,7 +85,7 @@ internal object WearOsEntryImport {
      */
     fun isStorable(type: Type, mindfulness: Boolean): Boolean = when (type) {
         Type.MINDFULNESS -> mindfulness
-        Type.SLEEP_RATING -> false
+        Type.SLEEP_RATING, Type.NAP_ANSWER -> false
         else -> true
     }
 
@@ -138,7 +138,7 @@ internal object WearOsEntryImport {
             Type.HEIGHT -> HeightRecord(time = at, zoneOffset = offset, height = Length.meters(entry.value / CM_PER_METRE), metadata = metadata)
             Type.LEAN_BODY_MASS -> LeanBodyMassRecord(time = at, zoneOffset = offset, mass = Mass.kilograms(entry.value), metadata = metadata)
             Type.BODY_WATER -> BodyWaterMassRecord(time = at, zoneOffset = offset, mass = Mass.kilograms(entry.value), metadata = metadata)
-            Type.SLEEP_RATING -> null
+            Type.SLEEP_RATING, Type.NAP_ANSWER -> null
         }
     } catch (_: IllegalArgumentException) {
         null

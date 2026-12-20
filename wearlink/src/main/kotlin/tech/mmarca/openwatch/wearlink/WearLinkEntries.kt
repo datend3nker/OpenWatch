@@ -81,6 +81,13 @@ data class WearLinkEntry(
 
         /** How the wearer rates the night's sleep on waking, a whole number from 1 to 5. Health Connect has no record for it. */
         SLEEP_RATING("sleeprating"),
+
+        /**
+         * The wearer's answer to "Did you sleep from A to B?" ([WearLinkNapQuestions]): the entry's time is when it was answered,
+         * the value says how long before that the nap began and whether it was a yes, the second value the nap's length.
+         * Not a log entry for a person to read: the phone takes it into its nap candidates; an older phone drops the unknown type.
+         */
+        NAP_ANSWER("napanswer"),
         ;
 
         companion object {
@@ -103,7 +110,7 @@ data class WearLinkEntry(
  * `LG <epochMillis> <type> <value1000> <second1000|-> <m|h>`
  *
  * `type` is a [WearLinkEntry.Type] token (`water`, `weight`, `bp`, `mindful`,
- * `hr`, `hrv`, `bodyfat`, `spo2`, `breath`, `temp`, `glucose`, `height`, `lean`, `bodywater`, `sleeprating`); `value1000` and `second1000` are whole thousandths of its
+ * `hr`, `hrv`, `bodyfat`, `spo2`, `breath`, `temp`, `glucose`, `height`, `lean`, `bodywater`, `sleeprating`, `napanswer`); `value1000` and `second1000` are whole thousandths of its
  * unit, `-` for no second value; `m` marks a value a sensor measured, `h` one
  * entered by hand. A reader takes the six fields it knows and ignores any
  * after them, so the line may grow at its end.
@@ -146,6 +153,7 @@ object WearLinkEntries {
         val second = if (f[4] == NO_VALUE) null else f[4].toLongOrNull()?.takeIf { it in 1..MAX_VALUE1000 } ?: return null
         if (type == WearLinkEntry.Type.BLOOD_PRESSURE && second == null) return null
         if (type == WearLinkEntry.Type.SLEEP_RATING && (value !in SLEEP_RATING_MIN1000..SLEEP_RATING_MAX1000 || value % SLEEP_RATING_MIN1000 != 0L)) return null
+        if (type == WearLinkEntry.Type.NAP_ANSWER && !WearLinkNapQuestions.validAnswer(value, second)) return null
         val measured = when (f[5]) {
             MEASURED -> true
             BY_HAND -> false

@@ -284,6 +284,17 @@ interface WearOsNodePort {
     ): Boolean = false
 
     /**
+     * Hands the watch the nap questions ([tech.mmarca.openwatch.wearlink.WearLinkNapQuestions]): [questions] replace the
+     * ones it holds, none when empty. False when no bonded watch matches or the watch app does not ask them (`nq`),
+     * which is also the answer of a port that has none. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pushNapQuestions(
+        targetAddress: String?,
+        targetName: String?,
+        questions: List<tech.mmarca.openwatch.wearlink.WearLinkNapQuestions.Question>,
+    ): Boolean = false
+
+    /**
      * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch
      * refuses is left out and the rest go on. False when no bonded watch matches or the watch app
      * does not show notifications (`nt`). Any other failure throws [WearOsLinkFailure].

@@ -98,6 +98,21 @@ class WearOsEntrySyncTest {
     }
 
     @Test
+    fun `a nap answer is routed to the nap store and not written, and a bad one is dropped`() = runTest {
+        granted(HydrationRecord::class)
+        val answers = mutableListOf<Pair<tech.mmarca.openwatch.wearlink.WearLinkNapQuestions.Question, Boolean>>()
+        val routing = WearOsEntrySync(store, healthConnect, cursors, { ZoneOffset.UTC }, { ratings += it }, { alarms += it }) { q, slept -> answers += q to slept }
+        val question = tech.mmarca.openwatch.wearlink.WearLinkNapQuestions.Question(t0 / 60_000 - 100, t0 / 60_000 - 60)
+        val answer = tech.mmarca.openwatch.wearlink.WearLinkNapQuestions.answer(question, false, t0)!!
+        pages += listOf(WearLinkEntries.format(answer), "LG ${t0 + 5} napanswer 1500 40000 h", line(10, Type.WATER, 250.0))
+
+        val outcome = routing.sync(WATCH, reader)!!
+
+        assertEquals(listOf(question to false), answers)
+        assertEquals(1, outcome.written)
+    }
+
+    @Test
     fun `the first pull asks for everything, and each page is written before the cursor moves`() = runTest {
         granted(HydrationRecord::class, WeightRecord::class)
         pages += listOf(line(0, Type.WATER, 250.0), line(1, Type.WEIGHT, 72.4))
