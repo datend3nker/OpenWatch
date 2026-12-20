@@ -128,6 +128,24 @@ class DebugProtocol private constructor(private val dir: File?) {
         append(line)
     }
 
+    /**
+     * A completed raw PPG window as `files/debug/ppg-<epoch>.csv`, the last [PpgDump.KEEP] kept ([PpgDump]); the
+     * `window` is the sensor's own samples and goes nowhere but the watch's private storage and adb. [outcome] names what
+     * became of the window. Debuggable builds only.
+     */
+    fun dumpPpgWindow(epochMillis: Long, times: DoubleArray, values: DoubleArray, motionLevel: Double?, outcome: String) {
+        val target = dir ?: return
+        val t = times.copyOf()
+        val v = values.copyOf()
+        writer.execute {
+            try {
+                PpgDump.write(target, epochMillis, t, v, motionLevel, outcome)
+            } catch (e: java.io.IOException) {
+                Log.w(TAG, "PPG window dump failed", e)
+            }
+        }
+    }
+
     private fun append(line: JSONObject) {
         val target = dir ?: return
         writer.execute {
@@ -153,7 +171,11 @@ class DebugProtocol private constructor(private val dir: File?) {
 
         /** The app's protocol: on in a debuggable build, [off] in any other. */
         fun of(context: Context): DebugProtocol {
-            if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return off()
+            if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) {
+                // A raw window left by a debug build is removed, as the phone's bp-pairs.csv is.
+                PpgDump.removeAll(File(context.filesDir, "debug"))
+                return off()
+            }
             return DebugProtocol(File(context.filesDir, "debug").apply { mkdirs() }).apply { writer.execute { pruneOldFiles() } }
         }
 

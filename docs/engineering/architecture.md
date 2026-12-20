@@ -65,11 +65,21 @@ OpenWatch seams noted.
   The Cuff comparison card can ask the watch for a window: "Start calibration" sends `SET_PREF bp_calibration <minute>`
   (`WearLinkBpCalibration`, capability `bc`, only to a watch that announced it; an older watch refuses the key, an older phone
   never sends it), which `BpCalibrationRequest` remembers in `device_state` (`bp.request`) for 30 minutes. The watch
-  (`BpCalibrationPrompt`, notification id 11, channel `bp_calibration`) only asks, quietly; its tap opens the "Pulse wave"
-  measurement, which starts only when the wearer presses its start button. The card also shows `BpEstimateStatus`: the pairs
+  (`BpCalibrationPrompt`, notification id 11, channel `bp_calibration_open`) opens the "Pulse wave" measurement and nothing
+  more: at once when the watch app is on screen (`WearGraph.interactive`), otherwise through a notification's full-screen
+  intent (`USE_FULL_SCREEN_INTENT`, as the move reminder and a call), with the display woken for five seconds first, since
+  Android starts no activity from the background and a full-screen intent does not start over a dark display. Where the
+  wearer has not granted full-screen intents (Android 14 and later), in Do not disturb, or when the screen is in ambient
+  or locked and the system declines, the same notification is a heads-up and its tap opens the measurement. The
+  measurement starts only when the wearer presses its start button. The card also shows `BpEstimateStatus`: the pairs
   and the usable pairs and whether health-calculations' `CuffEstimateValidation` (leave-one-out against the constant mean, at
   least 10 usable pairs) passes. Counts and a verdict only: no model, no estimate, no pressure leaves the phone, and OpenLink
   carries none of it.
+  Pulse-wave debug aid (debuggable builds only): `PulseWaveFeatures.diagnose` names the gate that dropped a window
+  (`DebugProtocol` event `window_rejected`: the reason and counts, no samples), and `PpgDump` keeps the last 20 raw PPG
+  windows of the on-demand and the automatic pulse-wave measurement as `files/debug/ppg-<epoch>.csv` (`# outcome=`,
+  `# motion=`, then `t_ms,value`), to tune the extraction offline: `adb exec-out run-as <package> cat files/debug/ppg-<epoch>.csv`.
+  A release build writes none of it and removes a file an earlier debug build left; nothing leaves the watch but through adb.
   The watch's alarm clock samples (`WearLinkAlarmSamples`, series `al`, a week on the watch) are no table:
   the phone keeps the newest 200 in preferences (`WatchAlarmSampleStore`) and merges them with its own
   into OpenLink's `sleep.alarm_set`.

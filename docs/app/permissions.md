@@ -213,7 +213,7 @@ asked on the wrist:
   `FOREGROUND_SERVICE_HEALTH`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`,
   `VIBRATE`: the link to the phone and the recording service.
 - `USE_FULL_SCREEN_INTENT`: a call ringing on the phone opens its call screen on the watch,
-  and the move reminder after 50 minutes of sitting its card. Android refuses a call's notification
+  the move reminder after 50 minutes of sitting its card, and the phone's "Start calibration" the Pulse wave measurement (which only opens; the wearer presses start). Android refuses a call's notification
   without a full-screen intent; where the permission is not granted (Android 14 and later), Android
   shows either as a notification at the top instead, which for a call stays there.
 

@@ -6,19 +6,31 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import androidx.core.content.edit
 import tech.mmarca.openwatch.wear.haptics.HapticCue
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
 
 /**
- * The watch's half of "start the cuff calibration from the phone" ([WearLinkBpCalibration]): a quiet notification, "Measure
- * the pulse wave? Then take your cuff reading", whose tap opens the "Pulse wave" measurement. Nothing is measured until the
- * wearer presses that measurement's start button there: the request only asks. A request is shown once (its minute is
- * kept), the phone taking it back removes the notification, and one left alone goes after [TIMEOUT_MILLIS]. Notification
- * id 11, channel `bp_calibration` (low importance: no sound, the pulse is the prompt's own).
+ * The watch's half of "start the cuff calibration from the phone" ([WearLinkBpCalibration]): it brings the wearer to the
+ * "Pulse wave" measurement, "Measure the pulse wave? Then take your cuff reading". Nothing is measured until the wearer
+ * presses that measurement's start button there: the request only opens the screen.
+ *
+ * Android allows an activity start from the background only to an app with a window on screen. So: with the watch app on
+ * screen ([appVisible]) the measurement opens at once; otherwise a notification whose full-screen intent opens it (the
+ * display is woken first, for a few seconds, as the move reminder does, since a full-screen intent does not start over a
+ * dark display). Where full-screen intents are not granted (Android 14 and later, the wearer's special access), or the
+ * watch is in Do not disturb, the same notification stays a heads-up and its tap opens the measurement. A request is shown
+ * once (its minute is kept), the phone taking it back removes the notification, and one left alone goes after
+ * [TIMEOUT_MILLIS]. Notification id 11, channel `bp_calibration_open` (high importance for the full-screen intent, no
+ * sound: the buzz is [HapticCue.CHECK_IN]).
  */
-internal class BpCalibrationPrompt(private val context: Context) {
+internal class BpCalibrationPrompt(
+    private val context: Context,
+    /** True while the watch app is on screen ([WearGraph.interactive]). */
+    private val appVisible: () -> Boolean = { false },
+) {
     private val state = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
@@ -41,25 +53,62 @@ internal class BpCalibrationPrompt(private val context: Context) {
         state.edit { putLong(KEY_SHOWN_MINUTE, minute) }
         if (!manager.areNotificationsEnabled() || !makeChannel(manager)) return true
         Haptics.play(context, HapticCue.CHECK_IN)
-        manager.notify(NOTIFICATION_ID, notification())
+        if (appVisible() && openNow()) {
+            manager.cancel(NOTIFICATION_ID)
+            return true
+        }
+        val builder = notification()
+        if (!manager.isDoNotDisturbOn) {
+            if (context.getSystemService(PowerManager::class.java)?.isInteractive != true) wakeDisplay()
+            builder.setFullScreenIntent(openIntent(), true)
+        }
+        manager.notify(NOTIFICATION_ID, builder.build())
         return true
     }
 
+    /** The measurement's screen, started from the running app; false when Android refused it (the notification then asks). */
+    private fun openNow(): Boolean = try {
+        // The pending intent starts its task as a notification's does (no flag, WearRecents).
+        openIntent().send()
+        true
+    } catch (_: PendingIntent.CanceledException) {
+        false
+    }
+
+    @Suppress("DEPRECATION")
+    private fun wakeDisplay() {
+        val power = context.getSystemService(PowerManager::class.java) ?: return
+        power.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, WAKE_LOCK_TAG)
+            .acquire(WAKE_MILLIS)
+    }
+
     private fun makeChannel(manager: NotificationManager): Boolean {
+        // A wearer who blocked the first channel keeps the answer.
+        val blocked = manager.getNotificationChannel(OLD_CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE
+        val importance = if (blocked) NotificationManager.IMPORTANCE_NONE else NotificationManager.IMPORTANCE_HIGH
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.bp_calibration_channel), NotificationManager.IMPORTANCE_LOW).apply { enableVibration(false) },
+            NotificationChannel(CHANNEL_ID, context.getString(R.string.bp_calibration_channel), importance).apply {
+                enableVibration(false)
+                setSound(null, null)
+            },
         )
+        manager.deleteNotificationChannel(OLD_CHANNEL_ID)
         return manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    private fun notification(): Notification {
-        val open = PendingIntent.getActivity(
-            context,
-            NOTIFICATION_ID,
-            // A notification's activity intent starts a task of its own; no flag (WearRecents).
-            Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, WearRoutes.measurement(SpotKind.PULSE_WAVE)),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+    private fun measurementIntent(): Intent =
+        Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, WearRoutes.measurement(SpotKind.PULSE_WAVE))
+
+    private fun openIntent(): PendingIntent = PendingIntent.getActivity(
+        context,
+        NOTIFICATION_ID,
+        // A notification's activity intent starts a task of its own; no flag (WearRecents).
+        measurementIntent(),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun notification(): Notification.Builder {
+        val open = openIntent()
         return Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(context.getString(R.string.bp_calibration_title))
@@ -68,11 +117,15 @@ internal class BpCalibrationPrompt(private val context: Context) {
             .setContentIntent(open)
             .setAutoCancel(true)
             .setTimeoutAfter(TIMEOUT_MILLIS)
-            .build()
     }
 
     companion object {
-        private const val CHANNEL_ID = "bp_calibration"
+        private const val CHANNEL_ID = "bp_calibration_open"
+
+        /** The first version's channel was a low one, and Android keeps a channel's importance. */
+        private const val OLD_CHANNEL_ID = "bp_calibration"
+        private const val WAKE_LOCK_TAG = "openwatch:bp-calibration"
+        private const val WAKE_MILLIS = 5_000L
         private const val PREFS = "bp_calibration_prompt"
         private const val KEY_SHOWN_MINUTE = "shown_minute"
 

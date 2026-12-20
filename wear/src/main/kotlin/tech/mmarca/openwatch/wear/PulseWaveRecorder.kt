@@ -195,10 +195,18 @@ internal class PulseWaveRecorder(
         endWindow()
         if (raw == null) return drop("no_samples")
         if (lost) return drop("no_contact")
-        if (times.isEmpty() || Stillness.moved(times, magnitudes)) return drop("movement")
+        if (times.isEmpty() || Stillness.moved(times, magnitudes)) {
+            debug.dumpPpgWindow(started, raw.timesMillis, raw.values, null, "movement")
+            return drop("movement")
+        }
         val level = PulseWaveSchedule.motionLevel(times, magnitudes)
-        val features = PulseWaveFeatures.extract(raw.timesMillis, raw.values, motionLevel = level)
-            ?: return drop("no_value")
+        val diagnosis = PulseWaveFeatures.diagnose(raw.timesMillis, raw.values, motionLevel = level)
+        debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, diagnosis.rejection?.name?.lowercase() ?: "stored")
+        val features = diagnosis.window
+        if (features == null) {
+            debug.pulseWaveRejected(TAG, diagnosis)
+            return drop("no_value")
+        }
         store.put(WearMetrics.PULSE_WAVE, PulseWaveRow.of(started, features, level))
         store.prune(WearMetrics.PULSE_WAVE, now)
         debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)
