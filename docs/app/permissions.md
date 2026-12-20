@@ -267,7 +267,7 @@ behind a per-watch toggle that is off by default.
 ## OpenLink Observations
 
 The OpenLink capability `observations` (a switch on the Connected apps screen, off until allowed)
-hands a connected app four keys, read from OpenWatch's memory, no permission of the phone: `sleep.rating`
+hands a connected app five keys, read from OpenWatch's memory, no permission of the phone: `sleep.rating`
 (1 to 5, the morning rating the wearer gave on the Wear OS watch, kept on the phone since no Health
 Connect record holds it, the newest 400) and `sleep.alarm_set` (1 when `AlarmManager.getNextAlarmClock()`
 showed an alarm at that time, else 0, from the last 30 looks of the phone's clock; no permission, and never the alarm's time),
@@ -278,8 +278,11 @@ place that decides which sports) are kept, the newest 2000. A Wear OS watch look
 same way (no permission, no wakeup of its own: it rides on the writes of its sleep minutes, at most every ten
 minutes) and sends its looks over the watch link (`SINCE al`, one `AL <time> <alarm time|->` line a look, a
 week kept on the watch, the newest 200 on the phone); the phone merges them into the same `sleep.alarm_set`,
-an alarm set on either clock counting, each look at its own time. No Health Connect permission is added and no
-Health Connect record is carried.
+an alarm set on either clock counting, each look at its own time. The fifth key, `sleep.woke_naturally`, is the
+wearer's answer to the morning question "Did you wake up by yourself?" (1 yes, 0 no; at the time it was answered,
+after the wake-up; the phone keeps the newest 100 nights for 70 days in preferences, `WokeQuestionStore`). The watch asks
+it as a notification and the phone as a card and a quiet notification, and an alarm that clearly rang at the wake-up
+answers it with 0 without asking. No Health Connect permission is added and no Health Connect record is carried.
 
 ## Foreground Service Permissions
 

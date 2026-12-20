@@ -113,7 +113,7 @@ internal class WearReadingsSource(
 
     /** Every entry the store keeps: the series' retention bounds them. */
     private fun readEntries(): List<WearLinkEntry> =
-        store.since(WearMetrics.ENTRIES, -1L, ENTRY_LIMIT).filter { it.type != WearLinkEntry.Type.NAP_ANSWER }
+        store.since(WearMetrics.ENTRIES, -1L, ENTRY_LIMIT).filter { it.type != WearLinkEntry.Type.NAP_ANSWER && it.type != WearLinkEntry.Type.WOKE_ANSWER }
 
     private fun read(date: LocalDate, zone: ZoneId, zoneBasis: HeartRateZones.Basis? = null): DayReadings {
         // A row's time is its minute or sample start; a day is [midnight, next midnight).

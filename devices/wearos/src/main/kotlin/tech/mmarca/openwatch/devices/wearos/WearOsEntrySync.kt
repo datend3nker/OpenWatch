@@ -15,6 +15,7 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.wearlink.WearLinkEntries
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
+import tech.mmarca.openwatch.wearlink.WearLinkWokeQuestion
 import tech.mmarca.openwatch.wearlink.WearLinkSince
 
 /**
@@ -44,6 +45,8 @@ internal class WearOsEntrySync(
     /** Where the looks of the watch's own alarm clock go (`SINCE al`); the phone merges them with its own for OpenLink. */
     onAlarmSamples: AlarmSampleSink = {},
     /** Where the wearer's answer to a nap question goes (`napanswer`): the phone's nap candidates, the same as the card's and the notification's. */
+    /** Where the wearer's answer to the wake-up question goes (`wokeanswer`), with the time it was given. */
+    private val onWokeAnswer: (WearLinkWokeQuestion.Answer, Long) -> Unit = { _, _ -> },
     private val onNapAnswer: (String, WearLinkNapQuestions.Question, Boolean) -> Unit = { _, _, _ -> },
 ) {
 
@@ -70,6 +73,7 @@ internal class WearOsEntrySync(
                     onSleepRating(SleepRating(entry.epochMillis, (entry.value1000 / WearLinkEntries.SLEEP_RATING_MIN1000).toInt(), device.id))
                 }
                 WearLinkNapQuestions.answered(entry)?.let { (question, slept) -> onNapAnswer(device.id, question, slept) }
+                WearLinkWokeQuestion.answered(entry)?.let { onWokeAnswer(it, entry.epochMillis) }
             }
             val storable = page.values.filter { WearOsEntryImport.isStorable(it.type, mindfulness) }
             val records = storable.mapNotNull { WearOsEntryImport.record(it, zone(), device.idSalt) }

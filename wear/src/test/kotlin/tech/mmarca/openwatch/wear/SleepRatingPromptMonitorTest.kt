@@ -18,7 +18,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import tech.mmarca.openwatch.wearlink.WearLinkAlarmSample
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkWokeQuestion
 
 /** When the morning's question for the night's rating comes, what holds it back, and that it asks once. */
 @RunWith(AndroidJUnit4::class)
@@ -44,7 +46,10 @@ class SleepRatingPromptMonitorTest {
         workoutRunning = { workout },
         screenTaken = { screenTaken.also { onScreenCheck() } },
         clock = { now },
+        logEntry = { logged += it; true },
     )
+    private val logged = mutableListOf<WearLinkEntry>()
+    private val wokeShown: Notification? get() = shadowOf(manager).getNotification(WokeQuestionPrompt.NOTIFICATION_ID)
 
     private val shown: Notification? get() = shadowOf(manager).getNotification(SleepRatingPromptMonitor.NOTIFICATION_ID)
 
@@ -194,5 +199,58 @@ class SleepRatingPromptMonitorTest {
         onScreenCheck = { WearSettings.write(app, WearSettings.read(app).copy(sleepRatingPrompt = false)) }
         nightThenLook(at(8, 6, 41))
         assertNull(shown)
+    }
+
+    @Test
+    fun `after the rating is out of the way it asks once if the wearer woke by themselves`() {
+        nightThenLook(at(8, 6, 41))
+        manager.cancel(SleepRatingPromptMonitor.NOTIFICATION_ID)
+        // Not at night: 06:41 is before the day starts.
+        assertNull(wokeShown)
+        now = at(8, 7, 5)
+        monitor.check()
+        assertNotNull(wokeShown)
+        manager.cancelAll()
+        now = at(8, 8)
+        monitor.check()
+        assertNull(wokeShown)
+    }
+
+    @Test
+    fun `the phone's answer or the wearer's own takes the question down, a rating waiting holds it back`() {
+        nightThenLook(at(8, 7, 5))
+        // The rating is still on the screen: it has its turn first.
+        assertNull(wokeShown)
+        manager.cancel(SleepRatingPromptMonitor.NOTIFICATION_ID)
+        now = at(8, 7, 20)
+        monitor.check()
+        assertNotNull(wokeShown)
+        val day = WokeQuestion.dayOf(at(8, 6, 30), zone)
+        assertTrue(monitor.wokeQuestion.setAnswered(WearLinkWokeQuestion.format(listOf(day))))
+        assertNull(wokeShown)
+        assertFalse(monitor.wokeQuestion.setAnswered("nonsense"))
+        now = at(8, 9)
+        monitor.check()
+        assertNull(wokeShown)
+    }
+
+    @Test
+    fun `an alarm that clearly rang answers it as the alarm's without asking, and a workout holds the question`() {
+        val ring = at(8, 6, 28)
+        store.put(WearMetrics.ALARM_SAMPLES, WearLinkAlarmSample(ring - 20 * 60_000L, ring))
+        nightThenLook(at(8, 7, 5))
+        manager.cancel(SleepRatingPromptMonitor.NOTIFICATION_ID)
+        workout = true
+        now = at(8, 7, 20)
+        monitor.check()
+        assertTrue(logged.isEmpty())
+        workout = false
+        now = at(8, 7, 30)
+        monitor.check()
+        assertNull(wokeShown)
+        val answer = WearLinkWokeQuestion.answered(logged.single())!!
+        assertTrue(answer.automatic)
+        assertFalse(answer.natural)
+        assertEquals(at(8, 6, 30) / 60_000L, answer.wakeMinute)
     }
 }
