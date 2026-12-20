@@ -53,6 +53,7 @@ internal class WearReadingsSource(
     data class Readings(
         val metrics: Map<MetricTile, MetricUiState> = emptyMap(),
         val sleepStages: Map<SleepStage, Double> = emptyMap(),
+        val sleepNight: SleepNight? = null,
     )
 
     /**
@@ -80,7 +81,8 @@ internal class WearReadingsSource(
                 reading = launch {
                     // The count's present value is the read the refresh starts with; each write after it asks for one more.
                     merge(refreshes(), store.updates(WearMetrics.STEPS).drop(1)).conflate().collect {
-                        send(Readings(load(basis, phone), WearReadings.sleepStages(phone, LocalDate.now(clock))))
+                        val today = LocalDate.now(clock)
+                        send(Readings(load(basis, phone), WearReadings.sleepStages(phone, today), SleepNight.of(phone[today.toEpochDay()])))
                         delay(MIN_REFRESH_MILLIS)
                     }
                 }

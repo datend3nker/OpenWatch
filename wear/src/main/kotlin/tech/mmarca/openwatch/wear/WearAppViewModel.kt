@@ -69,6 +69,7 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
                 },
                 preferences = shown.preferences,
                 sleepStages = readings.sleepStages,
+                sleepNight = readings.sleepNight,
                 entries = entries,
                 tiles = tiles,
                 quickLogItems = quickLogItems,

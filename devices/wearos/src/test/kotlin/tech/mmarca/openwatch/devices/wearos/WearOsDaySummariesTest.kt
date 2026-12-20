@@ -46,6 +46,16 @@ class WearOsDaySummariesTest {
     }
 
     @Test
+    fun `the night's span and the clock minutes it began and ended come with it`() {
+        val summary = WearOsDaySummaries.summaries(
+            listOf(day), zone, listOf(session("2026-11-08T23:10:00Z", "2026-11-09T06:40:00Z")), emptyList(), emptyMap(),
+        ).single()
+        assertEquals(450, summary.bedMinutes)
+        assertEquals(23 * 60 + 10, summary.bedStartMinute)
+        assertEquals(6 * 60 + 40, summary.bedEndMinute)
+    }
+
+    @Test
     fun `a night without stages counts whole, and missing figures stay null`() {
         val summary = WearOsDaySummaries.summaries(
             listOf(day), zone, listOf(session("2026-11-08T23:00:00Z", "2026-11-09T06:00:00Z")), emptyList(), emptyMap(),

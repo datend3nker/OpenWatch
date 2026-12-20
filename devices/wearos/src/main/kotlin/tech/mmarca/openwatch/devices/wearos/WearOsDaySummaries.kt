@@ -47,6 +47,9 @@ internal object WearOsDaySummaries {
             remMinutes = stages?.get(Stage.REM),
             lightMinutes = stages?.get(Stage.LIGHT),
             deepMinutes = stages?.get(Stage.DEEP),
+            bedMinutes = night?.let { Duration.between(it.startTime, it.endTime).toMinutes().toInt().coerceIn(0, WearLinkDaily.MAX_MINUTES) },
+            bedStartMinute = night?.let { minuteOfDay(it.startTime, zone) },
+            bedEndMinute = night?.let { minuteOfDay(it.endTime, zone) },
             restingBpm = restingBpm?.toInt()?.coerceIn(0, WearLinkProtocol.MAX_BPM),
             // Clamped to what `PUT_DAY` takes: a value past it would make the watch refuse the whole day.
             activeKcal = dayTotals?.activeKcal?.let { Math.round(it).toInt().coerceIn(0, WearLinkDaily.MAX_KCAL) },
@@ -61,6 +64,8 @@ internal object WearOsDaySummaries {
             },
         )
     }
+
+    private fun minuteOfDay(at: Instant, zone: ZoneId): Int = at.atZone(zone).toLocalTime().toSecondOfDay() / 60
 
     private enum class Stage { AWAKE, REM, LIGHT, DEEP }
 

@@ -41,6 +41,7 @@ import tech.mmarca.openwatch.wear.MetricKind
 import tech.mmarca.openwatch.wear.MetricUiState
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.SampleStats
+import tech.mmarca.openwatch.wear.SleepNight
 import tech.mmarca.openwatch.wear.SleepStage
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.MetricTile
@@ -52,6 +53,7 @@ import tech.mmarca.openwatch.wear.ui.components.Sparkline
 import tech.mmarca.openwatch.wear.ui.components.StackedBar
 import tech.mmarca.openwatch.wear.ui.components.formatHoursMinutes
 import tech.mmarca.openwatch.wear.ui.components.formatMetricValue
+import tech.mmarca.openwatch.wear.ui.components.formatMinuteOfDay
 import tech.mmarca.openwatch.wear.ui.components.listContentPadding
 import tech.mmarca.openwatch.wear.ui.components.metricUnitLabel
 import tech.mmarca.openwatch.wear.ui.preview.SampleData
@@ -78,6 +80,7 @@ fun MetricDetailScreen(
     unitSystem: UnitSystem,
     restingHeartRate: Double? = null,
     sleepStages: Map<SleepStage, Double> = emptyMap(),
+    sleepNight: SleepNight? = null,
     /** Starts a spot measurement of this metric; null when the watch cannot measure it. */
     onMeasure: (() -> Unit)? = null,
     /** The entries made on the watch, of every type; the five newest of this metric's are listed. */
@@ -85,6 +88,7 @@ fun MetricDetailScreen(
 ) {
     val listState = rememberTransformingLazyColumnState()
     val unit = stringResource(metricUnitLabel(metric, unitSystem))
+    val bpmUnit = stringResource(R.string.unit_bpm)
     val stats = remember(metric, state, restingHeartRate) { metricStats(metric, state, restingHeartRate) }
     val recent = remember(metric, entries) { recentEntries(entries, metric, LocalDate.now(), ZoneId.systemDefault()) }
     // The bar and the legend read the same shares, so they split the same total.
@@ -104,6 +108,12 @@ fun MetricDetailScreen(
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+            }
+            if (metric == MetricTile.SLEEP && sleepNight != null) {
+                sleepNightRows(sleepNight, bpmUnit).takeIf { it.isNotEmpty() }?.let { rows ->
+                    item { ListSubHeader { Text(stringResource(R.string.detail_sleep_night)) } }
+                    rows.forEach { (label, value) -> item { StatRow(label = stringResource(label), value = value, unit = "") } }
                 }
             }
             if (metric == MetricTile.SLEEP && sleepStages.isNotEmpty()) {
@@ -249,6 +259,18 @@ private fun MetricHero(
             content()
         }
     }
+}
+
+/** The night's lines, label and value, for the facts the phone sent; a fact it left out has no line. */
+private fun sleepNightRows(night: SleepNight, bpmUnit: String): List<Pair<Int, String>> = buildList {
+    night.inBedMinutes?.let { add(R.string.sleep_in_bed to formatHoursMinutes(it.toDouble())) }
+    night.asleepMinutes?.let { add(R.string.sleep_asleep to formatHoursMinutes(it.toDouble())) }
+    night.awakeMinutes?.let { add(R.string.sleep_awake to formatHoursMinutes(it.toDouble())) }
+    if (night.bedtimeMinute != null && night.wakeMinute != null) {
+        add(R.string.sleep_bed_wake to "${formatMinuteOfDay(night.bedtimeMinute)} – ${formatMinuteOfDay(night.wakeMinute)}")
+    }
+    night.deepRemPercent?.let { add(R.string.sleep_deep_rem to "$it %") }
+    night.restingBpm?.let { add(R.string.sleep_resting_heart_rate to "$it $bpmUnit") }
 }
 
 private data class BreakdownRow(val color: Color, val label: String, val value: String, val share: Float)

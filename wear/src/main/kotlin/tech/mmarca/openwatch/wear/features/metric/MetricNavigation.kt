@@ -44,6 +44,7 @@ internal fun NavGraphBuilder.metricDestination(
                 unitSystem = current.preferences.unitSystem,
                 restingHeartRate = current.metrics[MetricTile.RESTING_HEART_RATE]?.current,
                 sleepStages = current.sleepStages,
+                sleepNight = current.sleepNight,
                 onMeasure = spot?.let { kind -> { navController.navigate(WearRoutes.measurement(kind)) { launchSingleTop = true } } },
                 entries = current.entries,
             )

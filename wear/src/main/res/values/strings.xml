@@ -225,6 +225,12 @@
     <string name="stat_best_day">Best day</string>
     <string name="stat_resting">Resting</string>
     <string name="detail_heart_zones">Zones today</string>
+    <string name="detail_sleep_night">Night</string>
+    <string name="sleep_in_bed">In bed</string>
+    <string name="sleep_asleep">Asleep</string>
+    <string name="sleep_bed_wake">Bed – wake</string>
+    <string name="sleep_deep_rem">Deep + REM</string>
+    <string name="sleep_resting_heart_rate">Resting heart rate</string>
     <string name="detail_sleep_stages">Sleep stages</string>
     <string name="zone_very_light">Very light</string>
     <string name="zone_light">Light</string>

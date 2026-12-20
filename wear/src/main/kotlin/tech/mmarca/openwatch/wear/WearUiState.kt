@@ -18,6 +18,8 @@ data class WearUiState(
     val preferences: DisplayPreferences = DisplayPreferences(),
     /** Last night's minutes per stage, as synced from the phone. */
     val sleepStages: Map<SleepStage, Double> = emptyMap(),
+    /** Last night's time in bed and asleep and a few more facts, as synced from the phone; null without a night. */
+    val sleepNight: SleepNight? = null,
     /** The entries made on this watch, by hand or by a spot measurement, oldest first. */
     val entries: List<WearLinkEntry> = emptyList(),
     /**

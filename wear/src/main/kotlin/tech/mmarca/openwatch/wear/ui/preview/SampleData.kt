@@ -7,6 +7,7 @@ import tech.mmarca.openwatch.wear.MetricOffer
 import tech.mmarca.openwatch.wear.MetricUiState
 import tech.mmarca.openwatch.wear.SampleStats
 import tech.mmarca.openwatch.wear.features.recording.RecordingUiState
+import tech.mmarca.openwatch.wear.SleepNight
 import tech.mmarca.openwatch.wear.SleepStage
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.WatchSensors
@@ -103,6 +104,12 @@ object SampleData {
         SleepStage.DEEP to 84.0,
     )
 
+    /** The night those minutes belong to: in bed 7:50, asleep 7:22, from 23:10 to 7:00. */
+    val sleepNight = SleepNight(
+        inBedMinutes = 470, asleepMinutes = 442, awakeMinutes = 21, bedtimeMinute = 23 * 60 + 10, wakeMinute = 7 * 60,
+        deepRemPercent = 40, restingBpm = 54,
+    )
+
     /** The fields each workout shows on a watch with a heart rate sensor, GPS and a barometer. */
     val workoutFields: Map<ActivityType, Set<WorkoutField>> = ActivityType.entries.associateWith { activity ->
         buildSet {
@@ -131,6 +138,7 @@ object SampleData {
         sensors = sensors,
         metrics = metrics,
         sleepStages = sleepStages,
+        sleepNight = sleepNight,
         entries = entries,
     )
 
