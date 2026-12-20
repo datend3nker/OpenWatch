@@ -29,6 +29,17 @@ object PulseWaveSchedule {
     /** Attempts a day, kept or not; a 13-hour day at one every 15 minutes is 52. */
     const val MAX_WINDOWS_PER_DAY = 40
 
+    /** How long the log waits for the arm to come to rest once a window is due, before it gives that slot up. */
+    const val WAIT_MILLIS = 3L * 60 * 1000
+
+    /** After a wait that found no rest the next one is asked for this long after the give-up, not a whole interval later. */
+    const val RETRY_MILLIS = 7L * 60 * 1000
+
+    /** The span of accelerometer readings that must be still for the light to start. */
+    const val REST_MILLIS = 10_000L
+
+    private const val REST_SLACK_MILLIS = 1_000L
+
     /** Whether a window may start at [nowMillis]: in the day, past the interval, under the day's cap. */
     fun mayStart(nowMillis: Long, zone: ZoneId, lastStartMillis: Long?, startsToday: Int): Boolean {
         if (startsToday >= MAX_WINDOWS_PER_DAY) return false
@@ -57,4 +68,17 @@ object PulseWaveSchedule {
     }
 
     private const val MIN_BLOCK_READINGS = 10
+
+    /**
+     * Whether the arm has been still for the last [REST_MILLIS] of the readings ([timesMillis] ascending, [magnitudes] at
+     * them, m/s²): the light starts only then, so a window is not spent on an arm that moves, which a day of ordinary wear
+     * does most of the time. False with readings spanning less than that.
+     */
+    fun atRest(timesMillis: LongArray, magnitudes: DoubleArray): Boolean {
+        if (timesMillis.isEmpty() || timesMillis.size != magnitudes.size) return false
+        val last = timesMillis.last()
+        val from = timesMillis.indexOfFirst { it >= last - REST_MILLIS }
+        if (last - timesMillis[from] < REST_MILLIS - REST_SLACK_MILLIS) return false
+        return !Stillness.moved(timesMillis.copyOfRange(from, timesMillis.size), magnitudes.copyOfRange(from, magnitudes.size))
+    }
 }
