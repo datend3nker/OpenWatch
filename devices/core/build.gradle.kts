@@ -19,6 +19,8 @@ plugins {
 android {
     namespace = "tech.mmarca.openwatch.devices.core"
     // SDK levels, the ci and nightly build types and test sizing: openwatch.android.library.
+    // The nap question's notification tests read the module's strings.
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     defaultConfig {
         minSdk = 26

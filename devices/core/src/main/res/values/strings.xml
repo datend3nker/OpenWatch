@@ -69,4 +69,11 @@
     <string name="hc_exercise_type_weightlifting">Weightlifting</string>
     <string name="hc_exercise_type_yoga">Yoga</string>
     <string name="hc_segment_squat">Squat</string>
+    <string name="nap_question_channel">Nap question</string>
+    <string name="nap_question_title">A nap?</string>
+    <string name="nap_question_text">Did you sleep from %1$s to %2$s?</string>
+    <string name="nap_question_yes">Yes</string>
+    <string name="nap_question_no">No</string>
+    <string name="nap_auto_taken">A clear nap from %1$s to %2$s was taken without asking.</string>
+    <string name="nap_auto_undo">Undo</string>
 </resources>

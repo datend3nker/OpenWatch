@@ -54,6 +54,7 @@ import tech.mmarca.openwatch.ui.components.DeclareAppBar
 import tech.mmarca.openwatch.ui.components.DeviceAvatar
 import tech.mmarca.openwatch.ui.components.DeviceRowIconGap
 import tech.mmarca.openwatch.ui.components.InlineGrantPrompt
+import tech.mmarca.openwatch.features.naps.NapQuestionCard
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.OpenWatchIconButton
 import tech.mmarca.openwatch.ui.components.RenameDialog
@@ -234,6 +235,8 @@ private fun WatchDeviceContent(
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalPadding = Spacing.lg,
     ) {
+        // The open nap question, the same card as on Home: answered in either place it is gone from both.
+        NapQuestionCard()
         StatusCard(device = device, saysNeverSynced = panel.saysNeverSynced, onRename = onRename)
         panel.afterHeader()
 

@@ -26,6 +26,10 @@
             reads never leaves the phone by any route but the watch: a bounded
             in-memory buffer, no file, no database, and no INTERNET permission.
         -->
+        <!-- Yes or No on a nap question's notification (NapQuestionNotifier): answers without opening the app. -->
+        <receiver
+            android:name="tech.mmarca.openwatch.devices.core.naps.NapAnswerReceiver"
+            android:exported="false" />
         <service
             android:name="tech.mmarca.openwatch.devices.notifications.OpenWatchNotificationListenerService"
             android:exported="true"

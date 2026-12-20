@@ -74,12 +74,15 @@ fun HomeScreen(
     scalesSection: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     devicesSection: @Composable () -> Unit = {},
+    /** Above everything: what needs the wearer's answer now (the nap question), which draws nothing while there is none. */
+    topSection: @Composable () -> Unit = {},
 ) {
     ScreenColumn(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
         horizontalPadding = 0.dp,
     ) {
+        Column(modifier = Modifier.padding(horizontal = Spacing.lg)) { topSection() }
         SectionHeader(stringResource(R.string.home_section_watches))
         watchesSection()
         SectionHeader(stringResource(R.string.home_section_scale))

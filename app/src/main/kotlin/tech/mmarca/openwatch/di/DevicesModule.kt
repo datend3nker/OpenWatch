@@ -7,6 +7,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
+import tech.mmarca.openwatch.devices.core.naps.NapCandidateObserver
+import tech.mmarca.openwatch.devices.core.naps.NapQuestionNotifier
 import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -65,6 +67,11 @@ abstract class DevicesModule {
     // Where pushed measurements go: kept per device, then written to Health Connect.
     @Binds
     abstract fun bindMeasurementSink(impl: DeviceMeasurementSink): MeasurementSink
+
+    // The phone's notification for a nap question the watch did not ask: it hears each candidate, and each estimate.
+    @Binds
+    @IntoSet
+    abstract fun bindNapQuestionNotifier(impl: NapQuestionNotifier): NapCandidateObserver
 
     /** Each family that pushes measurements binds its mapping by its persisted name; none may. */
     @Multibinds
