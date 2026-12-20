@@ -54,9 +54,14 @@ class BpCalibrationPromptTest {
         assertNull(shown)
     }
 
-    @Test fun `a value that is no request is refused and a watch without the sensor shows nothing`() {
+    @Test fun `a value that is no request, or a watch without the sensor, is refused`() {
         assertFalse(prompt.request("x", available = true))
-        assertTrue(prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = false))
+        assertFalse(prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = false))
+        assertNull(shown)
+    }
+
+    @Test fun `a workout keeps the screen, so the request is refused and nothing is shown`() {
+        assertFalse(prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = true, workoutActive = true))
         assertNull(shown)
     }
 }

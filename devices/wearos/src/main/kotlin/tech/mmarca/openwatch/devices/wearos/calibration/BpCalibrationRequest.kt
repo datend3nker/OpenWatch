@@ -24,12 +24,11 @@ class BpCalibrationRequest(private val state: DeviceStateRepository, private val
     @Inject
     constructor(state: DeviceStateRepository) : this(state, System::currentTimeMillis)
 
-    /** The value to send the watch for a request made now, remembered as made. */
-    fun begin(deviceId: String): String {
-        val now = clock()
-        state.put(deviceId, KEY, now.toString())
-        return WearLinkBpCalibration.format(now)
-    }
+    /** The value to send the watch for a request made now. Nothing is kept until the watch has taken it ([markSent]). */
+    fun value(): String = WearLinkBpCalibration.format(clock())
+
+    /** Keeps that the watch took a request now: the card says so, and until when. */
+    fun markSent(deviceId: String) = state.put(deviceId, KEY, clock().toString())
 
     /** The request is open for [REQUEST_MILLIS], and until a cuff reading made after it has a pair. */
     fun state(deviceId: String, pairs: List<BpCalibrationPair>): BpCalibrationRequestState {
@@ -38,9 +37,6 @@ class BpCalibrationRequest(private val state: DeviceStateRepository, private val
         if (now - at !in 0..REQUEST_MILLIS || pairs.any { it.pair.cuff.atMillis >= at }) return BpCalibrationRequestState.NONE
         return BpCalibrationRequestState.REQUESTED
     }
-
-    /** Forgets a request the watch did not take, so the card does not say it was sent. */
-    fun cancel(deviceId: String) = state.put(deviceId, KEY, null)
 
     companion object {
         const val KEY = "bp.request"

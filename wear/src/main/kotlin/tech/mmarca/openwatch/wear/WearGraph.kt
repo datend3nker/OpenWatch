@@ -616,7 +616,7 @@ internal class WearGraph(private val app: Application) {
         // The days the phone has an answer to the wake-up question for (WearLinkWokeQuestion).
         if (key == WearLinkWokeQuestion.KEY) return sleepRatingPrompt.wokeQuestion.setAnswered(value)
         // The phone's request for a cuff comparison's pulse-wave window: asked, never started (WearLinkBpCalibration).
-        if (key == WearLinkBpCalibration.KEY) return bpCalibrationPrompt.request(value, pulseWave.hasSensor)
+        if (key == WearLinkBpCalibration.KEY) return bpCalibrationPrompt.request(value, pulseWave.hasSensor, workout.isActive || workout.isRecovering)
         var before: WatchPreferences? = null
         var accepted = false
         val after = WearSettings.update(app) { current ->

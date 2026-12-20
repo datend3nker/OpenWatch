@@ -29,7 +29,8 @@ class BpCalibrationRequestTest {
 
     @Test
     fun `a request is open for thirty minutes`() {
-        assertEquals(WearLinkBpCalibration.format(t0), request.begin("w"))
+        assertEquals(WearLinkBpCalibration.format(t0), request.value())
+        request.markSent("w")
         now = t0 + 29 * minute
         assertEquals(BpCalibrationRequestState.REQUESTED, request.state("w", emptyList()))
         now = t0 + 31 * minute
@@ -38,16 +39,15 @@ class BpCalibrationRequestTest {
 
     @Test
     fun `a cuff reading after the request ends it, an older one does not`() {
-        request.begin("w")
+        request.markSent("w")
         now = t0 + 5 * minute
         assertEquals(BpCalibrationRequestState.REQUESTED, request.state("w", listOf(pairAt(t0 - 20 * minute))))
         assertEquals(BpCalibrationRequestState.NONE, request.state("w", listOf(pairAt(t0 + 4 * minute))))
     }
 
     @Test
-    fun `a request the watch did not take is forgotten`() {
-        request.begin("w")
-        request.cancel("w")
+    fun `a request is kept only once the watch took it`() {
+        request.value()
         assertEquals(BpCalibrationRequestState.NONE, request.state("w", emptyList()))
     }
 }

@@ -255,7 +255,6 @@ class WearLinkServerHost(
                     remove(WearLinkProtocol.CAP_HRV)
                     remove(WearLinkProtocol.CAP_RESPIRATORY_RATE)
                     remove(WearLinkProtocol.CAP_PULSE_WAVE)
-                    remove(WearLinkBpCalibration.CAP)
                 }
                 if (!skinAvailable) remove(WearLinkProtocol.CAP_SKIN_TEMPERATURE)
                 if (!spo2Available) remove(WearLinkProtocol.CAP_SPO2)
@@ -269,7 +268,7 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_PLANS)
                 add(WearLinkNapQuestions.CAP)
                 add(WearLinkWokeQuestion.CAP)
-                add(WearLinkBpCalibration.CAP)
+                if (hrvAvailable) add(WearLinkBpCalibration.CAP)
                 // Shown by the system: a watch without the notification grant takes them and shows nothing.
                 add(WearLinkProtocol.CAP_NOTIFICATIONS)
                 add(WearLinkProtocol.CAP_HARDWARE)

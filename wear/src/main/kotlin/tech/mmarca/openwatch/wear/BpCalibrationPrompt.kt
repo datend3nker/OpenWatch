@@ -21,8 +21,13 @@ import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
 internal class BpCalibrationPrompt(private val context: Context) {
     private val state = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** Takes the phone's [value]: a request is asked, [WearLinkBpCalibration.NONE] withdraws it. False for a value that is neither. */
-    fun request(value: String, available: Boolean): Boolean {
+    /**
+     * Takes the phone's [value]: a request is asked, [WearLinkBpCalibration.NONE] withdraws it. False, which the link
+     * answers as a refusal, for a value that is neither, for a watch without the raw pulse signal (it never announces the
+     * capability, so this is a stray) and while a workout runs ([workoutActive]): the app gives the workout the screen, so
+     * a tap would not open the measurement and the phone must not say it was asked.
+     */
+    fun request(value: String, available: Boolean, workoutActive: Boolean = false): Boolean {
         if (!WearLinkBpCalibration.isValid(value)) return false
         val manager = context.getSystemService(NotificationManager::class.java) ?: return true
         val minute = WearLinkBpCalibration.parse(value)
@@ -30,8 +35,8 @@ internal class BpCalibrationPrompt(private val context: Context) {
             manager.cancel(NOTIFICATION_ID)
             return true
         }
-        // A watch without the raw pulse signal has nothing to measure; it never announces the capability, so this is a stray.
-        if (!available || minute == state.getLong(KEY_SHOWN_MINUTE, 0L)) return true
+        if (!available || workoutActive) return false
+        if (minute == state.getLong(KEY_SHOWN_MINUTE, 0L)) return true
         // Asked, shown or not: a blocked channel is the wearer's answer here, and the phone still shows the request.
         state.edit { putLong(KEY_SHOWN_MINUTE, minute) }
         if (!manager.areNotificationsEnabled() || !makeChannel(manager)) return true

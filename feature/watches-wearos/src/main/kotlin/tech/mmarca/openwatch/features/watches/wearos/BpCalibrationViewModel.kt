@@ -8,6 +8,8 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,6 +67,8 @@ class BpCalibrationViewModel @Inject constructor(
     private val state = MutableStateFlow(BpCalibrationUiState())
     val uiState: StateFlow<BpCalibrationUiState> = state.asStateFlow()
 
+    private var expiry: Job? = null
+
     fun refresh() {
         viewModelScope.launch {
             val next = withContext(dispatchers.io) {
@@ -84,29 +88,57 @@ class BpCalibrationViewModel @Inject constructor(
                     loaded = true,
                 )
             }
-            state.value = next
+            // What a request in flight or just refused says is not this snapshot's to replace.
+            state.update { current ->
+                current.copy(
+                    pairs = next.pairs,
+                    required = next.required,
+                    complete = next.complete,
+                    validUntilMillis = next.validUntilMillis,
+                    expired = next.expired,
+                    loaded = true,
+                    requestSupported = next.requestSupported,
+                    requested = if (current.requesting) current.requested else next.requested,
+                    estimate = next.estimate,
+                )
+            }
+            scheduleExpiry()
         }
     }
 
     /**
      * Asks the watch to offer the pulse-wave window ([WearLinkBpCalibration]): the wearer is asked on the watch and
-     * nothing is measured until they start it there. The card says so only when the watch took the request.
+     * nothing is measured until they start it there. The request is kept, and the card says so, only once the watch
+     * took it; an unconfirmed one leaves nothing behind.
      */
     fun requestCalibration() {
         if (state.value.requesting) return
         val device = deviceRepository.devices.firstOrNull { it.id == deviceId } ?: return
         state.update { it.copy(requesting = true, requestFailed = false) }
         viewModelScope.launch {
-            val value = withContext(dispatchers.io) { request.begin(deviceId) }
             val taken = try {
-                companionManager.setWatchSetting(device.address, device.bluetoothName, WearLinkBpCalibration.KEY, value)
+                companionManager.setWatchSetting(device.address, device.bluetoothName, WearLinkBpCalibration.KEY, request.value())
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 false
             }
-            if (!taken) withContext(dispatchers.io) { request.cancel(deviceId) }
+            if (taken) withContext(dispatchers.io) { request.markSent(deviceId) }
             state.update { it.copy(requesting = false, requested = taken, requestFailed = !taken) }
+            scheduleExpiry()
+        }
+    }
+
+    /** The card stops saying a request is open when its time is over, without another visit to the screen. */
+    private fun scheduleExpiry() {
+        expiry?.cancel()
+        expiry = if (state.value.requested) {
+            viewModelScope.launch {
+                delay(BpCalibrationRequest.REQUEST_MILLIS)
+                state.update { it.copy(requested = false) }
+            }
+        } else {
+            null
         }
     }
 }

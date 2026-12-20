@@ -53,9 +53,9 @@
     <string name="settings_watch_wearos_bp_expired">Calibration expired on %1$s</string>
     <string name="settings_watch_wearos_bp_explained">These are only collected for a check against the cuff. No blood pressure is estimated or shown.</string>
     <string name="settings_watch_wearos_bp_estimate_pairs">Estimate cannot be checked yet. Usable pairs: %1$d of %2$d</string>
-    <string name="settings_watch_wearos_bp_estimate_not_validated">Estimate not validated, nothing is estimated. Usable pairs: %1$d</string>
-    <string name="settings_watch_wearos_bp_estimate_validated">Estimate validated offline. Usable pairs: %1$d</string>
+    <string name="settings_watch_wearos_bp_estimate_not_validated">Estimate not validated, nothing is estimated. Pairs checked: %1$d</string>
+    <string name="settings_watch_wearos_bp_estimate_validated">Estimate validated offline. Pairs checked: %1$d</string>
     <string name="settings_watch_wearos_bp_start">Start calibration</string>
     <string name="settings_watch_wearos_bp_requested">Sent to the watch. Open the notification there, start the pulse wave, then take your cuff reading. Nothing is measured until you start it on the watch.</string>
-    <string name="settings_watch_wearos_bp_request_failed">The watch did not take the request. Is it connected and up to date?</string>
+    <string name="settings_watch_wearos_bp_request_failed">The watch did not take the request (not connected, no pulse sensor, or a workout is running).</string>
 </resources>

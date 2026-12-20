@@ -53,9 +53,9 @@
     <string name="settings_watch_wearos_bp_expired">Kalibrierung abgelaufen am %1$s</string>
     <string name="settings_watch_wearos_bp_explained">Das wird nur für den Abgleich mit der Manschette gesammelt. Es wird kein Blutdruck geschätzt oder angezeigt.</string>
     <string name="settings_watch_wearos_bp_estimate_pairs">Schätzung noch nicht prüfbar. Brauchbare Paare: %1$d von %2$d</string>
-    <string name="settings_watch_wearos_bp_estimate_not_validated">Schätzung nicht bestätigt, es wird nichts geschätzt. Brauchbare Paare: %1$d</string>
-    <string name="settings_watch_wearos_bp_estimate_validated">Schätzung offline bestätigt. Brauchbare Paare: %1$d</string>
+    <string name="settings_watch_wearos_bp_estimate_not_validated">Schätzung nicht bestätigt, es wird nichts geschätzt. Geprüfte Paare: %1$d</string>
+    <string name="settings_watch_wearos_bp_estimate_validated">Schätzung offline bestätigt. Geprüfte Paare: %1$d</string>
     <string name="settings_watch_wearos_bp_start">Kalibrierung starten</string>
-    <string name="settings_watch_wearos_bp_requested">An die Uhr gesendet. Dort die Benachrichtigung öffnen, die Pulswelle starten, danach die Armmanschette messen. Gemessen wird erst, wenn du es an der Uhr startest.</string>
-    <string name="settings_watch_wearos_bp_request_failed">Die Uhr hat die Anfrage nicht angenommen. Ist sie verbunden und aktuell?</string>
+    <string name="settings_watch_wearos_bp_requested">An die Uhr gesendet. Dort die Benachrichtigung öffnen, die Pulswelle starten, danach den Blutdruck mit der Armmanschette messen. Gemessen wird erst, wenn du es an der Uhr startest.</string>
+    <string name="settings_watch_wearos_bp_request_failed">Die Uhr hat die Anfrage nicht angenommen (nicht verbunden, kein Pulssensor oder ein Training läuft).</string>
 </resources>
