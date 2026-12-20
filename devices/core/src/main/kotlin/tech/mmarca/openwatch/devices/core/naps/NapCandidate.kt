@@ -17,6 +17,8 @@ import tech.mmarca.healthcalculations.insights.WearNaps.NapReason
  */
 data class NapCandidate(
     val id: Int,
+    /** The watch whose estimate found it: a candidate is that watch's, and only its sync writes it. */
+    val deviceId: String,
     val reason: NapReason,
     val offsetSeconds: Int,
     val auto: Boolean = false,
@@ -26,6 +28,9 @@ data class NapCandidate(
     val confirmed: Boolean get() = reason.confirmed
     val durationMinutes: Int get() = ((to.epochSecond - from.epochSecond) / SECONDS_PER_MINUTE).toInt()
 }
+
+/** An answer and the watch whose candidate it settles. */
+data class DeviceAnswer(val deviceId: String, val answer: NapAnswer)
 
 /** What became of a candidate, for [NapCandidateObserver]. */
 enum class NapState(val token: String) {
@@ -51,7 +56,7 @@ internal object NapCandidateCodec {
         val r = candidate.reason
         val s = r.nap.session
         return listOf(
-            candidate.id, candidate.offsetSeconds, if (candidate.auto) 1 else 0,
+            candidate.id, safe(candidate.deviceId), candidate.offsetSeconds, if (candidate.auto) 1 else 0,
             s.onset.epochSecond, s.end.epochSecond, if (s.inProgress) 1 else 0,
             s.sleepMinutes, s.awakeMinutes, s.unknownMinutes, s.deepThreshold, s.remThreshold,
             s.stages.joinToString(";") { "${it.start.epochSecond}:${it.end.epochSecond}:${stageChar(it.stage)}" }.ifEmpty { NONE },
@@ -70,38 +75,41 @@ internal object NapCandidateCodec {
     }
 
     private fun read(f: List<String>): NapCandidate? {
-        val stages = if (f[11] == NONE) emptyList() else f[11].split(';').map { span ->
+        val stages = if (f[12] == NONE) emptyList() else f[12].split(';').map { span ->
             val p = span.split(':')
             EstimatedStageSpan(Instant.ofEpochSecond(p[0].toLong()), Instant.ofEpochSecond(p[1].toLong()), stageOf(p[2]) ?: return null)
         }
         val session = EstimatedSleepSession(
-            onset = Instant.ofEpochSecond(f[3].toLong()), end = Instant.ofEpochSecond(f[4].toLong()), inProgress = f[5] == "1",
-            stages = stages, sleepMinutes = f[6].toInt(), awakeMinutes = f[7].toInt(), unknownMinutes = f[8].toInt(),
-            deepThreshold = f[9].toFloat(), remThreshold = f[10].toFloat(),
+            onset = Instant.ofEpochSecond(f[4].toLong()), end = Instant.ofEpochSecond(f[5].toLong()), inProgress = f[6] == "1",
+            stages = stages, sleepMinutes = f[7].toInt(), awakeMinutes = f[8].toInt(), unknownMinutes = f[9].toInt(),
+            deepThreshold = f[10].toFloat(), remThreshold = f[11].toFloat(),
         )
         if (!session.end.isAfter(session.onset)) return null
-        val yes = if (f[24] == NONE) emptyList() else f[24].split(';').map { p ->
+        val yes = if (f[25] == NONE) emptyList() else f[25].split(';').map { p ->
             val t = p.split(':')
             NapAnswer(Instant.ofEpochSecond(t[0].toLong()), Instant.ofEpochSecond(t[1].toLong()), slept = true)
         }
         val reason = NapReason(
-            nap = WearNap(session), wakingLevel = f[12].toFloat(), requiredDrop = f[13].toFloat(), daytime = f[14] == "1",
-            medianHeartRate = f[15].toFloatOrNullUnless(), sleepShare = f[16].toFloat(), meanMovement = f[17].toFloat(),
-            onsetLookbackMinutes = f[18].toInt(), deepShare = f[19].toFloat(),
-            wakeProbability = f[20].split(',').map { it.toFloat() }, sleepVoteShare = f[21].toFloat(),
-            meanPulseDrop = f[22].toFloat(), meanAngleChange = f[23].toFloatOrNullUnless(), yesIntervals = yes,
+            nap = WearNap(session), wakingLevel = f[13].toFloat(), requiredDrop = f[14].toFloat(), daytime = f[15] == "1",
+            medianHeartRate = f[16].toFloatOrNullUnless(), sleepShare = f[17].toFloat(), meanMovement = f[18].toFloat(),
+            onsetLookbackMinutes = f[19].toInt(), deepShare = f[20].toFloat(),
+            wakeProbability = f[21].split(',').map { it.toFloat() }, sleepVoteShare = f[22].toFloat(),
+            meanPulseDrop = f[23].toFloat(), meanAngleChange = f[24].toFloatOrNullUnless(), yesIntervals = yes,
         )
-        return NapCandidate(f[0].toInt(), reason, f[1].toInt(), f[2] == "1")
+        return NapCandidate(f[0].toInt(), f[1], reason, f[2].toInt(), f[3] == "1")
     }
 
-    fun formatAnswer(a: NapAnswer): String = "${a.from.epochSecond}|${a.to.epochSecond}|${if (a.slept) 1 else 0}"
+    fun formatAnswer(a: DeviceAnswer): String = "${safe(a.deviceId)}|${a.answer.from.epochSecond}|${a.answer.to.epochSecond}|${if (a.answer.slept) 1 else 0}"
 
-    fun parseAnswer(line: String): NapAnswer? = try {
+    fun parseAnswer(line: String): DeviceAnswer? = try {
         val f = line.split('|')
-        if (f.size != 3) null else NapAnswer(Instant.ofEpochSecond(f[0].toLong()), Instant.ofEpochSecond(f[1].toLong()), f[2] == "1")
+        if (f.size != 4) null else DeviceAnswer(f[0], NapAnswer(Instant.ofEpochSecond(f[1].toLong()), Instant.ofEpochSecond(f[2].toLong()), f[3] == "1"))
     } catch (_: RuntimeException) {
         null
     }
+
+    /** A device id as a field of a line: the separators are not in it. */
+    fun safe(id: String): String = id.replace('|', '_').replace('\n', '_').ifEmpty { NONE }
 
     private fun String.toFloatOrNullUnless(): Float? = if (this == NONE) null else toFloat()
 
@@ -122,5 +130,5 @@ internal object NapCandidateCodec {
         else -> null
     }
 
-    private const val FIELDS = 25
+    private const val FIELDS = 26
 }

@@ -18,7 +18,7 @@ internal class WearOsNapQuestionSync(
 ) {
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
-        val questions = questions(store, clock())
+        val questions = questions(store, clock(), device.id)
         val sent = try {
             retry.run { nodePort.pushNapQuestions(device.address, device.bluetoothName, questions) }
         } catch (error: CancellationException) {
@@ -32,8 +32,8 @@ internal class WearOsNapQuestionSync(
 
     companion object {
         /** The open candidates as questions, whole minutes: the span from the minute the nap began to the minute it ended. */
-        fun questions(store: NapCandidateStore, now: Instant): List<WearLinkNapQuestions.Question> =
-            store.open(now).take(WearLinkNapQuestions.MAX_QUESTIONS).map {
+        fun questions(store: NapCandidateStore, now: Instant, deviceId: String): List<WearLinkNapQuestions.Question> =
+            store.open(now, deviceId).take(WearLinkNapQuestions.MAX_QUESTIONS).map {
                 WearLinkNapQuestions.Question(it.from.epochSecond / SECONDS_PER_MINUTE, it.to.epochSecond / SECONDS_PER_MINUTE)
             }.filter { it.minutes > 0 }
 

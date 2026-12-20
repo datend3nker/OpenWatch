@@ -208,9 +208,9 @@ class WearOsWatchSyncService(
 
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
-    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples) { question, slept ->
+    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples) { deviceId, question, slept ->
         napAnswered = true
-        napStore.answer(Instant.ofEpochMilli(question.fromMillis), Instant.ofEpochMilli(question.toMillis), slept, clock())
+        napStore.answer(deviceId, Instant.ofEpochMilli(question.fromMillis), Instant.ofEpochMilli(question.toMillis), slept, clock())
     }
 
     /** An answer to a nap question came with the entries of this sync: the naps are written again after them. */
@@ -275,13 +275,13 @@ class WearOsWatchSyncService(
                     return notPaired(device)
                 }
                 if (spent()) return@series
-                if (!pullSleep(device, progress, steps)) return notPaired(device)
+                if (!pullSleep(device, progress)) return notPaired(device)
                 val night = nightSeries.sync(device, reader) ?: return notPaired(device)
                 progress.skipped += night.skipped
                 if (spent()) return@series
                 val logged = entries.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 if (logged.withheld.isNotEmpty()) progress.withheld(HealthSeries.RECORDS, logged.withheld)
-                if (napAnswered.also { napAnswered = false }) naps.writeAfterAnswers(progress.salt)
+                if (napAnswered.also { napAnswered = false }) naps.writeAfterAnswers(device.id, progress.salt)
                 runDynamics.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 pulseWaves.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgTraces.sync(device, reader) { progress.page() } ?: return notPaired(device)
@@ -561,7 +561,7 @@ class WearOsWatchSyncService(
      * that grant) writes no session: it would see only ours, and put back an estimate an earlier
      * sync removed for another app's night.
      */
-    private suspend fun pullSleep(device: BleSensorDevice, progress: WearOsSyncProgress, steps: List<WearOsStepMinute>?): Boolean {
+    private suspend fun pullSleep(device: BleSensorDevice, progress: WearOsSyncProgress): Boolean {
         val cursor = cursors.sleepCursor(device.id)
         val since = WearOsSleepImport.pullStart(cursor, zone().rules.getOffset(cursor))
         val minutes = reader.newerThan(device, WearOsSeries.SLEEP_MINUTES, since) { progress.page() } ?: return false
@@ -603,7 +603,11 @@ class WearOsWatchSyncService(
             }
             if (sessions.write("$night") { writeReplacing(record) }) nights++
         }
-        val naps = naps.run(minutes, cursor, progress.salt, sessions, steps, writeSessions = !blind)
+        val naps = naps.run(
+            device.id, minutes, cursor, progress.salt, sessions,
+            stepsOver = { from, to -> reader.within(device, WearOsSeries.STEPS, from, to) },
+            writeSessions = !blind,
+        )
         if (!sessions.allowed) {
             progress.withheld(HealthSeries.RECORDS, setOf(SLEEP_WRITE_PERMISSION))
             WearOsLog.log("sleep: sessions not written, Health Connect permission missing")

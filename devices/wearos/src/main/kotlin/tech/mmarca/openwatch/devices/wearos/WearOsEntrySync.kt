@@ -44,7 +44,7 @@ internal class WearOsEntrySync(
     /** Where the looks of the watch's own alarm clock go (`SINCE al`); the phone merges them with its own for OpenLink. */
     onAlarmSamples: AlarmSampleSink = {},
     /** Where the wearer's answer to a nap question goes (`napanswer`): the phone's nap candidates, the same as the card's and the notification's. */
-    private val onNapAnswer: (WearLinkNapQuestions.Question, Boolean) -> Unit = { _, _ -> },
+    private val onNapAnswer: (String, WearLinkNapQuestions.Question, Boolean) -> Unit = { _, _, _ -> },
 ) {
 
     private val alarmSamples = WearOsKeptSeriesSync(WearOsSeries.ALARM_SAMPLES, cursors) { _, looks ->
@@ -69,7 +69,7 @@ internal class WearOsEntrySync(
                 if (entry.type == WearLinkEntry.Type.SLEEP_RATING) {
                     onSleepRating(SleepRating(entry.epochMillis, (entry.value1000 / WearLinkEntries.SLEEP_RATING_MIN1000).toInt(), device.id))
                 }
-                WearLinkNapQuestions.answered(entry)?.let { (question, slept) -> onNapAnswer(question, slept) }
+                WearLinkNapQuestions.answered(entry)?.let { (question, slept) -> onNapAnswer(device.id, question, slept) }
             }
             val storable = page.values.filter { WearOsEntryImport.isStorable(it.type, mindfulness) }
             val records = storable.mapNotNull { WearOsEntryImport.record(it, zone(), device.idSalt) }
