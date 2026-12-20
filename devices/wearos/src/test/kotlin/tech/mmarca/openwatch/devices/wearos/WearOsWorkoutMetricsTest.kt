@@ -92,6 +92,15 @@ class WearOsWorkoutMetricsTest {
     }
 
     @Test
+    fun `cross-country skiing is named in the notes, downhill and other sessions are not`() {
+        fun ski(sportId: String?, type: Int = ExerciseSessionRecord.EXERCISE_TYPE_SKIING) = workout.copy(exerciseType = type, sportId = sportId)
+        assertEquals("Cross-country skiing, classic", WearOsWorkoutMetrics.sportNote(ski("xc_classic")))
+        assertEquals("Cross-country skiing, skating", WearOsWorkoutMetrics.sportNote(ski("xc_skating")))
+        assertNull(WearOsWorkoutMetrics.sportNote(ski(null)))
+        assertNull(WearOsWorkoutMetrics.sportNote(ski("xc_classic", ExerciseSessionRecord.EXERCISE_TYPE_RUNNING)))
+    }
+
+    @Test
     fun `the notes name the figures`() {
         assertEquals("Heart rate avg 120, max 160 bpm. Zones (min) 10/20/30/0/0. TRIMP 85", WearOsWorkoutMetrics.notes(summary()))
         assertEquals(

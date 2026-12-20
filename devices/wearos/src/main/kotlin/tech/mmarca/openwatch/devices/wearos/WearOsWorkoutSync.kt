@@ -86,6 +86,7 @@ internal class WearOsWorkoutSync(
             summary,
             workout.sweatLossMl,
             listOfNotNull(
+                WearOsWorkoutMetrics.sportNote(workout),
                 WearOsWorkoutMetrics.goalNote(workout.goal),
                 WearOsWorkoutMetrics.swimNote(workout) ?: WearOsWorkoutMetrics.machineNote(workout) ?: WearOsWorkoutMetrics.strengthNote(workout),
             ).takeIf { it.isNotEmpty() }?.joinToString(". "),

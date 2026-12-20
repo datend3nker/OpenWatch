@@ -25,6 +25,7 @@ import tech.mmarca.healthcalculations.insights.SwimSummary
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
+import tech.mmarca.openwatch.wearlink.WorkoutSport
 
 /**
  * What a workout's figures ([WorkoutMetrics.Summary], the ones the watch shows)
@@ -159,6 +160,20 @@ internal object WearOsWorkoutMetrics {
             sweatLossMl?.takeIf { it > 0 }?.let { add("Sweat loss $it ml") }
         }
         return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
+    }
+
+    /**
+     * The sport's name where the session's exercise type alone does not tell it: cross-country skiing, which
+     * shares Health Connect's skiing type with downhill ([WorkoutSport.CROSS_COUNTRY_CLASSIC], [WorkoutSport.CROSS_COUNTRY_SKATING]).
+     * Plain English as the other notes, which OpenVitals reads back ("Cross-country skiing, classic"); null for any other session.
+     */
+    fun sportNote(workout: WearOsWorkout): String? {
+        if (workout.exerciseType != ExerciseSessionRecord.EXERCISE_TYPE_SKIING) return null
+        return when (WorkoutSport.fromId(workout.sportId)) {
+            WorkoutSport.CROSS_COUNTRY_CLASSIC -> "Cross-country skiing, classic"
+            WorkoutSport.CROSS_COUNTRY_SKATING -> "Cross-country skiing, skating"
+            else -> null
+        }
     }
 
     /**
