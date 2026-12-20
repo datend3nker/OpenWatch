@@ -52,6 +52,9 @@ internal class PulseWaveRecorder(
     @Volatile private var startsToday = 0
     private var dayStartMillis = 0L
     private var windowStartedAt = 0L
+
+    // When the wait for the arm's rest began, 0 when not waiting. Handler thread only.
+    private var waitingSince = 0L
     @Volatile private var contactLost = false
     private var heartRateHandle: AutoCloseable? = null
     private var motionHandle: AutoCloseable? = null
@@ -110,7 +113,9 @@ internal class PulseWaveRecorder(
     private fun onTick(workerHandler: Handler, self: Runnable) {
         if (handler !== workerHandler) return
         val now = clock()
-        if (windowStartedAt != 0L) {
+        if (waitingSince != 0L) {
+            waitForRest(now)
+        } else if (windowStartedAt != 0L) {
             if (busy()) {
                 debug.event(TAG, "window_dropped", "why" to "busy")
                 endWindow()
@@ -123,9 +128,41 @@ internal class PulseWaveRecorder(
                 dayStartMillis = day
                 startsToday = 0
             }
-            if (!busy() && PulseWaveSchedule.mayStart(now, zone(), lastStartMillis, startsToday)) beginWindow(now)
+            if (!busy() && PulseWaveSchedule.mayStart(now, zone(), lastStartMillis, startsToday)) startWaiting(now)
         }
-        workerHandler.postDelayed(self, if (windowStartedAt != 0L) WINDOW_TICK_MILLIS else TICK_MILLIS)
+        workerHandler.postDelayed(self, if (windowStartedAt != 0L || waitingSince != 0L) WINDOW_TICK_MILLIS else TICK_MILLIS)
+    }
+
+    // The light starts only on an arm that has rested: a window begun at the interval's end met a moving arm in
+    // nearly every try of an ordinary day and was dropped, so the log stayed empty. A wait that found no rest
+    // spends no window and asks again after [PulseWaveSchedule.RETRY_MILLIS].
+    private fun startWaiting(now: Long) {
+        moves.clear()
+        motionHandle = motion()?.listen(moves::add)
+        if (motionHandle == null) return beginWindow(now)
+        waitingSince = now
+    }
+
+    private fun waitForRest(now: Long) {
+        val (times, magnitudes) = moves.snapshot()
+        when {
+            busy() || !PulseWaveSchedule.mayStart(now, zone(), lastStartMillis, startsToday) -> stopWaiting()
+            PulseWaveSchedule.atRest(times, magnitudes) -> {
+                stopWaiting()
+                beginWindow(now)
+            }
+            now - waitingSince >= PulseWaveSchedule.WAIT_MILLIS -> {
+                stopWaiting()
+                lastStartMillis = now - (PulseWaveSchedule.INTERVAL_MILLIS - PulseWaveSchedule.RETRY_MILLIS)
+                debug.event(TAG, "wait_expired")
+            }
+        }
+    }
+
+    private fun stopWaiting() {
+        motionHandle?.close()
+        motionHandle = null
+        waitingSince = 0L
     }
 
     private fun beginWindow(now: Long) {
@@ -170,6 +207,7 @@ internal class PulseWaveRecorder(
     private fun drop(why: String) = debug.event(TAG, "window_dropped", "why" to why)
 
     private fun endWindow() {
+        stopWaiting()
         source?.cancel()
         closeListeners()
         if (wakeLock.isHeld) wakeLock.release()
@@ -191,7 +229,11 @@ internal class PulseWaveRecorder(
 
         @Synchronized
         fun add(motion: Motion) {
-            if (times.size >= MAX_MOTION_READINGS) return
+            if (times.size >= MAX_MOTION_READINGS) {
+                // Waiting for rest: only the latest readings matter, so the oldest go.
+                times.subList(0, MAX_MOTION_READINGS / 2).clear()
+                magnitudes.subList(0, MAX_MOTION_READINGS / 2).clear()
+            }
             times += motion.timeMillis
             magnitudes += motion.magnitude
         }
