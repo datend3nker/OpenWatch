@@ -62,6 +62,14 @@ OpenWatch seams noted.
   `BpCalibrationPairs` (`:devices:wearos`) pairs each new Omron reading with the nearest window
   (pure rules in health-calculations' `CuffPulseWavePairing`) and keeps the pair in the watch's
   `device_state` (`bp.pair.*`); `BpPairsCsv` writes `files/bp-pairs.csv` in a debuggable build only.
+  The Cuff comparison card can ask the watch for a window: "Start calibration" sends `SET_PREF bp_calibration <minute>`
+  (`WearLinkBpCalibration`, capability `bc`, only to a watch that announced it; an older watch refuses the key, an older phone
+  never sends it), which `BpCalibrationRequest` remembers in `device_state` (`bp.request`) for 30 minutes. The watch
+  (`BpCalibrationPrompt`, notification id 11, channel `bp_calibration`) only asks, quietly; its tap opens the "Pulse wave"
+  measurement, which starts only when the wearer presses its start button. The card also shows `BpEstimateStatus`: the pairs
+  and the usable pairs and whether health-calculations' `CuffEstimateValidation` (leave-one-out against the constant mean, at
+  least 10 usable pairs) passes. Counts and a verdict only: no model, no estimate, no pressure leaves the phone, and OpenLink
+  carries none of it.
   The watch's alarm clock samples (`WearLinkAlarmSamples`, series `al`, a week on the watch) are no table:
   the phone keeps the newest 200 in preferences (`WatchAlarmSampleStore`) and merges them with its own
   into OpenLink's `sleep.alarm_set`.

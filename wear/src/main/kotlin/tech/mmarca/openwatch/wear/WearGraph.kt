@@ -39,6 +39,7 @@ import tech.mmarca.openwatch.wear.workout.WorkoutState
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
 import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
 import tech.mmarca.openwatch.wearlink.WearLinkWokeQuestion
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
@@ -322,6 +323,9 @@ internal class WearGraph(private val app: Application) {
     val alarmSampler: WatchAlarmSampler by lazy { WatchAlarmSampler(app, store) }
 
     /** The morning's question for the night's rating. The service starts it. */
+    /** The phone's request to take the cuff comparison's pulse-wave window ([WearLinkBpCalibration]): a notification that opens the measurement. */
+    private val bpCalibrationPrompt: BpCalibrationPrompt by lazy { BpCalibrationPrompt(app) }
+
     val sleepRatingPrompt: SleepRatingPromptMonitor by lazy {
         SleepRatingPromptMonitor(
             app, store, debug, settings = { settings.value },
@@ -611,6 +615,8 @@ internal class WearGraph(private val app: Application) {
         if (key == WearLinkNapQuestions.KEY) return sleepRatingPrompt.napQuestions.set(value)
         // The days the phone has an answer to the wake-up question for (WearLinkWokeQuestion).
         if (key == WearLinkWokeQuestion.KEY) return sleepRatingPrompt.wokeQuestion.setAnswered(value)
+        // The phone's request for a cuff comparison's pulse-wave window: asked, never started (WearLinkBpCalibration).
+        if (key == WearLinkBpCalibration.KEY) return bpCalibrationPrompt.request(value, pulseWave.hasSensor, workout.isActive || workout.isRecovering)
         var before: WatchPreferences? = null
         var accepted = false
         val after = WearSettings.update(app) { current ->

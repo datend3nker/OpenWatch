@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import tech.mmarca.healthcalculations.signal.CuffEstimateStatus
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.theme.Spacing
@@ -23,7 +25,7 @@ import tech.mmarca.openwatch.ui.theme.Spacing
  * or estimated, the pairs are only collected.
  */
 @Composable
-internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLogOn: Boolean?) {
+internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLogOn: Boolean?, onRequest: () -> Unit) {
     SectionHeader(stringResource(R.string.settings_watch_wearos_bp_section))
     OpenWatchCard {
         Column(
@@ -52,6 +54,30 @@ internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLo
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
+            Text(
+                text = when (state.estimate.status) {
+                    CuffEstimateStatus.NOT_ENOUGH_PAIRS ->
+                        stringResource(R.string.settings_watch_wearos_bp_estimate_pairs, state.estimate.validPairs, state.estimate.requiredPairs)
+                    CuffEstimateStatus.NOT_VALIDATED -> stringResource(R.string.settings_watch_wearos_bp_estimate_not_validated, state.estimate.validPairs)
+                    CuffEstimateStatus.VALIDATED -> stringResource(R.string.settings_watch_wearos_bp_estimate_validated, state.estimate.validPairs)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (state.requested) {
+                Text(text = stringResource(R.string.settings_watch_wearos_bp_requested), style = MaterialTheme.typography.bodyMedium)
+            }
+            if (state.requestFailed) {
+                Text(
+                    text = stringResource(R.string.settings_watch_wearos_bp_request_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            if (state.requestSupported) {
+                OutlinedButton(onClick = onRequest, enabled = !state.requesting) {
+                    Text(stringResource(R.string.settings_watch_wearos_bp_start))
+                }
+            }
             Text(
                 text = stringResource(R.string.settings_watch_wearos_bp_explained),
                 style = MaterialTheme.typography.bodySmall,

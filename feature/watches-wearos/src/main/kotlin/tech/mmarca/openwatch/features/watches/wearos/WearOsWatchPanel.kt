@@ -98,6 +98,8 @@ fun WearOsWatchPanelRoute(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
     // A cuff reading or a window may have come with the last sync: the pairs are made again each time the panel shows.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { bpViewModel.refresh() }
+    // The watch announces what it takes in its hello, which may come after the panel opened: the card's button follows it.
+    LaunchedEffect(state.watchCapabilities) { bpViewModel.refresh() }
     LaunchedEffect(notifications.openNotifications) {
         if (!notifications.openNotifications) return@LaunchedEffect
         onOpenNotifications()
@@ -134,6 +136,7 @@ fun WearOsWatchPanelRoute(
                 onAssociate = viewModel::associateWearOs,
                 onLoadSettings = viewModel::loadWatchSettings,
                 onSetSetting = viewModel::setWatchSetting,
+                onRequestBpCalibration = bpViewModel::requestCalibration,
                 onLoadHardwareReport = viewModel::loadHardwareReport,
                 onDismissHardwareReport = viewModel::dismissHardwareReport,
                 onNotificationsChange = notificationsViewModel::setOn,
@@ -153,6 +156,7 @@ class WearOsWatchPanelActions(
     val onAssociate: () -> Unit = {},
     val onLoadSettings: () -> Unit = {},
     val onSetSetting: (key: String, value: String) -> Unit = { _, _ -> },
+    val onRequestBpCalibration: () -> Unit = {},
     val onLoadHardwareReport: () -> Unit = {},
     val onDismissHardwareReport: () -> Unit = {},
     val onNotificationsChange: (Boolean) -> Unit = {},
@@ -197,7 +201,11 @@ internal fun wearOsWatchPanel(
             onLoad = actions.onLoadSettings,
             onSet = actions.onSetSetting,
         )
-        WearOsBpCalibrationSection(bpCalibration, pulseWaveLogOn = state.watchSettings?.get(WearLinkPreferences.PULSE_WAVE_LOG)?.let { it == WearLinkPreferences.ON })
+        WearOsBpCalibrationSection(
+            bpCalibration,
+            pulseWaveLogOn = state.watchSettings?.get(WearLinkPreferences.PULSE_WAVE_LOG)?.let { it == WearLinkPreferences.ON },
+            onRequest = actions.onRequestBpCalibration,
+        )
         WearOsHardwareReportCard(
             report = state.hardwareReport,
             busy = state.isHardwareReportBusy,

@@ -517,4 +517,7 @@
     <string name="woke_question_channel">Aufwach-Frage</string>
     <string name="woke_question_title">Schon wach?</string>
     <string name="woke_question_text">Bist du von selbst aufgewacht?</string>
+    <string name="bp_calibration_channel">Manschettenvergleich</string>
+    <string name="bp_calibration_title">Pulswelle messen?</string>
+    <string name="bp_calibration_text">Tippen zum Messen, danach den Blutdruck mit der Armmanschette messen.</string>
 </resources>
