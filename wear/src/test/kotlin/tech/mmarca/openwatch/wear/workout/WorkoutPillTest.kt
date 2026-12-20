@@ -35,10 +35,18 @@ class WorkoutPillTest {
 
     @Test
     fun `a workout whose GPS waits for the app says so instead of the time`() {
-        val state = WorkoutUiState(sport = sport, running = true, snapshot = snapshot(paused = false), gpsProblem = GpsProblem.NEEDS_APP)
+        val state = WorkoutUiState(sport = sport, running = true, snapshot = snapshot(paused = false), gps = true, gpsProblem = GpsProblem.NEEDS_APP)
         val key = checkNotNull(state.pillKey())
         assertEquals(WorkoutPillKey(sport, paused = false, needsApp = true), key)
         assertNull(stopwatchBaseMillis(key, 90, 1_000_000))
+    }
+
+    @Test
+    fun `a workout without GPS never offers it, whatever a stale problem says`() {
+        val state = WorkoutUiState(sport = sport, running = true, snapshot = snapshot(paused = false), gps = false, gpsProblem = GpsProblem.NEEDS_APP)
+        val key = checkNotNull(state.pillKey())
+        assertEquals(WorkoutPillKey(sport, paused = false), key)
+        assertEquals(1_000_000L - 90_000, stopwatchBaseMillis(key, 90, 1_000_000L))
     }
 
     @Test

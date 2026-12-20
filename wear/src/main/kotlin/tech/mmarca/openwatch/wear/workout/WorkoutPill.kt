@@ -18,12 +18,15 @@ data class WorkoutPillKey(
     val hasState: Boolean get() = paused || recovering || needsApp
 }
 
-/** Null when no workout is running and no recovery is measured: then there is no pill. */
+/**
+ * Null when no workout is running and no recovery is measured: then there is no pill. A GPS that waits for the
+ * app is only said while the workout asks for GPS: with GPS off there is nothing to tap for.
+ */
 fun WorkoutUiState.pillKey(): WorkoutPillKey? {
     val sport = sport ?: return null
     if (recovery?.measuring == true) return WorkoutPillKey(sport, paused = false, recovering = true)
     if (!running) return null
-    return WorkoutPillKey(sport, paused = snapshot?.paused == true, needsApp = gpsProblem == GpsProblem.NEEDS_APP)
+    return WorkoutPillKey(sport, paused = snapshot?.paused == true, needsApp = gps && gpsProblem == GpsProblem.NEEDS_APP)
 }
 
 /**
