@@ -48,7 +48,7 @@
     <string name="settings_watch_wearos_bp_log_off">Das Pulswellen-Protokoll ist aus</string>
     <string name="settings_watch_wearos_bp_log_unknown">Das Pulswellen-Protokoll wurde noch nicht von der Uhr gelesen</string>
     <string name="settings_watch_wearos_bp_pairs">Manschettenmessungen mit Pulswellenfenster: %1$d von %2$d</string>
-    <string name="settings_watch_wearos_bp_incomplete">Es braucht %1$d Manschettenmessungen mit Pulswellenfenster; miss mit der Manschette, während die Uhr am Handgelenk sitzt.</string>
+    <string name="settings_watch_wearos_bp_incomplete">Nötige Manschettenmessungen mit Pulswellenfenster: %1$d. Miss mit der Manschette, während die Uhr am Handgelenk sitzt.</string>
     <string name="settings_watch_wearos_bp_valid_until">Kalibrierung vollständig, gültig bis %1$s</string>
     <string name="settings_watch_wearos_bp_expired">Kalibrierung abgelaufen am %1$s</string>
     <string name="settings_watch_wearos_bp_explained">Das wird nur für den Abgleich mit der Manschette gesammelt. Es wird kein Blutdruck geschätzt oder angezeigt.</string>

@@ -29,13 +29,13 @@ data class BpCalibrationPair(val pair: CuffPulseWavePair, val features: WearLink
  */
 @Singleton
 class BpCalibrationPairs(
-    private val cuffs: CuffReadingSource,
+    private val cuffs: Set<@JvmSuppressWildcards CuffReadingSource>,
     private val windows: PulseWaveWindowSource,
     private val state: DeviceStateRepository,
     private val clock: () -> Long,
 ) {
     @Inject
-    constructor(cuffs: CuffReadingSource, windows: PulseWaveWindowSource, state: DeviceStateRepository) :
+    constructor(cuffs: Set<@JvmSuppressWildcards CuffReadingSource>, windows: PulseWaveWindowSource, state: DeviceStateRepository) :
         this(cuffs, windows, state, System::currentTimeMillis)
 
     private val lock = Mutex()
@@ -44,7 +44,7 @@ class BpCalibrationPairs(
     suspend fun refresh(deviceId: String): List<BpCalibrationPair> = lock.withLock {
         val kept = read(deviceId)
         val paired = kept.map { it.pair.cuff.atMillis }.toSet()
-        val fresh = cuffs.readings().filter { it.atMillis !in paired }
+        val fresh = cuffs.flatMap { it.readings() }.sortedBy { it.atMillis }.filter { it.atMillis !in paired }
         if (fresh.isNotEmpty()) {
             val earliest = fresh.minOf { it.atMillis } - CuffPulseWavePairing.AUTOMATIC_TOLERANCE_MILLIS - CuffPulseWavePairing.ON_DEMAND_WINDOW_MILLIS
             val available = windows.since(deviceId, earliest)

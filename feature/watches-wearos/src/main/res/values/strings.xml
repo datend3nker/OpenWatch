@@ -48,7 +48,7 @@
     <string name="settings_watch_wearos_bp_log_off">The pulse-wave log is off</string>
     <string name="settings_watch_wearos_bp_log_unknown">The pulse-wave log has not been read from the watch</string>
     <string name="settings_watch_wearos_bp_pairs">Cuff readings with a pulse-wave window: %1$d of %2$d</string>
-    <string name="settings_watch_wearos_bp_incomplete">Needs %1$d cuff readings with a pulse-wave window; take a cuff reading while the watch is on your wrist.</string>
+    <string name="settings_watch_wearos_bp_incomplete">Cuff readings needed with a pulse-wave window: %1$d. Take a cuff reading while the watch is on your wrist.</string>
     <string name="settings_watch_wearos_bp_valid_until">Calibration complete, valid until %1$s</string>
     <string name="settings_watch_wearos_bp_expired">Calibration expired on %1$s</string>
     <string name="settings_watch_wearos_bp_explained">These are only collected for a check against the cuff. No blood pressure is estimated or shown.</string>

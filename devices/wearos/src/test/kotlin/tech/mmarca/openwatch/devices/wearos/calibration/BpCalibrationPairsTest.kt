@@ -30,7 +30,7 @@ class BpCalibrationPairsTest {
     private var now = t0
     private val state = FakeDeviceStateRepository()
     private val pairs = BpCalibrationPairs(
-        cuffs = CuffReadingSource { cuffs },
+        cuffs = setOf(CuffReadingSource { cuffs }),
         windows = PulseWaveWindowSource { _, since -> windows.filter { it.epochMillis >= since } },
         state = state,
         clock = { now },

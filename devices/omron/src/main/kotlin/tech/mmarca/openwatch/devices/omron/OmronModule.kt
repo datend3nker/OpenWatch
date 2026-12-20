@@ -33,6 +33,11 @@ abstract class OmronModule {
     @StringKey("OMRON")
     abstract fun bindOmronDeviceFamily(impl: OmronDeviceFamily): DeviceFamily
 
+    // The readings the watch's pulse-wave pairing compares with its windows.
+    @Binds
+    @IntoSet
+    abstract fun bindOmronCuffReadings(impl: OmronCuffReadings): tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
+
     // What the measurement sink reads this family's kept readings back through.
     @Binds
     @IntoMap
