@@ -51,9 +51,9 @@ fun formatMetricValue(metric: MetricTile, value: Double, unitSystem: UnitSystem)
 fun formatWeight(kilograms: Double, unitSystem: UnitSystem): String =
     formatMetricValue(MetricTile.WEIGHT, kilograms, unitSystem)
 
-/** The clock time of [minuteOfDay] (0..1439) in the watch's own style, e.g. "23:10" or "11:10 PM". */
-fun formatMinuteOfDay(minuteOfDay: Int, locale: Locale = Locale.getDefault()): String =
-    java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT).withLocale(locale)
+/** The clock time of [minuteOfDay] (0..1439): "23:10" when [is24Hour], otherwise "11:10 PM" in [locale]. */
+fun formatMinuteOfDay(minuteOfDay: Int, is24Hour: Boolean, locale: Locale = Locale.getDefault()): String =
+    java.time.format.DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale)
         .format(java.time.LocalTime.of(minuteOfDay / MinutesPerHour, minuteOfDay % MinutesPerHour))
 
 /** "7:05" for 425 minutes. */

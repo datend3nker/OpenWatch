@@ -82,7 +82,7 @@ internal class WearReadingsSource(
                     // The count's present value is the read the refresh starts with; each write after it asks for one more.
                     merge(refreshes(), store.updates(WearMetrics.STEPS).drop(1)).conflate().collect {
                         val today = LocalDate.now(clock)
-                        send(Readings(load(basis, phone), WearReadings.sleepStages(phone, today), SleepNight.of(phone[today.toEpochDay()])))
+                        send(Readings(load(basis, phone, today), WearReadings.sleepStages(phone, today), SleepNight.of(phone[today.toEpochDay()])))
                         delay(MIN_REFRESH_MILLIS)
                     }
                 }
@@ -97,9 +97,8 @@ internal class WearReadingsSource(
         }
     }
 
-    internal fun load(zoneBasis: HeartRateZones.Basis? = null, phone: Map<Long, DaySummary> = emptyMap()): Map<MetricTile, MetricUiState> {
+    internal fun load(zoneBasis: HeartRateZones.Basis? = null, phone: Map<Long, DaySummary> = emptyMap(), today: LocalDate = LocalDate.now(clock)): Map<MetricTile, MetricUiState> {
         val zone = clock.zone
-        val today = LocalDate.now(clock)
         val days = (DAYS - 1 downTo 0).map { back ->
             val date = today.minusDays(back.toLong())
             // Only today's zones are shown, so a day that is kept is read without them.

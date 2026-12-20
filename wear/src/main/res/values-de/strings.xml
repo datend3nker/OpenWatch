@@ -221,7 +221,7 @@
     <string name="detail_heart_zones">Zonen heute</string>
     <string name="detail_sleep_night">Nacht</string>
     <string name="sleep_in_bed">Im Bett</string>
-    <string name="sleep_asleep">Eingeschlafen</string>
+    <string name="sleep_asleep">Geschlafen</string>
     <string name="sleep_bed_wake">Bett – Aufwachen</string>
     <string name="sleep_deep_rem">Tief + REM</string>
     <string name="sleep_resting_heart_rate">Ruhepuls</string>

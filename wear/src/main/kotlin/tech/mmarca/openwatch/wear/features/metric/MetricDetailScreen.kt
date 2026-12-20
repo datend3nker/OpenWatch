@@ -89,6 +89,7 @@ fun MetricDetailScreen(
     val listState = rememberTransformingLazyColumnState()
     val unit = stringResource(metricUnitLabel(metric, unitSystem))
     val bpmUnit = stringResource(R.string.unit_bpm)
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)
     val stats = remember(metric, state, restingHeartRate) { metricStats(metric, state, restingHeartRate) }
     val recent = remember(metric, entries) { recentEntries(entries, metric, LocalDate.now(), ZoneId.systemDefault()) }
     // The bar and the legend read the same shares, so they split the same total.
@@ -111,7 +112,7 @@ fun MetricDetailScreen(
                 }
             }
             if (metric == MetricTile.SLEEP && sleepNight != null) {
-                sleepNightRows(sleepNight, bpmUnit).takeIf { it.isNotEmpty() }?.let { rows ->
+                sleepNightRows(sleepNight, bpmUnit, is24Hour).takeIf { it.isNotEmpty() }?.let { rows ->
                     item { ListSubHeader { Text(stringResource(R.string.detail_sleep_night)) } }
                     rows.forEach { (label, value) -> item { StatRow(label = stringResource(label), value = value, unit = "") } }
                 }
@@ -262,12 +263,12 @@ private fun MetricHero(
 }
 
 /** The night's lines, label and value, for the facts the phone sent; a fact it left out has no line. */
-private fun sleepNightRows(night: SleepNight, bpmUnit: String): List<Pair<Int, String>> = buildList {
+private fun sleepNightRows(night: SleepNight, bpmUnit: String, is24Hour: Boolean): List<Pair<Int, String>> = buildList {
     night.inBedMinutes?.let { add(R.string.sleep_in_bed to formatHoursMinutes(it.toDouble())) }
     night.asleepMinutes?.let { add(R.string.sleep_asleep to formatHoursMinutes(it.toDouble())) }
     night.awakeMinutes?.let { add(R.string.sleep_awake to formatHoursMinutes(it.toDouble())) }
     if (night.bedtimeMinute != null && night.wakeMinute != null) {
-        add(R.string.sleep_bed_wake to "${formatMinuteOfDay(night.bedtimeMinute)} – ${formatMinuteOfDay(night.wakeMinute)}")
+        add(R.string.sleep_bed_wake to "${formatMinuteOfDay(night.bedtimeMinute, is24Hour)} – ${formatMinuteOfDay(night.wakeMinute, is24Hour)}")
     }
     night.deepRemPercent?.let { add(R.string.sleep_deep_rem to "$it %") }
     night.restingBpm?.let { add(R.string.sleep_resting_heart_rate to "$it $bpmUnit") }
