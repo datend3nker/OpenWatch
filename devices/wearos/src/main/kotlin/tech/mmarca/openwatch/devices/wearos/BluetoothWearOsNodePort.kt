@@ -27,6 +27,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
 import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
+import tech.mmarca.openwatch.wearlink.WearLinkWokeQuestion
 import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkSession
@@ -210,6 +211,15 @@ class BluetoothWearOsNodePort internal constructor(
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
         val outcome = exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkNapQuestions.CAP) { session ->
             session.setPreference(WearLinkNapQuestions.KEY, WearLinkNapQuestions.format(questions))
+        } ?: return@onIo false
+        unwrap(outcome)
+        true
+    }
+
+    override suspend fun pushWokeAnswered(targetAddress: String?, targetName: String?, days: List<Long>): Boolean = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
+        val outcome = exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkWokeQuestion.CAP) { session ->
+            session.setPreference(WearLinkWokeQuestion.KEY, WearLinkWokeQuestion.format(days))
         } ?: return@onIo false
         unwrap(outcome)
         true

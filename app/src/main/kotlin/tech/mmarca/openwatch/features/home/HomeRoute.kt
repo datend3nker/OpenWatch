@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import tech.mmarca.openwatch.features.device.DevicesSectionRoute
 import tech.mmarca.openwatch.features.naps.NapQuestionCard
+import tech.mmarca.openwatch.features.naps.WokeQuestionCard
 import tech.mmarca.openwatch.features.scales.ScalesSectionRoute
 import tech.mmarca.openwatch.features.watches.WatchesSectionRoute
 
@@ -28,7 +29,10 @@ fun HomeRoute(
         watchesSection = { WatchesSectionRoute(onOpenWatch = onOpenWatch, selectedDeviceId = selectedDeviceId) },
         scalesSection = { ScalesSectionRoute(onOpenScale = onOpenScale, selectedDeviceId = selectedDeviceId) },
         devicesSection = { DevicesSectionRoute(onOpenDevice = onOpenDevice, selectedDeviceId = selectedDeviceId) },
-        topSection = { NapQuestionCard() },
+        topSection = {
+            WokeQuestionCard()
+            NapQuestionCard()
+        },
         modifier = modifier,
     )
 }

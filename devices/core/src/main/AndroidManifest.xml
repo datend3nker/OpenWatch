@@ -30,6 +30,10 @@
         <receiver
             android:name="tech.mmarca.openwatch.devices.core.naps.NapAnswerReceiver"
             android:exported="false" />
+        <!-- Yes or No on the morning question's notification (WokeQuestionNotifier): answers without opening the app. -->
+        <receiver
+            android:name="tech.mmarca.openwatch.devices.core.woke.WokeAnswerReceiver"
+            android:exported="false" />
         <service
             android:name="tech.mmarca.openwatch.devices.notifications.OpenWatchNotificationListenerService"
             android:exported="true"

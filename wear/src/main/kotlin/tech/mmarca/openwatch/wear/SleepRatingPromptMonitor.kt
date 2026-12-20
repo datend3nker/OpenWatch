@@ -45,9 +45,14 @@ internal class SleepRatingPromptMonitor(
     private val screenTaken: () -> Boolean,
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
+    /** Writes an entry the monitor settles itself (the alarm clock's answer to the wake-up question); true when kept. */
+    private val logEntry: (WearLinkEntry) -> Boolean = { false },
 ) {
     /** The phone's nap questions, asked after the rating in the same prompt ([NapQuestionPrompt]). */
     val napQuestions = NapQuestionPrompt(context, clock, zone)
+
+    /** "Did you wake up by yourself?", asked after the rating and the nap questions had their turn ([WokeQuestionPrompt]). */
+    val wokeQuestion = WokeQuestionPrompt(context, clock, zone)
 
     private var scope: CoroutineScope? = null
 
@@ -90,6 +95,19 @@ internal class SleepRatingPromptMonitor(
         if (state.contains(KEY_HOLD_FROM)) archiveHold(now)
         askRating(now)
         askNaps(now)
+        askWoke(now)
+    }
+
+    /** The morning question about the wake-up, once the rating is not waiting; the watch's alarm clock settles it when it clearly rang. */
+    private fun askWoke(now: Long) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val ratingPending = manager.activeNotifications.any { it.id == NOTIFICATION_ID }
+        val night = if (state.contains(KEY_NIGHT_WOKE)) SleepRatingPrompt.Night(state.getLong(KEY_NIGHT_FROM, 0L), state.getLong(KEY_NIGHT_WOKE, 0L)) else null
+        wokeQuestion.ask(
+            manager, settings().sleepRatingPrompt, night, workoutRunning(), ratingPending, screenTaken(),
+            alarmLooks = { store.since(WearMetrics.ALARM_SAMPLES, now - ALARM_LOOK_REACH_MILLIS, ALARM_LOOK_LIMIT) },
+            log = logEntry,
+        )
     }
 
     /** The nap questions the phone has open, once the rating has had its turn. */
@@ -193,6 +211,10 @@ internal class SleepRatingPromptMonitor(
 
         // 1 is the link's, 2 WearPhoneRequests', 3 the workout's, 4 SyncReminder's, 5 ActivityDetectionMonitor's, 6 MoveReminderMonitor's.
         const val NOTIFICATION_ID = 7
+
+        /** The alarm clock's looks the wake-up question reads: the day before the look, at most this many. */
+        private const val ALARM_LOOK_REACH_MILLIS = 12 * 60 * 60_000L
+        private const val ALARM_LOOK_LIMIT = 200
 
         /** At most one look a minute, as the minutes arrive. */
         private const val CHECK_MILLIS = 60_000L

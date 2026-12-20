@@ -500,4 +500,7 @@
     <string name="nap_question_text">Hast du geschlafen von %1$s bis %2$s?</string>
     <string name="nap_question_yes">Ja</string>
     <string name="nap_question_no">Nein</string>
+    <string name="woke_question_channel">Aufwach-Frage</string>
+    <string name="woke_question_title">Schon wach?</string>
+    <string name="woke_question_text">Bist du von selbst aufgewacht?</string>
 </resources>

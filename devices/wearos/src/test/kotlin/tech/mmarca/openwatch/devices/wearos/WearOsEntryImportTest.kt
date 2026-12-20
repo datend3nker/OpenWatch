@@ -112,15 +112,16 @@ class WearOsEntryImportTest {
     fun `a breathing session is kept only where Health Connect stores mindfulness, every other type always`() {
         assertFalse(WearOsEntryImport.isStorable(Type.MINDFULNESS, mindfulness = false))
         assertTrue(WearOsEntryImport.isStorable(Type.MINDFULNESS, mindfulness = true))
-        for (type in Type.entries - Type.MINDFULNESS - Type.SLEEP_RATING - Type.NAP_ANSWER) assertTrue(type.name, WearOsEntryImport.isStorable(type, mindfulness = false))
+        for (type in Type.entries - Type.MINDFULNESS - Type.SLEEP_RATING - Type.NAP_ANSWER - Type.WOKE_ANSWER) assertTrue(type.name, WearOsEntryImport.isStorable(type, mindfulness = false))
     }
 
     @Test
     fun `every entry type has its record's write grant`() {
         assertEquals("android.permission.health.WRITE_HYDRATION", WearOsEntryImport.writePermission(Type.WATER))
         assertEquals("android.permission.health.WRITE_MINDFULNESS", WearOsEntryImport.writePermission(Type.MINDFULNESS))
-        for (type in Type.entries - Type.SLEEP_RATING - Type.NAP_ANSWER) assertTrue(WearOsEntryImport.writePermission(type)!!.startsWith("android.permission.health.WRITE_"))
+        for (type in Type.entries - Type.SLEEP_RATING - Type.NAP_ANSWER - Type.WOKE_ANSWER) assertTrue(WearOsEntryImport.writePermission(type)!!.startsWith("android.permission.health.WRITE_"))
         assertNull(WearOsEntryImport.writePermission(Type.SLEEP_RATING))
         assertNull(WearOsEntryImport.writePermission(Type.NAP_ANSWER))
+        assertNull(WearOsEntryImport.writePermission(Type.WOKE_ANSWER))
     }
 }

@@ -295,6 +295,13 @@ interface WearOsNodePort {
     ): Boolean = false
 
     /**
+     * Hands the watch the days the wake-up question was answered on the phone ([tech.mmarca.openwatch.wearlink.WearLinkWokeQuestion]),
+     * so it does not ask them. False when no bonded watch matches or the watch app does not ask it (`wq`), which is also the
+     * answer of a port that has none. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pushWokeAnswered(targetAddress: String?, targetName: String?, days: List<Long>): Boolean = false
+
+    /**
      * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch
      * refuses is left out and the rest go on. False when no bonded watch matches or the watch app
      * does not show notifications (`nt`). Any other failure throws [WearOsLinkFailure].

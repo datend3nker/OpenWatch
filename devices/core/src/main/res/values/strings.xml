@@ -76,4 +76,8 @@
     <string name="nap_question_no">No</string>
     <string name="nap_auto_taken">A clear nap from %1$s to %2$s was taken without asking.</string>
     <string name="nap_auto_undo">Undo</string>
+    <string name="woke_question_channel">Wake-up question</string>
+    <string name="woke_question_title">Up already?</string>
+    <string name="woke_question_text">Did you wake up by yourself?</string>
+    <string name="woke_question_card">Did you wake up by yourself?</string>
 </resources>
