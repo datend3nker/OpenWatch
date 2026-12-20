@@ -21,6 +21,9 @@ class PulseWaveSpotTest {
 
     private var now = 1_000_000L
     private val clock = { now.also { now += 1_000L } }
+
+    /** The accelerometer's clock is another one than the epoch's. */
+    private val elapsed = { now - ELAPSED_OFFSET }
     private val kept = ArrayList<WearLinkPulseWave>()
     private val claim = SensorClaim()
     private var busy = false
@@ -45,7 +48,7 @@ class PulseWaveSpotTest {
     /** Hands readings spanning the whole run at once; [noisyAfter] makes them move from that time on. */
     private fun motion(noisyAfter: Long = Long.MAX_VALUE) = SpotSensor<Motion> { onReading ->
         for (i in 0 until 1500) {
-            val t = 985_000L + i * 100L
+            val t = 985_000L - ELAPSED_OFFSET + i * 100L
             onReading(Motion(t, 9.81 + if (t > noisyAfter) 3.0 * sin(i * 0.9) else 0.01 * sin(i * 0.7)))
         }
         AutoCloseable { }
@@ -60,10 +63,15 @@ class PulseWaveSpotTest {
         keep = { kept += it },
         debug = DebugProtocol.off(),
         clock = clock,
+        elapsed = elapsed,
         windowMillis = 5_000L,
         restWaitMillis = 30_000L,
         tickMillis = 1L,
     )
+
+    private companion object {
+        const val ELAPSED_OFFSET = 900_000L
+    }
 
     private fun run(spot: PulseWaveSpot): SpotEvent = runBlocking { spot.run { } }
 
@@ -78,7 +86,7 @@ class PulseWaveSpotTest {
 
     @Test
     fun `an arm that moves ends it and keeps nothing`() {
-        val end = run(spot(FakeRaw(), motion(noisyAfter = 990_000L)))
+        val end = run(spot(FakeRaw(), motion(noisyAfter = 990_000L - ELAPSED_OFFSET)))
         assertTrue(end.toString(), end is SpotEvent.Failed)
         assertTrue(kept.isEmpty())
         assertNull(claim.holder)

@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear
 
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -29,6 +30,8 @@ internal class PulseWaveSpot(
     private val keep: (WearLinkPulseWave) -> Unit,
     private val debug: DebugProtocol,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** The accelerometer's clock ([Motion.timeMillis]): elapsed realtime, not the epoch the raw window and its row are in. */
+    private val elapsed: () -> Long = SystemClock::elapsedRealtime,
     /** The window's and the wait's lengths; theirs, but in a test. */
     private val windowMillis: Long = OnDemandPulseWave.WINDOW_MILLIS,
     private val restWaitMillis: Long = OnDemandPulseWave.REST_WAIT_MILLIS,
@@ -50,11 +53,12 @@ internal class PulseWaveSpot(
             send(SpotEvent.Progress(0f, SpotHint.REST))
             waitForRest(moves, { contactLost }, send)?.let { return SpotEvent.Failed(it) }
             val started = clock()
+            val startedElapsed = elapsed()
             if (!onHandler(handler) { raw.begin(handler, started) }) return SpotEvent.Failed(SpotFailure.FAILED)
             contactLost = false
             during(started, moves, { contactLost }, send)?.let { return SpotEvent.Failed(it) }
             val window = onHandler(handler) { raw.takeWindow() } ?: return SpotEvent.Failed(SpotFailure.NO_SIGNAL)
-            return finish(started, window.timesMillis, window.values, moves)
+            return finish(started, startedElapsed, window.timesMillis, window.values, moves)
         } finally {
             pulse?.close()
             stillness?.close()
@@ -101,10 +105,10 @@ internal class PulseWaveSpot(
         }
     }
 
-    private fun finish(started: Long, times: DoubleArray, values: DoubleArray, moves: MotionTrace): SpotEvent {
+    private fun finish(started: Long, startedElapsed: Long, times: DoubleArray, values: DoubleArray, moves: MotionTrace): SpotEvent {
         val (allTimes, allMagnitudes) = moves.snapshot()
         // Only the window's own readings judge it; the wait for rest was judged before.
-        val from = allTimes.indexOfFirst { it >= started }.takeIf { it >= 0 } ?: allTimes.size
+        val from = allTimes.indexOfFirst { it >= startedElapsed }.takeIf { it >= 0 } ?: allTimes.size
         val moveTimes = allTimes.copyOfRange(from, allTimes.size)
         val magnitudes = allMagnitudes.copyOfRange(from, allMagnitudes.size)
         if (moveTimes.isEmpty() || Stillness.moved(moveTimes, magnitudes)) return SpotEvent.Failed(SpotFailure.MOVED)
