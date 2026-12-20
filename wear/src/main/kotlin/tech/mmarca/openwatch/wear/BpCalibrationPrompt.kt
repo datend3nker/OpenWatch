@@ -68,9 +68,10 @@ internal class BpCalibrationPrompt(
 
     /** The measurement's screen, started from the running app; false when Android refused it (the notification then asks). */
     private fun openNow(): Boolean = try {
-        context.startActivity(measurementIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // The pending intent starts its task as a notification's does (no flag, WearRecents).
+        openIntent().send()
         true
-    } catch (_: RuntimeException) {
+    } catch (_: PendingIntent.CanceledException) {
         false
     }
 
