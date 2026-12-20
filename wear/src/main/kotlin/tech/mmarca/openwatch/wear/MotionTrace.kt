@@ -16,6 +16,16 @@ internal class MotionTrace {
     }
 
     @Synchronized
+    fun clear() {
+        times.clear()
+        magnitudes.clear()
+    }
+
+    /** Both arrays from one moment, so they are as long as each other. */
+    @Synchronized
+    fun snapshot(): Pair<LongArray, DoubleArray> = times.toLongArray() to magnitudes.toDoubleArray()
+
+    @Synchronized
     fun moved(): Boolean = Stillness.moved(times.toLongArray(), magnitudes.toDoubleArray())
 
     private companion object {

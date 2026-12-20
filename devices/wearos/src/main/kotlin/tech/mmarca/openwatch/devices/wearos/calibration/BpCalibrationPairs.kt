@@ -1,0 +1,110 @@
+package tech.mmarca.openwatch.devices.wearos.calibration
+
+import java.time.Instant
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import tech.mmarca.healthcalculations.signal.CalibrationStatus
+import tech.mmarca.healthcalculations.signal.CuffPulseWavePair
+import tech.mmarca.healthcalculations.signal.CuffPulseWavePairing
+import tech.mmarca.healthcalculations.signal.CuffReading
+import tech.mmarca.healthcalculations.signal.PulseWaveSlot
+import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
+import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
+import tech.mmarca.openwatch.data.repository.contract.PulseWaveWindowSource
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWave
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWaves
+
+/** A cuff reading and the pulse-wave window it was paired with, as kept for the offline comparison. */
+data class BpCalibrationPair(val pair: CuffPulseWavePair, val features: WearLinkPulseWave)
+
+/**
+ * The pairs of cuff readings with pulse-wave windows, for checking the windows' features against a cuff
+ * offline. Each new cuff reading is paired with the window nearest to it in time ([CuffPulseWavePairing]) once
+ * both are on the phone, and the pair is kept in the watch's own state (`device_state`) with the window's
+ * features, so it outlives the watch's four weeks of windows. Nothing here estimates a blood pressure and
+ * nothing leaves the phone; the CSV for a debug build is [BpPairsCsv].
+ */
+@Singleton
+class BpCalibrationPairs(
+    private val cuffs: CuffReadingSource,
+    private val windows: PulseWaveWindowSource,
+    private val state: DeviceStateRepository,
+    private val clock: () -> Long,
+) {
+    @Inject
+    constructor(cuffs: CuffReadingSource, windows: PulseWaveWindowSource, state: DeviceStateRepository) :
+        this(cuffs, windows, state, System::currentTimeMillis)
+
+    private val lock = Mutex()
+
+    /** Pairs the cuff readings that have no pair yet with the watch's windows; returns every pair kept, oldest first. */
+    suspend fun refresh(deviceId: String): List<BpCalibrationPair> = lock.withLock {
+        val kept = read(deviceId)
+        val paired = kept.map { it.pair.cuff.atMillis }.toSet()
+        val fresh = cuffs.readings().filter { it.atMillis !in paired }
+        if (fresh.isNotEmpty()) {
+            val earliest = fresh.minOf { it.atMillis } - CuffPulseWavePairing.AUTOMATIC_TOLERANCE_MILLIS - CuffPulseWavePairing.ON_DEMAND_WINDOW_MILLIS
+            val available = windows.since(deviceId, earliest)
+            val byStart = available.associateBy { it.epochMillis }
+            val used = kept.map { it.features.epochMillis }.toSet()
+            val pairs = CuffPulseWavePairing.pair(
+                fresh,
+                available.map { PulseWaveSlot(it.epochMillis, it.onDemand) },
+                usedWindowIds = used,
+            )
+            for (pair in pairs) {
+                val features = byStart[pair.window.startMillis] ?: continue
+                state.put(deviceId, KEY_PREFIX + pair.cuff.atMillis, encode(BpCalibrationPair(pair, features)))
+            }
+        }
+        read(deviceId)
+    }
+
+    /** Where the calibration stands now, from the pairs already kept (see [refresh]). */
+    fun status(deviceId: String): CalibrationStatus = CuffPulseWavePairing.status(read(deviceId).map { it.pair }, clock())
+
+    /** The pairs kept for [deviceId], oldest first. */
+    fun pairs(deviceId: String): List<BpCalibrationPair> = read(deviceId)
+
+    private fun read(deviceId: String): List<BpCalibrationPair> =
+        state.keys(deviceId).filter { it.startsWith(KEY_PREFIX) }
+            .mapNotNull { key -> state.get(deviceId, key)?.let(::decode) }
+            .sortedBy { it.pair.cuff.atMillis }
+
+    internal companion object {
+        const val KEY_PREFIX = "bp.pair."
+        private const val VERSION = "1"
+        private const val FIELDS = 7
+
+        /** `1|<cuff millis>|<sys>|<dia>|<pulse>|<window distance millis>|<window line>` — the window as the link's `PW` line. */
+        fun encode(p: BpCalibrationPair): String {
+            val c = p.pair.cuff
+            return listOf(VERSION, c.atMillis, c.systolicMmHg, c.diastolicMmHg, c.pulseBpm, p.pair.distanceMillis, p.features.line()).joinToString("|")
+        }
+
+        fun decode(text: String): BpCalibrationPair? {
+            val f = text.split('|')
+            if (f.size != FIELDS || f[0] != VERSION) return null
+            val cuff = CuffReading(
+                f[1].toLongOrNull() ?: return null,
+                f[2].toIntOrNull() ?: return null,
+                f[3].toIntOrNull() ?: return null,
+                f[4].toIntOrNull() ?: return null,
+            )
+            val distance = f[5].toLongOrNull() ?: return null
+            val window = WearLinkPulseWaves.parse(f[6]) ?: return null
+            return BpCalibrationPair(
+                CuffPulseWavePair(cuff, PulseWaveSlot(window.epochMillis, window.onDemand), distance),
+                window,
+            )
+        }
+
+        private fun WearLinkPulseWave.line(): String = WearLinkPulseWaves.format(this)
+
+        /** The hour of day of [millis] where the phone is: the only time a CSV keeps. */
+        fun hourOf(millis: Long, zone: ZoneId): Int = Instant.ofEpochMilli(millis).atZone(zone).hour
+    }
+}

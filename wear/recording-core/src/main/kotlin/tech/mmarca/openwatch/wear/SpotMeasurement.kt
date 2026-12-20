@@ -91,6 +91,9 @@ enum class SpotHint {
 
     /** A finger touches the watch's frame. */
     FRAME_TOUCHED,
+
+    /** The pulse-wave window waits for an arm that rests. */
+    REST,
 }
 
 /**

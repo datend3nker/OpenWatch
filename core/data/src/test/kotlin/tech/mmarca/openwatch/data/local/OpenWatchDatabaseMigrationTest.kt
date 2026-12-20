@@ -5,6 +5,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,6 +54,25 @@ class OpenWatchDatabaseMigrationTest {
         // The registry and the per-device state start empty; the registry imports its JSON itself.
         assertEquals(listOf("0"), row("SELECT COUNT(*) FROM devices"))
         assertEquals(listOf("0"), row("SELECT COUNT(*) FROM device_state"))
+        db.close()
+    }
+
+    @Test
+    fun `version 5 becomes 6 with every pulse wave window kept as the log's own`() {
+        helper.createDatabase(DB, 5).apply {
+            execSQL(
+                "INSERT INTO pulse_wave_windows (device_id, start_millis, beats, detected_beats, quality100, interval_millis, rise10, " +
+                    "width_half10, b_over_a1000, augmentation1000, motion1000) VALUES ('w', 1700000000000, 24, 26, 87, 812, 1960, NULL, NULL, NULL, NULL)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 6, true, OpenWatchMigrations.MIGRATION_5_6)
+
+        db.query("SELECT on_demand FROM pulse_wave_windows").use {
+            assertTrue(it.moveToFirst())
+            assertEquals(0, it.getInt(0))
+        }
         db.close()
     }
 

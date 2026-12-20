@@ -29,6 +29,7 @@ class WearOsPulseWaveRepositoryImpl @Inject constructor(
                     bOverA1000 = it.bOverA1000,
                     augmentation1000 = it.augmentation1000,
                     motion1000 = it.motion1000,
+                    onDemand = it.onDemand,
                 )
             },
         )

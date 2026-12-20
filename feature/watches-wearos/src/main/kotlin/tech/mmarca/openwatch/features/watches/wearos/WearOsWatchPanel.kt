@@ -68,6 +68,7 @@ import tech.mmarca.openwatch.ui.components.formatDeviceTime
 import tech.mmarca.openwatch.ui.components.rememberRuntimePermissionRequester
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
+import tech.mmarca.openwatch.wearlink.WearLinkPreferences
 import tech.mmarca.openwatch.wearlink.WearLinkSettings
 
 /**
@@ -85,14 +86,18 @@ fun WearOsWatchPanelRoute(
     onOpenNotifications: () -> Unit,
     viewModel: WearOsWatchPanelViewModel = hiltViewModel(),
     notificationsViewModel: WearOsNotificationsViewModel = hiltViewModel(),
+    bpViewModel: BpCalibrationViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRateBpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
     val notifications by notificationsViewModel.uiState.collectAsStateWithLifecycle()
+    val bpCalibration by bpViewModel.uiState.collectAsStateWithLifecycle()
 
     // Notification access and the global switch change on other screens, so they are read again on the way back.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
+    // A cuff reading or a window may have come with the last sync: the pairs are made again each time the panel shows.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { bpViewModel.refresh() }
     LaunchedEffect(notifications.openNotifications) {
         if (!notifications.openNotifications) return@LaunchedEffect
         onOpenNotifications()
@@ -120,6 +125,7 @@ fun WearOsWatchPanelRoute(
             liveHeartRateBpm = liveHeartRateBpm,
             sync = sync,
             notifications = notifications,
+            bpCalibration = bpCalibration,
             actions = WearOsWatchPanelActions(
                 onSync = onSync,
                 onAllowSyncGrants = onAllowSyncGrants,
@@ -165,6 +171,7 @@ internal fun wearOsWatchPanel(
     sync: DeviceSyncUiState,
     actions: WearOsWatchPanelActions,
     notifications: WearOsNotificationsUiState = WearOsNotificationsUiState(),
+    bpCalibration: BpCalibrationUiState = BpCalibrationUiState(),
 ): WatchDevicePanel = WatchDevicePanel(
     afterHeader = {
         SectionHeader(stringResource(R.string.settings_watch_wearos_status_section))
@@ -190,6 +197,7 @@ internal fun wearOsWatchPanel(
             onLoad = actions.onLoadSettings,
             onSet = actions.onSetSetting,
         )
+        WearOsBpCalibrationSection(bpCalibration, pulseWaveLogOn = state.watchSettings?.get(WearLinkPreferences.PULSE_WAVE_LOG)?.let { it == WearLinkPreferences.ON })
         WearOsHardwareReportCard(
             report = state.hardwareReport,
             busy = state.isHardwareReportBusy,

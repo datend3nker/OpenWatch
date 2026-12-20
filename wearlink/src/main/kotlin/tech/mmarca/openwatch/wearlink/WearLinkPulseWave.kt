@@ -17,6 +17,8 @@ package tech.mmarca.openwatch.wearlink
  * @property augmentation1000 (b - c) over a, thousandths: a proxy at 25 Hz, not an augmentation index.
  * @property motion1000 the median spread of the accelerometer's magnitude over the window, in
  *   thousandths of a m/s², null when the watch had no reading.
+ * @property onDemand the wearer asked for it ("measure now": 60 s, sitting still, for a comparison with a cuff)
+ *   instead of the daytime log taking it (30 s).
  */
 data class WearLinkPulseWave(
     val epochMillis: Long,
@@ -29,12 +31,16 @@ data class WearLinkPulseWave(
     val bOverA1000: Int?,
     val augmentation1000: Int?,
     val motion1000: Int?,
+    val onDemand: Boolean = false,
 )
 
 /**
  * The `PW` line, one a window, served to `SINCE pw`:
  *
- * `PW <startMillis> <beats> <detected> <quality100> <intervalMs> <rise10> <width10|-> <bOverA1000|-> <aug1000|-> <motion1000|->`
+ * `PW <startMillis> <beats> <detected> <quality100> <intervalMs> <rise10> <width10|-> <bOverA1000|-> <aug1000|-> <motion1000|-> [D]`
+ *
+ * The last field, `D`, marks a window the wearer asked for ([WearLinkPulseWave.onDemand]); a line without it is
+ * a daytime window, which is every line an older watch sent. A phone that predates it reads the line without it.
  *
  * A reader takes the fields it knows and ignores any after them, so the line may grow at its end. A
  * phone that does not know the series never asks for it, and one that reads a line it cannot parse drops it.
@@ -45,6 +51,7 @@ object WearLinkPulseWaves {
 
     private const val NO_VALUE = "-"
     private const val FIELDS = 11
+    private const val ON_DEMAND = "D"
     private const val MAX_BEATS = 200
     private const val MAX_INTERVAL_MILLIS = 2_000
     private const val MAX_MILLIS10 = 20_000
@@ -52,7 +59,7 @@ object WearLinkPulseWaves {
 
     fun format(window: WearLinkPulseWave): String = with(window) {
         "$WORD $epochMillis $beats $detectedBeats $quality100 $intervalMillis $rise10 ${widthHalf10.or()} " +
-            "${bOverA1000.or()} ${augmentation1000.or()} ${motion1000.or()}"
+            "${bOverA1000.or()} ${augmentation1000.or()} ${motion1000.or()}" + if (onDemand) " $ON_DEMAND" else ""
     }
 
     /** Null unless [line] is a well-formed `PW` line; a feature out of its range is left unknown, the window's other figures hold. */
@@ -73,6 +80,7 @@ object WearLinkPulseWaves {
             bOverA1000 = value(f[8], -MAX_RATIO1000..0),
             augmentation1000 = value(f[9], -MAX_RATIO1000..MAX_RATIO1000),
             motion1000 = value(f[10], 0..Int.MAX_VALUE),
+            onDemand = f.getOrNull(FIELDS) == ON_DEMAND,
         )
     }
 

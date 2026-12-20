@@ -37,4 +37,6 @@ data class PulseWaveEntity(
     @ColumnInfo(name = "b_over_a1000") val bOverA1000: Int?,
     @ColumnInfo(name = "augmentation1000") val augmentation1000: Int?,
     @ColumnInfo(name = "motion1000") val motion1000: Int?,
+    /** The wearer asked for the window ("measure now", 60 s), instead of the daytime log taking it (30 s). */
+    @ColumnInfo(name = "on_demand", defaultValue = "0") val onDemand: Boolean = false,
 )

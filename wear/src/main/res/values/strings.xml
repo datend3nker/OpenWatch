@@ -522,4 +522,10 @@
     <string name="nap_question_text">Did you sleep from %1$s to %2$s?</string>
     <string name="nap_question_yes">Yes</string>
     <string name="nap_question_no">No</string>
+    <string name="measure_pulse_wave">Pulse wave</string>
+    <string name="measure_pulse_wave_description">1 minute, sitting still, next to a cuff reading</string>
+    <string name="measure_instruction_pulse_wave">Sit down and rest your arm on a table. Keep still for one minute, then take your cuff reading.</string>
+    <string name="measure_hint_rest">Rest your arm and keep still…</string>
+    <string name="measure_error_moved_pulse_wave">You moved. Rest your arm on a table and start again.</string>
+    <string name="measure_error_busy_pulse_wave">The watch is busy with another measurement. Try again in a minute.</string>
 </resources>
