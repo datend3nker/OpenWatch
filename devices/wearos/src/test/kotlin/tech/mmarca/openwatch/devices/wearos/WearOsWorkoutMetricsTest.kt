@@ -141,6 +141,19 @@ class WearOsWorkoutMetricsTest {
     }
 
     @Test
+    fun `a downhill ski or snowboard day has no kilometre laps, a cross-country one keeps them`() {
+        val split = WorkoutMetrics.Split(0, start.toEpochMilli(), start.plusSeconds(300).toEpochMilli(), 300)
+        val splits = summary(splits = listOf(split))
+
+        assertTrue(WearOsWorkoutMetrics.laps(workout.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SKIING), splits).isEmpty())
+        assertTrue(WearOsWorkoutMetrics.laps(workout.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SNOWBOARDING), splits).isEmpty())
+        assertEquals(
+            1,
+            WearOsWorkoutMetrics.laps(workout.copy(exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_SKIING, sportId = "cc"), splits).size,
+        )
+    }
+
+    @Test
     fun `a VO2max needs its grant and Health Connect's range, and its id carries the watch's salt`() {
         val all = setOf(WearOsWorkoutMetrics.vo2Permission)
 

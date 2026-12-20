@@ -71,8 +71,11 @@ internal object WearOsWorkoutMetrics {
     /**
      * The laps: a pool swim's lengths, each of the pool's length (its distance over its lengths), or
      * else the splits as laps of a kilometre each; every one inside the session as Health Connect requires.
+     * A downhill ski or snowboard day has none: its laps are its runs, which the phone's reader works out
+     * from the minute series, and a kilometre split of a day on lifts means nothing.
      */
     fun laps(workout: WearOsWorkout, summary: WorkoutMetrics.Summary?): List<ExerciseLap> {
+        if (isDownhillSnow(workout)) return emptyList()
         val lengths = WearOsWorkoutImport.analysedSegments(workout).takeIf { workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL }.orEmpty()
         val laps = if (lengths.isNotEmpty()) {
             val pool = workout.distanceMetres?.takeIf { it > 0 }?.let { it.toDouble() / workout.segments.size }
@@ -82,6 +85,11 @@ internal object WearOsWorkoutMetrics {
         }
         return laps.filter { !it.startTime.isBefore(workout.start) && !it.endTime.isAfter(workout.end) && it.startTime.isBefore(it.endTime) }
     }
+
+    /** Downhill skiing or snowboarding: cross-country skiing shares the skiing type but names its sport. */
+    private fun isDownhillSnow(workout: WearOsWorkout): Boolean =
+        workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SNOWBOARDING ||
+            (workout.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_SKIING && workout.sportId == null)
 
     /**
      * A pool swim's line for the notes: its lengths, distance, strokes, the mean SWOLF (a length's
