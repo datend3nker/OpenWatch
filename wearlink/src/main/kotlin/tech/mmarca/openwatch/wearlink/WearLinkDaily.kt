@@ -22,6 +22,11 @@ data class DaySummary(
     val distanceMetres: Int? = null,
     val skinDelta100: Int? = null,
     val skinNightsNeeded: Int? = null,
+    /** The night's whole span in bed, minutes; null from an older phone or without a night. */
+    val bedMinutes: Int? = null,
+    /** Local minute of the day the night began and ended (0..1439), as the phone's zone had it. */
+    val bedStartMinute: Int? = null,
+    val bedEndMinute: Int? = null,
 )
 
 /**
@@ -58,6 +63,10 @@ object WearLinkDaily {
     /** The skin fields after [FIELDS], optional: an older phone sends none. */
     private const val SKIN_FIELDS = 2
 
+    /** The bed fields after the skin ones, optional the same way: the span, and the minutes of the day it began and ended. */
+    private const val BED_FIELDS = 3
+    const val MAX_MINUTE_OF_DAY = 1439
+
     /** The widest variation a night may hold, hundredths of a degree either way. */
     const val MAX_SKIN_DELTA100: Int = 1000
 
@@ -73,6 +82,7 @@ object WearLinkDaily {
         field(day.sleepMinutes), field(day.awakeMinutes), field(day.remMinutes), field(day.lightMinutes), field(day.deepMinutes),
         field(day.restingBpm), field(day.activeKcal), field(day.distanceMetres),
         field(day.skinDelta100), field(day.skinNightsNeeded),
+        field(day.bedMinutes), field(day.bedStartMinute), field(day.bedEndMinute),
     ).joinToString(" ")
 
     /** Null unless [line] is a well-formed `PUT_DAY`: a day number, and every value missing or within what a day can hold. */
@@ -90,9 +100,19 @@ object WearLinkDaily {
         } else {
             Optional(null) to Optional(null)
         }
+        // The bed fields follow the skin ones; a line from an older phone ends before them.
+        val bed = if (fields.size >= FIELDS + SKIN_FIELDS + BED_FIELDS) {
+            val span = optional(fields[FIELDS + SKIN_FIELDS], 0..MAX_MINUTES) ?: return null
+            val start = optional(fields[FIELDS + SKIN_FIELDS + 1], 0..MAX_MINUTE_OF_DAY) ?: return null
+            val end = optional(fields[FIELDS + SKIN_FIELDS + 2], 0..MAX_MINUTE_OF_DAY) ?: return null
+            listOf(span.value, start.value, end.value)
+        } else {
+            listOf(null, null, null)
+        }
         return DaySummary(
             epochDay, values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
             skinDelta100 = skin.first.value, skinNightsNeeded = skin.second.value,
+            bedMinutes = bed[0], bedStartMinute = bed[1], bedEndMinute = bed[2],
         )
     }
 
