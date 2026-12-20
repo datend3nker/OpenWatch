@@ -69,6 +69,8 @@ internal class SpotMeasurements(
     /** The grant the platform checks for its ECG and body composition trackers. */
     private val additionalGranted: () -> Boolean = { false },
     private val heartRateGranted: () -> Boolean,
+    /** The "measure now" pulse-wave window; null on a watch without the raw pulse signal. */
+    private val pulseWaveSpot: PulseWaveSpot? = null,
     private val entries: EntryLog,
     /** Keeps an ECG for the phone, its trace before the recording; false when the write failed. */
     private val keepEcg: (WearLinkEcgRecording, List<WearLinkEcgChunk>) -> Boolean = { _, _ -> false },
@@ -110,6 +112,7 @@ internal class SpotMeasurements(
                 SpotKind.SPO2 -> spo2(kind)
                 SpotKind.ECG -> ecg(kind)
                 SpotKind.BODY_COMPOSITION -> bodyComposition(kind)
+                SpotKind.PULSE_WAVE -> pulseWave()
             }
             if (end is SpotEvent.Result) keep(kind, end)
             debug.event(TAG, "end", "kind" to kind.name, "outcome" to ((end as? SpotEvent.Failed)?.failure?.name ?: "result"))
@@ -202,6 +205,12 @@ internal class SpotMeasurements(
             worker.quitSafely()
             hrvClaim.release(CLAIM)
         }
+    }
+
+    private suspend fun ProducerScope<SpotEvent>.pulseWave(): SpotEvent {
+        val spot = pulseWaveSpot ?: return SpotEvent.Failed(SpotFailure.NOT_SUPPORTED)
+        if (!heartRateGranted()) return SpotEvent.Failed(SpotFailure.PERMISSION_DENIED)
+        return spot.run { send(it) }
     }
 
     /** [block]'s answer, run on [handler]'s thread, where a window's source takes its calls. */
@@ -401,7 +410,7 @@ internal class SpotMeasurements(
     /**
      * A heart rate, an HRV or a blood oxygen goes to the entries, measured on the watch, and a body
      * composition as its body fat, lean mass and body water, an ECG to its own series with its trace
-     * ([WearLinkEcg]); the air pressure is a reading of the moment.
+     * ([WearLinkEcg]); the air pressure is a reading of the moment, and a pulse-wave window keeps its own row ([PulseWaveSpot]).
      */
     private fun keep(kind: SpotKind, result: SpotEvent.Result) {
         val type = when (kind) {
@@ -410,7 +419,7 @@ internal class SpotMeasurements(
             SpotKind.SPO2 -> WearLinkEntry.Type.BLOOD_OXYGEN
             SpotKind.BODY_COMPOSITION -> return keepBody(result.body ?: return)
             SpotKind.ECG -> return keepEcg(result)
-            SpotKind.AIR_PRESSURE -> return
+            SpotKind.AIR_PRESSURE, SpotKind.PULSE_WAVE -> return
         }
         if (!entries.log(type, result.value, measured = true)) debug.count("spot_unlogged")
     }

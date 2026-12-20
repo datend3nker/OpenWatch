@@ -41,7 +41,7 @@ OpenWatch seams noted.
 - UI stack: Jetpack Compose + Material 3 + Navigation Compose + `ViewModel` + coroutines.
 - Health data backend: the Health Connect AndroidX client, behind
   [`HealthConnectGateway`](../../core/health/src/main/kotlin/tech/mmarca/openwatch/healthconnect/HealthConnectGateway.kt).
-- Room is at version 5, with nine tables: `devices` (the registry) and `device_state` (what an
+- Room is at version 6, with nine tables: `devices` (the registry) and `device_state` (what an
   integration keeps per device, gone with its device), and `garmin_wellness_samples`,
   `garmin_sleep_minutes`, `scale_weigh_ins`, each keyed by the device's id salt as well
   (`OpenWatchMigrations.MIGRATION_1_2`; a family's first device has the empty salt, so the rows
@@ -57,7 +57,11 @@ OpenWatch seams noted.
   the watch records at rest when its opt-in pulse wave log is on (`WearLinkPulseWaves`, series
   `pw`; the watch keeps four weeks), keyed by the device's id and the window's start. No Health
   Connect type holds them, nothing shows them and OpenLink does not hand them on: they wait for
-  a later comparison with cuff readings.
+  a later comparison with cuff readings. Since `MIGRATION_5_6` a window says whether the wearer
+  asked for it (`on_demand`, the watch's "Pulse wave" spot of 60 s, the `D` field of the `PW` line).
+  `BpCalibrationPairs` (`:devices:wearos`) pairs each new Omron reading with the nearest window
+  (pure rules in health-calculations' `CuffPulseWavePairing`) and keeps the pair in the watch's
+  `device_state` (`bp.pair.*`); `BpPairsCsv` writes `files/bp-pairs.csv` in a debuggable build only.
   The watch's alarm clock samples (`WearLinkAlarmSamples`, series `al`, a week on the watch) are no table:
   the phone keeps the newest 200 in preferences (`WatchAlarmSampleStore`) and merges them with its own
   into OpenLink's `sleep.alarm_set`.

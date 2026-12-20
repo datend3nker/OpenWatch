@@ -32,6 +32,8 @@ data class WatchSensors(
     val bodyComposition: Boolean = false,
     /** The skin temperature source records all day on the wrist (the Pixel Watch's sensor today), so there is a "now". */
     val skinAllDay: Boolean = false,
+    /** The raw pulse signal the pulse-wave windows are read from (a spot window of it is the "measure now" of the cuff comparison). */
+    val pulseWave: Boolean = false,
 ) {
     /** The spot measurements a wearer can start on this watch. */
     val spotKinds: Set<SpotKind>
@@ -42,13 +44,14 @@ data class WatchSensors(
             if (spo2) add(SpotKind.SPO2)
             if (ecg) add(SpotKind.ECG)
             if (bodyComposition) add(SpotKind.BODY_COMPOSITION)
+            if (pulseWave && heartRate) add(SpotKind.PULSE_WAVE)
         }
 
     companion object {
         /** A watch with every sensor, for a test or a preview. */
         val ALL = WatchSensors(
             heartRate = true, heartBeat = true, rawPpg = true, stepCounter = true, barometer = true, gps = true,
-            spo2 = true, ecg = true, bodyComposition = true, skinAllDay = true,
+            spo2 = true, ecg = true, bodyComposition = true, skinAllDay = true, pulseWave = true,
         )
 
         /** A watch with none. */
@@ -100,4 +103,12 @@ enum class SpotKind(
      * wearer's profile, which the phone sends.
      */
     BODY_COMPOSITION(90),
+
+    /**
+     * One pulse-wave window of [OnDemandPulseWave.WINDOW_MILLIS] on an arm that rests (a wait of up to
+     * [OnDemandPulseWave.REST_WAIT_MILLIS] first), for the comparison with a cuff: its features are kept
+     * as a flagged pulse-wave row, and the screen shows no figure of them but the beats it rests on. An arm
+     * that moves ends it. Nothing here is a blood pressure.
+     */
+    PULSE_WAVE(90),
 }

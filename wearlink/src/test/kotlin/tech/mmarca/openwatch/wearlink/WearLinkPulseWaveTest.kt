@@ -27,6 +27,21 @@ class WearLinkPulseWaveTest {
     }
 
     @Test
+    fun `an on-demand window carries its flag, and a daytime one has none`() {
+        val line = WearLinkPulseWaves.format(window.copy(onDemand = true))
+        assertEquals("PW 1796138237074 24 26 87 812 1960 3400 -640 -310 42 D", line)
+        assertEquals(window.copy(onDemand = true), WearLinkPulseWaves.parse(line))
+        assertEquals(false, WearLinkPulseWaves.parse(WearLinkPulseWaves.format(window))!!.onDemand)
+    }
+
+    @Test
+    fun `an older phone's reading of the flagged line is the daytime window's fields`() {
+        // The older parser takes the first eleven fields and ignores the rest.
+        val fields = WearLinkPulseWaves.format(window.copy(onDemand = true)).split(' ')
+        assertEquals(window, WearLinkPulseWaves.parse(fields.take(11).joinToString(" ")))
+    }
+
+    @Test
     fun `features that were not found stay none`() {
         val bare = window.copy(widthHalf10 = null, bOverA1000 = null, augmentation1000 = null, motion1000 = null)
         assertEquals("PW 1796138237074 24 26 87 812 1960 - - - -", WearLinkPulseWaves.format(bare))

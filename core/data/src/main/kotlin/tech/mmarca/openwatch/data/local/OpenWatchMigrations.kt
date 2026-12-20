@@ -106,7 +106,14 @@ object OpenWatchMigrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+    /** Version 6. A pulse-wave window says whether the wearer asked for it; every window kept so far was the log's. */
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `pulse_wave_windows` ADD COLUMN `on_demand` INTEGER NOT NULL DEFAULT 0")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
     /** A key cannot change in place in SQLite: a new table, the rows copied, the old one dropped. */
     private fun SupportSQLiteDatabase.rebuild(table: String, create: String, columns: String) {

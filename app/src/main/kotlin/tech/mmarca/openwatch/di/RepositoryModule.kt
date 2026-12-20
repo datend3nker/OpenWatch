@@ -94,6 +94,10 @@ abstract class RepositoryModule {
     @Binds
     abstract fun bindWearOsPulseWaveRepository(impl: WearOsPulseWaveRepositoryImpl): WearOsPulseWaveRepository
 
+    /** The windows the pairing of a cuff reading reads (:devices:wearos): the pulse-wave table. */
+    @Binds
+    abstract fun bindPulseWaveWindowSource(impl: tech.mmarca.openwatch.data.repository.RoomPulseWaveWindowSource): tech.mmarca.openwatch.data.repository.contract.PulseWaveWindowSource
+
     /** Where the Wear OS sync keeps a watch's ECGs (:devices:wearos), on ecg_recordings and ecg_trace_chunks. */
     @Binds
     @Singleton

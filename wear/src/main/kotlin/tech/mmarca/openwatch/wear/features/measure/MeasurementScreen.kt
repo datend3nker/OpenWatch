@@ -389,6 +389,7 @@ private val SpotHint.message: Int
         SpotHint.FINGERS -> R.string.bia_fingers
         SpotHint.FINGERS_DRY -> R.string.bia_dry
         SpotHint.HANDS_TOUCH, SpotHint.FRAME_TOUCHED -> R.string.bia_apart
+        SpotHint.REST -> R.string.measure_hint_rest
     }
 
 @get:StringRes

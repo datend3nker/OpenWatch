@@ -10,10 +10,12 @@ class WatchSensorsTest {
     fun `each spot measurement needs its own sensor`() {
         assertEquals(SpotKind.entries.toSet(), WatchSensors.ALL.spotKinds)
         assertTrue(WatchSensors.NONE.spotKinds.isEmpty())
+        assertEquals(setOf(SpotKind.HEART_RATE, SpotKind.PULSE_WAVE), WatchSensors.NONE.copy(heartRate = true, pulseWave = true).spotKinds)
+        assertTrue(SpotKind.PULSE_WAVE !in WatchSensors.NONE.copy(pulseWave = true).spotKinds)
         assertEquals(setOf(SpotKind.HEART_RATE), WatchSensors.NONE.copy(heartRate = true).spotKinds)
         // A spot HRV needs single beats or the raw pulse signal; the heart rate sensor alone is not enough.
         assertEquals(
-            setOf(SpotKind.HEART_RATE, SpotKind.AIR_PRESSURE, SpotKind.SPO2, SpotKind.ECG, SpotKind.BODY_COMPOSITION),
+            setOf(SpotKind.HEART_RATE, SpotKind.AIR_PRESSURE, SpotKind.SPO2, SpotKind.ECG, SpotKind.BODY_COMPOSITION, SpotKind.PULSE_WAVE),
             WatchSensors.ALL.copy(heartBeat = false, rawPpg = false).spotKinds,
         )
         assertTrue(SpotKind.HRV in WatchSensors.ALL.copy(heartBeat = false).spotKinds)

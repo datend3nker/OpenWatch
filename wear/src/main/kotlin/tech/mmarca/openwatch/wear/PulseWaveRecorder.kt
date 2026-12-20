@@ -92,7 +92,7 @@ internal class PulseWaveRecorder(
             dayStartMillis = day
             val today = store.since(WearMetrics.PULSE_WAVE, dayStartMillis, PulseWaveSchedule.MAX_WINDOWS_PER_DAY * 2)
             // The stored rows only restore what a restart of the process lost; tries of this one count more.
-            startsToday = maxOf(startsToday, today.size)
+            startsToday = maxOf(startsToday, today.count { !it.onDemand })
             lastStartMillis = maxOf(lastStartMillis ?: 0L, store.latest(WearMetrics.PULSE_WAVE)?.epochMillis ?: 0L).takeIf { it != 0L }
             workerHandler.postDelayed(workerTick, TICK_MILLIS)
         }

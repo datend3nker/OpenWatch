@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -118,6 +119,19 @@ enum class Measurement(
         liveUnit = R.string.unit_percent,
         unit = R.string.unit_percent,
     ),
+
+    /** One minute of the raw pulse signal, for the comparison with a cuff on the phone: its progress, then the pulse it saw. */
+    PULSE_WAVE(
+        SpotKind.PULSE_WAVE,
+        R.string.measure_pulse_wave,
+        R.string.measure_pulse_wave_description,
+        R.string.measure_instruction_pulse_wave,
+        Icons.Outlined.Timeline,
+        VitalsColor,
+        grant = MeasureGrant.HEART_RATE,
+        liveUnit = R.string.unit_bpm,
+        unit = R.string.unit_bpm,
+    ),
     ;
 
     /** What the wearer is told when this measurement gave no reading: [SpotFailure.message], in this measurement's words. */
@@ -125,6 +139,8 @@ enum class Measurement(
     fun messageOf(failure: SpotFailure): Int = when {
         this == SPO2 && failure == SpotFailure.PERMISSION_DENIED -> R.string.measure_error_permission_spo2
         this == SPO2 && failure == SpotFailure.BUSY -> R.string.measure_error_busy_spo2
+        this == PULSE_WAVE && failure == SpotFailure.MOVED -> R.string.measure_error_moved_pulse_wave
+        this == PULSE_WAVE && failure == SpotFailure.BUSY -> R.string.measure_error_busy_pulse_wave
         grant == MeasureGrant.ADDITIONAL_HEALTH_DATA && failure == SpotFailure.PERMISSION_DENIED -> R.string.measure_error_additional_permission
         else -> failure.message
     }

@@ -356,6 +356,7 @@ internal class WearGraph(private val app: Application) {
             gps = app.packageManager.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS),
             spo2 = vendor.spotSpo2?.isAvailable == true,
             skinAllDay = skinAllDay,
+            pulseWave = pulseWave.hasSensor,
         )
     }
 
@@ -427,6 +428,15 @@ internal class WearGraph(private val app: Application) {
             phoneTakesBodyComposition = { store.state(WearLinkServerHost.PHONE_BODY_COMPOSITION_STATE) != "0" },
             additionalGranted = { platformSpotsPermission?.let { WearPermissions.isGranted(app, it) } == true },
             heartRateGranted = { WearPermissions.hasHeartRate(app) },
+            pulseWaveSpot = PulseWaveSpot(
+                source = { vendor.pulseWave },
+                heartRate = { liveHeartRate.takeIf { sensors.heartRate }?.let { live -> SpotSensor(live::listen) } },
+                motion = { spotMotion },
+                claim = hrvClaim,
+                busy = { linkState.state.value.sleepHoldActive || spo2Claim.holder != null },
+                keep = { row -> if (store.put(WearMetrics.PULSE_WAVE, row)) store.prune(WearMetrics.PULSE_WAVE, System.currentTimeMillis()) },
+                debug = debug,
+            ),
             entries = entries,
             keepEcg = { recording, chunks ->
                 val kept = store.putAll(WearMetrics.ECG_TRACE, chunks) && store.put(WearMetrics.ECG, recording)

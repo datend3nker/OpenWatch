@@ -116,6 +116,11 @@ object AppModule {
     @AppDebuggable
     fun provideAppDebuggable(): Boolean = BuildConfig.DEBUG
 
+    /** The debug export of the cuff pairs is for a debuggable build only (:devices:wearos). */
+    @Provides
+    fun provideDebugBuild(): tech.mmarca.openwatch.data.repository.contract.DebugBuild =
+        tech.mmarca.openwatch.data.repository.contract.DebugBuild { BuildConfig.DEBUG }
+
     @Provides
     @Singleton
     fun provideSystemUnitSystemProvider(): SystemUnitSystemProvider = LocaleUnitSystemProvider

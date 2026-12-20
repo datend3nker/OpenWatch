@@ -1,0 +1,119 @@
+package tech.mmarca.openwatch.devices.wearos.calibration
+
+import java.io.File
+import java.time.ZoneId
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import tech.mmarca.healthcalculations.signal.CuffReading
+import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
+import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
+import tech.mmarca.openwatch.data.repository.contract.PulseWaveWindowSource
+import tech.mmarca.openwatch.wearlink.WearLinkPulseWave
+
+/** Synthetic cuff readings and windows only. */
+class BpCalibrationPairsTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val minute = 60_000L
+    private val day = 24 * 60 * minute
+    private val t0 = 1_700_000_000_000L
+
+    private var cuffs = emptyList<CuffReading>()
+    private var windows = emptyList<WearLinkPulseWave>()
+    private var now = t0
+    private val state = FakeDeviceStateRepository()
+    private val pairs = BpCalibrationPairs(
+        cuffs = setOf(CuffReadingSource { cuffs }),
+        windows = PulseWaveWindowSource { _, since -> windows.filter { it.epochMillis >= since } },
+        state = state,
+        clock = { now },
+    )
+
+    private fun cuff(at: Long, sys: Int = 120, dia: Int = 80) = CuffReading(at, sys, dia, 64)
+    private fun window(start: Long, onDemand: Boolean = false) =
+        WearLinkPulseWave(start, 24, 26, 87, 812, 1960, 3400, -640, -310, 42, onDemand)
+
+    @Test
+    fun `a cuff reading is paired with the window beside it, once`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        windows = listOf(window(t0 - 4 * minute), window(t0 - 40 * minute))
+        val first = pairs.refresh("w")
+        assertEquals(1, first.size)
+        assertEquals(t0 - 4 * minute, first.single().features.epochMillis)
+        assertEquals(first, pairs.refresh("w"))
+    }
+
+    @Test
+    fun `a reading without a window waits for it`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        assertTrue(pairs.refresh("w").isEmpty())
+        windows = listOf(window(t0 + 3 * minute, onDemand = true))
+        assertTrue(pairs.refresh("w").single().features.onDemand)
+    }
+
+    @Test
+    fun `a pair outlives its window`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        windows = listOf(window(t0))
+        pairs.refresh("w")
+        windows = emptyList()
+        assertEquals(1, pairs.refresh("w").size)
+        assertEquals(1, pairs.status("w").pairs)
+    }
+
+    @Test
+    fun `three pairs are a calibration valid thirty days from the newest`() = runBlocking {
+        val times = listOf(t0, t0 + 2 * day, t0 + 5 * day)
+        cuffs = times.map { cuff(it) }
+        windows = times.map { window(it) }
+        pairs.refresh("w")
+        now = t0 + 6 * day
+        val status = pairs.status("w")
+        assertTrue(status.complete)
+        assertEquals(t0 + 35 * day, status.validUntilMillis)
+        assertFalse(status.expired)
+    }
+
+    @Test
+    fun `a pair of another watch is not counted`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        windows = listOf(window(t0))
+        pairs.refresh("w")
+        assertEquals(0, pairs.status("other").pairs)
+    }
+
+    @Test
+    fun `the pair keeps the features the window had`() {
+        val p = BpCalibrationPairs.decode(BpCalibrationPairs.encode(BpCalibrationPair(
+            tech.mmarca.healthcalculations.signal.CuffPulseWavePair(cuff(t0, 131, 84), tech.mmarca.healthcalculations.signal.PulseWaveSlot(t0, true), 90_000),
+            window(t0, true),
+        )))!!
+        assertEquals(131, p.pair.cuff.systolicMmHg)
+        assertEquals(window(t0, true), p.features)
+    }
+
+    @Test
+    fun `the csv has the hour and no date, and only in a debug build`() = runBlocking {
+        cuffs = listOf(cuff(t0, 128, 82))
+        windows = listOf(window(t0 - minute))
+        val all = pairs.refresh("w")
+        val file = File(folder.root, "bp-pairs.csv")
+        BpPairsCsv(file, { false }, { ZoneId.of("UTC") }).write(all)
+        assertFalse(file.exists())
+        BpPairsCsv(file, { true }, { ZoneId.of("UTC") }).write(all)
+        val lines = file.readLines()
+        assertEquals(BpPairsCsv.HEADER, lines[0])
+        // 1_700_000_000 s is 22:13 UTC.
+        assertEquals("22,0,0,24,26,87,812,1960,3400,-640,-310,42,128,82,64", lines[1])
+        assertFalse(lines.joinToString().contains("1700000"))
+        BpPairsCsv(file, { false }, { ZoneId.of("UTC") }).write(all)
+        assertFalse("a release build removes the file", file.exists())
+    }
+}

@@ -29,7 +29,7 @@ import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
  * dynamics, which Health Connect has no record type for either, and since version 4 its ECGs
  * with their traces, and since version 5 the pulse-wave features of its short PPG windows.
  *
- * Room is at version 5. A change means the next `MIGRATION_n_n+1` and a bump, never
+ * Room is at version 6. A change means the next `MIGRATION_n_n+1` and a bump, never
  * `fallbackToDestructiveMigration`; [OpenWatchMigrations] holds them.
  */
 @Database(
@@ -58,7 +58,7 @@ abstract class OpenWatchDatabase : RoomDatabase() {
     abstract fun pulseWaveDao(): PulseWaveDao
 
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
         const val NAME = "openwatch.db"
     }
 }

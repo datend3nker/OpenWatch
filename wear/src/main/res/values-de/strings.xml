@@ -502,6 +502,12 @@
     <string name="nap_question_text">Hast du geschlafen von %1$s bis %2$s?</string>
     <string name="nap_question_yes">Ja</string>
     <string name="nap_question_no">Nein</string>
+    <string name="measure_pulse_wave">Pulswelle</string>
+    <string name="measure_pulse_wave_description">1 Minute, still sitzen, neben einer Manschettenmessung</string>
+    <string name="measure_instruction_pulse_wave">Hinsetzen und den Arm auf einen Tisch legen. Eine Minute still bleiben, dann mit der Manschette messen.</string>
+    <string name="measure_hint_rest">Arm ablegen und still halten …</string>
+    <string name="measure_error_moved_pulse_wave">Du hast dich bewegt. Arm auf einem Tisch ablegen und neu starten.</string>
+    <string name="measure_error_busy_pulse_wave">Die Uhr misst gerade etwas anderes. In einer Minute erneut versuchen.</string>
     <string name="woke_question_channel">Aufwach-Frage</string>
     <string name="woke_question_title">Schon wach?</string>
     <string name="woke_question_text">Bist du von selbst aufgewacht?</string>
