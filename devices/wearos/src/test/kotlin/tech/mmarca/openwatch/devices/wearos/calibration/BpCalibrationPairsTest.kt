@@ -9,6 +9,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import tech.mmarca.healthcalculations.signal.CuffEstimateStatus
+import tech.mmarca.healthcalculations.signal.CuffEstimateValidation
 import tech.mmarca.healthcalculations.signal.CuffReading
 import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
 import tech.mmarca.openwatch.data.repository.contract.FakeDeviceStateRepository
@@ -115,5 +117,27 @@ class BpCalibrationPairsTest {
         assertFalse(lines.joinToString().contains("1700000"))
         BpPairsCsv(file, { false }, { ZoneId.of("UTC") }).write(all)
         assertFalse("a release build removes the file", file.exists())
+    }
+
+    @Test
+    fun `few pairs are not enough for an estimate and the status holds counts only`() = runBlocking {
+        cuffs = listOf(cuff(t0), cuff(t0 + day))
+        windows = listOf(window(t0 - 4 * minute), window(t0 + day - 4 * minute))
+        pairs.refresh("w")
+        val status = pairs.estimateStatus("w", ZoneId.of("UTC"))
+        assertEquals(CuffEstimateStatus.NOT_ENOUGH_PAIRS, status.status)
+        assertEquals(2, status.pairs)
+        assertEquals(2, status.validPairs)
+        assertEquals(CuffEstimateValidation.MIN_PAIRS, status.requiredPairs)
+    }
+
+    @Test
+    fun `a window with too few beats does not count as a usable pair`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        windows = listOf(WearLinkPulseWave(t0 - 4 * minute, 5, 26, 87, 812, 1960, 3400, -640, -310, 42, false))
+        pairs.refresh("w")
+        val status = pairs.estimateStatus("w", ZoneId.of("UTC"))
+        assertEquals(1, status.pairs)
+        assertEquals(0, status.validPairs)
     }
 }

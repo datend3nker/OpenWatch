@@ -537,4 +537,7 @@
     <string name="woke_question_channel">Wake-up question</string>
     <string name="woke_question_title">Up already?</string>
     <string name="woke_question_text">Did you wake up by yourself?</string>
+    <string name="bp_calibration_channel">Cuff comparison</string>
+    <string name="bp_calibration_title">Measure the pulse wave?</string>
+    <string name="bp_calibration_text">Tap to measure, then take your cuff reading.</string>
 </resources>

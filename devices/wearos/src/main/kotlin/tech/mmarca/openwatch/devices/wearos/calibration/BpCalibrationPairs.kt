@@ -7,6 +7,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tech.mmarca.healthcalculations.signal.CalibrationStatus
+import tech.mmarca.healthcalculations.signal.CuffEstimateValidation
 import tech.mmarca.healthcalculations.signal.CuffPulseWavePair
 import tech.mmarca.healthcalculations.signal.CuffPulseWavePairing
 import tech.mmarca.healthcalculations.signal.CuffReading
@@ -65,6 +66,10 @@ class BpCalibrationPairs(
 
     /** Where the calibration stands now, from the pairs already kept (see [refresh]). */
     fun status(deviceId: String): CalibrationStatus = CuffPulseWavePairing.status(read(deviceId).map { it.pair }, clock())
+
+    /** Whether the pairs kept pass the offline validation of an estimate ([CuffEstimateValidation]); counts and a verdict only. */
+    fun estimateStatus(deviceId: String, zone: ZoneId = ZoneId.systemDefault()): BpEstimateStatus =
+        BpEstimateStatus.of(CuffEstimateValidation.validate(BpEstimateStatus.samples(read(deviceId), zone)))
 
     /** The pairs kept for [deviceId], oldest first. */
     fun pairs(deviceId: String): List<BpCalibrationPair> = read(deviceId)
