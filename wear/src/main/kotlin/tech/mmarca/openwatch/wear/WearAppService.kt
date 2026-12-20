@@ -321,8 +321,8 @@ class WearAppService : Service(), WearGraph.Host {
     /** What the pill says instead of the time: the recovery runs, the workout is paused, or a tap gives it its GPS. */
     private fun pillState(key: WorkoutPillKey): Int = when {
         key.recovering -> R.string.recovery_title
-        key.paused -> R.string.recording_paused
-        else -> R.string.workout_tap_for_gps
+        key.needsApp && !key.paused -> R.string.workout_tap_for_gps
+        else -> R.string.recording_paused
     }
 
     /** Shows, updates or removes the pill; on the main thread, when a workout starts, pauses, resumes or ends. */

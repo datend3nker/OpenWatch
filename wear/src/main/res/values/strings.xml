@@ -98,7 +98,7 @@
     <string name="workout_gps_on">GPS on</string>
     <string name="workout_gps_on_note">Route kept and synced</string>
     <string name="workout_gps_off">GPS off</string>
-    <string name="workout_gps_off_note">Without GPS: no speed, no top speed, no distance. Height, descent, heart rate and time stay.</string>
+    <string name="workout_gps_off_note">No speed, no distance. Height and heart rate stay</string>
     <string name="workout_summary_gps_off">Recorded without GPS: no speed, top speed or distance.</string>
     <string name="workout_gps_saver_active">GPS saving</string>
     <string name="workout_summary_gps_saver">Recorded in GPS saving mode: distance and average speed read low.</string>

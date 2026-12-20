@@ -119,7 +119,7 @@
     <string name="workout_gps_on">GPS an</string>
     <string name="workout_gps_on_note">Route wird gespeichert und synchronisiert</string>
     <string name="workout_gps_off">GPS aus</string>
-    <string name="workout_gps_off_note">Ohne GPS: kein Tempo, keine Höchstgeschwindigkeit, keine Strecke. Höhe, Abfahrt, Puls und Zeit bleiben.</string>
+    <string name="workout_gps_off_note">Kein Tempo, keine Strecke. Höhe und Puls bleiben</string>
     <string name="workout_summary_gps_off">Ohne GPS aufgezeichnet: kein Tempo, keine Höchstgeschwindigkeit, keine Strecke.</string>
     <string name="workout_gps_saver_active">GPS spart</string>
     <string name="workout_summary_gps_saver">Im GPS-Sparmodus aufgezeichnet: Strecke und Durchschnittsgeschwindigkeit fallen eher zu niedrig aus.</string>

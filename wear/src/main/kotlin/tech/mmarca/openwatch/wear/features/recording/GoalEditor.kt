@@ -115,7 +115,7 @@ internal fun GoalEditor(
                     Button(
                         onClick = { onGpsModeChange(gpsMode.next()) },
                         label = { Text(stringResource(gpsModeLabel(gpsMode))) },
-                        secondaryLabel = { Text(stringResource(gpsModeNote(gpsMode)), maxLines = 4) },
+                        secondaryLabel = { Text(stringResource(gpsModeNote(gpsMode)), maxLines = 2) },
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                         transformation = SurfaceTransformation(spec),
