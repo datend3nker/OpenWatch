@@ -37,16 +37,18 @@ internal class WearOsSleepEstimateRemoval(
         byIds(stale)
     }
 
-    /** Deletes this watch's sleep sessions [ids]. */
-    suspend fun byIds(ids: List<String>) {
-        if (ids.isEmpty()) return
+    /** Deletes this watch's sleep sessions [ids]. True when they are gone; false when the delete failed (the caller tries again). */
+    suspend fun byIds(ids: List<String>): Boolean {
+        if (ids.isEmpty()) return true
         try {
             importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, ids)
+            return true
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
             if (error is SecurityException || error.isPermissionFailure()) throw error
             WearOsLog.log("sleep: could not delete ${ids.size} earlier estimate(s): ${error::class.java.simpleName}")
+            return false
         }
     }
 }

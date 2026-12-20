@@ -32,6 +32,8 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectSyncSwitch
 class OpenWatchPreferences(
     private val prefs: SharedPreferences,
     private val unitSystemProvider: SystemUnitSystemProvider,
+    /** Whether a nap that is unambiguous skips the question until the wearer chooses: off in a debuggable build, on in a release one. */
+    private val autoConfirmNapsDefault: Boolean = true,
     private val sharedUnits: SharedUnits = SharedUnits.NONE,
 ) : BodyProfilePreferences, HealthConnectSyncSwitch {
 
@@ -43,7 +45,8 @@ class OpenWatchPreferences(
     ) : this(
         context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE),
         unitSystemProvider,
-        sharedUnits,
+        autoConfirmNapsDefault = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0,
+        sharedUnits = sharedUnits,
     )
 
     private val _healthConnectSyncEnabled = MutableStateFlow(prefs.getBoolean(KEY_HEALTH_CONNECT_SYNC_ENABLED, true))
@@ -77,6 +80,30 @@ class OpenWatchPreferences(
         set(value) {
             prefs.edit { putBoolean(KEY_WRITE_SLEEP_BESIDE_OTHERS, value) }
             _writeSleepBesideOthers.value = value
+        }
+
+    private val _recordNapCandidates = MutableStateFlow(prefs.getBoolean(KEY_RECORD_NAP_CANDIDATES, false))
+
+    /** Debug: whether each nap candidate is kept, with its evidence, in a CSV file on the phone. Off by default; the settings show it in a debug build only. */
+    val recordNapCandidatesFlow: StateFlow<Boolean> = _recordNapCandidates.asStateFlow()
+
+    var recordNapCandidates: Boolean
+        get() = _recordNapCandidates.value
+        set(value) {
+            prefs.edit { putBoolean(KEY_RECORD_NAP_CANDIDATES, value) }
+            _recordNapCandidates.value = value
+        }
+
+    private val _autoConfirmUnambiguousNaps = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CONFIRM_NAPS, autoConfirmNapsDefault))
+
+    /** Whether a nap that is unambiguous on every count is taken without the question ("Rückgängig" removes it). */
+    val autoConfirmUnambiguousNapsFlow: StateFlow<Boolean> = _autoConfirmUnambiguousNaps.asStateFlow()
+
+    var autoConfirmUnambiguousNaps: Boolean
+        get() = _autoConfirmUnambiguousNaps.value
+        set(value) {
+            prefs.edit { putBoolean(KEY_AUTO_CONFIRM_NAPS, value) }
+            _autoConfirmUnambiguousNaps.value = value
         }
 
     override var healthConnectSyncEnabled: Boolean
@@ -176,6 +203,8 @@ class OpenWatchPreferences(
         private const val KEY_HEALTH_CONNECT_SYNC_ENABLED = "health_connect_sync_enabled"
         private const val KEY_WRITE_RESPIRATORY_RATE = "write_respiratory_rate"
         private const val KEY_WRITE_SLEEP_BESIDE_OTHERS = "write_sleep_beside_others"
+        private const val KEY_RECORD_NAP_CANDIDATES = "record_nap_candidates"
+        private const val KEY_AUTO_CONFIRM_NAPS = "auto_confirm_unambiguous_naps"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_UNIT_SYSTEM = "unit_system"
         private const val KEY_BODY_PROFILE_BIRTH_YEAR = "body_profile_birth_year"

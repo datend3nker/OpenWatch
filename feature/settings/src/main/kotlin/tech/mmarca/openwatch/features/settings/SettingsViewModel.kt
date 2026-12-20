@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import tech.mmarca.openwatch.core.presentation.AppDebuggable
 import tech.mmarca.openwatch.core.presentation.AppVersionName
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.domain.preferences.UnitSystem
@@ -20,6 +21,12 @@ data class SettingsUiState(
     val notificationAccessGranted: Boolean = false,
     val writeRespiratoryRate: Boolean = true,
     val writeSleepBesideOthers: Boolean = true,
+    /** A nap that is unambiguous on every count is taken without the question. */
+    val autoConfirmNaps: Boolean = true,
+    /** Debug: the nap candidates are kept in a CSV file on the phone. Shown only while [debugRows]. */
+    val recordNapCandidates: Boolean = false,
+    /** A debuggable build: the rows for debugging show. */
+    val debugRows: Boolean = false,
     /** The units the screens show: the connected app's choice while it decides them, else OpenWatch's own. */
     val unitSystemPreference: UnitSystemPreference = UnitSystemPreference.SYSTEM,
     /** What [unitSystemPreference] comes to, for "Currently metric" under System. */
@@ -39,6 +46,7 @@ class SettingsViewModel @Inject constructor(
     private val notifications: WatchNotificationsGateway,
     private val elevation: LinkElevationTiles,
     @AppVersionName versionName: String,
+    @AppDebuggable private val debuggable: Boolean = false,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -46,6 +54,9 @@ class SettingsViewModel @Inject constructor(
             syncEnabled = preferences.healthConnectSyncEnabled,
             writeRespiratoryRate = preferences.writeRespiratoryRate,
             writeSleepBesideOthers = preferences.writeSleepBesideOthers,
+            autoConfirmNaps = preferences.autoConfirmUnambiguousNaps,
+            recordNapCandidates = preferences.recordNapCandidates,
+            debugRows = debuggable,
             versionName = versionName,
         ).withUnits().withElevation(),
     )
@@ -97,5 +108,15 @@ class SettingsViewModel @Inject constructor(
     fun setWriteSleepBesideOthers(enabled: Boolean) {
         preferences.writeSleepBesideOthers = enabled
         _uiState.update { it.copy(writeSleepBesideOthers = enabled) }
+    }
+
+    fun setAutoConfirmNaps(enabled: Boolean) {
+        preferences.autoConfirmUnambiguousNaps = enabled
+        _uiState.update { it.copy(autoConfirmNaps = enabled) }
+    }
+
+    fun setRecordNapCandidates(enabled: Boolean) {
+        preferences.recordNapCandidates = enabled
+        _uiState.update { it.copy(recordNapCandidates = enabled) }
     }
 }

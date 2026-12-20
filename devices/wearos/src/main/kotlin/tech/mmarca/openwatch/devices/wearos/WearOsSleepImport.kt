@@ -11,6 +11,7 @@ import tech.mmarca.healthcalculations.insights.WearNight
 import tech.mmarca.healthcalculations.insights.WearSleepEstimator
 import tech.mmarca.healthcalculations.insights.sleepNightWindow
 import tech.mmarca.healthcalculations.model.WearSleepMinute
+import tech.mmarca.openwatch.devices.core.naps.FreshNap
 import tech.mmarca.openwatch.devices.core.sync.estimatedSleepSessionRecord
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 import tech.mmarca.openwatch.devices.core.recordIdSalt
@@ -33,7 +34,10 @@ object WearOsSleepImport {
     fun clientRecordId(night: LocalDate, salt: String = ""): String = saltedRecordId("$CLIENT_ID_PREFIX$night", salt)
 
     /** One id per nap: its onset minute, which re-estimating the day keeps. */
-    fun napClientRecordId(nap: WearNap, salt: String = ""): String = saltedRecordId("$NAP_ID_PREFIX${nap.onset.toEpochMilli()}", salt)
+    fun napClientRecordId(nap: WearNap, salt: String = ""): String = napClientRecordId(nap.onset.toEpochMilli(), salt)
+
+    /** The id of the nap session whose onset is [onsetMillis]. */
+    fun napClientRecordId(onsetMillis: Long, salt: String = ""): String = saltedRecordId("$NAP_ID_PREFIX$onsetMillis", salt)
 
     /** True for a session this import wrote, night or nap. Any other session in the window wins over a new estimate. */
     fun isOwnRecordId(clientRecordId: String?): Boolean =
@@ -70,6 +74,17 @@ object WearOsSleepImport {
         return WearNaps.detectAll(minutes, newest.zoneOffset)
             .filter { it.end.isAfter(cursor.minus(NAP_REWRITE_LOOKBACK)) }
             .map { nap -> nap to (minutes.firstOrNull { it.time == nap.onset }?.zoneOffset ?: newest.zoneOffset) }
+    }
+
+    /**
+     * The nap candidates in [minutes] that touch the minutes newer than [cursor], with the evidence they were found on and
+     * the zone offset their onset had. They are only candidates: nothing is written for one before the wearer said yes.
+     */
+    fun napCandidates(minutes: List<WearSleepMinute>, cursor: Instant): List<FreshNap> {
+        val newest = minutes.maxByOrNull { it.time } ?: return emptyList()
+        return WearNaps.detectAllWithReasons(minutes, newest.zoneOffset).naps
+            .filter { it.nap.end.isAfter(cursor.minus(NAP_REWRITE_LOOKBACK)) }
+            .map { reason -> FreshNap(reason, (minutes.firstOrNull { it.time == reason.nap.onset }?.zoneOffset ?: newest.zoneOffset).totalSeconds) }
     }
 
     /** The record for a nap, or null when nothing counted as sleep. */

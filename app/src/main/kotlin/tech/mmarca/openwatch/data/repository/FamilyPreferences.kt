@@ -31,4 +31,10 @@ class WearOsSyncPreferencesStore @Inject constructor(
 
     override val writeSleepBesideOthers: Boolean
         get() = preferences.writeSleepBesideOthers
+
+    override val recordNapCandidates: Boolean
+        get() = preferences.recordNapCandidates
+
+    override val autoConfirmUnambiguousNaps: Boolean
+        get() = preferences.autoConfirmUnambiguousNaps
 }

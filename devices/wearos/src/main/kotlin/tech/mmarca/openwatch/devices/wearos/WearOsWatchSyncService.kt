@@ -54,6 +54,7 @@ import tech.mmarca.openwatch.devices.core.sync.syncBudgetSpent
 import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.devices.core.SkiMinuteStore
 import tech.mmarca.openwatch.devices.core.SleepRatingStore
+import tech.mmarca.openwatch.devices.core.naps.NapCandidateStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.healthconnect.HealthConnectSyncDisabledException
@@ -141,6 +142,8 @@ class WearOsWatchSyncService(
     pulseWaveRepository: WearOsPulseWaveRepository = WearOsPulseWaveRepository { _, _ -> },
     onSleepRating: (SleepRating) -> Unit = {}, onAlarmSamples: AlarmSampleSink = {},
     skiMinutes: SkiMinuteStore? = null,
+    napStore: NapCandidateStore = NapCandidateStore(null),
+    autoConfirmNaps: () -> Boolean = { false },
 ) : DeviceSyncPort {
 
     @Inject
@@ -160,6 +163,7 @@ class WearOsWatchSyncService(
         pulseWaveRepository: WearOsPulseWaveRepository,
         sleepRatings: SleepRatingStore, watchAlarms: WatchAlarmSampleStore,
         skiMinutes: SkiMinuteStore,
+        napStore: NapCandidateStore,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -173,6 +177,7 @@ class WearOsWatchSyncService(
         sharedPlans::current,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add, watchAlarms::add, skiMinutes,
+        napStore, { preferences.autoConfirmUnambiguousNaps },
     )
 
     private val syncMutex = Mutex()
@@ -205,6 +210,15 @@ class WearOsWatchSyncService(
 
     private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples)
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
+    private val naps = WearOsNapSync(
+        napStore, estimates, autoConfirmNaps, writeSleepBesideOthers, clock = clock,
+        sessionsNow = {
+            val granted = healthConnect.grantedPermissions()
+            if (!writeSleepBesideOthers() && !healthConnect.readsOtherAppsDataNow()) null else WearOsSleepSessionWrites(SLEEP_WRITE_PERMISSION in granted)
+        },
+        hasForeignRecord = { from, to -> hasForeignRecord(SleepSessionRecord::class, from, to, WearOsSleepImport::isOwnRecordId) },
+        write = { writeReplacing(it) }, workoutRanges = { from, to -> healthConnect.readExerciseSessionRanges(from, to) },
+    )
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
     private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)
 
@@ -580,7 +594,11 @@ class WearOsWatchSyncService(
             }
             if (sessions.write("$night") { writeReplacing(record) }) nights++
         }
-        val naps = if (blind) 0 else writeNaps(minutes, cursor, progress.salt, sessions)
+        val naps = naps.run(
+            device.id, minutes, cursor, progress.salt, sessions,
+            stepsOver = { from, to -> reader.within(device, WearOsSeries.STEPS, from, to) },
+            writeSessions = !blind,
+        )
         if (!sessions.allowed) {
             progress.withheld(HealthSeries.RECORDS, setOf(SLEEP_WRITE_PERMISSION))
             WearOsLog.log("sleep: sessions not written, Health Connect permission missing")
@@ -589,36 +607,6 @@ class WearOsWatchSyncService(
         progress.nights = nights
         WearOsLog.log("sleep: $nights night(s) and $naps nap(s) written from ${minutes.size} minutes")
         return true
-    }
-
-    /**
-     * One session per nap under its onset's id. A session from anywhere else
-     * that overlaps the nap wins, and with the switch off this watch's own
-     * estimates of it are removed. An earlier estimate of the same nap with
-     * another onset is removed, so re-estimating never leaves two.
-     */
-    private suspend fun writeNaps(
-        minutes: List<WearSleepMinute>,
-        cursor: Instant,
-        salt: String,
-        sessions: WearOsSleepSessionWrites,
-    ): Int {
-        var written = 0
-        for ((nap, offset) in WearOsSleepImport.naps(minutes, cursor)) {
-            if (!sessions.allowed) break
-            val record = WearOsSleepImport.napRecord(nap, offset, version = clock().toEpochMilli(), salt = salt) ?: continue
-            if (!writeSleepBesideOthers() && hasForeignRecord(SleepSessionRecord::class, nap.onset, nap.end, WearOsSleepImport::isOwnRecordId)) {
-                WearOsLog.log("nap: Health Connect already holds a session from elsewhere, skipping")
-                sessions.write("nap") { estimates.otherNaps(nap.onset, nap.end, keepId = null, salt) }
-                continue
-            }
-            val wrote = sessions.write("nap") {
-                estimates.otherNaps(nap.onset, nap.end, keepId = WearOsSleepImport.napClientRecordId(nap, salt), salt)
-                writeReplacing(record)
-            }
-            if (wrote) written++
-        }
-        return written
     }
 
     /**

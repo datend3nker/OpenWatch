@@ -57,6 +57,30 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the nap switches are stored, the recording is off by default and the debug rows follow the build`() {
+        assertFalse(preferences.recordNapCandidates)
+        assertTrue(preferences.autoConfirmUnambiguousNaps)
+        val release = SettingsViewModel(preferences, notifications, elevation, versionName = "0.4.1")
+        assertFalse(release.uiState.value.debugRows)
+        val vm = SettingsViewModel(preferences, notifications, elevation, versionName = "0.4.1", debuggable = true)
+        assertTrue(vm.uiState.value.debugRows)
+
+        vm.setRecordNapCandidates(true)
+        vm.setAutoConfirmNaps(false)
+
+        assertTrue(preferences.recordNapCandidates)
+        assertTrue(vm.uiState.value.recordNapCandidates)
+        assertFalse(preferences.autoConfirmUnambiguousNaps)
+        assertFalse(vm.uiState.value.autoConfirmNaps)
+    }
+
+    @Test
+    fun `a debuggable build starts with the skip of the question off`() {
+        val debug = OpenWatchPreferences(FakeSharedPreferences(), SystemUnitSystemProvider { UnitSystem.METRIC }, autoConfirmNapsDefault = false)
+        assertFalse(debug.autoConfirmUnambiguousNaps)
+    }
+
+    @Test
     fun `the switches are stored`() {
         val vm = SettingsViewModel(preferences, notifications, elevation, versionName = "0.4.1")
 

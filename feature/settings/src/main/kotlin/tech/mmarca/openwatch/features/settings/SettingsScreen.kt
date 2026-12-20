@@ -79,6 +79,8 @@ fun SettingsRoute(
         onWriteRespiratoryRateChange = viewModel::setWriteRespiratoryRate,
         onWriteSleepBesideOthersChange = viewModel::setWriteSleepBesideOthers,
         onUnitSystemChange = viewModel::setUnitSystemPreference,
+        onAutoConfirmNapsChange = viewModel::setAutoConfirmNaps,
+        onRecordNapCandidatesChange = viewModel::setRecordNapCandidates,
         onOpenNotificationAccess = {
             if (state.notificationAccessGranted) {
                 context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -125,6 +127,8 @@ fun SettingsScreen(
     onOpenPrivacyPolicy: () -> Unit,
     modifier: Modifier = Modifier,
     onUnitSystemChange: (UnitSystemPreference) -> Unit = {},
+    onAutoConfirmNapsChange: (Boolean) -> Unit = {},
+    onRecordNapCandidatesChange: (Boolean) -> Unit = {},
 ) {
     ScreenColumn(
         modifier = modifier,
@@ -157,6 +161,22 @@ fun SettingsScreen(
             onCheckedChange = onWriteSleepBesideOthersChange,
             modifier = Modifier.fillMaxWidth(),
         )
+        SwitchCard(
+            title = stringResource(R.string.settings_auto_confirm_naps_title),
+            info = stringResource(R.string.settings_auto_confirm_naps_body),
+            checked = state.autoConfirmNaps,
+            onCheckedChange = onAutoConfirmNapsChange,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.debugRows) {
+            SwitchCard(
+                title = stringResource(R.string.settings_record_nap_candidates_title),
+                info = stringResource(R.string.settings_record_nap_candidates_body),
+                checked = state.recordNapCandidates,
+                onCheckedChange = onRecordNapCandidatesChange,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         SettingsRow(
             title = stringResource(R.string.settings_elevation_title),
             // How many tiles are held is what holds now, so it stays in the list; nothing opens.
