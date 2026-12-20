@@ -51,4 +51,8 @@
     <string name="settings_section_you">Du</string>
     <string name="settings_section_access">Apps und Zugriff</string>
     <string name="settings_section_about">Über</string>
+    <string name="settings_auto_confirm_naps_title">Eindeutige Nickerchen ohne Frage übernehmen</string>
+    <string name="settings_auto_confirm_naps_body">Ein Nickerchen, das in jeder Hinsicht eindeutig ist (lang, ruhig, keine Schritte, kein Bildschirm, kein Training), wird ohne Nachfrage übernommen. Du kannst es auf der Startseite rückgängig machen. Alles Unklarere wird zuerst gefragt; ein nicht bestätigtes Nickerchen wird nie geschrieben.</string>
+    <string name="settings_record_nap_candidates_title">Nickerchen-Kandidaten aufzeichnen (Debug)</string>
+    <string name="settings_record_nap_candidates_body">Speichert jeden Nickerchen-Kandidaten mit Belegen und Antwort in nap-candidates.csv auf dem Handy: nur Uhrzeiten, keine Daten. Die Datei verlässt das Handy nie.</string>
 </resources>

@@ -31,6 +31,7 @@ import tech.mmarca.openwatch.data.local.wearos.RunDynamicsDao
 import tech.mmarca.openwatch.data.local.scale.ScaleWeighInDao
 import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.domain.preferences.SystemUnitSystemProvider
+import tech.mmarca.openwatch.core.presentation.AppDebuggable
 import tech.mmarca.openwatch.core.presentation.AppVersionName
 import tech.mmarca.openwatch.wearlink.SecretSeal
 import kotlinx.coroutines.SupervisorJob
@@ -109,6 +110,11 @@ object AppModule {
     @Provides
     @AppVersionName
     fun provideAppVersionName(): String = BuildConfig.VERSION_NAME
+
+    /** Whether Settings shows its debug rows: only a debuggable build. */
+    @Provides
+    @AppDebuggable
+    fun provideAppDebuggable(): Boolean = BuildConfig.DEBUG
 
     @Provides
     @Singleton

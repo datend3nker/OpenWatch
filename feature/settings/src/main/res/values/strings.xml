@@ -53,4 +53,8 @@
         <item quantity="one">%1$d tile</item>
         <item quantity="other">%1$d tiles</item>
     </plurals>
+    <string name="settings_auto_confirm_naps_title">Take clear naps without asking</string>
+    <string name="settings_auto_confirm_naps_body">A nap that is unambiguous on every count (long, still, no steps, no screen, no workout) is taken without the question. You can undo it on Home. Anything less clear is asked first; a nap you did not confirm is never written.</string>
+    <string name="settings_record_nap_candidates_title">Record nap candidates (debug)</string>
+    <string name="settings_record_nap_candidates_body">Keeps each nap candidate with its evidence and answer in nap-candidates.csv on the phone: hours of day only, no dates. It never leaves the phone.</string>
 </resources>

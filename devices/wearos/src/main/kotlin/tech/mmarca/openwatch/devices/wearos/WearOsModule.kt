@@ -12,6 +12,7 @@ import javax.inject.Singleton
 import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
+import tech.mmarca.openwatch.devices.core.naps.NapCandidateObserver
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
 import tech.mmarca.openwatch.devices.notifications.NotificationSink
 
@@ -56,6 +57,11 @@ abstract class WearOsModule {
     @Binds
     @IntoSet
     abstract fun bindWearOsRecordedWorkouts(impl: WearOsRecordedWorkouts): RecordedWorkoutPort
+
+    // The debug record of the nap candidates hears each candidate's state from the store.
+    @Binds
+    @IntoSet
+    abstract fun bindNapCandidateLog(impl: NapCandidateLog): NapCandidateObserver
 
     companion object {
         @Provides

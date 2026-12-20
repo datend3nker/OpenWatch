@@ -255,6 +255,12 @@ class WearOsWatchSyncServiceTest {
 
     /** The phone's clock; t0 unless a test moves it. */
     private var now = t0
+    private val napStore = tech.mmarca.openwatch.devices.core.naps.NapCandidateStore(null)
+
+    /** The wearer's yes (or no) for every nap [napDayMinutes] holds, given before the sync as an answer from the watch or the card. */
+    private fun answerNaps(slept: Boolean) {
+        WearOsSleepImport.napCandidates(napDayMinutes(), Instant.EPOCH).forEach { napStore.answer(it.reason.nap.onset, it.reason.nap.end, slept, now) }
+    }
 
     private fun service() = WearOsWatchSyncService(
         nodePort = nodePort,
@@ -268,6 +274,7 @@ class WearOsWatchSyncServiceTest {
         zone = { ZoneId.of("+02:00") },
         writeRespiratoryRate = { writeBreathing },
         writeSleepBesideOthers = { sleepBesideOthers },
+        napStore = napStore,
     )
 
     private fun raw(time: Instant, movement: Float, heartRate: Float) =
@@ -1108,6 +1115,7 @@ class WearOsWatchSyncServiceTest {
     fun `a nap becomes its own session under its onset's id`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(true)
 
         val result = service().sync(WATCH, SyncTrigger.REQUESTED, null)
 
@@ -1120,10 +1128,51 @@ class WearOsWatchSyncServiceTest {
     }
 
     @Test
+    fun `a nap nobody confirmed is written nowhere, and one an older version wrote is removed`() = runTest {
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        holdSleepSessions("wearos_nap_1")
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertEquals(1, napStore.open(now).size)
+        coVerify { importRepository.deleteImportedRecordsByClientIds(SleepSessionRecord::class, listOf("wearos_nap_1")) }
+    }
+
+    @Test
+    fun `a nap the wearer said no to is written nowhere`() = runTest {
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(false)
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+        assertTrue(napStore.candidates.value.isEmpty())
+    }
+
+    @Test
+    fun `a nap answered yes between two syncs is written by the next one`() = runTest {
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+        assertTrue(insertedOf<SleepSessionRecord>().isEmpty())
+
+        answerNaps(true)
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        assertEquals(1, insertedOf<SleepSessionRecord>().size)
+    }
+
+    @Test
     fun `a nap whose time already holds a session from elsewhere is left alone when the user chose so`() = runTest {
         sleepBesideOthers = false
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(true)
         val foreign = mockk<SleepSessionRecord> {
             every { metadata } returns Metadata.manualEntry(clientRecordId = "samsung_sleep_1")
         }
@@ -1177,6 +1226,7 @@ class WearOsWatchSyncServiceTest {
         sleepBesideOthers = false
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(true)
         holdSleepSessions("samsung_sleep_1", "wearos_nap_1")
 
         service().sync(WATCH, SyncTrigger.REQUESTED, null)
@@ -1190,6 +1240,7 @@ class WearOsWatchSyncServiceTest {
         sleepBesideOthers = false
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(true)
         holdSleepSessions("samsung_sleep_1", "wearos_nap_1", "wearos_nap_1@ab12cd34")
 
         service().sync(WATCH, SyncTrigger.REQUESTED, null)
@@ -1240,6 +1291,7 @@ class WearOsWatchSyncServiceTest {
     fun `an earlier estimate of the same nap with another onset is deleted`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(true)
         val earlier = mockk<SleepSessionRecord> {
             every { metadata } returns Metadata.manualEntry(clientRecordId = "wearos_nap_1")
         }
@@ -1257,6 +1309,7 @@ class WearOsWatchSyncServiceTest {
     fun `one watch's nap clean-up leaves another watch's naps alone`() = runTest {
         pages += WearOsHeartRatePage(emptyList(), hasMore = false)
         sleepPages += WearOsSleepMinutePage(napDayMinutes(), hasMore = false)
+        answerNaps(true)
         val othersNap = mockk<SleepSessionRecord> {
             every { metadata } returns Metadata.manualEntry(clientRecordId = "wearos_nap_1@ab12cd34")
         }
