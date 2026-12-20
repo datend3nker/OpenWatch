@@ -111,10 +111,18 @@ internal class PulseWaveSpot(
         val from = allTimes.indexOfFirst { it >= startedElapsed }.takeIf { it >= 0 } ?: allTimes.size
         val moveTimes = allTimes.copyOfRange(from, allTimes.size)
         val magnitudes = allMagnitudes.copyOfRange(from, allMagnitudes.size)
-        if (moveTimes.isEmpty() || Stillness.moved(moveTimes, magnitudes)) return SpotEvent.Failed(SpotFailure.MOVED)
+        if (moveTimes.isEmpty() || Stillness.moved(moveTimes, magnitudes)) {
+            debug.dumpPpgWindow(started, times, values, null, "moved")
+            return SpotEvent.Failed(SpotFailure.MOVED)
+        }
         val level = PulseWaveSchedule.motionLevel(moveTimes, magnitudes)
-        val features = PulseWaveFeatures.extract(times, values, motionLevel = level)
-            ?: return SpotEvent.Failed(SpotFailure.NO_SIGNAL)
+        val diagnosis = PulseWaveFeatures.diagnose(times, values, motionLevel = level)
+        debug.dumpPpgWindow(started, times, values, level, diagnosis.rejection?.name?.lowercase() ?: "stored")
+        val features = diagnosis.window
+        if (features == null) {
+            debug.pulseWaveRejected(TAG, diagnosis)
+            return SpotEvent.Failed(SpotFailure.NO_SIGNAL)
+        }
         keep(PulseWaveRow.of(started, features, level, onDemand = true))
         debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)
         return SpotEvent.Result((MILLIS_PER_MINUTE / features.intervalMillis).roundToInt().toDouble())

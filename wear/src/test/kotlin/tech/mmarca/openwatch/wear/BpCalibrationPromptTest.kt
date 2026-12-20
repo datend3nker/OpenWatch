@@ -20,13 +20,15 @@ import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
 class BpCalibrationPromptTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val manager = app.getSystemService(NotificationManager::class.java)
-    private val prompt get() = BpCalibrationPrompt(app)
+    private var visible = false
+    private val prompt get() = BpCalibrationPrompt(app, appVisible = { visible })
     private val shown get() = shadowOf(manager).getNotification(BpCalibrationPrompt.NOTIFICATION_ID)
 
     @Before
     fun fresh() {
         app.getSharedPreferences("bp_calibration_prompt", 0).edit().clear().commit()
         manager.cancelAll()
+        visible = false
     }
 
     @Test fun `a request asks with a tap that opens the measurement and nothing more`() {
@@ -35,7 +37,8 @@ class BpCalibrationPromptTest {
         assertEquals(app.getString(R.string.bp_calibration_title), n.extras.getString("android.title"))
         assertEquals(0, n.actions?.size ?: 0)
         assertNotNull(n.contentIntent)
-        assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel("bp_calibration")!!.importance)
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, manager.getNotificationChannel("bp_calibration_open")!!.importance)
+        assertNotNull(n.fullScreenIntent)
     }
 
     @Test fun `the same request is shown once, a newer one again`() {
@@ -63,5 +66,28 @@ class BpCalibrationPromptTest {
     @Test fun `a workout keeps the screen, so the request is refused and nothing is shown`() {
         assertFalse(prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = true, workoutActive = true))
         assertNull(shown)
+    }
+
+    @Test fun `with the app on screen the measurement opens at once and no notification stays`() {
+        visible = true
+        assertTrue(prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = true))
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(MainActivity::class.java.name, started.component!!.className)
+        assertEquals(WearRoutes.measurement(SpotKind.PULSE_WAVE), started.getStringExtra(MainActivity.EXTRA_ROUTE))
+        assertNull(shown)
+    }
+
+    @Test fun `in Do not disturb the notification is a heads-up without a full-screen intent`() {
+        shadowOf(manager).setNotificationPolicyAccessGranted(true)
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+        prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = true)
+        val n = checkNotNull(shown)
+        assertNull(n.fullScreenIntent)
+        assertNotNull(n.contentIntent)
+    }
+
+    @Test fun `the request never starts the measurement itself`() {
+        prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = true)
+        assertNull(shadowOf(app).nextStartedActivity)
     }
 }

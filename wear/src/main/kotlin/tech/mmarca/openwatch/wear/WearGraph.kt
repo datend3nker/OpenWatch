@@ -324,7 +324,7 @@ internal class WearGraph(private val app: Application) {
 
     /** The morning's question for the night's rating. The service starts it. */
     /** The phone's request to take the cuff comparison's pulse-wave window ([WearLinkBpCalibration]): a notification that opens the measurement. */
-    private val bpCalibrationPrompt: BpCalibrationPrompt by lazy { BpCalibrationPrompt(app) }
+    private val bpCalibrationPrompt: BpCalibrationPrompt by lazy { BpCalibrationPrompt(app, appVisible = { interactive }) }
 
     val sleepRatingPrompt: SleepRatingPromptMonitor by lazy {
         SleepRatingPromptMonitor(
