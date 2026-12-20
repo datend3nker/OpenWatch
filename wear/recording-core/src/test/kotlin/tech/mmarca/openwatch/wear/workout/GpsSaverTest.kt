@@ -179,6 +179,22 @@ class GpsSaverTest {
         assertTrue(w.check(10, false))
     }
 
+    @Test fun `cross-country skiing starts on full GPS, pauses by itself and keeps its route`() {
+        for (sport in listOf(WorkoutSport.CROSS_COUNTRY_CLASSIC, WorkoutSport.CROSS_COUNTRY_SKATING)) {
+            assertEquals(GpsSaver.Mode.ON, GpsSaver.modeFor(sport, setting = false))
+            assertTrue(AutoPause.appliesTo(sport))
+            val tracker = WorkoutTracker(sport, t0, useGps = true)
+            for (i in 0..12) tracker.onFix(fix(i, i * 14.0, speed = 14.0))
+            val finished = tracker.finish(t0 + 13_000)
+            assertEquals(61, finished.exerciseType)
+            assertEquals(sport.id, finished.sportId)
+            assertTrue(finished.route.isNotEmpty())
+        }
+        // 14 m/s down a slope is no glitch for a skier, as it is for a runner (12 m/s)
+        val downhillRun = WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = true).finish(t0 + 1000)
+        assertNull(downhillRun.sportId)
+    }
+
     @Test fun `the ski sports map to Health Connect skiing and snowboarding`() {
         assertEquals(WorkoutSport.DOWNHILL_SKIING, WorkoutSport.fromExerciseType(61))
         assertEquals(WorkoutSport.SNOWBOARDING, WorkoutSport.fromExerciseType(62))

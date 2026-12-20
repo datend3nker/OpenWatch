@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Which workouts' minutes OpenLink's `ascent.minute` and `steps.minute` observations carry: the
  * ski sports, and no others, so nothing but a ski day's minutes ever leaves the app. Cross-country
- * skiing is added to [PUBLISHED] when it comes; this set is the one place that decides.
+ * skiing shares type 61 and is excluded by the workout's sport id where the workout is read.
  * The numbers are Health Connect's exercise types (skiing 61, snowboarding 62).
  */
 object SkiSports {

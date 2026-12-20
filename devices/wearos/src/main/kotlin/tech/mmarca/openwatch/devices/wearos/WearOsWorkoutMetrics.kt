@@ -65,6 +65,7 @@ internal object WearOsWorkoutMetrics {
             )
         },
         sweatLossMl = workout.sweatLossMl,
+        sportId = workout.sportId,
     )
 
     /**
