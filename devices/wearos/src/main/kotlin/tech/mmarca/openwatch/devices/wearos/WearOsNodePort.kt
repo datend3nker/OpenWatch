@@ -106,6 +106,8 @@ data class WearOsWorkout(
     /** The goal the wearer set before the start, as the watch names it, `!` after it when reached. */
     val goal: String? = null,
     val segments: List<WearOsSegment> = emptyList(),
+    /** The sport's id when [exerciseType] alone does not name it (cross-country skiing); null otherwise. */
+    val sportId: String? = null,
 )
 
 /** A stretch the watch's sport analysis found: [segmentType] is Health Connect's segment, [repetitions] its strokes or steps, null when not counted. */

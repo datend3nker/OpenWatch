@@ -71,6 +71,16 @@ class WearOsSkiMinutesTest {
     }
 
     @Test
+    fun `a cross-country workout shares the skiing type and publishes nothing`() = runTest {
+        for (id in listOf("xc_classic", "xc_skating")) skiMinutes.keep(WATCH, workout(61, 10, 20).copy(sportId = id))
+        assertEquals(emptyList<SkiMinute>(), store.minutes.value)
+        assertEquals(emptyList<String>(), asked)
+
+        skiMinutes.keep(WATCH, workout(61, 10, 12).copy(sportId = "61"))
+        assertEquals(2, store.minutes.value.size)
+    }
+
+    @Test
     fun `a snowboard workout counts too, and the same workout again changes nothing`() = runTest {
         skiMinutes.keep(WATCH, workout(62, 10, 12))
         val first = store.minutes.value

@@ -15,9 +15,10 @@ package tech.mmarca.openwatch.wearlink
  * recording core), on whatever the watch's setting says. [autoPause] is whether the
  * sport pauses by itself when the wearer stops: false where a stop is part of the
  * activity (a lift ride). Health Connect has no cross-country type of its own, so the
- * cross-country sports to come (classic, skating) take [EXERCISE_TYPE_SKIING] too, with
+ * cross-country sports (classic, skating) take [EXERCISE_TYPE_SKIING] too, with
  * their own [id], `gps = true`, `steps = false`, no [savesGps] and [autoPause] left on;
- * [fromExerciseType] then has to tell them apart by more than the type.
+ * [fromExerciseType] gives the first of them, so the watch names the others in the workout's header
+ * ([WearLinkWorkout.sportId]).
  */
 enum class WorkoutSport(
     /** The phone's entry type id. Stored in its preferences, so never renamed. */
@@ -43,6 +44,12 @@ enum class WorkoutSport(
     /** Snowboarding: Health Connect's `EXERCISE_TYPE_SNOWBOARDING` (62), recorded like downhill skiing. */
     SNOWBOARDING("62", 62, gps = true, distance = true, elevation = true, steps = false, savesGps = true, autoPause = false),
 
+    /** Cross-country skiing, classic: Health Connect's skiing (61) too, told from downhill by its [id] (see [WearLinkWorkout.sportId]). */
+    CROSS_COUNTRY_CLASSIC("xc_classic", 61, gps = true, distance = true, elevation = true, steps = false),
+
+    /** Cross-country skiing, skating: the same, with its own [id]. */
+    CROSS_COUNTRY_SKATING("xc_skating", 61, gps = true, distance = true, elevation = true, steps = false),
+
     TREADMILL("treadmill", 57, gps = false, distance = true, elevation = false, steps = true),
     STAIR_CLIMBING("68", 68, gps = false, distance = true, elevation = true, steps = true, floors = true),
     STAIR_CLIMBING_MACHINE("69", 69, gps = false, distance = true, elevation = false, steps = false),
@@ -63,8 +70,14 @@ enum class WorkoutSport(
     /** True for a sport where speed reads as pace (on foot), false where it reads as km/h. */
     val pace: Boolean get() = gps && steps
 
+    /** The id a workout's header carries when the exercise type alone names another sport ([fromExerciseType]); null otherwise. */
+    val headerId: String? get() = id.takeIf { fromExerciseType(exerciseType) != this }
+
+    /** Cross-country skiing: no ski-day minutes are published for it, and its descents are no snow speed. */
+    val crossCountry: Boolean get() = this == CROSS_COUNTRY_CLASSIC || this == CROSS_COUNTRY_SKATING
+
     companion object {
-        /** The sport for a wire or Health Connect type, or null for a type the watch does not record. */
+        /** The first sport for a wire or Health Connect type (skiing 61 is downhill), or null for a type the watch does not record. */
         fun fromExerciseType(exerciseType: Int): WorkoutSport? = entries.firstOrNull { it.exerciseType == exerciseType }
 
         fun fromId(id: String?): WorkoutSport? = entries.firstOrNull { it.id == id }

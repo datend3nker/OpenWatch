@@ -13,6 +13,8 @@ internal fun sportName(sport: WorkoutSport): Int = when (sport) {
     WorkoutSport.BIKING -> R.string.workout_sport_biking
     WorkoutSport.DOWNHILL_SKIING -> R.string.workout_sport_downhill_skiing
     WorkoutSport.SNOWBOARDING -> R.string.workout_sport_snowboarding
+    WorkoutSport.CROSS_COUNTRY_CLASSIC -> R.string.workout_sport_cross_country_classic
+    WorkoutSport.CROSS_COUNTRY_SKATING -> R.string.workout_sport_cross_country_skating
     WorkoutSport.TREADMILL -> R.string.workout_sport_treadmill
     WorkoutSport.STAIR_CLIMBING -> R.string.workout_sport_stairs
     WorkoutSport.STAIR_CLIMBING_MACHINE -> R.string.workout_sport_stair_machine

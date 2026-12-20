@@ -46,6 +46,11 @@ data class WearLinkWorkout(
     val segments: List<Segment> = emptyList(),
     /** The goal the wearer set, as the watch names it ([WearLinkWorkoutLines] describes it), `!` after it when reached. */
     val goal: String? = null,
+    /**
+     * The sport's id when its exercise type alone does not name it (cross-country skiing shares Health Connect's
+     * skiing with downhill); null otherwise, and from a watch that predates it.
+     */
+    val sportId: String? = null,
 ) {
     data class Pause(val startMillis: Long, val endMillis: Long)
 
@@ -103,8 +108,9 @@ object WearLinkWorkoutLines {
     fun formatHeader(workout: WearLinkWorkout): String =
         "$WORKOUT ${workout.startMillis} ${workout.endMillis} ${workout.exerciseType} " +
             "${workout.steps ?: NO_VALUE} ${workout.distanceMetres ?: NO_VALUE} ${workout.ascentDecimetres ?: NO_VALUE}" +
-            (if (workout.sweatLossMl != null || workout.goal != null) " ${workout.sweatLossMl ?: NO_VALUE}" else "") +
-            (workout.goal?.let { " $it" } ?: "")
+            (if (workout.sweatLossMl != null || workout.goal != null || workout.sportId != null) " ${workout.sweatLossMl ?: NO_VALUE}" else "") +
+            (if (workout.goal != null || workout.sportId != null) " ${workout.goal ?: NO_VALUE}" else "") +
+            (workout.sportId?.let { " $it" } ?: "")
 
     /** A header carries no pauses or points; they follow on their own lines. */
     fun parseHeader(line: String): WearLinkWorkout? {
@@ -118,8 +124,9 @@ object WearLinkWorkoutLines {
         val ascent = optional(f[6], MAX_ASCENT_DECIMETRES) ?: return null
         val sweatLoss = f.getOrNull(7)?.let { optional(it, MAX_SWEAT_LOSS_ML) ?: return null }
         val goal = f.getOrNull(8)?.takeIf(::isGoal)
+        val sportId = f.getOrNull(9)?.takeIf { WorkoutSport.fromId(it) != null }
         if (start <= 0 || end <= start || end - start > MAX_DURATION_MILLIS || type !in 0..MAX_EXERCISE_TYPE) return null
-        return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value, sweatLossMl = sweatLoss?.value, goal = goal)
+        return WearLinkWorkout(start, end, type, steps.value, distance.value, ascent.value, sweatLossMl = sweatLoss?.value, goal = goal, sportId = sportId)
     }
 
     fun formatPause(pause: WearLinkWorkout.Pause): String = "$PAUSE ${pause.startMillis} ${pause.endMillis}"

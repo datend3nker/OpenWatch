@@ -491,6 +491,8 @@
     <string name="settings_pool_length_explained">Mit der Sportanalyse ergeben die Bahnen eines Schwimmtrainings mal die Beckenlänge die Strecke. Wähle das Becken, in dem du schwimmst.</string>
     <string name="workout_sport_downhill_skiing">Abfahrtski</string>
     <string name="workout_sport_snowboarding">Snowboard</string>
+    <string name="workout_sport_cross_country_classic">Langlauf klassisch</string>
+    <string name="workout_sport_cross_country_skating">Langlauf Skating</string>
     <string name="settings_toggle_gps_saver">GPS sparen</string>
     <string name="settings_gps_saver_explained">Fragt alle 10 Sekunden statt jede Sekunde eine GPS-Position ab und speichert keine Route. Strecke, Durchschnitts- und Höchstgeschwindigkeit stammen aus diesen Positionen und fallen daher eher zu niedrig aus, die Höchstgeschwindigkeit gilt als mindestens. Abfahrtski und Snowboard starten damit und pausieren nicht von selbst; auf dem Startbildschirm lässt es sich ausschalten, dann wird die Route gespeichert und synchronisiert. Eine Akkuersparnis wurde nicht gemessen.</string>
     <string name="recording_max_speed_least">Höchstgeschw., mindestens</string>
