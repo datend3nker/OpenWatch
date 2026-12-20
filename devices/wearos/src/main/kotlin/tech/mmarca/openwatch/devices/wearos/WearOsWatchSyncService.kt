@@ -212,6 +212,10 @@ class WearOsWatchSyncService(
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
     private val naps = WearOsNapSync(
         napStore, estimates, autoConfirmNaps, writeSleepBesideOthers, clock = clock,
+        sessionsNow = {
+            val granted = healthConnect.grantedPermissions()
+            if (!writeSleepBesideOthers() && !healthConnect.readsOtherAppsDataNow()) null else WearOsSleepSessionWrites(SLEEP_WRITE_PERMISSION in granted)
+        },
         hasForeignRecord = { from, to -> hasForeignRecord(SleepSessionRecord::class, from, to, WearOsSleepImport::isOwnRecordId) },
         write = { writeReplacing(it) }, workoutRanges = { from, to -> healthConnect.readExerciseSessionRanges(from, to) },
     )
@@ -264,7 +268,7 @@ class WearOsWatchSyncService(
                     return notPaired(device)
                 }
                 if (spent()) return@series
-                if (!pullSleep(device, progress, steps)) return notPaired(device)
+                if (!pullSleep(device, progress)) return notPaired(device)
                 val night = nightSeries.sync(device, reader) ?: return notPaired(device)
                 progress.skipped += night.skipped
                 if (spent()) return@series
@@ -548,7 +552,7 @@ class WearOsWatchSyncService(
      * that grant) writes no session: it would see only ours, and put back an estimate an earlier
      * sync removed for another app's night.
      */
-    private suspend fun pullSleep(device: BleSensorDevice, progress: WearOsSyncProgress, steps: List<WearOsStepMinute>?): Boolean {
+    private suspend fun pullSleep(device: BleSensorDevice, progress: WearOsSyncProgress): Boolean {
         val cursor = cursors.sleepCursor(device.id)
         val since = WearOsSleepImport.pullStart(cursor, zone().rules.getOffset(cursor))
         val minutes = reader.newerThan(device, WearOsSeries.SLEEP_MINUTES, since) { progress.page() } ?: return false
@@ -590,7 +594,11 @@ class WearOsWatchSyncService(
             }
             if (sessions.write("$night") { writeReplacing(record) }) nights++
         }
-        val naps = naps.run(minutes, cursor, progress.salt, sessions, steps, writeSessions = !blind)
+        val naps = naps.run(
+            device.id, minutes, cursor, progress.salt, sessions,
+            stepsOver = { from, to -> reader.within(device, WearOsSeries.STEPS, from, to) },
+            writeSessions = !blind,
+        )
         if (!sessions.allowed) {
             progress.withheld(HealthSeries.RECORDS, setOf(SLEEP_WRITE_PERMISSION))
             WearOsLog.log("sleep: sessions not written, Health Connect permission missing")

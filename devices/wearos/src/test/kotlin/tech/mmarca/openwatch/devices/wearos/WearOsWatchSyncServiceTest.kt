@@ -259,7 +259,7 @@ class WearOsWatchSyncServiceTest {
 
     /** The wearer's yes (or no) for every nap [napDayMinutes] holds, given before the sync as an answer from the watch or the card. */
     private fun answerNaps(slept: Boolean) {
-        WearOsSleepImport.napCandidates(napDayMinutes(), Instant.EPOCH).forEach { napStore.answer(it.reason.nap.onset, it.reason.nap.end, slept, now) }
+        WearOsSleepImport.napCandidates(napDayMinutes(), Instant.EPOCH).forEach { napStore.answer(WATCH.id, it.reason.nap.onset, it.reason.nap.end, slept, now) }
     }
 
     private fun service() = WearOsWatchSyncService(

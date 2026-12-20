@@ -30,7 +30,7 @@ class NapCandidateLogTest {
         val r = NapReason(
             WearNap(session), 70f, 8f, true, 58f, 0.9f, 1.5f, 3, 0.55f, listOf(0.1f, 0.2f, 0.3f), 0.85f, 9f, null,
         )
-        return NapCandidate(id, r, 3600)
+        return NapCandidate(id, "watch-a", r, 3600)
     }
 
     @Test fun `nothing is written while the setting is off`() {
