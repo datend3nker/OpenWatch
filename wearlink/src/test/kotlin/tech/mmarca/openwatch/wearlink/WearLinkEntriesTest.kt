@@ -37,11 +37,13 @@ class WearLinkEntriesTest {
 
     @Test fun `every type keeps its token, which is what the line carries`() {
         assertEquals(
-            listOf("water", "weight", "bp", "mindful", "hr", "hrv", "bodyfat", "spo2", "breath", "temp", "glucose", "height", "lean", "bodywater", "sleeprating"),
+            listOf("water", "weight", "bp", "mindful", "hr", "hrv", "bodyfat", "spo2", "breath", "temp", "glucose", "height", "lean", "bodywater", "sleeprating", "napanswer"),
             Type.entries.map { it.token },
         )
         for (type in Type.entries) {
-            val entry = WearLinkEntry.of(t, type, 1.0, if (type == Type.BLOOD_PRESSURE) 1.0 else null)
+            // A blood pressure needs its second value, a nap answer the nap's length (20 minutes).
+            val second = when (type) { Type.BLOOD_PRESSURE -> 1.0; Type.NAP_ANSWER -> 20.0; else -> null }
+            val entry = WearLinkEntry.of(t, type, 1.0, second)
             assertEquals(entry, WearLinkEntries.parse(WearLinkEntries.format(entry)))
         }
     }

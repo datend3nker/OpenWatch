@@ -13,6 +13,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkPlans
+import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
@@ -263,6 +264,7 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_PREFERENCES)
                 add(WearLinkProtocol.CAP_DAY_SUMMARY)
                 add(WearLinkProtocol.CAP_PLANS)
+                add(WearLinkNapQuestions.CAP)
                 // Shown by the system: a watch without the notification grant takes them and shows nothing.
                 add(WearLinkProtocol.CAP_NOTIFICATIONS)
                 add(WearLinkProtocol.CAP_HARDWARE)

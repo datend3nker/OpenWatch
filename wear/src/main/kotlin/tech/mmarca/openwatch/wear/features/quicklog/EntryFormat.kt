@@ -49,7 +49,7 @@ val Type.icon: ImageVector
         Type.BLOOD_GLUCOSE -> Icons.Outlined.Opacity
         Type.HEIGHT -> Icons.Outlined.Straighten
         Type.LEAN_BODY_MASS, Type.BODY_WATER -> Icons.Outlined.MonitorWeight
-        Type.SLEEP_RATING -> Icons.Outlined.Bedtime
+        Type.SLEEP_RATING, Type.NAP_ANSWER -> Icons.Outlined.Bedtime
     }
 
 val Type.color: Color
@@ -67,7 +67,7 @@ val Type.color: Color
         Type.BLOOD_GLUCOSE -> ActiveCaloriesColor
         Type.HEIGHT -> WeightColor
         Type.LEAN_BODY_MASS, Type.BODY_WATER -> WeightColor
-        Type.SLEEP_RATING -> MindfulnessColor
+        Type.SLEEP_RATING, Type.NAP_ANSWER -> MindfulnessColor
     }
 
 /** The entry's value with its unit, such as "72.4 kg" or "121/79 mmHg", in [unitSystem]. */
@@ -88,6 +88,8 @@ fun formatEntry(entry: WearLinkEntry, unitSystem: UnitSystem): String = when (en
         LogValueSpecs.getValue(entry.type).let { spec ->
             "${spec.format(spec.toDisplay(entry.value, unitSystem), unitSystem)} ${stringResource(spec.unit(unitSystem))}"
         }
+    // Not a log entry for the wearer to read: the phone's nap question answered ([entries] never lists one).
+    Type.NAP_ANSWER -> ""
 }
 
 @Composable

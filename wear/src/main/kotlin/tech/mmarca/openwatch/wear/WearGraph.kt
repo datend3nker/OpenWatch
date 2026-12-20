@@ -39,6 +39,7 @@ import tech.mmarca.openwatch.wear.workout.WorkoutState
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
@@ -594,6 +595,8 @@ internal class WearGraph(private val app: Application) {
 
     /** A setting the phone changed: stored, and the running service follows. Link thread. */
     private fun applyPhonePreference(key: String, value: String): Boolean {
+        // The phone's open nap questions: a list to ask from, not a setting (WearLinkNapQuestions).
+        if (key == WearLinkNapQuestions.KEY) return sleepRatingPrompt.napQuestions.set(value)
         var before: WatchPreferences? = null
         var accepted = false
         val after = WearSettings.update(app) { current ->

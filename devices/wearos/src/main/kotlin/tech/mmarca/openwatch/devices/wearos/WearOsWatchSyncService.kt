@@ -208,7 +208,13 @@ class WearOsWatchSyncService(
 
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
-    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples)
+    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples) { deviceId, question, slept ->
+        napAnswered = true
+        napStore.answer(deviceId, Instant.ofEpochMilli(question.fromMillis), Instant.ofEpochMilli(question.toMillis), slept, clock())
+    }
+
+    /** An answer to a nap question came with the entries of this sync: the naps are written again after them. */
+    private var napAnswered = false
     private val estimates = WearOsSleepEstimateRemoval(healthConnect, importRepository)
     private val naps = WearOsNapSync(
         napStore, estimates, autoConfirmNaps, writeSleepBesideOthers, clock = clock,
@@ -227,6 +233,7 @@ class WearOsWatchSyncService(
     private val ecgRecordings = WearOsKeptSeriesSync(WearOsSeries.ECG, cursors, ecgRepository::storeRecordings)
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
+    private val napQuestions = WearOsNapQuestionSync(nodePort, napStore, clock)
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
 
     private val linkRetry = object : WearOsLinkRetry {
@@ -274,6 +281,7 @@ class WearOsWatchSyncService(
                 if (spent()) return@series
                 val logged = entries.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 if (logged.withheld.isNotEmpty()) progress.withheld(HealthSeries.RECORDS, logged.withheld)
+                if (napAnswered.also { napAnswered = false }) naps.writeAfterAnswers(device.id, progress.salt)
                 runDynamics.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 pulseWaves.sync(device, reader) { progress.page() } ?: return notPaired(device)
                 ecgTraces.sync(device, reader) { progress.page() } ?: return notPaired(device)
@@ -283,6 +291,7 @@ class WearOsWatchSyncService(
                 zones.sync(device, linkRetry)
                 days.sync(device, linkRetry)
                 planSync.sync(device, linkRetry)
+                napQuestions.sync(device, linkRetry)
             }
         } catch (error: CancellationException) {
             throw error

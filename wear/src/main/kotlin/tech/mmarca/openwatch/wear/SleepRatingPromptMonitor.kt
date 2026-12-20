@@ -46,6 +46,9 @@ internal class SleepRatingPromptMonitor(
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) {
+    /** The phone's nap questions, asked after the rating in the same prompt ([NapQuestionPrompt]). */
+    val napQuestions = NapQuestionPrompt(context, clock, zone)
+
     private var scope: CoroutineScope? = null
 
     @Volatile
@@ -85,6 +88,18 @@ internal class SleepRatingPromptMonitor(
             return
         }
         if (state.contains(KEY_HOLD_FROM)) archiveHold(now)
+        askRating(now)
+        askNaps(now)
+    }
+
+    /** The nap questions the phone has open, once the rating has had its turn. */
+    private fun askNaps(now: Long) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val ratingPending = manager.activeNotifications.any { it.id == NOTIFICATION_ID }
+        napQuestions.ask(manager, settings().sleepRatingPrompt, false, workoutRunning(), ratingPending, screenTaken())
+    }
+
+    private fun askRating(now: Long) {
         val night = if (state.contains(KEY_NIGHT_WOKE)) SleepRatingPrompt.Night(state.getLong(KEY_NIGHT_FROM, 0L), state.getLong(KEY_NIGHT_WOKE, 0L)) else null
         val asked = state.getLong(KEY_ASKED, 0L).takeIf { it > 0L }
         val day = zone()
