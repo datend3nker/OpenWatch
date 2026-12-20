@@ -76,4 +76,8 @@
     <string name="nap_question_no">Nein</string>
     <string name="nap_auto_taken">Ein eindeutiges Nickerchen von %1$s bis %2$s wurde ohne Frage übernommen.</string>
     <string name="nap_auto_undo">Rückgängig</string>
+    <string name="woke_question_channel">Aufwach-Frage</string>
+    <string name="woke_question_title">Schon wach?</string>
+    <string name="woke_question_text">Bist du von selbst aufgewacht?</string>
+    <string name="woke_question_card">Bist du von selbst aufgewacht?</string>
 </resources>

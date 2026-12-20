@@ -14,6 +14,7 @@ import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
 import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
 import tech.mmarca.openwatch.devices.core.SkiMinute
+import tech.mmarca.openwatch.devices.core.woke.WokeQuestionStore
 import tech.mmarca.openwatch.devices.core.SleepRating
 import tech.mmarca.openwatch.devices.core.SleepRatingStore
 
@@ -23,13 +24,15 @@ class LinkObservationsTest {
     private val ratings = MutableStateFlow<List<SleepRating>>(emptyList())
     private val alarms = MutableStateFlow<List<AlarmClockSample>>(emptyList())
     private val ski = MutableStateFlow<List<SkiMinute>>(emptyList())
-    private val observations = LinkObservations(ratings, alarms, ski, scope)
+    private val woke = MutableStateFlow<List<tech.mmarca.openwatch.devices.core.woke.WokeEntry>>(emptyList())
+    private val observations = LinkObservations(ratings, alarms, ski, scope, woke)
 
     @After fun stop() = scope.cancel()
 
     @Test fun `exactly these keys are offered, with their units`() {
         assertEquals(
             listOf(OpenLinkObservationKey("sleep.rating", "rating 1-5"), OpenLinkObservationKey("sleep.alarm_set", "flag"),
+                OpenLinkObservationKey("sleep.woke_naturally", "flag"),
                 OpenLinkObservationKey("ascent.minute", "m"),
                 OpenLinkObservationKey("steps.minute", "steps"),
             ),
@@ -58,7 +61,7 @@ class LinkObservationsTest {
         var clock = 10_000L
         val sampler = AlarmClockSampler(phonePrefs, { null }, { clock })
         val watch = WatchAlarmSampleStore(FakeSharedPreferences())
-        val fed = LinkObservations(SleepRatingStore(FakeSharedPreferences()), sampler, watch, tech.mmarca.openwatch.devices.core.SkiMinuteStore(FakeSharedPreferences()), scope)
+        val fed = LinkObservations(SleepRatingStore(FakeSharedPreferences()), sampler, watch, tech.mmarca.openwatch.devices.core.SkiMinuteStore(FakeSharedPreferences()), scope, woke = WokeQuestionStore(null))
         sampler.sample()
         assertEquals(listOf(10_000L to 0.0), fed.held.value.map { it.atMillis to it.value })
         watch.add(listOf(AlarmClockSample(5_000L, 90_000L)))
@@ -93,7 +96,7 @@ class LinkObservationsTest {
         val store = SleepRatingStore(FakeSharedPreferences())
         store.add(SleepRating(5L, 3, "w"))
         sampler.sample()
-        val fed = LinkObservations(store, sampler, WatchAlarmSampleStore(FakeSharedPreferences()), tech.mmarca.openwatch.devices.core.SkiMinuteStore(FakeSharedPreferences()), scope)
+        val fed = LinkObservations(store, sampler, WatchAlarmSampleStore(FakeSharedPreferences()), tech.mmarca.openwatch.devices.core.SkiMinuteStore(FakeSharedPreferences()), scope, woke = WokeQuestionStore(null))
         assertEquals(listOf("sleep.rating", "sleep.alarm_set"), fed.held.value.map { it.key })
         clock = 20L
         sampler.sample()
@@ -137,5 +140,19 @@ class LinkObservationsTest {
 
     private companion object {
         val SkiMinuteStoreBound = tech.mmarca.openwatch.devices.core.SkiMinuteStore.MAX_MINUTES
+    }
+
+    @Test fun `the wearer's answers become sleep woke_naturally observations at the time they were given, none for an open night`() {
+        woke.value = listOf(
+            tech.mmarca.openwatch.devices.core.woke.WokeEntry(20_800L, 1_000L, tech.mmarca.openwatch.devices.core.woke.WokeAnswer(natural = true, automatic = false, atMillis = 5_000L)),
+            tech.mmarca.openwatch.devices.core.woke.WokeEntry(20_801L, 2_000L, tech.mmarca.openwatch.devices.core.woke.WokeAnswer(natural = false, automatic = true, atMillis = 9_000L)),
+            tech.mmarca.openwatch.devices.core.woke.WokeEntry(20_802L, 3_000L, null),
+        )
+        assertEquals(
+            listOf(5_000L to 1.0, 9_000L to 0.0),
+            observations.observations("sleep.woke_naturally", 0L).map { it.atMillis to it.value },
+        )
+        assertEquals(listOf(9_000L), observations.observations("sleep.woke_naturally", 5_000L).map { it.atMillis })
+        assertEquals(true, observations.keys().any { it.key == "sleep.woke_naturally" })
     }
 }

@@ -39,7 +39,11 @@ import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
 import tech.mmarca.openwatch.data.repository.insertNewer
 import tech.mmarca.openwatch.data.repository.insertWithOutcomes
 import tech.mmarca.openwatch.data.repository.replaceImportedRecord
+import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
+import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
 import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
+import tech.mmarca.openwatch.devices.alarm.mergeAlarmSamples
+import tech.mmarca.openwatch.devices.core.woke.WokeQuestionStore
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
 import tech.mmarca.openwatch.devices.core.SharedPlan
@@ -143,7 +147,7 @@ class WearOsWatchSyncService(
     onSleepRating: (SleepRating) -> Unit = {}, onAlarmSamples: AlarmSampleSink = {},
     skiMinutes: SkiMinuteStore? = null,
     napStore: NapCandidateStore = NapCandidateStore(null),
-    autoConfirmNaps: () -> Boolean = { false },
+    autoConfirmNaps: () -> Boolean = { false }, wokeStore: WokeQuestionStore = WokeQuestionStore(null), alarmLooks: () -> List<AlarmClockSample> = { emptyList() },
 ) : DeviceSyncPort {
 
     @Inject
@@ -163,7 +167,7 @@ class WearOsWatchSyncService(
         pulseWaveRepository: WearOsPulseWaveRepository,
         sleepRatings: SleepRatingStore, watchAlarms: WatchAlarmSampleStore,
         skiMinutes: SkiMinuteStore,
-        napStore: NapCandidateStore,
+        napStore: NapCandidateStore, wokeStore: WokeQuestionStore, alarmClock: AlarmClockSampler,
     ) : this(
         nodePort, cursors, importRepository, bleDeviceRepository, healthConnect, linkStore,
         // Strict by construction: a failed Health Connect read throws, it never passes for "no weight".
@@ -177,7 +181,7 @@ class WearOsWatchSyncService(
         sharedPlans::current,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add, watchAlarms::add, skiMinutes,
-        napStore, { preferences.autoConfirmUnambiguousNaps },
+        napStore, { preferences.autoConfirmUnambiguousNaps }, wokeStore, { mergeAlarmSamples(alarmClock.samples(), watchAlarms.samplesFlow.value) },
     )
 
     private val syncMutex = Mutex()
@@ -200,15 +204,12 @@ class WearOsWatchSyncService(
     )
 
     private val workoutEnergy = WearOsWorkoutEnergy(
-        healthConnect = healthConnect,
-        profile = profile,
-        insert = { records -> insertEstimates(records, "workout energy") },
-        zone = zone,
+        healthConnect = healthConnect, profile = profile, insert = { records -> insertEstimates(records, "workout energy") }, zone = zone,
     )
-
     private val zones by lazy { WearOsZoneSync(healthConnect, nodePort, zoneProfile, profile, clock, zone, goals) }
 
-    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples) { deviceId, question, slept ->
+    private val woke = WearOsWokeQuestionSync(nodePort, wokeStore, alarmLooks, zone, clock)
+    private val entries = WearOsEntrySync(importRepository, healthConnect, cursors, zone, onSleepRating, onAlarmSamples, woke::answered) { deviceId, question, slept ->
         napAnswered = true
         napStore.answer(deviceId, Instant.ofEpochMilli(question.fromMillis), Instant.ofEpochMilli(question.toMillis), slept, clock())
     }
@@ -227,7 +228,6 @@ class WearOsWatchSyncService(
     )
     private val runDynamics = WearOsKeptSeriesSync(WearOsSeries.RUN_DYNAMICS, cursors, runDynamicsRepository::store)
     private val pulseWaves = WearOsKeptSeriesSync(WearOsSeries.PULSE_WAVE, cursors, pulseWaveRepository::store)
-
     // The trace before its recording: a recording on the phone has its trace.
     private val ecgTraces = WearOsKeptSeriesSync(WearOsSeries.ECG_TRACE, cursors, ecgRepository::storeChunks)
     private val ecgRecordings = WearOsKeptSeriesSync(WearOsSeries.ECG, cursors, ecgRepository::storeRecordings)
@@ -292,6 +292,7 @@ class WearOsWatchSyncService(
                 days.sync(device, linkRetry)
                 planSync.sync(device, linkRetry)
                 napQuestions.sync(device, linkRetry)
+                woke.sync(device, linkRetry)
             }
         } catch (error: CancellationException) {
             throw error
@@ -582,6 +583,7 @@ class WearOsWatchSyncService(
                 continue
             }
             WearOsLog.log("$night: ${estimated.summary()}")
+            woke.note(estimated.session.end)
             val quality = WearNight.dataQuality(WearOsSleepImport.minutesOfNight(minutes, night, offset), estimated)
             val record = WearOsSleepImport.record(estimated, night, offset, version = clock().toEpochMilli(), salt = progress.salt, quality = quality)
             if (record == null) {

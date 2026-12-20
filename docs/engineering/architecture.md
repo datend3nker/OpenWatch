@@ -65,6 +65,11 @@ OpenWatch seams noted.
   The watch's alarm clock samples (`WearLinkAlarmSamples`, series `al`, a week on the watch) are no table:
   the phone keeps the newest 200 in preferences (`WatchAlarmSampleStore`) and merges them with its own
   into OpenLink's `sleep.alarm_set`.
+  The morning question "Did you wake up by yourself?" (`WearLinkWokeQuestion`: capability `wq`, `SET_PREF woke_answered`
+  for the days answered on the phone, a `wokeanswer` entry back) has one store on the phone (`WokeQuestionStore`, in
+  `:devices:core`), whoever answers: the watch's notification, the phone's card or notification. The wake-up comes from
+  the sleep sync's estimate; `WearLinkWokeQuestion.alarmProof` answers a night without asking when an alarm clearly rang
+  at the wake-up. The answers go out as OpenLink's `sleep.woke_naturally`.
 
 ### Top-Level Package Map
 

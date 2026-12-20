@@ -9,6 +9,8 @@ import dagger.multibindings.IntoSet
 import dagger.multibindings.Multibinds
 import tech.mmarca.openwatch.devices.core.naps.NapCandidateObserver
 import tech.mmarca.openwatch.devices.core.naps.NapQuestionNotifier
+import tech.mmarca.openwatch.devices.core.woke.WokeQuestionNotifier
+import tech.mmarca.openwatch.devices.core.woke.WokeQuestionObserver
 import javax.inject.Provider
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +74,11 @@ abstract class DevicesModule {
     @Binds
     @IntoSet
     abstract fun bindNapQuestionNotifier(impl: NapQuestionNotifier): NapCandidateObserver
+
+    // The phone's notification for the morning question "Did you wake up by yourself?": it hears each change of the store.
+    @Binds
+    @IntoSet
+    abstract fun bindWokeQuestionNotifier(impl: WokeQuestionNotifier): WokeQuestionObserver
 
     /** Each family that pushes measurements binds its mapping by its persisted name; none may. */
     @Multibinds

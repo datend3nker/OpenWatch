@@ -508,4 +508,7 @@
     <string name="measure_hint_rest">Arm ablegen und still halten …</string>
     <string name="measure_error_moved_pulse_wave">Du hast dich bewegt. Arm auf einem Tisch ablegen und neu starten.</string>
     <string name="measure_error_busy_pulse_wave">Die Uhr misst gerade etwas anderes. In einer Minute erneut versuchen.</string>
+    <string name="woke_question_channel">Aufwach-Frage</string>
+    <string name="woke_question_title">Schon wach?</string>
+    <string name="woke_question_text">Bist du von selbst aufgewacht?</string>
 </resources>
