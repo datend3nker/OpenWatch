@@ -50,6 +50,7 @@
     <string name="settings_watch_wearos_bp_pairs">Manschettenmessungen mit Pulswellenfenster: %1$d von %2$d</string>
     <string name="settings_watch_wearos_bp_incomplete">Nötige Manschettenmessungen mit Pulswellenfenster: %1$d. Miss mit der Manschette, während die Uhr am Handgelenk sitzt.</string>
     <string name="settings_watch_wearos_bp_valid_until">Kalibrierung vollständig, gültig bis %1$s</string>
+    <string name="settings_watch_wearos_bp_set_valid_until">Kalibrierung angelegt, gültig bis %1$s. Das ist kein Nachweis der Genauigkeit: Erst die Prüfung mit genug brauchbaren Paaren (mindestens zehn) entscheidet, ob eine Schätzung taugt; bis dahin wird kein Blutdruck angezeigt.</string>
     <string name="settings_watch_wearos_bp_expired">Kalibrierung abgelaufen am %1$s</string>
     <string name="settings_watch_wearos_bp_explained">Das wird nur für den Abgleich mit der Manschette gesammelt. Es wird kein Blutdruck geschätzt oder angezeigt.</string>
     <string name="settings_watch_wearos_bp_estimate_pairs">Schätzung noch nicht prüfbar. Brauchbare Paare: %1$d von %2$d</string>
@@ -59,4 +60,28 @@
     <string name="settings_watch_wearos_bp_start">Kalibrierung starten</string>
     <string name="settings_watch_wearos_bp_requested">An die Uhr gesendet. Dort die Benachrichtigung öffnen, die Pulswelle starten, danach den Blutdruck mit der Armmanschette messen. Gemessen wird erst, wenn du es an der Uhr startest.</string>
     <string name="settings_watch_wearos_bp_request_failed">Die Uhr hat die Anfrage nicht angenommen (nicht verbunden, kein Pulssensor oder ein Training läuft).</string>
+    <string name="settings_watch_wearos_bp_manual_steps">Pro Paar drei Schritte: 1. Pulswelle auf der Uhr starten und 60 Sekunden still halten. 2. Direkt danach mit dem Messgerät messen. 3. Werte hier eintragen, die Zeit steht auf jetzt. Dreimal wiederholen für eine Kalibrierung.</string>
+    <string name="settings_watch_wearos_bp_manual_window_good">Letztes Pulswellenfenster: %1$d %%, gut genug. Jetzt mit dem Messgerät messen.</string>
+    <string name="settings_watch_wearos_bp_manual_window_low">Letztes Pulswellenfenster: %1$d %%, zu niedrig (unter 50 %%). Bitte die Pulswelle wiederholen.</string>
+    <string name="settings_watch_wearos_bp_manual_window_none">Aus der letzten Stunde ist noch kein Pulswellenfenster auf dem Handy angekommen.</string>
+    <string name="settings_watch_wearos_bp_manual_not_counted">Fenster %1$d %%, %2$d Min. Abstand: nicht gezählt (niedrige Zuverlässigkeit oder mehr als 15 Minuten Abstand)</string>
+    <string name="settings_watch_wearos_bp_manual_add">Manschettenwert eintragen</string>
+    <string name="settings_watch_wearos_bp_manual_hint">Kein Messgerät verbunden? Trage die Werte direkt nach dem Messen ein und stelle die Messzeit genau ein: Ein Wert wird nur mit einem Pulswellenfenster innerhalb von 15 Minuten gepaart. Eingetragene Werte bleiben auf diesem Handy.</string>
+    <string name="settings_watch_wearos_bp_manual_list">Eingetragene Manschettenwerte</string>
+    <string name="settings_watch_wearos_bp_manual_entry">%1$s: %2$d/%3$d mmHg</string>
+    <string name="settings_watch_wearos_bp_manual_paired">Fenster %1$d %%, %2$d Min. Abstand: gepaart</string>
+    <string name="settings_watch_wearos_bp_manual_unpaired">Kein brauchbares Pulswellenfenster innerhalb von 15 Minuten, nicht gezählt</string>
+    <string name="settings_watch_wearos_bp_manual_delete">Wert von %1$s löschen</string>
+    <string name="settings_watch_wearos_bp_manual_title">Manschettenwert</string>
+    <string name="settings_watch_wearos_bp_manual_systolic">Systolisch (mmHg)</string>
+    <string name="settings_watch_wearos_bp_manual_diastolic">Diastolisch (mmHg)</string>
+    <string name="settings_watch_wearos_bp_manual_pulse">Puls (optional)</string>
+    <string name="settings_watch_wearos_bp_manual_time">Messzeit: %1$s</string>
+    <string name="settings_watch_wearos_bp_manual_time_title">Messzeit</string>
+    <string name="settings_watch_wearos_bp_manual_replaces">Ein Wert von etwa dieser Zeit wird ersetzt.</string>
+    <string name="settings_watch_wearos_bp_manual_err_systolic">Systolisch muss zwischen 70 und 260 liegen.</string>
+    <string name="settings_watch_wearos_bp_manual_err_diastolic">Diastolisch muss zwischen 40 und 150 liegen.</string>
+    <string name="settings_watch_wearos_bp_manual_err_order">Systolisch muss höher als diastolisch sein.</string>
+    <string name="settings_watch_wearos_bp_manual_err_pulse">Der Puls muss zwischen 30 und 220 liegen.</string>
+    <string name="settings_watch_wearos_bp_manual_err_future">Die Messzeit darf nicht in der Zukunft liegen.</string>
 </resources>

@@ -10,6 +10,8 @@ import dagger.multibindings.IntoSet
 import dagger.multibindings.StringKey
 import javax.inject.Singleton
 import tech.mmarca.openwatch.StartupActor
+import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
+import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffReadings
 import tech.mmarca.openwatch.devices.core.DeviceFamily
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
 import tech.mmarca.openwatch.devices.core.naps.NapCandidateObserver
@@ -36,6 +38,11 @@ abstract class WearOsModule {
     @Binds
     @IntoSet
     abstract fun bindWearOsSyncPort(impl: WearOsWatchSyncService): DeviceSyncPort
+
+    // The cuff readings the wearer typed in, for the comparison with the watch's pulse-wave windows; any monitor's come beside them.
+    @Binds
+    @IntoSet
+    abstract fun bindManualCuffReadings(impl: ManualCuffReadings): CuffReadingSource
 
     @Binds
     @Singleton

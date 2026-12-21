@@ -87,12 +87,14 @@ fun WearOsWatchPanelRoute(
     viewModel: WearOsWatchPanelViewModel = hiltViewModel(),
     notificationsViewModel: WearOsNotificationsViewModel = hiltViewModel(),
     bpViewModel: BpCalibrationViewModel = hiltViewModel(),
+    manualCuffViewModel: ManualCuffViewModel = hiltViewModel(),
     content: @Composable (WatchDevicePanel) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val liveHeartRateBpm by viewModel.liveHeartRateBpm.collectAsStateWithLifecycle()
     val notifications by notificationsViewModel.uiState.collectAsStateWithLifecycle()
     val bpCalibration by bpViewModel.uiState.collectAsStateWithLifecycle()
+    val manualCuff by manualCuffViewModel.uiState.collectAsStateWithLifecycle()
 
     // Notification access and the global switch change on other screens, so they are read again on the way back.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsViewModel.refresh() }
@@ -100,6 +102,20 @@ fun WearOsWatchPanelRoute(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { bpViewModel.refresh() }
     // The watch announces what it takes in its hello, which may come after the panel opened: the card's button follows it.
     LaunchedEffect(state.watchCapabilities) { bpViewModel.refresh() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { manualCuffViewModel.load() }
+    // A reading entered or deleted by hand changes the pairs, so the card's counts are read again.
+    LaunchedEffect(manualCuff.version) { if (manualCuff.version > 0) bpViewModel.refresh() }
+    manualCuff.dialog?.let { dialog ->
+        ManualCuffDialog(
+            state = dialog,
+            onSystolic = manualCuffViewModel::setSystolic,
+            onDiastolic = manualCuffViewModel::setDiastolic,
+            onPulse = manualCuffViewModel::setPulse,
+            onTime = manualCuffViewModel::setTime,
+            onSave = manualCuffViewModel::save,
+            onDismiss = manualCuffViewModel::dismissDialog,
+        )
+    }
     LaunchedEffect(notifications.openNotifications) {
         if (!notifications.openNotifications) return@LaunchedEffect
         onOpenNotifications()
@@ -128,6 +144,7 @@ fun WearOsWatchPanelRoute(
             sync = sync,
             notifications = notifications,
             bpCalibration = bpCalibration,
+            manualCuff = manualCuff,
             actions = WearOsWatchPanelActions(
                 onSync = onSync,
                 onAllowSyncGrants = onAllowSyncGrants,
@@ -137,6 +154,8 @@ fun WearOsWatchPanelRoute(
                 onLoadSettings = viewModel::loadWatchSettings,
                 onSetSetting = viewModel::setWatchSetting,
                 onRequestBpCalibration = bpViewModel::requestCalibration,
+                onManualCuffAdd = manualCuffViewModel::openDialog,
+                onManualCuffDelete = manualCuffViewModel::delete,
                 onLoadHardwareReport = viewModel::loadHardwareReport,
                 onDismissHardwareReport = viewModel::dismissHardwareReport,
                 onNotificationsChange = notificationsViewModel::setOn,
@@ -157,6 +176,8 @@ class WearOsWatchPanelActions(
     val onLoadSettings: () -> Unit = {},
     val onSetSetting: (key: String, value: String) -> Unit = { _, _ -> },
     val onRequestBpCalibration: () -> Unit = {},
+    val onManualCuffAdd: () -> Unit = {},
+    val onManualCuffDelete: (Long) -> Unit = {},
     val onLoadHardwareReport: () -> Unit = {},
     val onDismissHardwareReport: () -> Unit = {},
     val onNotificationsChange: (Boolean) -> Unit = {},
@@ -176,6 +197,7 @@ internal fun wearOsWatchPanel(
     actions: WearOsWatchPanelActions,
     notifications: WearOsNotificationsUiState = WearOsNotificationsUiState(),
     bpCalibration: BpCalibrationUiState = BpCalibrationUiState(),
+    manualCuff: ManualCuffUiState = ManualCuffUiState(),
 ): WatchDevicePanel = WatchDevicePanel(
     afterHeader = {
         SectionHeader(stringResource(R.string.settings_watch_wearos_status_section))
@@ -205,6 +227,9 @@ internal fun wearOsWatchPanel(
             bpCalibration,
             pulseWaveLogOn = state.watchSettings?.get(WearLinkPreferences.PULSE_WAVE_LOG)?.let { it == WearLinkPreferences.ON },
             onRequest = actions.onRequestBpCalibration,
+            manual = manualCuff,
+            onManualAdd = actions.onManualCuffAdd,
+            onManualDelete = actions.onManualCuffDelete,
         )
         WearOsHardwareReportCard(
             report = state.hardwareReport,
