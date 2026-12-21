@@ -10,11 +10,19 @@ import tech.mmarca.healthcalculations.signal.CuffEstimateValidation
  * Whether the pairs kept are enough, and good enough, for an estimate to be worth showing: the counts and the verdict of
  * [CuffEstimateValidation], never a pressure, a model or an error range.
  */
-data class BpEstimateStatus(val status: CuffEstimateStatus, val pairs: Int, val validPairs: Int, val requiredPairs: Int) {
+data class BpEstimateStatus(
+    val status: CuffEstimateStatus,
+    val pairs: Int,
+    val validPairs: Int,
+    val requiredPairs: Int,
+    /** Pairs whose window had a confidence below the good one: kept and shown, never counted in [validPairs]. */
+    val lowConfidencePairs: Int = 0,
+) {
     companion object {
         val NONE = BpEstimateStatus(CuffEstimateStatus.NOT_ENOUGH_PAIRS, 0, 0, CuffEstimateValidation.MIN_PAIRS)
 
-        internal fun of(result: CuffEstimateResult) = BpEstimateStatus(result.status, result.inputPairs, result.validPairs, result.requiredPairs)
+        internal fun of(result: CuffEstimateResult, lowConfidencePairs: Int = 0) =
+            BpEstimateStatus(result.status, result.inputPairs, result.validPairs, result.requiredPairs, lowConfidencePairs)
 
         /** The validation's input for the pairs kept: the window's features in milliseconds and ratios, the cuff's values. */
         internal fun samples(pairs: List<BpCalibrationPair>, zone: ZoneId): List<CuffEstimateSample> = pairs.map { p ->

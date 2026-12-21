@@ -124,8 +124,11 @@ internal class PulseWaveSpot(
             return SpotEvent.Failed(SpotFailure.NO_SIGNAL)
         }
         keep(PulseWaveRow.of(started, features, level, onDemand = true))
-        debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)
-        return SpotEvent.Result((MILLIS_PER_MINUTE / features.intervalMillis).roundToInt().toDouble())
+        debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats, "confidence" to features.confidencePercent)
+        return SpotEvent.Result(
+            (MILLIS_PER_MINUTE / features.intervalMillis).roundToInt().toDouble(),
+            confidencePercent = features.confidencePercent,
+        )
     }
 
     /** [block]'s answer, run on [handler]'s thread, where a window's source takes its calls. */

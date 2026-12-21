@@ -140,4 +140,21 @@ class BpCalibrationPairsTest {
         assertEquals(1, status.pairs)
         assertEquals(0, status.validPairs)
     }
+
+    @Test
+    fun `a window of low confidence is kept with its percent but not counted`() = runBlocking {
+        val times = listOf(t0, t0 + day, t0 + 2 * day)
+        cuffs = times.map { cuff(it) }
+        windows = listOf(window(t0), window(t0 + day), WearLinkPulseWave(t0 + 2 * day, 24, 26, 43, 812, 1960, 3400, -640, -310, 42, false))
+        val kept = pairs.refresh("w")
+        assertEquals(listOf(87, 87, 43), kept.map { it.confidencePercent })
+        assertEquals(listOf(true, true, false), kept.map { it.isGood })
+        now = t0 + 3 * day
+        assertEquals(2, pairs.status("w").pairs)
+        assertFalse(pairs.status("w").complete)
+        val estimate = pairs.estimateStatus("w", ZoneId.of("UTC"))
+        assertEquals(3, estimate.pairs)
+        assertEquals(2, estimate.validPairs)
+        assertEquals(1, estimate.lowConfidencePairs)
+    }
 }

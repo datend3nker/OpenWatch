@@ -75,6 +75,12 @@ OpenWatch seams noted.
   and the usable pairs and whether health-calculations' `CuffEstimateValidation` (leave-one-out against the constant mean, at
   least 10 usable pairs) passes. Counts and a verdict only: no model, no estimate, no pressure leaves the phone, and OpenLink
   carries none of it.
+  A window has a confidence, not only a verdict: `PulseWaveFeatures` gives each window one in 0..100 % (the `quality100` field
+  of the `PW` line; the product of the usable-beat share, a regularity from the median absolute deviation of the intervals, the
+  share of outlier intervals, motion, the beat count and the certainty of the polarity), good from 50, high from 75, and rejects
+  only below 10 or for too few usable beats, motion or no signal. The watch's "Pulse wave" result shows it ("Reliability 62 % (medium)");
+  the on-demand window is kept and sent even when low, the automatic daytime log keeps good windows only. On the phone a pair
+  with a low window is kept (its percent is in the CSV) and shown as a count, but is not a usable pair and not a calibration pair.
   Pulse-wave debug aid (debuggable builds only): `PulseWaveFeatures.diagnose` names the gate that dropped a window
   (`DebugProtocol` event `window_rejected`: the reason and counts, no samples), and `PpgDump` keeps the last 20 raw PPG
   windows of the on-demand and the automatic pulse-wave measurement as `files/debug/ppg-<epoch>.csv` (`# outcome=`,

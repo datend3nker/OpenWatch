@@ -6,6 +6,7 @@ import android.os.HandlerThread
 import android.os.PowerManager
 import java.time.ZoneId
 import tech.mmarca.healthcalculations.signal.PulseWaveFeatures
+import tech.mmarca.healthcalculations.signal.PulseWaveReliability
 import tech.mmarca.openwatch.wear.sources.RawPpgWindowSource
 
 /**
@@ -207,6 +208,8 @@ internal class PulseWaveRecorder(
             debug.pulseWaveRejected(TAG, diagnosis)
             return drop("no_value")
         }
+        // The daytime log keeps only good windows; a window the wearer asked for is kept with its confidence.
+        if (features.reliability == PulseWaveReliability.LOW) return drop("low_confidence")
         store.put(WearMetrics.PULSE_WAVE, PulseWaveRow.of(started, features, level))
         store.prune(WearMetrics.PULSE_WAVE, now)
         debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)

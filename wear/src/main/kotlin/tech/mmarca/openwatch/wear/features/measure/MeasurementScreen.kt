@@ -62,6 +62,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import tech.mmarca.healthcalculations.signal.EcgHeartRate
+import tech.mmarca.healthcalculations.signal.PulseWaveReliability
 import tech.mmarca.openwatch.wear.BodyComposition
 import tech.mmarca.openwatch.wear.EcgRecording
 import tech.mmarca.openwatch.wear.MetricTile
@@ -298,6 +299,15 @@ private fun MeasurementBody(
                         val (value, unit) = formatAltitude(altitude, unitSystem)
                         Body(stringResource(R.string.measure_altitude, value, stringResource(unit)))
                     }
+                    state.confidencePercent?.let { percent ->
+                        Body(
+                            stringResource(
+                                R.string.measure_confidence,
+                                percent,
+                                stringResource(confidenceLabel(percent)),
+                            ),
+                        )
+                    }
                     state.ecg?.let { ecg ->
                         Title(stringResource(ecg.rhythm.message))
                         Body(stringResource(R.string.ecg_not_medical))
@@ -423,6 +433,13 @@ private fun PulsingIcon(measurement: Measurement) {
 @Composable
 private fun Title(text: String) {
     Text(text = text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+}
+
+/** The plain word for a pulse wave's confidence in whole percent. */
+internal fun confidenceLabel(percent: Int): Int = when (PulseWaveReliability.of(percent / 100.0)) {
+    PulseWaveReliability.HIGH -> R.string.measure_confidence_high
+    PulseWaveReliability.MEDIUM -> R.string.measure_confidence_medium
+    PulseWaveReliability.LOW -> R.string.measure_confidence_low
 }
 
 @Composable

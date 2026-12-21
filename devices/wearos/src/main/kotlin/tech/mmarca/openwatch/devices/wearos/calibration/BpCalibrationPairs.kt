@@ -11,6 +11,8 @@ import tech.mmarca.healthcalculations.signal.CuffEstimateValidation
 import tech.mmarca.healthcalculations.signal.CuffPulseWavePair
 import tech.mmarca.healthcalculations.signal.CuffPulseWavePairing
 import tech.mmarca.healthcalculations.signal.CuffReading
+import tech.mmarca.healthcalculations.signal.PulseWaveConfidence
+import tech.mmarca.healthcalculations.signal.PulseWaveFeatures
 import tech.mmarca.healthcalculations.signal.PulseWaveSlot
 import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
 import tech.mmarca.openwatch.data.repository.contract.DeviceStateRepository
@@ -19,7 +21,13 @@ import tech.mmarca.openwatch.wearlink.WearLinkPulseWave
 import tech.mmarca.openwatch.wearlink.WearLinkPulseWaves
 
 /** A cuff reading and the pulse-wave window it was paired with, as kept for the offline comparison. */
-data class BpCalibrationPair(val pair: CuffPulseWavePair, val features: WearLinkPulseWave)
+data class BpCalibrationPair(val pair: CuffPulseWavePair, val features: WearLinkPulseWave) {
+    /** The window's confidence in whole percent, as the watch gave it. */
+    val confidencePercent: Int get() = features.quality100
+
+    /** Whether the window's confidence is good enough ([PulseWaveFeatures.GOOD_CONFIDENCE]) for the pair to count; a low one is kept and shown, not counted. */
+    val isGood: Boolean get() = confidencePercent >= PulseWaveConfidence.percent(PulseWaveFeatures.GOOD_CONFIDENCE)
+}
 
 /**
  * The pairs of cuff readings with pulse-wave windows, for checking the windows' features against a cuff
@@ -65,11 +73,14 @@ class BpCalibrationPairs(
     }
 
     /** Where the calibration stands now, from the pairs already kept (see [refresh]). */
-    fun status(deviceId: String): CalibrationStatus = CuffPulseWavePairing.status(read(deviceId).map { it.pair }, clock())
+    fun status(deviceId: String): CalibrationStatus =
+        CuffPulseWavePairing.status(read(deviceId).filter { it.isGood }.map { it.pair }, clock())
 
     /** Whether the pairs kept pass the offline validation of an estimate ([CuffEstimateValidation]); counts and a verdict only. */
-    fun estimateStatus(deviceId: String, zone: ZoneId = ZoneId.systemDefault()): BpEstimateStatus =
-        BpEstimateStatus.of(CuffEstimateValidation.validate(BpEstimateStatus.samples(read(deviceId), zone)))
+    fun estimateStatus(deviceId: String, zone: ZoneId = ZoneId.systemDefault()): BpEstimateStatus {
+        val kept = read(deviceId)
+        return BpEstimateStatus.of(CuffEstimateValidation.validate(BpEstimateStatus.samples(kept, zone)), kept.count { !it.isGood })
+    }
 
     /** The pairs kept for [deviceId], oldest first. */
     fun pairs(deviceId: String): List<BpCalibrationPair> = read(deviceId)
