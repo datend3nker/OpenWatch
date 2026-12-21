@@ -39,6 +39,12 @@ internal interface HrvWindowSource {
     /** Starts listening for the window that opens at [startMillis]. False when the source refused. */
     fun begin(handler: Handler, startMillis: Long): Boolean
 
+    /**
+     * [begin] for a window whose RMSSD rests on at least [minCleanBeats] clean beats, fewer than the source's
+     * own floor: a short daytime window. A source that does not compute the RMSSD itself ignores it.
+     */
+    fun begin(handler: Handler, startMillis: Long, minCleanBeats: Int): Boolean = begin(handler, startMillis)
+
     /** Stops listening and hands over the window's result, null for none, possibly after a short wait. */
     fun finish(endMillis: Long, onResult: (NightWindowResult) -> Unit)
 

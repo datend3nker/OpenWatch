@@ -13,7 +13,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
  * Measures heart rate variability by day: every [DaytimeHrvSchedule.MIN_GAP_MILLIS] at most, in the
- * daytime hours, one two-minute window of the raw pulse signal, tried only when the wrist has
+ * daytime hours, one one-minute window of the raw pulse signal, tried only when the wrist has
  * been still. Each window is kept as one [WearMetrics.HRV] row marked daytime (the `HD` line),
  * which the phone writes to Health Connect under a client id of its own. The watch only
  * collects: it computes no baseline and shows nothing of it.
@@ -58,6 +58,9 @@ internal class DaytimeHrvRecorder(
     private var day = 0L
     private var startedToday = 0
     private var attempt: Attempt? = null
+
+    /** When the attempts of the last hour began; [DaytimeHrvSchedule.MAX_ATTEMPTS_PER_HOUR] bounds the wake lock. */
+    private val attemptStarts = ArrayDeque<Long>()
 
     /** What one attempt holds while it runs; [close] lets all of it go. */
     private class Attempt(val startMillis: Long) {
@@ -135,7 +138,7 @@ internal class DaytimeHrvRecorder(
             day = today
             startedToday = 0
         }
-        return DaytimeHrvSchedule.mayStart(now, nextAllowedAt, startedToday, zone) && !disturbed()
+        return DaytimeHrvSchedule.mayStart(now, nextAllowedAt, startedToday, zone, attemptStarts) && !disturbed()
     }
 
     /** Whether something else has the watch, or the wearer is on it. */
@@ -160,6 +163,8 @@ internal class DaytimeHrvRecorder(
             nextAllowedAt = DaytimeHrvSchedule.nextStartAfter(now, DaytimeHrvSchedule.Outcome.SPOILED)
             return
         }
+        while (attemptStarts.isNotEmpty() && now - attemptStarts.first() >= ATTEMPT_HOUR_MILLIS) attemptStarts.removeFirst()
+        attemptStarts.addLast(now)
         wakeLock.acquire(DaytimeHrvSchedule.PROBE_MILLIS + DaytimeHrvSchedule.WINDOW_MILLIS + WAKE_LOCK_SLACK_MILLIS)
         attempt = next
         debug.event(TAG, "probe_started")
@@ -199,7 +204,7 @@ internal class DaytimeHrvRecorder(
         running.pulseHandle = heartRate()?.listen { reading ->
             running.offBody = reading == LiveHeartRate.Reading.NoContact
         }
-        if (!source.begin(workerHandler, now)) {
+        if (!source.begin(workerHandler, now, DaytimeHrvSchedule.MIN_CLEAN_BEATS)) {
             claim.release(CLAIM)
             end(running, DaytimeHrvSchedule.Outcome.REFUSED)
             return
@@ -220,7 +225,7 @@ internal class DaytimeHrvRecorder(
                 if (attempt !== running) return@post
                 claim.release(CLAIM)
                 val hrv = result.hrv
-                val keep = hrv != null && DaytimeHrvSchedule.keep(running.trace.moved(), running.offBody, hrv.beatCount, MIN_BEATS)
+                val keep = hrv != null && DaytimeHrvSchedule.keep(running.trace.moved(), running.offBody, hrv.beatCount, DaytimeHrvSchedule.MIN_CLEAN_BEATS)
                 if (keep && hrv != null) {
                     val rmssd10 = Math.round(hrv.rmssdMillis * 10).toInt()
                     store.put(WearMetrics.HRV, WearLinkProtocol.HrvWindow(started, rmssd10, hrv.beatCount, daytime = true))
@@ -229,13 +234,19 @@ internal class DaytimeHrvRecorder(
                 } else {
                     debug.event(TAG, "dropped", "why" to if (running.trace.moved()) "movement" else "no_value", "startedAt" to started)
                 }
-                end(running, if (keep) DaytimeHrvSchedule.Outcome.STORED else DaytimeHrvSchedule.Outcome.SPOILED, started)
+                end(running, if (keep) DaytimeHrvSchedule.Outcome.STORED else DaytimeHrvSchedule.Outcome.SPOILED, started, hrv?.beatCount)
             }
         }
     }
 
     /** Lets go of everything the attempt held, and sets the next earliest start from when it began. */
-    private fun end(running: Attempt, outcome: DaytimeHrvSchedule.Outcome, startedAt: Long = running.startMillis) {
+    private fun end(running: Attempt, outcome: DaytimeHrvSchedule.Outcome, startedAt: Long = running.startMillis, beats: Int? = null) {
+        // Counts only: what each attempt came to, so a day's yield can be read from the protocol.
+        debug.event(
+            TAG, "attempt_ended",
+            "outcome" to outcome.name.lowercase(), "windowRan" to (running.windowStartedAt != 0L),
+            "beats" to beats, "today" to startedToday, "lastHour" to attemptStarts.size,
+        )
         running.close()
         if (wakeLock.isHeld) wakeLock.release()
         attempt = null
@@ -266,10 +277,9 @@ internal class DaytimeHrvRecorder(
         /** Covers the source's wait for its last points after the window. */
         const val WAKE_LOCK_SLACK_MILLIS = 60_000L
 
-        /** A two-minute window at rest has about 120 beats; the spot HRV's floor of clean beats is as good here. */
-        const val MIN_BEATS = SpotRules.HRV_MIN_CLEAN_BEATS
+        const val ATTEMPT_HOUR_MILLIS = 60 * 60_000L
 
-        /** A day holds at most [DaytimeHrvSchedule.MAX_WINDOWS_PER_DAY] rows; this reads them all. */
+        /** A day holds at most [DaytimeHrvSchedule.MAX_WINDOWS_PER_DAY] rows (40); this reads them all. */
         const val KEPT_LOOKBACK_ROWS = 200
     }
 }

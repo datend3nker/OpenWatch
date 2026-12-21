@@ -51,8 +51,15 @@ internal class SamsungIbiSource(
     override val isAvailable: Boolean
         get() = feed.isAvailable
 
+    /** The floor of the window now open: the source's own, or a shorter window's. */
+    private var windowFloor = minCleanBeats
+
+    override fun begin(handler: Handler, startMillis: Long, minCleanBeats: Int): Boolean =
+        begin(handler, startMillis).also { if (it) windowFloor = minCleanBeats }
+
     override fun begin(handler: Handler, startMillis: Long): Boolean {
         cancel()
+        windowFloor = minCleanBeats
         this.handler = handler
         startedAt = startMillis
         failed = false
@@ -89,7 +96,7 @@ internal class SamsungIbiSource(
             lastWindowFailed = hadError || points.isEmpty()
             // A hole is no failure of the platform ([lastWindowFailed] stays as it is), but the window is not judged across it.
             val broken = hadError || interrupted
-            val result = if (broken) null else HrvRmssd.ofIntervals(intervals, minCleanBeats)
+            val result = if (broken) null else HrvRmssd.ofIntervals(intervals, windowFloor)
             val (times, values) = SamsungIbiWindow.timedIntervals(points, startedAt, endMillis)
             val breathing = if (broken) null else RespiratoryRate.fromIntervalSeries(times, values)
             debug.event(

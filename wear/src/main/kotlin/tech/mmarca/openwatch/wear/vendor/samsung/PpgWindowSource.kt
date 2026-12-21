@@ -48,7 +48,14 @@ internal class PpgWindowSource(
     override val isAvailable: Boolean
         get() = sensor != null
 
+    /** The floor of the window now open: the source's own, or a shorter window's. */
+    private var windowFloor = minCleanBeats
+
+    override fun begin(handler: Handler, startMillis: Long, minCleanBeats: Int): Boolean =
+        begin(handler, startMillis).also { if (it) windowFloor = minCleanBeats }
+
     override fun begin(handler: Handler, startMillis: Long): Boolean {
+        windowFloor = minCleanBeats
         val raw = sensor ?: return false
         count = 0
         startedAt = startMillis
@@ -83,7 +90,7 @@ internal class PpgWindowSource(
         val v = values.copyOf(count)
         val window = startedAt
         cancel()
-        val result = PpgBeats.detect(t, v)?.let { HrvRmssd.of(it, minCleanBeats) }
+        val result = PpgBeats.detect(t, v)?.let { HrvRmssd.of(it, windowFloor) }
         val breathing = NightHrv.respiration(t, v)
         debug.event(
             "NightHrv", windowEvent,

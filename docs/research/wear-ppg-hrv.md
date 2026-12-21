@@ -168,6 +168,31 @@ Needs: no new sensor, no extra wake time (the 6-minute windows already run). It 
   few wearers, wrist positions and skin tones. On Samsung watches the platform's
   own inter-beat intervals are a second HRV source to compare against.
 
+## Update (2026-12-21) — daytime windows of one minute
+
+The daytime HRV (`DaytimeHrvSchedule`) first took two-minute windows. A real day's protocol showed
+how rarely a wrist stays still that long: 43 probes (a 30 s accelerometer-only stillness check
+before the light), 29 saw movement, 11 windows started, 2 were kept. The budget (24 windows) was
+never the limit. The schedule is now:
+
+- a **60 s window** (the shortest an RMSSD stays valid at rest; shorter would need a different
+  measure), kept on at least **40 clean beats**: a minute at rest holds 55 to 80, and the library's
+  share of 0.6 clean intervals already makes about 40 the floor. The library takes the floor as a
+  parameter (`HrvRmssd.of(.., minCleanBeats)`); nothing in it changed. The stored `HD` row carries
+  the RMSSD and the clean beats and no duration, and the phone writes one record per row, so the
+  row and the phone are as before; there are no day-level rules over daytime windows to adapt.
+- a **15 s probe**, retried **75 s** after movement or a refusal and **4 min** after a spoiled window,
+  **12 min** after a kept one.
+- at most **40 windows a day** (40 min of light, under the stated hour; was 24 windows of 2 min,
+  48 min) and at most **15 attempts an hour**, each holding the wake lock for the probe: at most
+  3.75 min an hour, half of what a probe every 4 minutes of 30 s could hold.
+
+Every ended attempt writes one `DaytimeHrv attempt_ended` event (outcome, whether the window ran,
+beats, windows today, attempts in the last hour; counts only) to the debug protocol: the yield of
+a day is the share of `stored` among them. Untested on hardware at the time of writing; battery
+is read from `adb shell dumpsys batterystats` (the app's wake lock `OpenWatch:daytimeHrv` and
+sensor times) before and after a day with the setting on.
+
 ## Reproduce
 
 1. Build + install the wear debug build; long-press the watch status screen
