@@ -193,6 +193,22 @@ a day is the share of `stored` among them. Untested on hardware at the time of w
 is read from `adb shell dumpsys batterystats` (the app's wake lock `OpenWatch:daytimeHrv` and
 sensor times) before and after a day with the setting on.
 
+## Update (2026-12-21) — night windows every 15 minutes
+
+The night HRV (`NightHrvSchedule`) took a five-minute window at most every 30 minutes (up to
+17 in an 8.5 hour night). The gap is now **15 minutes** (10 after a spoiled window, as before),
+the 10 still minutes before a window and the window's length are unchanged, so a night yields up
+to twice the samples for the HRV baseline. A cap bounds the light: at most
+**`MAX_WINDOWS_PER_NIGHT` = 24 windows** (120 minutes), where 8.5 hours at the new gap could
+otherwise hold 34 (170 minutes). A night is counted from 12:00 to 12:00 local time, so the count
+survives midnight, and a restart recounts it from the night's stored HRV rows (a window that was started and dropped is not recounted, so after a restart the cap can be exceeded by the few dropped ones). The windows' wake lock
+(`OpenWatch:nightHrv`, five minutes plus a minute of slack) is separate from the sleep hold's
+lock and runs inside it; `SleepHoldBudget` counts only the hold, so the budget figure is
+unchanged. `window_started` now carries `tonight` (windows started this night); the yield of a
+night is the share of `window_stored` (which is logged with the window's outcome, not proof of a
+committed row) among the `window_started` events, or the night's `HRV` rows against `tonight`. Untested on hardware at
+the time of writing.
+
 ## Reproduce
 
 1. Build + install the wear debug build; long-press the watch status screen

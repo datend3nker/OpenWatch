@@ -64,13 +64,46 @@ class NightHrvScheduleTest {
     }
 
     @Test
-    fun `the gap since the last window is kept, shorter after a spoiled one`() {
+    fun `the gap since the last window is 15 minutes, 10 after a spoiled one`() {
         val last = at(9)
         val rows = still(40)
-        assertFalse(NightHrvSchedule.mayStart(rows, last + 29 * 60_000L, NightHrvSchedule.nextStartAfter(last, spoiled = false)))
-        assertTrue(NightHrvSchedule.mayStart(rows, at(39), NightHrvSchedule.nextStartAfter(last, spoiled = false)))
+        val afterStored = NightHrvSchedule.nextStartAfter(last, spoiled = false)
+        assertEquals(last + 15 * 60_000L, afterStored)
+        assertFalse(NightHrvSchedule.mayStart(rows, last + 14 * 60_000L, afterStored))
+        assertTrue(NightHrvSchedule.mayStart(rows, at(24), afterStored))
         assertEquals(last + 10 * 60_000L, NightHrvSchedule.nextStartAfter(last, spoiled = true))
-        assertTrue(NightHrvSchedule.mayStart(rows, at(25), NightHrvSchedule.nextStartAfter(last, spoiled = true)))
+        assertFalse(NightHrvSchedule.mayStart(rows, last + 9 * 60_000L, NightHrvSchedule.nextStartAfter(last, spoiled = true)))
+        assertTrue(NightHrvSchedule.mayStart(rows, at(19), NightHrvSchedule.nextStartAfter(last, spoiled = true)))
+    }
+
+    @Test
+    fun `a night holds at most the capped number of windows`() {
+        val rows = still(10)
+        val max = NightHrvSchedule.MAX_WINDOWS_PER_NIGHT
+        assertTrue(NightHrvSchedule.mayStart(rows, at(9), 0, startedTonight = max - 1))
+        assertFalse(NightHrvSchedule.mayStart(rows, at(9), 0, startedTonight = max))
+    }
+
+    @Test
+    fun `the cap keeps the light of a night under two hours`() {
+        assertTrue(NightHrvSchedule.MAX_WINDOWS_PER_NIGHT * 5 <= 120)
+    }
+
+    @Test
+    fun `a night runs from noon to noon in the wearer's zone`() {
+        val zone = java.time.ZoneId.of("Europe/Vienna")
+        fun at(h: Int, d: Int) = java.time.ZonedDateTime.of(2026, 12, d, h, 0, 0, 0, zone).toInstant().toEpochMilli()
+        val night = NightHrvSchedule.startOfNight(at(23, 20), zone)
+        assertEquals(at(12, 20), night)
+        assertEquals(night, NightHrvSchedule.startOfNight(at(3, 21), zone))
+        assertEquals(night, NightHrvSchedule.startOfNight(at(11, 21), zone))
+        assertEquals(at(12, 21), NightHrvSchedule.startOfNight(at(12, 21), zone))
+        // Clock-change days: the boundary is local noon, not twelve elapsed hours after midnight.
+        fun on(m: Int, d: Int, h: Int) = java.time.ZonedDateTime.of(2026, m, d, h, 0, 0, 0, zone).toInstant().toEpochMilli()
+        assertEquals(on(3, 29, 12), NightHrvSchedule.startOfNight(on(3, 29, 12) + 60_000L, zone))
+        assertEquals(on(3, 28, 12), NightHrvSchedule.startOfNight(on(3, 29, 12) - 60_000L, zone))
+        assertEquals(on(10, 25, 12), NightHrvSchedule.startOfNight(on(10, 25, 12) + 60_000L, zone))
+        assertEquals(on(10, 24, 12), NightHrvSchedule.startOfNight(on(10, 25, 12) - 60_000L, zone))
     }
 
     @Test

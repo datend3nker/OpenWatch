@@ -12,7 +12,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /**
  * Measures heart rate variability at night: a five-minute window while the
- * arm lies still, at most every 30 minutes, one [WearMetrics.HRV] row per
+ * arm lies still, at most every 15 minutes and [NightHrvSchedule.MAX_WINDOWS_PER_NIGHT] a night, one [WearMetrics.HRV] row per
  * good window.
  *
  * The rule for when to measure is `NightHrvSchedule` (pure); the beats come
@@ -99,6 +99,8 @@ internal class NightHrvRecorder(
     private val claim: SensorClaim = SensorClaim(),
     /** Whether an SpO2 measurement, the night's or a spot one, shines its light now; a window waits for its end. */
     private val spo2Busy: () -> Boolean = { false },
+    /** The wearer's time zone, which sets where a night begins. */
+    private val zone: () -> java.time.ZoneId = java.time.ZoneId::systemDefault,
 ) : Recorder {
 
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -111,6 +113,8 @@ internal class NightHrvRecorder(
 
     // Handler thread only.
     private var nextAllowedAt = 0L
+    private var night = 0L
+    private var startedTonight = 0
     private var windowStartedAt = 0L
     private var source: HrvChoice? = null
     /** A finished window whose source has not answered yet. */
@@ -143,7 +147,10 @@ internal class NightHrvRecorder(
         thread = worker
         handler = workerHandler
         workerHandler.post {
-            // A restart must not break the 30-minute gap.
+            // A restart must not break the gap, nor reset the night's budget.
+            val now = System.currentTimeMillis()
+            night = NightHrvSchedule.startOfNight(now, zone())
+            startedTonight = store.since(WearMetrics.HRV, night - 1, KEPT_LOOKBACK_ROWS).count { !it.daytime && it.epochMillis >= night }
             store.since(WearMetrics.HRV, System.currentTimeMillis() - NightHrvSchedule.MIN_GAP_MILLIS, GAP_LOOKBACK_ROWS).lastOrNull { !it.daytime }?.let { nextAllowedAt = NightHrvSchedule.nextStartAfter(it.epochMillis, spoiled = false) }
             workerHandler.postDelayed(tick, TICK_MILLIS)
         }
@@ -176,11 +183,21 @@ internal class NightHrvRecorder(
                 }
                 now - windowStartedAt >= NightHrv.WINDOW_MILLIS -> completeWindow(now)
             }
-        } else if (!finishing && isHolding() && NightHrvSchedule.mayStart(recentMinutes(now), now, nextAllowedAt)) {
+        } else if (!finishing && isHolding() && NightHrvSchedule.mayStart(recentMinutes(now), now, nextAllowedAt, tonightCount(now))) {
             beginWindow(now)
         }
         val delay = if (windowStartedAt != 0L) WINDOW_TICK_MILLIS else TICK_MILLIS
         workerHandler.postDelayed(tick, delay)
+    }
+
+    /** Windows started in the night [now] belongs to; a new night starts the count again. */
+    private fun tonightCount(now: Long): Int {
+        val current = NightHrvSchedule.startOfNight(now, zone())
+        if (current != night) {
+            night = current
+            startedTonight = 0
+        }
+        return startedTonight
     }
 
     private fun recentMinutes(now: Long): List<WearLinkProtocol.SleepMinute> =
@@ -199,9 +216,10 @@ internal class NightHrvRecorder(
         }
         source = choice
         windowStartedAt = now
+        startedTonight++
         wakeLock.acquire(NightHrv.WINDOW_MILLIS + WAKE_LOCK_SLACK_MILLIS)
         Log.i(TAG, "Window started")
-        debug.event("NightHrv", "window_started", "source" to choice.name)
+        debug.event("NightHrv", "window_started", "source" to choice.name, "tonight" to startedTonight)
     }
 
     /** Ends the window and queues its result until the movement rows can judge it. */
@@ -301,6 +319,9 @@ internal class NightHrvRecorder(
         /** Rows read to judge a start or a window: the 10 still minutes plus a window and slack. */
         const val LOOKBACK_MILLIS = 30L * 60 * 1000
         const val LOOKBACK_ROWS = 40
+
+        /** A night holds at most [NightHrvSchedule.MAX_WINDOWS_PER_NIGHT] rows; this reads them all, daytime rows too. */
+        const val KEPT_LOOKBACK_ROWS = 200
 
         /** The movement rows close within 150 s; after this the window is given up. */
         const val PENDING_TIMEOUT_MILLIS = 8L * 60 * 1000
