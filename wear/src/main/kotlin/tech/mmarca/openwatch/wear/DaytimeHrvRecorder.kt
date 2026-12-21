@@ -28,6 +28,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  *
  * The source is the one a spot HRV reads ([windows]: the wearer's choice, the heart-beat sensor,
  * or the raw pulse signal). Handler thread throughout.
+ *
+ * Source and heuristics: see [DaytimeHrvSchedule]. The RMSSD from a wrist PPG minute is an estimate, not an ECG value.
  */
 internal class DaytimeHrvRecorder(
     private val context: Context,

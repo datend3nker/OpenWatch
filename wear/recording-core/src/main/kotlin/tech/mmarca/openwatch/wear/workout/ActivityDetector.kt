@@ -24,6 +24,9 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
  * by its minutes of running. For a ride, a minute whose wrist shook like a ride's needs
  * [RIDE_SHAKE_BPM_ALLOWANCE] less heart rate. A swim is told by those minutes alone ([detectSwim]).
  * Without those minutes it is the steps alone. Pure.
+ *
+ * App heuristic: no published source for [WALK_FLOOR], [RUN_CADENCE], [MIN_MINUTES], [RUN_MINUTES], [DIP_FLOOR],
+ * [MAX_IDLE_MINUTES] or the ride rules ([RIDE_SHAKE_BPM_ALLOWANCE], [RIDE_BACKED_MINUTES]).
  */
 object ActivityDetector {
 

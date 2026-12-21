@@ -20,6 +20,13 @@ import tech.mmarca.openwatch.wear.sources.RawPpgWindowSource
  * the raw one, as a spot HRV does. A window is dropped, and never kept, when the watch lost contact with the
  * skin, when the accelerometer says the arm moved ([Stillness]) or when the features come back null. It shares
  * [claim] with the night's and the spot HRV windows: one window at a time reads the sensor.
+ *
+ * Source: second-derivative and contour features of the PPG pulse follow Takazawa et al., Hypertension 1998;32:365
+ * (doi:10.1161/01.hyp.32.2.365) and Millasseau et al., J Hypertens 2006;24:1449
+ * (doi:10.1097/01.hjh.0000239277.05068.87), both finger PPG at a higher sampling rate than the watch's 25 Hz;
+ * Charlton et al., Am J Physiol Heart Circ Physiol 2022;322:H493 (doi:10.1152/ajpheart.00392.2021) is the review.
+ * App heuristic: no published source for the window length and rhythm in [PulseWaveSchedule], nor for the
+ * signal-quality gates in health-calculations' `PulseWaveFeatures`.
  */
 internal class PulseWaveRecorder(
     context: Context,

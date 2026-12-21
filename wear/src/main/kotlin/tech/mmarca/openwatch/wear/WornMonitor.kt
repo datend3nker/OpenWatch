@@ -20,6 +20,8 @@ import android.util.Log
  *
  * The off-body sensor is optional. Without it nothing is reported, and the
  * heart rate always runs.
+ *
+ * App heuristic: no published source; a platform sensor reading, with the delay in [WornGate].
  */
 class WornMonitor(
     private val context: Context,

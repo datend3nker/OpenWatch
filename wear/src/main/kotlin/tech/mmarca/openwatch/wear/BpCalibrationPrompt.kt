@@ -25,6 +25,10 @@ import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
  * once (its minute is kept), the phone taking it back removes the notification, and one left alone goes after
  * [TIMEOUT_MILLIS]. Notification id 11, channel `bp_calibration_open` (high importance for the full-screen intent, no
  * sound: the buzz is [HapticCue.CHECK_IN]).
+ *
+ * Source: a cuffless estimate needs calibration against a cuff (Lee et al., Clin Hypertens 2021;27:4,
+ * doi:10.1186/s40885-020-00158-8); a validation needs the ESH tests (Stergiou et al., J Hypertens 2023;41:2074,
+ * doi:10.1097/HJH.0000000000003483). App heuristic: no published source for [TIMEOUT_MILLIS].
  */
 internal class BpCalibrationPrompt(
     private val context: Context,

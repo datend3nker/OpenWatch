@@ -16,6 +16,12 @@ import java.time.ZoneId
  * the budget that keeps its cost to under an hour a day. An attempt that finds the wrist moving
  * costs no light, only the accelerometer for [PROBE_MILLIS], so it is retried soon, but at most
  * [MAX_ATTEMPTS_PER_HOUR] times an hour to bound the wake lock.
+ *
+ * Source: RMSSD from a 10 s ECG at rest already correlates r = 0.85 with the 5-minute value and r = 0.99 at
+ * 120 s (Munoz et al., PLoS One 2015;10:e0138921, doi:10.1371/journal.pone.0138921). That is ECG, not wrist
+ * PPG, and norms of different window lengths are not interchangeable (Shaffer & Ginsberg, Front Public Health
+ * 2017;5:258, doi:10.3389/fpubh.2017.00258), so a window is compared with the wearer's own one-minute baseline.
+ * App heuristic: no published source for [MIN_GAP_MILLIS], [MAX_WINDOWS_PER_DAY], [PROBE_MILLIS], [MIN_CLEAN_BEATS].
  */
 object DaytimeHrvSchedule {
 
