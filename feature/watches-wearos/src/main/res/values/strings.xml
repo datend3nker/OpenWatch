@@ -48,7 +48,10 @@
     <string name="settings_watch_wearos_bp_log_off">The pulse-wave log is off</string>
     <string name="settings_watch_wearos_bp_log_unknown">The pulse-wave log has not been read from the watch</string>
     <string name="settings_watch_wearos_bp_explained">These are only collected for a check against the cuff. No blood pressure is estimated or shown.</string>
-    <string name="settings_watch_wearos_bp_progress">%1$d of %2$d pairs</string>
+    <plurals name="settings_watch_wearos_bp_progress">
+        <item quantity="one">%1$d of %2$d pair</item>
+        <item quantity="other">%1$d of %2$d pairs</item>
+    </plurals>
     <string name="settings_watch_wearos_bp_caution">Not meant for monitoring a treatment, nor with atrial fibrillation, aortic valve insufficiency, peripheral vascular disease, pregnancy or blood thinners.</string>
     <string name="settings_watch_wearos_bp_rest_title">Before you measure</string>
     <string name="settings_watch_wearos_bp_rest_show">Show the checklist</string>

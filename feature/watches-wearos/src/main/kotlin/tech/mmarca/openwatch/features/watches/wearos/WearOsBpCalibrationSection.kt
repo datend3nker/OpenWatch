@@ -9,6 +9,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tech.mmarca.healthcalculations.signal.CuffEstimateStatus
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
@@ -46,7 +47,7 @@ internal fun WearOsBpCalibrationSection(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = stringResource(R.string.settings_watch_wearos_bp_progress, state.estimate.validPairs, state.estimate.requiredPairs),
+                text = pluralStringResource(R.plurals.settings_watch_wearos_bp_progress, state.estimate.requiredPairs, state.estimate.validPairs, state.estimate.requiredPairs),
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(

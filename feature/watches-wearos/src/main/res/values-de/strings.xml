@@ -48,7 +48,10 @@
     <string name="settings_watch_wearos_bp_log_off">Das Pulswellen-Protokoll ist aus</string>
     <string name="settings_watch_wearos_bp_log_unknown">Das Pulswellen-Protokoll wurde noch nicht von der Uhr gelesen</string>
     <string name="settings_watch_wearos_bp_explained">Das wird nur für den Abgleich mit der Manschette gesammelt. Es wird kein Blutdruck geschätzt oder angezeigt.</string>
-    <string name="settings_watch_wearos_bp_progress">%1$d von %2$d Paaren</string>
+    <plurals name="settings_watch_wearos_bp_progress">
+        <item quantity="one">%1$d von %2$d Paar</item>
+        <item quantity="other">%1$d von %2$d Paaren</item>
+    </plurals>
     <string name="settings_watch_wearos_bp_caution">Nicht gedacht für die Kontrolle einer Behandlung und nicht bei Vorhofflimmern, Aortenklappeninsuffizienz, peripherer Gefäßerkrankung, Schwangerschaft oder Blutverdünnern.</string>
     <string name="settings_watch_wearos_bp_rest_title">Vor der Messung</string>
     <string name="settings_watch_wearos_bp_rest_show">Checkliste anzeigen</string>
