@@ -62,6 +62,8 @@ dependencies {
     testImplementation(testFixtures(project(":feature:device")))
     testImplementation(testFixtures(project(":core:data")))
     testImplementation(testFixtures(project(":devices:core")))
+    testImplementation(testFixtures(project(":core:devices-api")))
+    testImplementation(project(":wearlink"))
     testImplementation(libs.junit4)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)

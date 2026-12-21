@@ -59,7 +59,7 @@ OpenWatch seams noted.
   Connect type holds them, nothing shows them and OpenLink does not hand them on: they wait for
   a later comparison with cuff readings. Since `MIGRATION_5_6` a window says whether the wearer
   asked for it (`on_demand`, the watch's "Pulse wave" spot of 60 s, the `D` field of the `PW` line).
-  `BpCalibrationPairs` (`:devices:wearos`) pairs each new Omron reading with the nearest window
+  `BpCalibrationPairs` (`:devices:wearos`) pairs each new cuff reading (the `CuffReadingSource`s bound `@IntoSet`: the Omron monitors', and `ManualCuffReadings`, the readings the wearer typed in from an upper-arm cuff, checked to 70-260 / 40-150 mmHg, pulse optional, none in the future, one within a minute of another replaces it; kept in the app-private preferences file `manual_cuff_readings` in `:devices:wearos`, never in Health Connect, never over OpenLink, never logged; the card's "Enter cuff reading" dialog is `:feature:watches-wearos`' `ManualCuffViewModel`) with the nearest window
   (pure rules in health-calculations' `CuffPulseWavePairing`) and keeps the pair in the watch's
   `device_state` (`bp.pair.*`); `BpPairsCsv` writes `files/bp-pairs.csv` in a debuggable build only.
   The Cuff comparison card can ask the watch for a window: "Start calibration" sends `SET_PREF bp_calibration <minute>`

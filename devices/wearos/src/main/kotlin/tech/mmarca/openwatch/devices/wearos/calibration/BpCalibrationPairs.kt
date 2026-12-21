@@ -77,7 +77,9 @@ class BpCalibrationPairs(
             )
             for (pair in good + weak) {
                 val features = byStart[pair.window.startMillis] ?: continue
-                state.put(deviceId, KEY_PREFIX + pair.cuff.atMillis, encode(BpCalibrationPair(pair, features)))
+                // A hand-entered reading may have no pulse: the window's own rate stands in, so the pulse is no cuff-side signal.
+                val cuff = if (pair.cuff.pulseBpm > CuffReadingSource.NO_PULSE) pair.cuff else pair.cuff.copy(pulseBpm = rateOf(features))
+                state.put(deviceId, KEY_PREFIX + cuff.atMillis, encode(BpCalibrationPair(pair.copy(cuff = cuff), features)))
             }
         }
         read(deviceId)
@@ -96,6 +98,12 @@ class BpCalibrationPairs(
     /** The pairs kept for [deviceId], oldest first. */
     fun pairs(deviceId: String): List<BpCalibrationPair> = read(deviceId)
 
+    /** Drops the pair kept for the cuff reading taken at [atMillis], as its reading was removed; a reading is paired afresh if it comes back. */
+    suspend fun forget(deviceId: String, atMillis: Long) = lock.withLock { state.put(deviceId, KEY_PREFIX + atMillis, null) }
+
+    private fun rateOf(window: WearLinkPulseWave): Int =
+        if (window.intervalMillis > 0) (MILLIS_PER_MINUTE / window.intervalMillis).toInt() else CuffReadingSource.NO_PULSE
+
     private fun read(deviceId: String): List<BpCalibrationPair> =
         state.keys(deviceId).filter { it.startsWith(KEY_PREFIX) }
             .mapNotNull { key -> state.get(deviceId, key)?.let(::decode) }
@@ -105,6 +113,7 @@ class BpCalibrationPairs(
         const val KEY_PREFIX = "bp.pair."
         private const val VERSION = "1"
         private const val FIELDS = 7
+        private const val MILLIS_PER_MINUTE = 60_000L
 
         /** `1|<cuff millis>|<sys>|<dia>|<pulse>|<window distance millis>|<window line>` — the window as the link's `PW` line. */
         fun encode(p: BpCalibrationPair): String {

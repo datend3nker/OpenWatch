@@ -25,7 +25,14 @@ import tech.mmarca.openwatch.ui.theme.Spacing
  * or estimated, the pairs are only collected.
  */
 @Composable
-internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLogOn: Boolean?, onRequest: () -> Unit) {
+internal fun WearOsBpCalibrationSection(
+    state: BpCalibrationUiState,
+    pulseWaveLogOn: Boolean?,
+    onRequest: () -> Unit,
+    manual: ManualCuffUiState = ManualCuffUiState(),
+    onManualAdd: () -> Unit = {},
+    onManualDelete: (Long) -> Unit = {},
+) {
     SectionHeader(stringResource(R.string.settings_watch_wearos_bp_section))
     OpenWatchCard {
         Column(
@@ -49,7 +56,7 @@ internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLo
             Text(
                 text = when {
                     state.expired -> stringResource(R.string.settings_watch_wearos_bp_expired, date(state.validUntilMillis))
-                    state.complete -> stringResource(R.string.settings_watch_wearos_bp_valid_until, date(state.validUntilMillis))
+                    state.complete -> stringResource(R.string.settings_watch_wearos_bp_set_valid_until, date(state.validUntilMillis))
                     else -> stringResource(R.string.settings_watch_wearos_bp_incomplete, state.required)
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -84,6 +91,7 @@ internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLo
                     Text(stringResource(R.string.settings_watch_wearos_bp_start))
                 }
             }
+            ManualCuffReadingsBlock(manual, onAdd = onManualAdd, onDelete = onManualDelete)
             Text(
                 text = stringResource(R.string.settings_watch_wearos_bp_explained),
                 style = MaterialTheme.typography.bodySmall,
