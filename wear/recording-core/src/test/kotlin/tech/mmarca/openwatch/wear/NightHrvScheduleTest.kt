@@ -98,6 +98,12 @@ class NightHrvScheduleTest {
         assertEquals(night, NightHrvSchedule.startOfNight(at(3, 21), zone))
         assertEquals(night, NightHrvSchedule.startOfNight(at(11, 21), zone))
         assertEquals(at(12, 21), NightHrvSchedule.startOfNight(at(12, 21), zone))
+        // Clock-change days: the boundary is local noon, not twelve elapsed hours after midnight.
+        fun on(m: Int, d: Int, h: Int) = java.time.ZonedDateTime.of(2026, m, d, h, 0, 0, 0, zone).toInstant().toEpochMilli()
+        assertEquals(on(3, 29, 12), NightHrvSchedule.startOfNight(on(3, 29, 12) + 60_000L, zone))
+        assertEquals(on(3, 28, 12), NightHrvSchedule.startOfNight(on(3, 29, 12) - 60_000L, zone))
+        assertEquals(on(10, 25, 12), NightHrvSchedule.startOfNight(on(10, 25, 12) + 60_000L, zone))
+        assertEquals(on(10, 24, 12), NightHrvSchedule.startOfNight(on(10, 25, 12) - 60_000L, zone))
     }
 
     @Test

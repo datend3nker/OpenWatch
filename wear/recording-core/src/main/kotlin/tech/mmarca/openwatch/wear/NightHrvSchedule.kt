@@ -55,9 +55,12 @@ object NightHrvSchedule {
     const val MIN_EDGE_OVERLAP_MILLIS = 30_000L
 
     /** The start of the night [nowMillis] belongs to in [zone]: the last [NIGHT_STARTS_HOUR] o'clock before it. */
-    fun startOfNight(nowMillis: Long, zone: ZoneId): Long =
-        Instant.ofEpochMilli(nowMillis).atZone(zone).minusHours(NIGHT_STARTS_HOUR.toLong())
-            .toLocalDate().atStartOfDay(zone).plusHours(NIGHT_STARTS_HOUR.toLong()).toInstant().toEpochMilli()
+    fun startOfNight(nowMillis: Long, zone: ZoneId): Long {
+        val local = Instant.ofEpochMilli(nowMillis).atZone(zone)
+        val noon = local.toLocalDate().atTime(NIGHT_STARTS_HOUR, 0).atZone(zone)
+        return (if (noon.toInstant().toEpochMilli() > nowMillis) local.toLocalDate().minusDays(1).atTime(NIGHT_STARTS_HOUR, 0).atZone(zone) else noon)
+            .toInstant().toEpochMilli()
+    }
 
     /** The earliest the next window may start, given when the last one did and whether it was spoiled. */
     fun nextStartAfter(lastStartMillis: Long, spoiled: Boolean): Long =
