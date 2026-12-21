@@ -20,6 +20,16 @@ class StepsTracker(private val plan: WorkoutGoal.Steps) {
     private var baseSeconds = 0L
     private var baseMetres = 0
 
+    /** The wearer goes on to the next step now, the one they are on counted done; past the last it is the plan's end. */
+    fun next(snapshot: WorkoutSnapshot): Position {
+        if (index < plan.steps.size) {
+            index++
+            baseSeconds = snapshot.activeSeconds
+            baseMetres = snapshot.distanceMetres ?: baseMetres
+        }
+        return advance(snapshot)
+    }
+
     fun advance(snapshot: WorkoutSnapshot): Position {
         val metres = snapshot.distanceMetres ?: baseMetres
         while (index < plan.steps.size) {

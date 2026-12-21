@@ -259,6 +259,22 @@ class WorkoutRecorder internal constructor(
         publish(it)
     }
 
+    /**
+     * A lap, from the phone: the next step of a running plan (felt at once, as at a step's end), else a marker counted
+     * in the workout's state. Nothing while paused: the figures do not move then.
+     */
+    fun lap() = post {
+        val snapshot = it.snapshot(System.currentTimeMillis())
+        if (snapshot.paused) return@post
+        val tracker = stepsTracker
+        if (tracker != null) {
+            onStepsTick(tracker.next(snapshot), snapshot, System.currentTimeMillis())
+        } else {
+            state.update { s -> s.copy(laps = s.laps + 1) }
+            Haptics.play(context, HapticCue.PULSE)
+        }
+    }
+
     fun resume() = post {
         debug.event("Workout", "resume")
         it.resume(System.currentTimeMillis())

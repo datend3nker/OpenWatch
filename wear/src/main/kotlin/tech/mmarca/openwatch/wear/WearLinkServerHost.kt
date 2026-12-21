@@ -58,7 +58,9 @@ class WearLinkServerHost(
     /** Shows, replaces and takes down the phone's notifications (`NT_PUT`, `NT_DEL`, `NT_KEEP`). Called on the link's threads. */
     notifications: PhoneNotifications,
     /** A workout recorded for an app on the phone ([WearLinkWorkoutControl]). Called on the link's thread. */
-    workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
+    workoutControl: (WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean) -> WearLinkWorkoutControl.State,
+    /** The figures of the running workout for `live`, from memory. Called on the link's thread. */
+    workoutLive: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.LiveAnswer,
     /** The watch has a GPS receiver, for a recorded workout's route. */
     hasGps: () -> Boolean = { false },
     private val localName: () -> String,
@@ -70,7 +72,7 @@ class WearLinkServerHost(
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, hasGps, localName, hardwareReport, describedSettings),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, workoutLive, hasGps, localName, hardwareReport, describedSettings),
     )
 
     @Volatile
@@ -164,7 +166,8 @@ class WearLinkServerHost(
         private val putDay: (DaySummary) -> Boolean,
         private val putPlan: (WearLinkPlans.Line) -> Boolean,
         private val notifications: PhoneNotifications,
-        private val workoutControl: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.State,
+        private val workoutControl: (WearLinkWorkoutControl.Control, () -> Boolean) -> WearLinkWorkoutControl.State,
+        private val workoutLive: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.LiveAnswer,
         private val hasGps: () -> Boolean,
         private val localName: () -> String,
         private val hardwareReport: () -> WearLinkHardware.Report?,
@@ -222,7 +225,12 @@ class WearLinkServerHost(
         override fun deleteNotification(peerAddress: String, id: Int) = notifications.delete(peerAddress, id)
 
         override fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = notifications.keep(peerAddress, line)
-        override fun workoutControl(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.State = workoutControl.invoke(control)
+        override fun workoutControl(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.State = workoutControl.invoke(control) { false }
+
+        override fun workoutControl(control: WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean): WearLinkWorkoutControl.State =
+            workoutControl.invoke(control, requestWaiting)
+
+        override fun workoutLive(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.LiveAnswer = workoutLive.invoke(control)
 
         override fun liveHeartRate(seconds: Int, emit: (WearLinkProtocol.HeartRateSample) -> Unit): Int =
             live.window(seconds, emit)
@@ -277,6 +285,8 @@ class WearLinkServerHost(
                 if (hasGps) add(WearLinkWorkoutControl.CAPABILITY_GPS)
                 add(WearLinkWorkoutControl.CAPABILITY_GOAL)
                 add(WearLinkWorkoutControl.CAPABILITY_STEPS)
+                add(WearLinkWorkoutControl.CAPABILITY_LIVE)
+                add(WearLinkWorkoutControl.CAPABILITY_NEXT)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.
                 remove("wp")
                 remove("wr")

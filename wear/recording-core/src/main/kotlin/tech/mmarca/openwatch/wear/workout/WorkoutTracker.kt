@@ -55,6 +55,8 @@ data class WorkoutSnapshot(
     val gpsSaver: Boolean = false,
     /** A sport with a route recorded without location (the wearer chose it, or the watch has no receiver): no speed, distance or route. */
     val gpsOff: Boolean = false,
+    /** The last accepted fix's altitude, whole metres; null without a fix or without an altitude on it. */
+    val altitudeMetres: Int? = null,
 )
 
 /**
@@ -382,6 +384,7 @@ class WorkoutTracker(
             descentMetres = descent.metres.takeIf { sport.elevation && descent.hasReadings },
             gpsSaver = gps && gpsSaver,
             gpsOff = sport.gps && !gps,
+            altitudeMetres = anchor?.altitudeMetres?.takeIf { gps && hadFix }?.roundToInt(),
         )
     }
 

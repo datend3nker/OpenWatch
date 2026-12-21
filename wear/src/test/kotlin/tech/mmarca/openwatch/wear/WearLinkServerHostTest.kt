@@ -1,9 +1,11 @@
 package tech.mmarca.openwatch.wear
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 
 /**
  * The header's capability set, off the pure seam [WearLinkServerHost.capabilitiesFor]:
@@ -84,5 +86,15 @@ class WearLinkServerHostTest {
         assertFalse("wp" in capabilities)
         assertFalse("wr" in capabilities)
         assertTrue(WearLinkProtocol.CAP_WORKOUTS in capabilities)
+    }
+
+    @Test
+    fun `every watch announces live and next with the other workout capabilities`() {
+        val capabilities = caps()
+        assertTrue(WearLinkWorkoutControl.CAPABILITY_LIVE in capabilities)
+        assertTrue(WearLinkWorkoutControl.CAPABILITY_NEXT in capabilities)
+        assertTrue(WearLinkWorkoutControl.CAPABILITY_STEPS in capabilities)
+        assertEquals("lv", WearLinkWorkoutControl.CAPABILITY_LIVE)
+        assertEquals("nx", WearLinkWorkoutControl.CAPABILITY_NEXT)
     }
 }

@@ -100,7 +100,7 @@ class WearLinkServer(
             while (true) {
                 val request = readRequest(reader) ?: return if (watchdog.hasFired) Outcome.IDLE else Outcome.SERVED
                 watchdog.reset(options.idleTimeoutMillis)
-                answer(writer, request, connection.peerAddress, hello.capabilities)
+                answer(writer, request, connection.peerAddress, hello.capabilities, reader::hasPending)
                 writer.flush()
             }
         } finally {
@@ -142,7 +142,7 @@ class WearLinkServer(
         return WearLinkProtocol.HelloReply.Ok(hello.version, handler.capabilities(), handler.localName(), clock)
     }
 
-    private fun answer(writer: LineWriter, line: String, peerAddress: String, phoneCapabilities: Set<String>) {
+    private fun answer(writer: LineWriter, line: String, peerAddress: String, phoneCapabilities: Set<String>, requestWaiting: () -> Boolean) {
         when (val request = WearLinkProtocol.parseRequest(line)) {
             null -> writer.line(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
             WearLinkProtocol.Request.Ping -> writer.line(WearLinkProtocol.PONG)
@@ -192,7 +192,14 @@ class WearLinkServer(
                 writer.line(WearLinkProtocol.formatEnd(0, false))
             }
             is WearLinkProtocol.Request.WorkoutControl ->
-                writer.line(WearLinkWorkoutControl.formatState(handler.workoutControl(request.control)))
+                if (!WearLinkWorkoutControl.announced(request.control.command, handler.capabilities())) {
+                    // A command of a capability this watch did not announce is a request it does not know.
+                    writer.line(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
+                } else if (request.control.command == WearLinkWorkoutControl.Command.LIVE) {
+                    writer.line(WearLinkWorkoutControl.formatAnswer(handler.workoutLive(request.control)))
+                } else {
+                    writer.line(WearLinkWorkoutControl.formatState(handler.workoutControl(request.control, requestWaiting)))
+                }
             is WearLinkProtocol.Request.LiveHeartRate -> {
                 // Each reading goes out at once; the phone shows it as it comes.
                 val count = handler.liveHeartRate(request.seconds) { sample ->
