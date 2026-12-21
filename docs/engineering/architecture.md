@@ -74,7 +74,7 @@ OpenWatch seams noted.
   measurement starts only when the wearer presses its start button. The card also shows `BpEstimateStatus`: the pairs
   and the usable pairs and whether health-calculations' `CuffEstimateValidation` (leave-one-out against the constant mean, at
   least 10 usable pairs) passes. Counts and a verdict only: no model, no estimate, no pressure leaves the phone, and OpenLink
-  carries none of it.
+  carries none of it. A pair whose cuff systolic is 160 or more, or 60 or less (the Korean Society of Hypertension's position paper's range), is kept and listed but not counted (`isCountedSystolic`, `BpCalibrationPair.counts`), and the card shows only "n of 10 pairs", the validation status and a rest checklist (watch and cuff on the same arm, the pulse wave first, cuff readings at least 2 minutes apart; for a difference of 10 mmHg or more between the arms it only says to see a doctor).
   A window has a confidence, not only a verdict: `PulseWaveFeatures` gives each window one in 0..100 % (the `quality100` field
   of the `PW` line; the product of the usable-beat share, a regularity from the median absolute deviation of the intervals, the
   share of outlier intervals, motion, the beat count and the certainty of the polarity), good from 50, high from 75, and rejects

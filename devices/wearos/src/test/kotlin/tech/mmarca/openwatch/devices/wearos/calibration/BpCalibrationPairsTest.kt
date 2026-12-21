@@ -132,6 +132,29 @@ class BpCalibrationPairsTest {
     }
 
     @Test
+    fun `a cuff systolic of 160 or more, or 60 or less, is kept but never counted`() = runBlocking {
+        val systolics = listOf(60, 61, 159, 160, 185)
+        cuffs = systolics.mapIndexed { i, sys -> cuff(t0 + i * day, sys, 40) }
+        windows = systolics.indices.map { window(t0 + it * day - 4 * minute) }
+        val all = pairs.refresh("w")
+        assertEquals(systolics.size, all.size)
+        assertEquals(listOf(false, true, true, false, false), all.map { it.inRange })
+        assertEquals(2, pairs.status("w").pairs)
+        val status = pairs.estimateStatus("w", ZoneId.of("UTC"))
+        assertEquals(2, status.pairs)
+        assertEquals(2, status.validPairs)
+        assertEquals(0, status.lowConfidencePairs)
+    }
+
+    @Test
+    fun `the counted systolic range is open at both ends`() {
+        assertFalse(isCountedSystolic(60))
+        assertTrue(isCountedSystolic(61))
+        assertTrue(isCountedSystolic(159))
+        assertFalse(isCountedSystolic(160))
+    }
+
+    @Test
     fun `a window with too few beats does not count as a usable pair`() = runBlocking {
         cuffs = listOf(cuff(t0))
         windows = listOf(WearLinkPulseWave(t0 - 4 * minute, 5, 26, 87, 812, 1960, 3400, -640, -310, 42, false))

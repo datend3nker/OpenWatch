@@ -27,7 +27,23 @@ data class BpCalibrationPair(val pair: CuffPulseWavePair, val features: WearLink
 
     /** Whether the window's confidence is good enough ([PulseWaveFeatures.GOOD_CONFIDENCE]) for the pair to count; a low one is kept and shown, not counted. */
     val isGood: Boolean get() = features.isGoodConfidence
+
+    /** Whether the cuff's systolic is in the range the method works in (above 60, below 160 mmHg); a pair outside it is kept and shown, never counted. */
+    val inRange: Boolean get() = isCountedSystolic(pair.cuff.systolicMmHg)
+
+    /** Whether the pair counts for the calibration: a window of good confidence and a cuff systolic in range. */
+    val counts: Boolean get() = isGood && inRange
 }
+
+/** A cuff systolic at or below this is outside the range the method works in (the Korean Society of Hypertension's position paper): not counted. */
+private const val MIN_COUNTED_SYSTOLIC_EXCLUSIVE = 60
+
+/** A cuff systolic at or above this is outside that range: not counted. */
+private const val MAX_COUNTED_SYSTOLIC_EXCLUSIVE = 160
+
+/** Whether a cuff systolic is in the range the method works in: above 60 and below 160 mmHg. */
+fun isCountedSystolic(systolicMmHg: Int): Boolean =
+    systolicMmHg > MIN_COUNTED_SYSTOLIC_EXCLUSIVE && systolicMmHg < MAX_COUNTED_SYSTOLIC_EXCLUSIVE
 
 private val WearLinkPulseWave.isGoodConfidence: Boolean
     get() = quality100 >= PulseWaveConfidence.percent(PulseWaveFeatures.GOOD_CONFIDENCE)
@@ -87,12 +103,12 @@ class BpCalibrationPairs(
 
     /** Where the calibration stands now, from the pairs already kept (see [refresh]). */
     fun status(deviceId: String): CalibrationStatus =
-        CuffPulseWavePairing.status(read(deviceId).filter { it.isGood }.map { it.pair }, clock())
+        CuffPulseWavePairing.status(read(deviceId).filter { it.counts }.map { it.pair }, clock())
 
     /** Whether the pairs kept pass the offline validation of an estimate ([CuffEstimateValidation]); counts and a verdict only. */
     fun estimateStatus(deviceId: String, zone: ZoneId = ZoneId.systemDefault()): BpEstimateStatus {
         val kept = read(deviceId)
-        return BpEstimateStatus.of(CuffEstimateValidation.validate(BpEstimateStatus.samples(kept, zone)), kept.count { !it.isGood })
+        return BpEstimateStatus.of(CuffEstimateValidation.validate(BpEstimateStatus.samples(kept.filter { it.inRange }, zone)), kept.count { !it.isGood && it.inRange })
     }
 
     /** The pairs kept for [deviceId], oldest first. */

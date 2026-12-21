@@ -9,19 +9,16 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import tech.mmarca.healthcalculations.signal.CuffEstimateStatus
 import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.theme.Spacing
 
 /**
- * The cuff comparison's bookkeeping: whether the watch's pulse-wave log is on, how many cuff readings have a
- * pulse-wave window beside them and whether that is a calibration. Counts and a date; no blood pressure is shown
+ * The cuff comparison's bookkeeping: whether the watch's pulse-wave log is on and how many usable pairs of a cuff
+ * reading with a pulse-wave window there are of the ten the check needs. Counts only; no blood pressure is shown
  * or estimated, the pairs are only collected.
  */
 @Composable
@@ -50,21 +47,13 @@ internal fun WearOsBpCalibrationSection(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                text = stringResource(R.string.settings_watch_wearos_bp_pairs, state.pairs, state.required),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text = when {
-                    state.expired -> stringResource(R.string.settings_watch_wearos_bp_expired, date(state.validUntilMillis))
-                    state.complete -> stringResource(R.string.settings_watch_wearos_bp_set_valid_until, date(state.validUntilMillis))
-                    else -> stringResource(R.string.settings_watch_wearos_bp_incomplete, state.required)
-                },
-                style = MaterialTheme.typography.bodyMedium,
+                text = pluralStringResource(R.plurals.settings_watch_wearos_bp_progress, state.estimate.requiredPairs, state.estimate.validPairs, state.estimate.requiredPairs),
+                style = MaterialTheme.typography.titleSmall,
             )
             Text(
                 text = when (state.estimate.status) {
                     CuffEstimateStatus.NOT_ENOUGH_PAIRS ->
-                        stringResource(R.string.settings_watch_wearos_bp_estimate_pairs, state.estimate.validPairs, state.estimate.requiredPairs)
+                        stringResource(R.string.settings_watch_wearos_bp_estimate_pairs)
                     CuffEstimateStatus.NOT_VALIDATED -> stringResource(R.string.settings_watch_wearos_bp_estimate_not_validated, state.estimate.validPairs)
                     CuffEstimateStatus.VALIDATED -> stringResource(R.string.settings_watch_wearos_bp_estimate_validated, state.estimate.validPairs)
                 },
@@ -91,7 +80,13 @@ internal fun WearOsBpCalibrationSection(
                     Text(stringResource(R.string.settings_watch_wearos_bp_start))
                 }
             }
+            CuffRestChecklist()
             ManualCuffReadingsBlock(manual, onAdd = onManualAdd, onDelete = onManualDelete)
+            Text(
+                text = stringResource(R.string.settings_watch_wearos_bp_caution),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = stringResource(R.string.settings_watch_wearos_bp_explained),
                 style = MaterialTheme.typography.bodySmall,
@@ -100,6 +95,3 @@ internal fun WearOsBpCalibrationSection(
         }
     }
 }
-
-private fun date(millis: Long?): String =
-    if (millis == null) "" else DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
