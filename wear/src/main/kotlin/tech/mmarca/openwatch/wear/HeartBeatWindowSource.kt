@@ -18,8 +18,14 @@ internal class HeartBeatWindowSource(private val sensor: SpotSensor<Double>) : H
 
     override val isAvailable: Boolean = true
 
+    private var windowFloor = SpotRules.HRV_MIN_CLEAN_BEATS
+
+    override fun begin(handler: Handler, startMillis: Long, minCleanBeats: Int): Boolean =
+        begin(handler, startMillis).also { if (it) windowFloor = minCleanBeats }
+
     override fun begin(handler: Handler, startMillis: Long): Boolean {
         cancel()
+        windowFloor = SpotRules.HRV_MIN_CLEAN_BEATS
         handle = sensor.listen { beat -> synchronized(beats) { if (beats.size < MAX_BEATS) beats += beat } }
         return handle != null
     }
@@ -27,7 +33,7 @@ internal class HeartBeatWindowSource(private val sensor: SpotSensor<Double>) : H
     override fun finish(endMillis: Long, onResult: (NightWindowResult) -> Unit) {
         val times = synchronized(beats) { beats.sorted() }
         cancel()
-        onResult(NightWindowResult(SpotRules.rmssdWindow(times)))
+        onResult(NightWindowResult(SpotRules.rmssdWindow(times, windowFloor)))
     }
 
     override fun cancel() {

@@ -149,8 +149,8 @@ object SpotRules {
     fun rmssd(beatMillis: List<Double>): Double? = rmssdWindow(beatMillis)?.rmssdMillis
 
     /** [rmssd] with the clean beats it rests on. */
-    fun rmssdWindow(beatMillis: List<Double>): HrvWindowResult? =
-        HrvRmssd.of(beatMillis.toDoubleArray(), minCleanBeats = HRV_MIN_CLEAN_BEATS)
+    fun rmssdWindow(beatMillis: List<Double>, minCleanBeats: Int = HRV_MIN_CLEAN_BEATS): HrvWindowResult? =
+        HrvRmssd.of(beatMillis.toDoubleArray(), minCleanBeats = minCleanBeats)
 
     /**
      * The air pressure of [hectopascals], the mean of the readings, and the
