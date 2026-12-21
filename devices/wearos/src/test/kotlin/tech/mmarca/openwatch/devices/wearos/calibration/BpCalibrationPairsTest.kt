@@ -140,4 +140,43 @@ class BpCalibrationPairsTest {
         assertEquals(1, status.pairs)
         assertEquals(0, status.validPairs)
     }
+
+    @Test
+    fun `a window of low confidence is kept with its percent but not counted`() = runBlocking {
+        val times = listOf(t0, t0 + day, t0 + 2 * day)
+        cuffs = times.map { cuff(it) }
+        windows = listOf(window(t0), window(t0 + day), WearLinkPulseWave(t0 + 2 * day, 24, 26, 43, 812, 1960, 3400, -640, -310, 42, false))
+        val kept = pairs.refresh("w")
+        assertEquals(listOf(87, 87, 43), kept.map { it.confidencePercent })
+        assertEquals(listOf(true, true, false), kept.map { it.isGood })
+        now = t0 + 3 * day
+        assertEquals(2, pairs.status("w").pairs)
+        assertFalse(pairs.status("w").complete)
+        val estimate = pairs.estimateStatus("w", ZoneId.of("UTC"))
+        assertEquals(3, estimate.pairs)
+        assertEquals(2, estimate.validPairs)
+        assertEquals(1, estimate.lowConfidencePairs)
+    }
+
+    private fun weak(start: Long) = WearLinkPulseWave(start, 24, 26, 43, 812, 1960, 3400, -640, -310, 42, false)
+
+    @Test
+    fun `a cuff reading with only a weak window takes the good one that comes later`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        windows = listOf(weak(t0 - 4 * minute))
+        assertEquals(listOf(false), pairs.refresh("w").map { it.isGood })
+        windows = windows + window(t0 - 8 * minute)
+        val kept = pairs.refresh("w")
+        assertEquals(1, kept.size)
+        assertEquals(true, kept.single().isGood)
+        assertEquals(t0 - 8 * minute, kept.single().features.epochMillis)
+    }
+
+    @Test
+    fun `a good window is taken before a nearer weak one`() = runBlocking {
+        cuffs = listOf(cuff(t0))
+        windows = listOf(weak(t0 - 4 * minute), window(t0 - 20 * minute))
+        val kept = pairs.refresh("w")
+        assertEquals(listOf(87), kept.map { it.confidencePercent })
+    }
 }

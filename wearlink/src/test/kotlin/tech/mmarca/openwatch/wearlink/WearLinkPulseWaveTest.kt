@@ -27,6 +27,15 @@ class WearLinkPulseWaveTest {
     }
 
     @Test
+    fun `a window of low confidence survives the line with its percent`() {
+        val low = window.copy(quality100 = 43, onDemand = true)
+        val line = WearLinkPulseWaves.format(low)
+        assertEquals("PW 1796138237074 24 26 43 812 1960 3400 -640 -310 42 D", line)
+        assertEquals(low, WearLinkPulseWaves.parse(line))
+        assertNull(WearLinkPulseWaves.parse(line.replace(" 43 ", " 101 ")))
+    }
+
+    @Test
     fun `an on-demand window carries its flag, and a daytime one has none`() {
         val line = WearLinkPulseWaves.format(window.copy(onDemand = true))
         assertEquals("PW 1796138237074 24 26 87 812 1960 3400 -640 -310 42 D", line)

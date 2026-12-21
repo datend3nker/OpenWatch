@@ -53,6 +53,7 @@
     <string name="settings_watch_wearos_bp_expired">Kalibrierung abgelaufen am %1$s</string>
     <string name="settings_watch_wearos_bp_explained">Das wird nur für den Abgleich mit der Manschette gesammelt. Es wird kein Blutdruck geschätzt oder angezeigt.</string>
     <string name="settings_watch_wearos_bp_estimate_pairs">Schätzung noch nicht prüfbar. Brauchbare Paare: %1$d von %2$d</string>
+    <string name="settings_watch_wearos_bp_low_confidence">Paare mit unsicherem Fenster, gespeichert, aber nicht gezählt: %1$d</string>
     <string name="settings_watch_wearos_bp_estimate_not_validated">Schätzung nicht bestätigt, es wird nichts geschätzt. Geprüfte Paare: %1$d</string>
     <string name="settings_watch_wearos_bp_estimate_validated">Schätzung offline bestätigt. Geprüfte Paare: %1$d</string>
     <string name="settings_watch_wearos_bp_start">Kalibrierung starten</string>

@@ -63,6 +63,12 @@ internal fun WearOsBpCalibrationSection(state: BpCalibrationUiState, pulseWaveLo
                 },
                 style = MaterialTheme.typography.bodyMedium,
             )
+            if (state.estimate.lowConfidencePairs > 0) {
+                Text(
+                    text = stringResource(R.string.settings_watch_wearos_bp_low_confidence, state.estimate.lowConfidencePairs),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             if (state.requested) {
                 Text(text = stringResource(R.string.settings_watch_wearos_bp_requested), style = MaterialTheme.typography.bodyMedium)
             }

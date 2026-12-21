@@ -53,6 +53,7 @@
     <string name="settings_watch_wearos_bp_expired">Calibration expired on %1$s</string>
     <string name="settings_watch_wearos_bp_explained">These are only collected for a check against the cuff. No blood pressure is estimated or shown.</string>
     <string name="settings_watch_wearos_bp_estimate_pairs">Estimate cannot be checked yet. Usable pairs: %1$d of %2$d</string>
+    <string name="settings_watch_wearos_bp_low_confidence">Pairs with a low-confidence window, kept but not counted: %1$d</string>
     <string name="settings_watch_wearos_bp_estimate_not_validated">Estimate not validated, nothing is estimated. Pairs checked: %1$d</string>
     <string name="settings_watch_wearos_bp_estimate_validated">Estimate validated offline. Pairs checked: %1$d</string>
     <string name="settings_watch_wearos_bp_start">Start calibration</string>

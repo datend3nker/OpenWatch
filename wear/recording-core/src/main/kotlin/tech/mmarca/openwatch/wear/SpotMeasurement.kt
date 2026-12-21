@@ -37,6 +37,8 @@ sealed interface SpotEvent {
         val ecg: EcgHeartRate.Result? = null,
         val body: BodyComposition? = null,
         val trace: EcgTrace? = null,
+        /** A pulse wave's confidence in whole percent ([tech.mmarca.healthcalculations.signal.PulseWaveWindow.confidencePercent]); null for every other measurement. */
+        val confidencePercent: Int? = null,
     ) : SpotEvent
 
     /** No reading, and why. The last event. */

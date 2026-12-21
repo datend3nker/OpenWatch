@@ -81,6 +81,8 @@ class PulseWaveSpotTest {
         assertEquals(75.0, result.value, 2.0)
         assertEquals(1, kept.size)
         assertTrue(kept.single().onDemand)
+        assertEquals(kept.single().quality100, result.confidencePercent)
+        assertTrue("${result.confidencePercent}", result.confidencePercent!! >= 50)
         assertNull(claim.holder)
     }
 

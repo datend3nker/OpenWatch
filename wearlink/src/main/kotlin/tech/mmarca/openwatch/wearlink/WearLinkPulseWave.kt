@@ -4,11 +4,13 @@ package tech.mmarca.openwatch.wearlink
  * The pulse-wave features of one short PPG window of a wrist at rest, worked out on the watch
  * (health-calculations' `PulseWaveFeatures`), in the link's whole units: tenths of a millisecond,
  * hundredths of a percent, thousandths. They describe the shape of the waveform; nothing here is a
- * blood pressure or a claim about one. A window the library found too noisy is never sent.
+ * blood pressure or a claim about one. A window the library found to be no pulse signal at all is never sent;
+ * one it found weak is, with its [quality100] below 50, so the phone can show it and leave it out of a comparison.
  *
  * @property epochMillis the start of the 30 s window.
  * @property beats the beats the medians rest on; [detectedBeats] the ones the detector found.
- * @property quality100 the library's signal quality, 0..100: a ranking, not a probability.
+ * @property quality100 the window's confidence in whole percent, 0..100 (`PulseWaveWindow.confidencePercent`): good from 50,
+ *   high from 75; a ranking, not a calibrated probability. Older watches sent only windows from 50 up under the same field.
  * @property intervalMillis the median peak-to-peak interval.
  * @property rise10 the median rise time, foot to systolic peak, in tenths of a millisecond. The watch
  *   samples at 25 Hz, so one sample is 400 of these tenths: the median interpolates, it does not resolve.

@@ -45,6 +45,8 @@ sealed interface MeasureUiState {
         val secondary: Double?,
         val ecg: EcgHeartRate.Result? = null,
         val body: BodyComposition? = null,
+        /** A pulse wave's confidence, whole percent; null for every other measurement. */
+        val confidencePercent: Int? = null,
     ) : MeasureUiState
 
     data class Failed(val failure: SpotFailure) : MeasureUiState
@@ -97,7 +99,7 @@ internal class MeasureViewModel(
                             progress = event.recorded, ownProgress = true, waiting = false, trace = event.millivolts,
                             hint = if (event.contact) null else SpotHint.TOUCH_ELECTRODES,
                         )
-                        is SpotEvent.Result -> mutableState.value = MeasureUiState.Done(event.value, event.secondary, event.ecg, event.body)
+                        is SpotEvent.Result -> mutableState.value = MeasureUiState.Done(event.value, event.secondary, event.ecg, event.body, event.confidencePercent)
                         is SpotEvent.Failed -> mutableState.value = MeasureUiState.Failed(event.failure)
                     }
                     if (mutableState.value is MeasureUiState.Running) mutableState.value = running
