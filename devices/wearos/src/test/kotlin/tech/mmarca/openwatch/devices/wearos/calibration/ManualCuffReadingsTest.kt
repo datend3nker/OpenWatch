@@ -27,7 +27,7 @@ class ManualCuffReadingsTest {
 
     @Test
     fun `a reading survives a restart of the store`() {
-        assertEquals(ManualCuffAdd.Kept(replaced = false), store.add(reading(t0, pulse = CuffReadingSource.NO_PULSE)))
+        assertEquals(ManualCuffAdd.Kept(), store.add(reading(t0, pulse = CuffReadingSource.NO_PULSE)))
         val again = ManualCuffReadings(prefs, { now })
         assertEquals(listOf(reading(t0, pulse = CuffReadingSource.NO_PULSE)), again.all())
     }
@@ -67,9 +67,9 @@ class ManualCuffReadingsTest {
     fun `a second reading within a minute replaces the first`() {
         store.add(reading(t0, sys = 120))
         assertTrue(store.hasNear(t0 + 59_000))
-        assertEquals(ManualCuffAdd.Kept(replaced = true), store.add(reading(t0 + 59_000, sys = 130)))
+        assertEquals(ManualCuffAdd.Kept(listOf(t0)), store.add(reading(t0 + 59_000, sys = 130)))
         assertEquals(listOf(130), store.all().map { it.systolicMmHg })
-        assertEquals(ManualCuffAdd.Kept(replaced = false), store.add(reading(t0 + 5 * minute)))
+        assertEquals(ManualCuffAdd.Kept(), store.add(reading(t0 + 5 * minute)))
         assertEquals(2, store.all().size)
     }
 

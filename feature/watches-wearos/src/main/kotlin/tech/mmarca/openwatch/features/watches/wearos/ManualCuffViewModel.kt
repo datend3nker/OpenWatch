@@ -22,7 +22,9 @@ import tech.mmarca.healthcalculations.signal.PulseWaveFeatures
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
 import tech.mmarca.openwatch.data.repository.contract.PulseWaveWindowSource
+import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.wearos.calibration.BpCalibrationPairs
+import tech.mmarca.openwatch.devices.wearos.isWearOs
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffAdd
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffProblem
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffReadings
@@ -74,6 +76,8 @@ class ManualCuffViewModel(
     private val windows: PulseWaveWindowSource,
     private val dispatchers: DispatcherProvider,
     private val clock: () -> Long,
+    /** Every Wear OS watch: the readings are the phone's, so a pair made for one of them with a reading that is gone or replaced goes from each. */
+    private val watchIds: () -> List<String>,
     private val zone: () -> ZoneId,
 ) : ViewModel() {
 
@@ -84,7 +88,11 @@ class ManualCuffViewModel(
         calibration: BpCalibrationPairs,
         windows: PulseWaveWindowSource,
         dispatchers: DispatcherProvider,
-    ) : this(savedStateHandle, readings, calibration, windows, dispatchers, System::currentTimeMillis, ZoneId::systemDefault)
+        devices: BleDeviceRepository,
+    ) : this(
+        savedStateHandle, readings, calibration, windows, dispatchers, System::currentTimeMillis,
+        { devices.devices.filter { it.isWearOs }.map { it.id } }, ZoneId::systemDefault,
+    )
 
     private val deviceId: String = savedStateHandle.toRoute<DeviceDetail>().deviceId
 
@@ -130,6 +138,8 @@ class ManualCuffViewModel(
             when (result) {
                 is ManualCuffAdd.Refused -> state.update { it.copy(dialog = dialog.copy(problem = result.problem)) }
                 is ManualCuffAdd.Kept -> {
+                    // A replaced reading's pair would still count with the values it was paired with.
+                    withContext(dispatchers.io) { result.dropped.forEach { forgetEverywhere(it) } }
                     state.update { it.copy(dialog = null) }
                     changed()
                 }
@@ -142,10 +152,14 @@ class ManualCuffViewModel(
             withContext(dispatchers.io) {
                 readings.remove(atMillis)
                 // The pair kept for it goes with it: a reading that is gone must not stay counted.
-                calibration.forget(deviceId, atMillis)
+                forgetEverywhere(atMillis)
             }
             changed()
         }
+    }
+
+    private suspend fun forgetEverywhere(atMillis: Long) {
+        (watchIds() + deviceId).distinct().forEach { calibration.forget(it, atMillis) }
     }
 
     private suspend fun changed() {

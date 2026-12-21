@@ -54,6 +54,7 @@ class ManualCuffViewModelTest {
         windows = source,
         dispatchers = mainDispatcherRule.dispatcherProvider,
         clock = { now },
+        watchIds = { listOf("w", "w2") },
         zone = { zone },
     )
 
@@ -180,5 +181,32 @@ class ManualCuffViewModelTest {
         vm.load()
         assertEquals(30, vm.uiState.value.latestWindowPercent)
         assertFalse(vm.uiState.value.latestWindowGood)
+    }
+
+    @Test
+    fun `a reading replaced within a minute loses the pair made with its old values`() = runTest {
+        windows = listOf(window(now - 3 * minute))
+        val vm = viewModel()
+        vm.openDialog()
+        vm.fill(sys = "120", dia = "80")
+        vm.save()
+        assertEquals(120, calibration.pairs("w").single().pair.cuff.systolicMmHg)
+        vm.openDialog()
+        vm.fill(sys = "135", dia = "85")
+        vm.save()
+        assertEquals(135, calibration.pairs("w").single().pair.cuff.systolicMmHg)
+    }
+
+    @Test
+    fun `deleting a reading removes the pair made for another watch too`() = runTest {
+        windows = listOf(window(now - 3 * minute))
+        val vm = viewModel()
+        vm.openDialog()
+        vm.fill()
+        vm.save()
+        calibration.refresh("w2")
+        assertEquals(1, calibration.pairs("w2").size)
+        vm.delete(now)
+        assertTrue(calibration.pairs("w2").isEmpty())
     }
 }

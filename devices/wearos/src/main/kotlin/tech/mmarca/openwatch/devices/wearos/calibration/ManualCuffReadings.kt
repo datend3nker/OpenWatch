@@ -14,8 +14,10 @@ enum class ManualCuffProblem { SYSTOLIC_RANGE, DIASTOLIC_RANGE, ORDER, PULSE_RAN
 
 /** What [ManualCuffReadings.add] did. */
 sealed interface ManualCuffAdd {
-    /** Kept; [replaced] is true when a reading less than a minute from it was dropped for it. */
-    data class Kept(val replaced: Boolean) : ManualCuffAdd
+    /** Kept; [dropped] are the times of the readings less than a minute from it that it replaced (their pairs are stale). */
+    data class Kept(val dropped: List<Long> = emptyList()) : ManualCuffAdd {
+        val replaced: Boolean get() = dropped.isNotEmpty()
+    }
 
     data class Refused(val problem: ManualCuffProblem) : ManualCuffAdd
 }
@@ -44,10 +46,9 @@ class ManualCuffReadings(
     @Synchronized
     fun add(reading: CuffReading): ManualCuffAdd {
         check(reading)?.let { return ManualCuffAdd.Refused(it) }
-        val others = all().filterNot { near(it.atMillis, reading.atMillis) }
-        val replaced = others.size != all().size
+        val (near, others) = all().partition { near(it.atMillis, reading.atMillis) }
         write(others + reading)
-        return ManualCuffAdd.Kept(replaced)
+        return ManualCuffAdd.Kept(near.map { it.atMillis })
     }
 
     /** Whether a kept reading is less than a minute from [atMillis], so entering one there would replace it. */
