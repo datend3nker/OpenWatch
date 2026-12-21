@@ -85,6 +85,16 @@ internal class NightHrvSources(private val all: List<HrvChoice>) {
     }
 }
 
+/**
+ * Takes the night's HRV windows: five minutes of the raw pulse signal (or a vendor's inter-beat intervals) at the
+ * times [NightHrvSchedule] allows, one window at a time ([claim]). The RMSSD gates are health-calculations'
+ * `HrvRmssd`.
+ *
+ * Source: see [NightHrvSchedule] (Plews 2013, Nuuttila 2022). PPG-derived RMSSD at night is not validated against
+ * ECG: pulse rate variability approximates HRV at rest, overestimates short-term variability and agrees worse with
+ * movement (Schafer & Vagedes, Int J Cardiol 2013;166:15, PMID 22809539).
+ * App heuristic: no published source for [PENDING_TIMEOUT_MILLIS], [LOOKBACK_MILLIS], [TICK_MILLIS].
+ */
 internal class NightHrvRecorder(
     private val context: Context,
     private val store: MetricStore,

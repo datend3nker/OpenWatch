@@ -24,6 +24,9 @@ import tech.mmarca.openwatch.wearlink.WorkoutSport
  * Speed has no source but the GPS: the barometer gives vertical movement only, which is why
  * [DescentMeter] counts the metres descended and no speed. Counting runs and the highest
  * vertical speed are not done.
+ *
+ * App heuristic: no published source for [INTERVAL_MILLIS] and [SPEED_STALE_MILLIS]. Context only: a smartphone's 1 Hz
+ * GNSS position error is about 4 to 6 m (Petrella et al., PLoS One 2025;20:e0327896, doi:10.1371/journal.pone.0327896).
  */
 object GpsSaver {
     /** The wearer's three stages for a workout with a route, on the start screen. */

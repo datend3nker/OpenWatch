@@ -17,6 +17,13 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol.SleepMinute
  * The movement of a minute is `mv10` (see `sleep-minute-features.md`): 0
  * for a still minute. A minute only closes about 90 seconds after it
  * started, so the newest row is never the current minute.
+ *
+ * Source: a night's RMSSD as ln(RMSSD), averaged and read against the wearer's own baseline (Plews et al., Sports
+ * Med 2013;43:773, doi:10.1007/s40279-013-0071-8); nocturnal ln RMSSD is reliable (Nuuttila et al., Int J Sports
+ * Physiol Perform 2022;17:1296, doi:10.1123/ijspp.2022-0145). Five-minute windows follow the short-term HRV norm
+ * (Shaffer & Ginsberg, Front Public Health 2017;5:258, doi:10.3389/fpubh.2017.00258).
+ * App heuristic: no published source for [MIN_GAP_MILLIS], [RETRY_GAP_MILLIS], [MAX_WINDOWS_PER_NIGHT],
+ * [MAX_WINDOW_MOVEMENT10], [NIGHT_STARTS_HOUR]: they bound the light and pick still minutes.
  */
 object NightHrvSchedule {
 

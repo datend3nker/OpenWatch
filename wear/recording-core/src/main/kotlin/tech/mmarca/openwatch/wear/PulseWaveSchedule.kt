@@ -11,6 +11,10 @@ import java.time.ZoneId
  * The numbers are judgement, not fitted: 30 seconds hold about 30 beats, the median of which is what
  * the features rest on; every 15 minutes gives dozens of windows a day to pair with a cuff reading
  * without the sensor's light running more than a few minutes in all.
+ *
+ * App heuristic: no published source for [WINDOW_MILLIS], [INTERVAL_MILLIS], [DAY_START_HOUR], [DAY_END_HOUR],
+ * [MAX_WINDOWS_PER_DAY]. A pulse-wave shape is not blood pressure; a cuffless estimate needs calibration against a
+ * cuff and is not validated here (Stergiou et al., J Hypertens 2023;41:2074, doi:10.1097/HJH.0000000000003483).
  */
 object PulseWaveSchedule {
 

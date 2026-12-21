@@ -7,6 +7,8 @@ how, or whether, to integrate a heart-rate-variability feature that does not
 depend on the Samsung Health Sensor SDK (which is Partner-Program / Play-only
 and cannot ship in the public repo).
 
+What the published literature says about these windows and the other features: [evidence.md](evidence.md).
+
 It is built now: the watch's night HRV comes from `PpgBeats`, `HrvRmssd` and
 `NightHrvRecorder`, which time each beat with a zero-phase band-pass and a
 parabola through the peak sample instead of the FFT up-sampling the prototype

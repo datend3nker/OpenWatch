@@ -10,6 +10,8 @@ import kotlin.math.sqrt
  * are judgement, not fitted: a resting wrist reads well under 0.1 m/s²,
  * typing or a wave of the hand well over 0.5. The night windows judge
  * stillness from the minute rows instead (`NightHrvSchedule`). Pure.
+ *
+ * App heuristic: no published source for [BLOCK_MILLIS], [MAX_SPREAD], [MAX_MOVING_SHARE].
  */
 object Stillness {
 

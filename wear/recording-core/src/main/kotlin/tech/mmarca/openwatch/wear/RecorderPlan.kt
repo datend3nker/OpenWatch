@@ -8,6 +8,8 @@ import tech.mmarca.openwatch.wearlink.HeartRateInterval
  * the service's policy is tested like [HeartRateSchedule]: [WearAppService]
  * gathers the [Inputs], [decide]s, and hands the [Plan] to every [Recorder]
  * in [WearGraph.recorders].
+ *
+ * App heuristic: a power and permission policy, no published source; it makes no measurement claim.
  */
 object RecorderPlan {
 

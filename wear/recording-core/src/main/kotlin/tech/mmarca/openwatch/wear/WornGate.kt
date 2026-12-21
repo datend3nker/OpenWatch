@@ -16,6 +16,9 @@ package tech.mmarca.openwatch.wear
  *
  * A watch without an off-body sensor never reports "off", so its heart
  * rate always runs. Pure, so it is testable without a device.
+ *
+ * App heuristic: no published source for [OFF_DELAY_MILLIS]. The gate follows the platform's off-body sensor; the
+ * accelerometer stillness rule of van Hees et al. (PLoS One 2011;6:e22922) is the phone-side wear detection's, not this.
  */
 class WornGate {
 
