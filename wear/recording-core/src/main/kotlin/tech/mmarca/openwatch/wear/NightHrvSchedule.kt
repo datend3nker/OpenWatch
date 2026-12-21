@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import java.time.Instant
+import java.time.ZoneId
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol.FLAG_CHARGING
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol.FLAG_OFF_BODY
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol.FLAG_SCREEN_ON
@@ -26,8 +28,19 @@ object NightHrvSchedule {
     /** The newest closed row may be this old: a minute closes 90 s late, plus a tick. */
     private const val MAX_ROW_AGE_MILLIS = 4 * MINUTE_MILLIS
 
-    /** At most one window every 30 minutes. */
-    const val MIN_GAP_MILLIS = 30 * MINUTE_MILLIS
+    /** At most one window every 15 minutes (was 30: more samples a night for the HRV baseline). */
+    const val MIN_GAP_MILLIS = 15 * MINUTE_MILLIS
+
+    /**
+     * Windows started in one night, kept or not: the night's budget of light. A window is five minutes
+     * (`NightHrv.WINDOW_MILLIS`), so 24 are 120 minutes at most, where an 8.5 hour night at the
+     * 15-minute gap could otherwise hold 34 (170 minutes). The 30-minute gap allowed 17 (85 minutes).
+     * The sleep hold already keeps the processor for the night, so this bounds the sensor light, not a wake lock.
+     */
+    const val MAX_WINDOWS_PER_NIGHT = 24
+
+    /** A night is counted from this local hour to the same hour the next day, so it never splits at midnight. */
+    const val NIGHT_STARTS_HOUR = 12
 
     /** After a window the arm spoiled, the next try may come sooner. */
     const val RETRY_GAP_MILLIS = 10 * MINUTE_MILLIS
@@ -41,6 +54,11 @@ object NightHrvSchedule {
     /** A minute the window covers for less than this is an edge of it and is not judged by [wasStill]. */
     const val MIN_EDGE_OVERLAP_MILLIS = 30_000L
 
+    /** The start of the night [nowMillis] belongs to in [zone]: the last [NIGHT_STARTS_HOUR] o'clock before it. */
+    fun startOfNight(nowMillis: Long, zone: ZoneId): Long =
+        Instant.ofEpochMilli(nowMillis).atZone(zone).minusHours(NIGHT_STARTS_HOUR.toLong())
+            .toLocalDate().atStartOfDay(zone).plusHours(NIGHT_STARTS_HOUR.toLong()).toInstant().toEpochMilli()
+
     /** The earliest the next window may start, given when the last one did and whether it was spoiled. */
     fun nextStartAfter(lastStartMillis: Long, spoiled: Boolean): Long =
         lastStartMillis + if (spoiled) RETRY_GAP_MILLIS else MIN_GAP_MILLIS
@@ -49,10 +67,10 @@ object NightHrvSchedule {
      * Whether a window may start at [nowMillis]. [minutes] are the recent
      * rows, ascending. The last [STILL_MINUTES_BEFORE] consecutive minutes
      * must be recorded, still and neither charging, off the wrist nor with the
-     * screen on.
+     * screen on. [startedTonight] windows started this night must be under [MAX_WINDOWS_PER_NIGHT].
      */
-    fun mayStart(minutes: List<SleepMinute>, nowMillis: Long, nextAllowedMillis: Long): Boolean {
-        if (nowMillis < nextAllowedMillis) return false
+    fun mayStart(minutes: List<SleepMinute>, nowMillis: Long, nextAllowedMillis: Long, startedTonight: Int = 0): Boolean {
+        if (nowMillis < nextAllowedMillis || startedTonight >= MAX_WINDOWS_PER_NIGHT) return false
         val newest = minutes.lastOrNull() ?: return false
         if (nowMillis - newest.epochMillis > MAX_ROW_AGE_MILLIS) return false
         val byMinute = minutes.associateBy { it.epochMillis }
