@@ -26,6 +26,7 @@ import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.wearos.calibration.BpCalibrationPairs
 import tech.mmarca.openwatch.devices.wearos.isWearOs
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffAdd
+import tech.mmarca.openwatch.devices.wearos.calibration.isCountedSystolic
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffProblem
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffReadings
 import tech.mmarca.openwatch.navigation.DeviceDetail
@@ -35,6 +36,8 @@ import tech.mmarca.openwatch.navigation.DeviceDetail
 data class ManualCuffEntry(
     val reading: CuffReading,
     val paired: Boolean,
+    /** False when the systolic is outside the range the method works in: kept and listed, never counted. */
+    val inRange: Boolean = true,
     /** The paired window's confidence in percent, and its distance from the reading in minutes, rounded; null with no window within reach. */
     val windowPercent: Int? = null,
     val gapMinutes: Long? = null,
@@ -174,10 +177,11 @@ class ManualCuffViewModel(
             val list = readings.all().map { r ->
                 val pair = byCuff[r.atMillis]
                 // Usable as the validation counts a pair: a window of good confidence within the gap the validation allows.
-                val usable = pair != null && pair.isGood && pair.pair.distanceMillis <= CuffEstimateValidation.MAX_GAP_MILLIS
+                val usable = pair != null && pair.counts && pair.pair.distanceMillis <= CuffEstimateValidation.MAX_GAP_MILLIS
                 ManualCuffEntry(
                     reading = r,
                     paired = usable,
+                    inRange = isCountedSystolic(r.systolicMmHg),
                     windowPercent = pair?.features?.quality100,
                     gapMinutes = pair?.let { (it.pair.distanceMillis + MILLIS_PER_MINUTE / 2) / MILLIS_PER_MINUTE },
                 )

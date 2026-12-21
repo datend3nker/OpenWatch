@@ -106,6 +106,18 @@ class ManualCuffReadingsTest {
     }
 
     @Test
+    fun `a typed reading of 160 systolic or more is kept but not counted`() = runBlocking {
+        assertEquals(ManualCuffAdd.Kept(), store.add(reading(t0, sys = 160, dia = 90)))
+        assertEquals(ManualCuffAdd.Kept(), store.add(reading(t0 + 5 * minute, sys = 70, dia = 40)))
+        assertEquals(ManualCuffAdd.Kept(), store.add(reading(t0 + 10 * minute, sys = 159, dia = 90)))
+        assertEquals(3, store.all().size)
+        val pairs = pairsOver(listOf(window(t0 - minute), window(t0 + 4 * minute), window(t0 + 9 * minute)))
+        pairs.refresh("w")
+        assertEquals(listOf(false, true, true), pairs.pairs("w").map { it.counts })
+        assertEquals(2, pairs.estimateStatus("w").validPairs)
+    }
+
+    @Test
     fun `a reading without a pulse takes the window's rate`() = runBlocking {
         store.add(reading(t0, pulse = CuffReadingSource.NO_PULSE))
         val pairs = pairsOver(listOf(window(t0)))

@@ -82,6 +82,7 @@ internal fun ManualCuffReadingsBlock(
                         )
                         Text(
                             text = when {
+                                !entry.inRange -> stringResource(R.string.settings_watch_wearos_bp_manual_out_of_range)
                                 entry.windowPercent == null || entry.gapMinutes == null -> stringResource(R.string.settings_watch_wearos_bp_manual_unpaired)
                                 entry.paired -> stringResource(R.string.settings_watch_wearos_bp_manual_paired, entry.windowPercent, entry.gapMinutes)
                                 else -> stringResource(R.string.settings_watch_wearos_bp_manual_not_counted, entry.windowPercent, entry.gapMinutes)
