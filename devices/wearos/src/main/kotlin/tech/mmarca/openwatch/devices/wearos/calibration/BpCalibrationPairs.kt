@@ -26,8 +26,11 @@ data class BpCalibrationPair(val pair: CuffPulseWavePair, val features: WearLink
     val confidencePercent: Int get() = features.quality100
 
     /** Whether the window's confidence is good enough ([PulseWaveFeatures.GOOD_CONFIDENCE]) for the pair to count; a low one is kept and shown, not counted. */
-    val isGood: Boolean get() = confidencePercent >= PulseWaveConfidence.percent(PulseWaveFeatures.GOOD_CONFIDENCE)
+    val isGood: Boolean get() = features.isGoodConfidence
 }
+
+private val WearLinkPulseWave.isGoodConfidence: Boolean
+    get() = quality100 >= PulseWaveConfidence.percent(PulseWaveFeatures.GOOD_CONFIDENCE)
 
 /**
  * The pairs of cuff readings with pulse-wave windows, for checking the windows' features against a cuff
@@ -52,19 +55,27 @@ class BpCalibrationPairs(
     /** Pairs the cuff readings that have no pair yet with the watch's windows; returns every pair kept, oldest first. */
     suspend fun refresh(deviceId: String): List<BpCalibrationPair> = lock.withLock {
         val kept = read(deviceId)
-        val paired = kept.map { it.pair.cuff.atMillis }.toSet()
+        // A cuff reading whose kept pair is weak waits for a better window, which may come with a later sync.
+        val paired = kept.filter { it.isGood }.map { it.pair.cuff.atMillis }.toSet()
         val fresh = cuffs.flatMap { it.readings() }.sortedBy { it.atMillis }.filter { it.atMillis !in paired }
         if (fresh.isNotEmpty()) {
             val earliest = fresh.minOf { it.atMillis } - CuffPulseWavePairing.AUTOMATIC_TOLERANCE_MILLIS - CuffPulseWavePairing.ON_DEMAND_WINDOW_MILLIS
             val available = windows.since(deviceId, earliest)
             val byStart = available.associateBy { it.epochMillis }
-            val used = kept.map { it.features.epochMillis }.toSet()
-            val pairs = CuffPulseWavePairing.pair(
+            val used = kept.filter { it.isGood }.map { it.features.epochMillis }.toSet()
+            // A window of good confidence is offered first; a cuff reading it leaves unpaired takes a weak one, kept but not counted.
+            val good = CuffPulseWavePairing.pair(
                 fresh,
-                available.map { PulseWaveSlot(it.epochMillis, it.onDemand) },
+                available.filter { it.isGoodConfidence }.map { PulseWaveSlot(it.epochMillis, it.onDemand) },
                 usedWindowIds = used,
             )
-            for (pair in pairs) {
+            val taken = used + good.map { it.window.id }
+            val weak = CuffPulseWavePairing.pair(
+                fresh.filter { c -> good.none { it.cuff.atMillis == c.atMillis } },
+                available.filterNot { it.isGoodConfidence }.map { PulseWaveSlot(it.epochMillis, it.onDemand) },
+                usedWindowIds = taken,
+            )
+            for (pair in good + weak) {
                 val features = byStart[pair.window.startMillis] ?: continue
                 state.put(deviceId, KEY_PREFIX + pair.cuff.atMillis, encode(BpCalibrationPair(pair, features)))
             }

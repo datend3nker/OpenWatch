@@ -202,14 +202,15 @@ internal class PulseWaveRecorder(
         }
         val level = PulseWaveSchedule.motionLevel(times, magnitudes)
         val diagnosis = PulseWaveFeatures.diagnose(raw.timesMillis, raw.values, motionLevel = level)
-        debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, diagnosis.rejection?.name?.lowercase() ?: "stored")
         val features = diagnosis.window
+        // The daytime log keeps only good windows; a window the wearer asked for is kept with its confidence.
+        val weak = features?.reliability == PulseWaveReliability.LOW
+        debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, diagnosis.rejection?.name?.lowercase() ?: if (weak) "low_confidence" else "stored")
         if (features == null) {
             debug.pulseWaveRejected(TAG, diagnosis)
             return drop("no_value")
         }
-        // The daytime log keeps only good windows; a window the wearer asked for is kept with its confidence.
-        if (features.reliability == PulseWaveReliability.LOW) return drop("low_confidence")
+        if (weak) return drop("low_confidence")
         store.put(WearMetrics.PULSE_WAVE, PulseWaveRow.of(started, features, level))
         store.prune(WearMetrics.PULSE_WAVE, now)
         debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)

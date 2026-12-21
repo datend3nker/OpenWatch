@@ -15,7 +15,7 @@ object PulseWaveRow {
         epochMillis = startMillis,
         beats = window.usableBeats.coerceIn(1, 200),
         detectedBeats = window.detectedBeats.coerceIn(window.usableBeats.coerceIn(1, 200), 201),
-        quality100 = (window.signalQuality * 100).roundToInt().coerceIn(0, 100),
+        quality100 = window.confidencePercent,
         intervalMillis = window.intervalMillis.roundToInt().coerceIn(1, 2_000),
         rise10 = (window.riseMillis * 10).roundToInt().coerceIn(1, MAX_MILLIS10),
         widthHalf10 = window.widthHalfMillis?.let { (it * 10).roundToInt().coerceIn(1, MAX_MILLIS10) },
