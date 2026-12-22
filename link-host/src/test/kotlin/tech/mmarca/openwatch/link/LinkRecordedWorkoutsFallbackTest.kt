@@ -36,9 +36,11 @@ class LinkRecordedWorkoutsFallbackTest {
 
     private class Watch(val device: BleSensorDevice) : LinkRecordedWorkouts.Watch {
         var reachable = true
+        var live = true
         var phase = RecordedWorkoutPhase.NONE
         override fun device(deviceId: String) = device.takeIf { it.id == deviceId }
         override fun canRecord(device: BleSensorDevice) = true
+        override fun reportsLive(device: BleSensorDevice) = live
         override suspend fun control(
             device: BleSensorDevice, command: RecordedWorkoutCommand, sessionId: String, exerciseType: Int, background: Boolean,
             known: RecordedWorkoutPhase?, goal: String?, profile: RecordedWorkoutProfile?,
@@ -57,9 +59,11 @@ class LinkRecordedWorkoutsFallbackTest {
         var starts = 0
         var stops = 0
         var onFix: ((PhoneFix) -> Unit)? = null
-        override fun start(onFix: (PhoneFix) -> Unit): PhoneLocationSource.Start {
+        var onFailed: (() -> Unit)? = null
+        override fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit): PhoneLocationSource.Start {
             starts++
             this.onFix = onFix
+            this.onFailed = onFailed
             return result
         }
         override fun stop() { stops++ }
@@ -149,5 +153,45 @@ class LinkRecordedWorkoutsFallbackTest {
         val after = published.drop(before)
         assertEquals(1, after.count { it.reason == OpenLinkRecordingState.REASON_NO_GPS })
         assertTrue(after.all { it.phase == OpenLinkRecordingPhase.RECORDING })
+    }
+
+    @Test
+    fun `a watch that reports no live figures is never taken over`() = runTest {
+        watch.live = false
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.reachable = false
+        advanceTimeBy(400_000)
+        assertEquals(0, source.starts)
+    }
+
+    @Test
+    fun `switching off while the phone records stops it, and switching on starts a fresh attempt`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.reachable = false
+        advanceTimeBy(200_000)
+        assertEquals(1, source.starts)
+        enabled = false
+        advanceTimeBy(40_000)
+        assertEquals(1, source.stops)
+        enabled = true
+        advanceTimeBy(300_000)
+        assertEquals(2, source.starts)
+    }
+
+    @Test
+    fun `a service that fails after it started is told as no gps once`() = runTest {
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.reachable = false
+        advanceTimeBy(200_000)
+        source.onFailed!!.invoke()
+        source.onFailed!!.invoke()
+        assertEquals(1, published.count { it.reason == OpenLinkRecordingState.REASON_NO_GPS })
+        assertTrue(source.stops >= 1)
     }
 }

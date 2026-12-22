@@ -28,7 +28,17 @@ class PhoneRecordingService : Service() {
 
     private var manager: LocationManager? = null
 
-    private val listener = LocationListener { location -> PhoneRecordingHub.deliver(location.toFix()) }
+    // The provider callbacks have no default body below Android 11: all are overridden.
+    private val listener = object : LocationListener {
+        override fun onLocationChanged(location: Location) = PhoneRecordingHub.deliver(location.toFix())
+
+        @Deprecated("Never called from Android 10 and later; the abstract method below Android 11.")
+        override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
+
+        override fun onProviderEnabled(provider: String) = Unit
+
+        override fun onProviderDisabled(provider: String) = Unit
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -129,9 +139,9 @@ internal object PhoneRecordingHub {
  */
 internal class AndroidPhoneLocationSource(private val context: Context) : PhoneLocationSource {
 
-    override fun start(onFix: (PhoneFix) -> Unit): PhoneLocationSource.Start {
+    override fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit): PhoneLocationSource.Start {
         if (!PhoneRecordingService.hasLocationGrant(context)) return PhoneLocationSource.Start.NO_PERMISSION
-        PhoneRecordingHub.attach(onFix, onFailed = { PhoneRecordingHub.detach() })
+        PhoneRecordingHub.attach(onFix, onFailed = { PhoneRecordingHub.detach(); onFailed() })
         val started = runCatching { context.startForegroundService(Intent(context, PhoneRecordingService::class.java)) }.isSuccess
         if (!started) PhoneRecordingHub.detach()
         return if (started) PhoneLocationSource.Start.STARTED else PhoneLocationSource.Start.REFUSED

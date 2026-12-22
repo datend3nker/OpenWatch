@@ -158,9 +158,11 @@ class PhoneFallbackTest {
         var starts = 0
         var stops = 0
         var onFix: ((PhoneFix) -> Unit)? = null
-        override fun start(onFix: (PhoneFix) -> Unit): PhoneLocationSource.Start {
+        var onFailed: (() -> Unit)? = null
+        override fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit): PhoneLocationSource.Start {
             starts++
             this.onFix = onFix
+            this.onFailed = onFailed
             return result
         }
         override fun stop() { stops++ }

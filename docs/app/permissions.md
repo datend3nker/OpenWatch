@@ -230,7 +230,7 @@ The watch app removes the same three network permissions as the phone app.
 `ACCESS_FINE_LOCATION` (with `ACCESS_COARSE_LOCATION`, which Android requires beside it; only the precise grant is used), asked at runtime from Settings when the user switches on "Phone records
 when the watch is out of reach" (off by default; `POST_NOTIFICATIONS` is asked with it on Android
 13 and later). While another app has started a training on the user's watch over OpenLink and the
-watch has been out of reach for two minutes, the phone records the rest itself with Android's
+watch (one that reports live figures) has been out of reach for two minutes, the phone records the rest itself with Android's
 own `LocationManager` (no Google Play services, no network): distance, speed and altitude, no
 heart rate. The positions are added up to those figures in memory and returned only to the app
 that started the training; the track is never written to disk and no position is logged. Without

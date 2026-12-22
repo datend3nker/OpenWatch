@@ -247,7 +247,7 @@ class LinkRecordedWorkouts internal constructor(
             kept.remove(sessionId)
             return null
         }
-        val workout = Workout(session.owner, device, session.exerciseType, session.goal).also { it.live = livePoller(sessionId, it); it.fallback = fallbackOf(sessionId) }
+        val workout = Workout(session.owner, device, session.exerciseType, session.goal).also { it.live = livePoller(sessionId, it); it.fallback = fallbackOf(sessionId, it) }
         workouts[sessionId] = workout
         showActive(sessionId, device)
         workout.poll = scope.launch { poll(sessionId, workout) }
@@ -278,7 +278,9 @@ class LinkRecordedWorkouts internal constructor(
         },
     )
 
-    private fun fallbackOf(sessionId: String) = PhoneFallbackSession(phoneSource, clock, publish = { publishMetrics(sessionId, it) })
+    private fun fallbackOf(sessionId: String, workout: Workout) = PhoneFallbackSession(
+        phoneSource, clock, publish = { publishMetrics(sessionId, it) }, onFailed = { reportNoGps(sessionId, workout) },
+    )
 
     private fun showActive(sessionId: String, device: BleSensorDevice) = _activity.update {
         it + (sessionId to LinkSessionActivity(sessionId, listOf(LinkSessionDevice(device.id, device.displayName, streaming = true)), recorded = true))
@@ -296,7 +298,7 @@ class LinkRecordedWorkouts internal constructor(
         if (held != null && held.owner != owner) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_BUSY), owner)
         val workout = held ?: Workout(owner, device, request.exerciseType, request.goal).also {
             it.live = livePoller(sessionId, it)
-            it.fallback = fallbackOf(sessionId)
+            it.fallback = fallbackOf(sessionId, it)
             workouts[sessionId] = it
             kept.put(sessionId, Session(owner, device.id, request.exerciseType, request.goal))
         }
@@ -464,9 +466,14 @@ class LinkRecordedWorkouts internal constructor(
 
     /** Lets the phone take the workout over from a watch out of reach, or give it back; a refusal is told as `no_gps`, once. */
     private fun fallbackTick(sessionId: String, workout: Workout, reachable: Boolean) {
-        if (!fallbackEnabled()) return
+        // Only a watch that reports live figures: else the phone's totals would leave out what the watch recorded before the gap.
+        if (!fallbackEnabled() || !watch.reportsLive(workout.device)) return workout.fallback?.disable() ?: Unit
         val tick = workout.fallback?.tick(reachable, workout.last) ?: return
-        if (tick != PhoneFallbackSession.Tick.FAILED || workout.lastReason == OpenLinkRecordingState.REASON_NO_GPS) return
+        if (tick == PhoneFallbackSession.Tick.FAILED) reportNoGps(sessionId, workout)
+    }
+
+    private fun reportNoGps(sessionId: String, workout: Workout) {
+        if (workout.lastReason == OpenLinkRecordingState.REASON_NO_GPS) return
         val phase = workout.last ?: return
         workout.lastReason = OpenLinkRecordingState.REASON_NO_GPS
         publish(OpenLinkRecordingState(sessionId, workout.device.id, phaseOf(phase), workout.lastReason, clock()), workout.owner)

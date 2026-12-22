@@ -32,6 +32,12 @@ internal class PhoneFallbackRule(private val graceMillis: Long = GRACE_MILLIS) {
         return Step.ENGAGE
     }
 
+    /** Forgets what was heard and taken over: the switch went off, or the workout starts over. */
+    fun reset() {
+        lastHeard = null
+        engaged = false
+    }
+
     /** The phone could not take over (no grant, no service): the next silent answer tries again. */
     fun engageFailed() {
         engaged = false

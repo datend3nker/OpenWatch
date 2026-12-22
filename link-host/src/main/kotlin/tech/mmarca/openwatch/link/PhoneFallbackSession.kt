@@ -8,13 +8,13 @@ internal interface PhoneLocationSource {
     enum class Start { STARTED, NO_PERMISSION, REFUSED }
 
     /** Starts listening; [onFix] is called on any thread. Nothing is heard without the grant, and nothing is started then. */
-    fun start(onFix: (PhoneFix) -> Unit): Start
+    fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit): Start
 
     /** Stops what [start] began. Safe when it began nothing. */
     fun stop()
 
     object None : PhoneLocationSource {
-        override fun start(onFix: (PhoneFix) -> Unit) = Start.REFUSED
+        override fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit) = Start.REFUSED
         override fun stop() = Unit
     }
 }
@@ -31,6 +31,7 @@ internal class PhoneFallbackSession(
     private val publish: (OpenLinkLiveMetrics) -> Unit,
     private val rule: PhoneFallbackRule = PhoneFallbackRule(),
     private val publishEveryMillis: Long = PUBLISH_MILLIS,
+    private val onFailed: () -> Unit = {},
 ) {
     enum class Tick { NONE, ENGAGED, FAILED, RELEASED }
 
@@ -68,7 +69,7 @@ internal class PhoneFallbackSession(
     private fun engage(now: Long): Tick {
         val from = synchronized(this) { rule.silentSince ?: now }
         synchronized(this) { track.begin(from) }
-        val started = source.start(::onFix) == PhoneLocationSource.Start.STARTED
+        val started = source.start(::onFix, ::startFailed) == PhoneLocationSource.Start.STARTED
         if (started) {
             synchronized(this) { active = true }
             return Tick.ENGAGED
@@ -78,6 +79,28 @@ internal class PhoneFallbackSession(
             rule.engageFailed()
         }
         return Tick.FAILED
+    }
+
+    /** The service could not go on after it was started (no foreground, no GPS): the attempt is closed and tried again at the next silent answer. */
+    private fun startFailed() {
+        val wasActive = synchronized(this) {
+            track.end(clock())
+            rule.engageFailed()
+            active.also { active = false }
+        }
+        if (wasActive) {
+            source.stop()
+            onFailed()
+        }
+    }
+
+    /** The user switched the fallback off: the phone stops listening and the session starts over, ready for a later switch on. */
+    fun disable() {
+        release()
+        synchronized(this) {
+            track.clear()
+            rule.reset()
+        }
     }
 
     private fun onFix(fix: PhoneFix) {
