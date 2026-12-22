@@ -18,7 +18,11 @@ class OmronCuffReadings @Inject constructor(
 
     override suspend fun readings(): List<CuffReading> =
         registry.devices.filter { it.integration == OmronFamily.INTEGRATION }
-            .flatMap { store.readings(it.id) }
+            .flatMap { device ->
+                // The import of the earlier readings marks them TAKEN too: only those taken since the pairing count, as the sync decides it.
+                val pairedAt = (store.pairedAt(device.id) ?: device.addedAt).toEpochMilli()
+                store.readings(device.id).filter { (it.atMillis ?: Long.MIN_VALUE) >= pairedAt }
+            }
             .mapNotNull { reading ->
                 val record = reading.record ?: return@mapNotNull null
                 val at = reading.atMillis ?: return@mapNotNull null

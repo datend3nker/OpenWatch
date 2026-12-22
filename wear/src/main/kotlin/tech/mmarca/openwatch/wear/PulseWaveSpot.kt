@@ -26,8 +26,8 @@ internal class PulseWaveSpot(
     private val claim: SensorClaim,
     /** Whether a sleep hold, an SpO2 measurement or the like needs the watch quiet now. */
     private val busy: () -> Boolean,
-    /** Keeps the row for the phone. */
-    private val keep: (WearLinkPulseWave) -> Unit,
+    /** Keeps the row for the phone; whether it was kept. */
+    private val keep: (WearLinkPulseWave) -> Boolean,
     private val debug: DebugProtocol,
     private val clock: () -> Long = System::currentTimeMillis,
     /** The accelerometer's clock ([Motion.timeMillis]): elapsed realtime, not the epoch the raw window and its row are in. */
@@ -117,13 +117,16 @@ internal class PulseWaveSpot(
         }
         val level = PulseWaveSchedule.motionLevel(moveTimes, magnitudes)
         val diagnosis = PulseWaveFeatures.diagnose(times, values, motionLevel = level)
-        debug.dumpPpgWindow(started, times, values, level, diagnosis.rejection?.name?.lowercase() ?: "stored")
         val features = diagnosis.window
         if (features == null) {
+            debug.dumpPpgWindow(started, times, values, level, diagnosis.rejection?.name?.lowercase() ?: "no_value")
             debug.pulseWaveRejected(TAG, diagnosis)
             return SpotEvent.Failed(SpotFailure.NO_SIGNAL)
         }
-        keep(PulseWaveRow.of(started, features, level, onDemand = true))
+        // "stored" only once the row is in: a refused write is no result for the wearer either.
+        val stored = keep(PulseWaveRow.of(started, features, level, onDemand = true))
+        debug.dumpPpgWindow(started, times, values, level, if (stored) "stored" else "write_failed")
+        if (!stored) return SpotEvent.Failed(SpotFailure.FAILED)
         debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats, "confidence" to features.confidencePercent)
         return SpotEvent.Result(
             (MILLIS_PER_MINUTE / features.intervalMillis).roundToInt().toDouble(),

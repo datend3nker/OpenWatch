@@ -31,6 +31,8 @@ internal class RecordedLivePoller(
     private val hasListener: () -> Boolean,
     private val phase: () -> RecordedWorkoutPhase?,
     private val controlPending: () -> Boolean,
+    /** Bumped when a control command of the app is answered: an ask begun before it is older than the command. */
+    private val generation: () -> Int,
     private val isCurrent: () -> Boolean,
     private val ask: suspend () -> RecordedWorkoutLiveAnswer?,
     private val publish: (OpenLinkLiveMetrics) -> Unit,
@@ -79,9 +81,10 @@ internal class RecordedLivePoller(
 
     /** One ask; the interval before the next. */
     private suspend fun askOnce(current: RecordedWorkoutPhase): Long {
+        val askedGeneration = generation()
         val answer = ask() ?: return BACKOFF_MILLIS
-        // A command arrived while this one was on the link: its answer is older than the command.
-        if (controlPending() || !isCurrent()) return CONTROL_RETRY_MILLIS
+        // A command arrived while this one was on the link, or was answered in the gap before this one returned: its answer is older than the command.
+        if (controlPending() || generation() != askedGeneration || !isCurrent()) return CONTROL_RETRY_MILLIS
         when (answer) {
             is RecordedWorkoutLiveAnswer.Figures -> publish(answer.live.toLink(clock()))
             is RecordedWorkoutLiveAnswer.Over -> {

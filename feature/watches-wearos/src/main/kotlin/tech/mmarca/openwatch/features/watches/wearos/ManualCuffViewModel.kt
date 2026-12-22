@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import tech.mmarca.healthcalculations.signal.CuffEstimateValidation
 import tech.mmarca.healthcalculations.signal.CuffReading
 import tech.mmarca.healthcalculations.signal.PulseWaveConfidence
 import tech.mmarca.healthcalculations.signal.PulseWaveFeatures
@@ -24,6 +23,7 @@ import tech.mmarca.openwatch.data.repository.contract.CuffReadingSource
 import tech.mmarca.openwatch.data.repository.contract.PulseWaveWindowSource
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.wearos.calibration.BpCalibrationPairs
+import tech.mmarca.openwatch.devices.wearos.calibration.BpEstimateStatus
 import tech.mmarca.openwatch.devices.wearos.isWearOs
 import tech.mmarca.openwatch.devices.wearos.calibration.ManualCuffAdd
 import tech.mmarca.openwatch.devices.wearos.calibration.isCountedSystolic
@@ -176,8 +176,8 @@ class ManualCuffViewModel(
             val byCuff = calibration.pairs(deviceId).associateBy { it.pair.cuff.atMillis }
             val list = readings.all().map { r ->
                 val pair = byCuff[r.atMillis]
-                // Usable as the validation counts a pair: a window of good confidence within the gap the validation allows.
-                val usable = pair != null && pair.counts && pair.pair.distanceMillis <= CuffEstimateValidation.MAX_GAP_MILLIS
+                // Usable as the validation counts a pair: a window of good confidence within the gap the validation allows, with the beats and the motion it asks.
+                val usable = pair != null && pair.counts && BpEstimateStatus.isUsableSample(pair)
                 ManualCuffEntry(
                     reading = r,
                     paired = usable,

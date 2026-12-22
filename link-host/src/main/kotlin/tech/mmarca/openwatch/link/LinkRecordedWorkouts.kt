@@ -206,7 +206,7 @@ class LinkRecordedWorkouts internal constructor(
         var lastReason: String? = null
 
         /** Bumped each time [report] answers an explicit command: how stale a [poll]'s own ask was. */
-        var generation = 0
+        @Volatile var generation = 0
 
         /** Control commands of the app handed on and not yet answered: no live ask goes out meanwhile. */
         val controlsPending = java.util.concurrent.atomic.AtomicInteger(0)
@@ -256,8 +256,9 @@ class LinkRecordedWorkouts internal constructor(
 
     /**
      * The live figures of [workout], asked of the device while it runs and a client listens ([RecordedLivePoller]).
-     * Never under the workout's lock and never while a control command is pending, so a pause or a stop is not held
-     * behind it; the watch lets such a command go first on the link too.
+     * Never under the workout's lock and never started while a control command is pending, so a pause or a stop is not held
+     * behind a new ask; an ask already on the link is not interrupted, and the command waits for it, bounded by the link's
+     * watchdog (a few seconds). Such an ask's answer is dropped if a command was answered meanwhile.
      */
     private fun livePoller(sessionId: String, workout: Workout) = RecordedLivePoller(
         scope = scope,
@@ -265,6 +266,7 @@ class LinkRecordedWorkouts internal constructor(
         hasListener = hasListener,
         phase = { workout.last },
         controlPending = { workout.controlsPending.get() > 0 },
+        generation = { workout.generation },
         isCurrent = { synchronized(this) { workouts[sessionId] } === workout },
         ask = { watch.live(workout.device, sessionId) },
         publish = {

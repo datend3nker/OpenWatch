@@ -71,7 +71,8 @@ class BpCalibrationViewModel @Inject constructor(
 
     fun refresh() {
         viewModelScope.launch {
-            val next = withContext(dispatchers.io) {
+            // A failed read of the windows or the state leaves the card as it was; it is no reason for the process to end.
+            val next = try { withContext(dispatchers.io) {
                 val pairs = calibration.refresh(deviceId)
                 csv.write(pairs)
                 val status = calibration.status(deviceId)
@@ -87,6 +88,10 @@ class BpCalibrationViewModel @Inject constructor(
                     expired = status.expired,
                     loaded = true,
                 )
+            } } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                return@launch
             }
             // What a request in flight or just refused says is not this snapshot's to replace.
             state.update { current ->

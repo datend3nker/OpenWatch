@@ -59,18 +59,19 @@ OpenWatch seams noted.
   Connect type holds them, nothing shows them and OpenLink does not hand them on: they wait for
   a later comparison with cuff readings. Since `MIGRATION_5_6` a window says whether the wearer
   asked for it (`on_demand`, the watch's "Pulse wave" spot of 60 s, the `D` field of the `PW` line).
-  `BpCalibrationPairs` (`:devices:wearos`) pairs each new cuff reading (the `CuffReadingSource`s bound `@IntoSet`: the Omron monitors', and `ManualCuffReadings`, the readings the wearer typed in from an upper-arm cuff, checked to 70-260 / 40-150 mmHg, pulse optional, none in the future, one within a minute of another replaces it; kept in the app-private preferences file `manual_cuff_readings` in `:devices:wearos`, never in Health Connect, never over OpenLink, never logged; the card's "Enter cuff reading" dialog is `:feature:watches-wearos`' `ManualCuffViewModel`) with the nearest window
+  `BpCalibrationPairs` (`:devices:wearos`) pairs each new eligible cuff reading that has a window close enough (the `CuffReadingSource`s, which offer no Omron reading flagged for movement or a loose cuff, nor one taken before the monitor was added, bound `@IntoSet`: the Omron monitors', and `ManualCuffReadings`, the readings the wearer typed in from an upper-arm cuff, checked to 70-260 / 40-150 mmHg, pulse optional, none in the future, one within a minute of another replaces it; kept in the app-private preferences file `manual_cuff_readings` in `:devices:wearos`, never in Health Connect, never over OpenLink, never logged; the card's "Enter cuff reading" dialog is `:feature:watches-wearos`' `ManualCuffViewModel`) with the nearest window
   (pure rules in health-calculations' `CuffPulseWavePairing`) and keeps the pair in the watch's
   `device_state` (`bp.pair.*`); `BpPairsCsv` writes `files/bp-pairs.csv` in a debuggable build only.
   The Cuff comparison card can ask the watch for a window: "Start calibration" sends `SET_PREF bp_calibration <minute>`
   (`WearLinkBpCalibration`, capability `bc`, only to a watch that announced it; an older watch refuses the key, an older phone
   never sends it), which `BpCalibrationRequest` remembers in `device_state` (`bp.request`) for 30 minutes. The watch
   (`BpCalibrationPrompt`, notification id 11, channel `bp_calibration_open`) opens the "Pulse wave" measurement and nothing
-  more: at once when the watch app is on screen (`WearGraph.interactive`), otherwise through a notification's full-screen
+  more: at once when the watch app is on screen (`WearGraph.interactive`) and no spot measurement runs, otherwise through a notification's full-screen
   intent (`USE_FULL_SCREEN_INTENT`, as the move reminder and a call), with the display woken for five seconds first, since
   Android starts no activity from the background and a full-screen intent does not start over a dark display. Where the
-  wearer has not granted full-screen intents (Android 14 and later), in Do not disturb, or when the screen is in ambient
-  or locked and the system declines, the same notification is a heads-up and its tap opens the measurement. The
+  wearer has not granted full-screen intents (Android 14 and later), in Do not disturb, while a spot measurement runs (a new screen would end it), or when the screen is in ambient
+  or locked and the system declines, the same notification is a heads-up and its tap opens the measurement. A wearer who blocked the
+  notifications gets no screen at all, and the phone still shows the request. The
   measurement starts only when the wearer presses its start button. The card also shows `BpEstimateStatus`: the pairs
   and the usable pairs and whether health-calculations' `CuffEstimateValidation` (leave-one-out against the constant mean, at
   least 10 usable pairs) passes. Counts and a verdict only: no model, no estimate, no pressure leaves the phone, and OpenLink

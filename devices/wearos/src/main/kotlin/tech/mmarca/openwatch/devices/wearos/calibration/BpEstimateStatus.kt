@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.wearos.calibration
 
 import java.time.ZoneId
+import java.time.ZoneOffset
 import tech.mmarca.healthcalculations.signal.CuffEstimateResult
 import tech.mmarca.healthcalculations.signal.CuffEstimateSample
 import tech.mmarca.healthcalculations.signal.CuffEstimateStatus
@@ -23,6 +24,14 @@ data class BpEstimateStatus(
 
         internal fun of(result: CuffEstimateResult, lowConfidencePairs: Int = 0) =
             BpEstimateStatus(result.status, result.inputPairs, result.validPairs, result.requiredPairs, lowConfidencePairs)
+
+        /**
+         * Whether the validation takes this pair as a sample ([CuffEstimateValidation.usable]: the gap, the usable beats,
+         * the window's confidence and its motion), so what a screen shows as paired is what the validation counts. The
+         * hour of the day is no part of it, so the zone is not asked.
+         */
+        fun isUsableSample(pair: BpCalibrationPair): Boolean =
+            CuffEstimateValidation.usable(samples(listOf(pair), ZoneOffset.UTC).first())
 
         /** The validation's input for the pairs kept: the window's features in milliseconds and ratios, the cuff's values. */
         internal fun samples(pairs: List<BpCalibrationPair>, zone: ZoneId): List<CuffEstimateSample> = pairs.map { p ->

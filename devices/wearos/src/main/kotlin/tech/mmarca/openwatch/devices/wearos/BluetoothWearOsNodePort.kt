@@ -156,7 +156,9 @@ class BluetoothWearOsNodePort internal constructor(
         } else {
             PING_TIMEOUT_MS
         }
-        val outcome = exchange(owner, match, targetAddress, timeout, WearLinkWorkoutControl.CAPABILITY, background) {
+        // A lap is checked against this session's hello, as the live ask is: a watch that announced `wc` without `nx` would refuse it.
+        val required = if (sent.command == WearLinkWorkoutControl.Command.LAP) WearLinkWorkoutControl.CAPABILITY_NEXT else WearLinkWorkoutControl.CAPABILITY
+        val outcome = exchange(owner, match, targetAddress, timeout, required, background) {
             it.workoutControl(sent)
         } ?: return@onIo WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED)
         unwrap(outcome)

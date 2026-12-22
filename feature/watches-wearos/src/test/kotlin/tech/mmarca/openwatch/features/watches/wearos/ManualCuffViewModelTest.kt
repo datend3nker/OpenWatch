@@ -45,7 +45,7 @@ class ManualCuffViewModelTest {
         clock = { now },
     )
 
-    private fun window(start: Long) = WearLinkPulseWave(start, 24, 26, 87, 812, 1960, 3400, -640, -310, 42, false)
+    private fun window(start: Long, beats: Int = 24, motion1000: Int = 42) = WearLinkPulseWave(start, beats, 26, 87, 812, 1960, 3400, -640, -310, motion1000, false)
 
     private fun viewModel() = ManualCuffViewModel(
         savedStateHandle = routeHandle(DeviceDetail("w")),
@@ -143,6 +143,22 @@ class ManualCuffViewModelTest {
         vm.save()
         val byTime = vm.uiState.value.entries
         assertEquals(listOf(false, true), byTime.map { it.paired })
+    }
+
+    @Test
+    fun `an entry whose window has too few beats or too much motion is not shown as paired`() = runTest {
+        windows = listOf(window(now - 3 * minute, beats = 5))
+        val vm = viewModel()
+        vm.openDialog()
+        vm.fill()
+        vm.save()
+        assertEquals(listOf(false), vm.uiState.value.entries.map { it.paired })
+        windows = listOf(window(now - 3 * minute, motion1000 = 900))
+        val moving = viewModel()
+        moving.openDialog()
+        moving.fill()
+        moving.save()
+        assertEquals(listOf(false), moving.uiState.value.entries.map { it.paired })
     }
 
     @Test

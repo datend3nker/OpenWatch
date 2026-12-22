@@ -507,9 +507,10 @@ class LinkRecordedWorkoutsTest {
     @Test
     fun `the watch saying it no longer runs the workout ends it for the owner and ends the live asks`() = runTest {
         startLive()
-        watch.phase = RecordedWorkoutPhase.STOPPED
+        // The state poll keeps saying RECORDING, so only the live Over answer can end the workout.
         watch.liveAnswer = RecordedWorkoutLiveAnswer.Over(RecordedWorkoutState(RecordedWorkoutPhase.STOPPED, 0L, OpenLinkRecordingState.REASON_STOPPED_ON_DEVICE))
         advanceTimeBy(5_000); runCurrent()
+        assertTrue("the live ask went out", watch.liveAsks.isNotEmpty())
         assertEquals(OpenLinkRecordingPhase.STOPPED, published.last().first.phase)
         val asks = watch.liveAsks.size
         advanceTimeBy(60_000); runCurrent()

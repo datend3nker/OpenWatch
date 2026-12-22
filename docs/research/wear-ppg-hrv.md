@@ -203,7 +203,7 @@ the 10 still minutes before a window and the window's length are unchanged, so a
 to twice the samples for the HRV baseline. A cap bounds the light: at most
 **`MAX_WINDOWS_PER_NIGHT` = 24 windows** (120 minutes), where 8.5 hours at the new gap could
 otherwise hold 34 (170 minutes). A night is counted from 12:00 to 12:00 local time, so the count
-survives midnight. The cap is a battery and sensor-light budget of the recording, not a calculation: it exists on the watch only (`NightHrvSchedule`) and the shared health-calculations library does not know it. App heuristic: no published source. A restart recounts it from the night's stored HRV rows (a window that was started and dropped is not recounted, so after a restart the cap can be exceeded by the few dropped ones). The windows' wake lock
+survives midnight. The cap is a battery and sensor-light budget of the recording, not a calculation: it exists on the watch only (`NightHrvSchedule`) and the shared health-calculations library does not know it. App heuristic: no published source. The in-process counter counts every started window; a restart recounts it from the night's stored HRV rows only, so a window that was started and left no HRV row (dropped, or kept only for a respiratory rate) is not recounted and, after a restart, can allow attempts beyond the nominal cap. The windows' wake lock
 (`OpenWatch:nightHrv`, five minutes plus a minute of slack) is separate from the sleep hold's
 lock and runs inside it; `SleepHoldBudget` counts only the hold, so the budget figure is
 unchanged. `window_started` now carries `tonight` (windows started this night); the yield of a

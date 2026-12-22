@@ -27,6 +27,7 @@ class PulseWaveSpotTest {
     private val kept = ArrayList<WearLinkPulseWave>()
     private val claim = SensorClaim()
     private var busy = false
+    private var writeOk = true
 
     /** 25 Hz, 800 ms between pulses, 60 s. */
     private class FakeRaw(private val available: Boolean = true) : RawPpgWindowSource {
@@ -60,7 +61,7 @@ class PulseWaveSpotTest {
         motion = { motion },
         claim = claim,
         busy = { busy },
-        keep = { kept += it },
+        keep = { writeOk.also { ok -> if (ok) kept += it } },
         debug = DebugProtocol.off(),
         clock = clock,
         elapsed = elapsed,
@@ -83,6 +84,15 @@ class PulseWaveSpotTest {
         assertTrue(kept.single().onDemand)
         assertEquals(kept.single().quality100, result.confidencePercent)
         assertTrue("${result.confidencePercent}", result.confidencePercent!! >= 50)
+        assertNull(claim.holder)
+    }
+
+    @Test
+    fun `a refused write is a failure, not a result`() {
+        writeOk = false
+        val end = run(spot(FakeRaw()))
+        assertEquals(SpotEvent.Failed(SpotFailure.FAILED), end)
+        assertTrue(kept.isEmpty())
         assertNull(claim.holder)
     }
 
