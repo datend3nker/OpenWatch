@@ -7,6 +7,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
+import tech.mmarca.openwatch.devices.core.SharedSleepNight
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 
@@ -29,6 +30,8 @@ internal class WearOsDaySync(
     private val zone: () -> ZoneId,
     /** The night medians the phone's skin import keeps for a watch, which the morning's skin variation is taken from. */
     private val skinNights: (deviceId: String) -> List<WearOsSkinTemperatureImport.NightMedian> = { emptyList() },
+    /** The nights a connected app resolved, by date; they replace the night picked from Health Connect. */
+    private val sharedNights: () -> Map<Long, SharedSleepNight> = { emptyMap() },
 ) {
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
@@ -45,7 +48,7 @@ internal class WearOsDaySync(
             val granted = healthConnect.grantedPermissions()
             val sleep = if (SLEEP_READ in granted) read<SleepSessionRecord>(from, to) else emptyList()
             val resting = if (RESTING_READ in granted) read<RestingHeartRateRecord>(from, to) else emptyList()
-            WearOsDaySummaries.summaries(days, zone, sleep, resting, healthConnect.readDayTotals(days.first(), days.last()), skinNights(device.id))
+            WearOsDaySummaries.summaries(days, zone, sleep, resting, healthConnect.readDayTotals(days.first(), days.last()), skinNights(device.id), sharedNights())
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

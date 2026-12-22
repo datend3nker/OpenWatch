@@ -22,6 +22,7 @@
     <string name="connected_apps_capability_ecg">Read the ECGs you recorded on your watch, with their traces</string>
     <string name="connected_apps_capability_plans">Give OpenWatch your running plans, which it hands to your watch to run without your phone</string>
     <string name="connected_apps_capability_observations">Read what your watch and OpenWatch noted, such as your morning sleep rating and whether an alarm was set</string>
+    <string name="connected_apps_capability_sleep">Show the nights of sleep you see in the app on your watch: how long you slept, the stages and when you went to bed and got up</string>
     <string name="connected_apps_capability_dynamics">Read your runs\' dynamics the watch works out from its motion sensors (cadence, estimated ground contact, impact, arm swing)</string>
     <string name="connected_apps_in_use">In use now</string>
     <string name="connected_apps_last_connected">Last connected %1$s</string>

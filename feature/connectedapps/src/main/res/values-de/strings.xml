@@ -30,5 +30,6 @@
     <string name="connected_apps_capability_ecg">Die EKGs, die du auf deiner Uhr aufgezeichnet hast, mit ihren Kurven lesen</string>
     <string name="connected_apps_capability_plans">OpenWatch deine Laufpläne übergeben, die es an deine Uhr weitergibt, damit du sie ohne Handy laufen kannst</string>
     <string name="connected_apps_capability_observations">Lesen, was deine Uhr und OpenWatch notiert haben, etwa deine Schlafbewertung am Morgen und ob ein Wecker gestellt war</string>
+    <string name="connected_apps_capability_sleep">Die Nächte, die du in der App siehst, auf deiner Uhr zeigen: wie lange du geschlafen hast, die Schlafphasen und wann du ins Bett gegangen und aufgestanden bist</string>
     <string name="connected_apps_capability_dynamics">Die Laufdynamik deiner Läufe lesen, die die Uhr aus ihren Bewegungssensoren berechnet (Kadenz, geschätzte Bodenkontaktzeit, Aufprall, Armschwung)</string>
 </resources>

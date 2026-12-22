@@ -295,6 +295,17 @@ after the wake-up; the phone keeps the newest 100 nights for 70 days in preferen
 it as a notification and the phone as a card and a quiet notification, and an alarm that clearly rang at the wake-up
 answers it with 0 without asking. No Health Connect permission is added and no Health Connect record is carried.
 
+## OpenLink Sleep Nights
+
+The OpenLink capability `sleep` (a switch on the Connected apps screen, off until allowed) lets a
+connected app (OpenVitals) hand OpenWatch the last 14 nights it shows, after its own choice of sleep
+source and its merging: the minutes asleep, awake, in each stage and in bed, and the clock minutes
+of going to bed and getting up, per date. OpenWatch keeps the newest list per app in its own private
+preferences (`link_sleep_nights`), shows those nights on a Wear OS watch in place of the night it
+would pick from Health Connect, and drops them when the permission is revoked. A date the app did
+not share is still taken from Health Connect. No Health Connect permission is added and no Health
+Connect record is carried or written.
+
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second

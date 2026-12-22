@@ -21,6 +21,7 @@ import tech.mmarca.openwatch.core.geo.SharedElevationTiles
 import tech.mmarca.openwatch.devices.core.SharedDrinkSizes
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
+import tech.mmarca.openwatch.devices.core.SharedSleepNights
 import tech.mmarca.openwatch.domain.preferences.SharedUnits
 import tech.mmarca.openwatch.link.AppLabelResolver
 import tech.mmarca.openwatch.link.ConnectedAppsIntent
@@ -29,6 +30,7 @@ import tech.mmarca.openwatch.link.InstalledApps
 import tech.mmarca.openwatch.link.LinkElevationTiles
 import tech.mmarca.openwatch.link.LinkSettingsStore
 import tech.mmarca.openwatch.link.LinkPlansStore
+import tech.mmarca.openwatch.link.LinkSleepNightsStore
 import tech.mmarca.openwatch.link.LinkSharedUnits
 import tech.mmarca.openwatch.link.SystemInstalledApps
 import tech.mmarca.openwatch.link.OpenWatchLinkCapabilities
@@ -52,6 +54,9 @@ object LinkModule {
     /** The workout plans a connected app (OpenVitals) shares, which a watch's sync hands to the watch. */
     @Provides
     fun provideSharedPlans(store: LinkPlansStore): SharedPlans = store
+
+    @Provides
+    fun provideSharedSleepNights(store: LinkSleepNightsStore): SharedSleepNights = store
 
     /** The quick drink sizes a connected app (OpenVitals) shares, which a Garmin watch's hydration widget lists. */
     @Provides
