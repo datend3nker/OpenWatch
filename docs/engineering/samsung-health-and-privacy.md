@@ -222,7 +222,7 @@ asks for it when one of them is first chosen.
   Skeletal muscle and the basal rate stay on the watch's screen: Health Connect has no record
   for the first, and the second is Samsung's estimate where the phone has its own.
 
-**Sweat loss (code; not yet run on a watch).** A run's or a walk's sweat loss, from the
+**Sweat loss (code; first run on a watch gave no value, see the statuses below).** A run's or a walk's sweat loss, from the
 platform's `SWEAT_LOSS` tracker, as Health Platform 1.7.00.05's code lays it out. Opt-in (the
 watch's `sweat_loss` setting, off by default), offered only where the kept tracker list holds
 `SWEAT_LOSS`, and started only for a run or a walk the wearer started (a detected one began
@@ -237,8 +237,9 @@ without all four nothing is started (a debug event counts what is missing, never
   A start asked for before the binding connects is sent once the listener is set.
 - *Exercise data* (code 7): `appId`, type, `SPM`, a float array with the steps per minute and a
   long array with its time; accepted only between start and stop. The cadence is the only input
-  the client gives. It is sent once a minute while the workout is not paused, from the workout's
-  own step count over that minute (`SweatCadence`); a pause ends the window.
+  the client gives. It is sent about once a minute while the workout is not paused, from the workout's
+  own step count over that minute (`SweatCadence`); a pause ends the window, and a window with no
+  step yet stays open (up to three minutes), so the cadence then covers the longer interval.
 - *Result*: an ordinary data callback; a point's float 0 is the sweat loss, its int 1 the status:
   0 fine, -2 a library error, -4 ended because another client started an exercise, anything
   else an error. Points before the stop are interim (errors with value 0 while the heart rate is
