@@ -165,6 +165,16 @@ class MemoryHandler(
 
     override fun localName(): String = name
     override fun capabilities(): Set<String> = announced
+
+    /** What a test has the watch answer to a workout control (given whether the phone's next request already waits), and to `live`. */
+    var controlAnswer: ((WearLinkWorkoutControl.Control, () -> Boolean) -> WearLinkWorkoutControl.State)? = null
+    var liveAnswer: ((WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.LiveAnswer)? = null
+
+    override fun workoutControl(control: WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean): WearLinkWorkoutControl.State =
+        controlAnswer?.invoke(control, requestWaiting) ?: workoutControl(control)
+
+    override fun workoutLive(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.LiveAnswer =
+        liveAnswer?.invoke(control) ?: super.workoutLive(control)
     override fun nowMillis(): Long = now
 
     /** The capabilities each phone said hello with, as the watch was handed them after its `OK`. */

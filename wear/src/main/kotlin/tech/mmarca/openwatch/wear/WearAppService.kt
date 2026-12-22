@@ -164,6 +164,7 @@ class WearAppService : Service(), WearGraph.Host {
             }
             ACTION_WORKOUT_PAUSE -> { graph.workout.pause(); return START_STICKY }
             ACTION_WORKOUT_RESUME -> { graph.workout.resume(); return START_STICKY }
+            ACTION_WORKOUT_LAP -> { graph.workout.lap(); return START_STICKY }
             ACTION_WORKOUT_STOP -> {
                 val recovery = RecoveryAtStop.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_RECOVERY) } ?: RecoveryAtStop.NONE
                 graph.workout.stop(recovery, endMillis = intent.getLongExtra(EXTRA_END, 0L).takeIf { it > 0L })
@@ -465,6 +466,7 @@ class WearAppService : Service(), WearGraph.Host {
         private const val ACTION_WORKOUT_START = "tech.mmarca.openwatch.wear.WORKOUT_START"
         private const val ACTION_WORKOUT_PAUSE = "tech.mmarca.openwatch.wear.WORKOUT_PAUSE"
         private const val ACTION_WORKOUT_RESUME = "tech.mmarca.openwatch.wear.WORKOUT_RESUME"
+        private const val ACTION_WORKOUT_LAP = "tech.mmarca.openwatch.wear.WORKOUT_LAP"
         private const val ACTION_WORKOUT_STOP = "tech.mmarca.openwatch.wear.WORKOUT_STOP"
         private const val EXTRA_SPORT = "sport"
         private const val EXTRA_GPS = "gps"
@@ -492,6 +494,8 @@ class WearAppService : Service(), WearGraph.Host {
         )
 
         fun pauseWorkout(context: Context) = sendWorkout(context, Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_PAUSE))
+
+        fun lapWorkout(context: Context) = sendWorkout(context, Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_LAP))
 
         fun resumeWorkout(context: Context) = sendWorkout(context, Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_RESUME))
 

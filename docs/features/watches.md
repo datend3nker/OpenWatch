@@ -586,3 +586,17 @@ See [Privacy](../../PRIVACY.md) and [Permissions](../app/permissions.md) for the
 - Health Snapshot values only exist if a Health Snapshot has been recorded on the watch.
 - Battery percentage is read during a sync and shown on the device screen, the home screen's watch card and OpenVitals' dashboard tile; charging state is not read.
 - The weather glance on the verified model arms but does not always fetch; see Weather On The Watch.
+
+
+## Live figures and laps of a workout the phone recorded (wearlink)
+
+A watch that records a workout for an app on the phone (`WO_CTL`, capability `wc`) can also report its figures while it runs and take a lap. Both are capabilities announced in the watch's hello, like `wq` (a plan) and `gp` (GPS): a watch from before announces neither and answers `ERROR bad_request` to the two words, a phone from before ignores capabilities it does not know.
+
+- `lv` (live): `WO_CTL live <session>` is answered at once, never held, with one `WL` line, or with the `WS` line (`none`, or the state of a workout that is over) when the watch holds no running workout of that session:
+
+  `WL <session> <elapsedS> <hr|-> <zone|-> <distM|-> <speedDmS|-> <altM|-> <stepIdx|-> <stepRemain|-> <lapCount|->`
+
+  The session is base64url as everywhere in `WO_CTL`. `elapsedS` is the time without pauses. `hr` is the heart rate in bpm (1 to 300), `zone` the heart rate zone from 1 (the watch works it out of the bounds it holds; absent below zone 1 or without bounds), `distM` metres from the watch's own GPS fixes, `speedDmS` the smoothed speed in decimetres a second (25 is 2.5 m/s; absent while paused), `altM` the last fix's altitude in whole metres, `stepIdx` (from 0) and `stepRemain` (metres or seconds, as the step counts) the plan's step, `lapCount` the laps marked. `-` is a figure the watch does not have, and a value outside its bound is sent as `-`. No pace goes on the wire: the phone works it out of the speed. The reader is strict: ten fields after `WL`, single spaces, plain decimal numbers in their bounds, else the line is refused.
+- `nx` (next): `WO_CTL lap <session>` goes to the next step of a running plan and the watch feels a cue (the work or rest cue of a step's end), or, with no plan, counts a lap marker (a short pulse). It is answered with the `WS` line, and does nothing while the workout is paused or for another session.
+
+The link serves one request at a time. A `watch` holds the link for at most five seconds, so it ends at once when the phone's next request already waits on the link, and the watch holds no lock while it waits: a `pause`, `resume`, `stop` or `lap` never waits behind a hold or a `live`. Live figures are read from memory and never stored.

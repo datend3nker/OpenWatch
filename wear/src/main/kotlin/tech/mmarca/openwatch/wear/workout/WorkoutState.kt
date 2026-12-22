@@ -30,6 +30,8 @@ data class WorkoutUiState(
     val activeKcal: Double? = null,
     /** Where a plan's workout is: the step, its remainder; null for any other goal. */
     val steps: StepsTracker.Position? = null,
+    /** The laps marked in a workout without a plan, by the phone's `lap`. */
+    val laps: Int = 0,
 )
 
 /**

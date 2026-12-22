@@ -519,6 +519,7 @@ internal class WearGraph(private val app: Application) {
             putPlan = workoutPlans::apply,
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
+            workoutLive = remoteWorkout::live,
             hasGps = { sensors.gps },
             localName = ::localName,
             state = linkState,
@@ -553,6 +554,7 @@ internal class WearGraph(private val app: Application) {
                 override fun start(sport: WorkoutSport, goal: WorkoutGoal) = WearAppService.startWorkout(app, sport, gps = sport.gps && sensors.gps, goal = goal)
                 override fun pause() = WearAppService.pauseWorkout(app)
                 override fun resume() = WearAppService.resumeWorkout(app)
+                override fun lap() = WearAppService.lapWorkout(app)
                 // The recovery as the workout screen chooses it; a live one is measured without asking, as no one
                 // may be at the watch to answer, and reaches the app with the summary's second ask.
                 override fun stop() = WearAppService.stopWorkout(
@@ -564,6 +566,7 @@ internal class WearGraph(private val app: Application) {
             },
             workoutState.state,
             summaryOf = ::remoteWorkoutSummary,
+            zoneBounds = { settings.value.zoneBasis()?.boundsBpm.orEmpty() },
         )
     }
 

@@ -30,9 +30,10 @@ class RemoteWorkoutTest {
         override fun pause() { commands += "pause" }
         override fun resume() { commands += "resume" }
         override fun stop() { commands += "stop" }
+        override fun lap() { commands += "lap" }
     }
 
-    private val remote = RemoteWorkout(store, controls, workout) { now }
+    private val remote = RemoteWorkout(store, controls, workout, zoneBounds = { listOf(98, 118, 137, 157, 177) }) { now }
 
     private fun running(paused: Boolean = false) {
         workout.value = WorkoutUiState(
@@ -194,5 +195,107 @@ class RemoteWorkoutTest {
 
         assertEquals(Phase.STOPPED, seen.phase)
         assertEquals(WearLinkWorkoutControl.REASON_STOPPED_ON_DEVICE, seen.reason)
+    }
+
+    private fun runningWith(
+        paused: Boolean = false, steps: StepsTracker.Position? = null, laps: Int = 0, hr: Int? = 152, gps: Boolean = true,
+    ) {
+        workout.value = WorkoutUiState(
+            sport = WorkoutSport.BIKING, running = true, steps = steps, laps = laps,
+            snapshot = WorkoutSnapshot(
+                3_725, paused, 18_400.takeIf { gps }, 6.1.takeIf { gps && !paused }, null, null, null, null, null, hr, 118, 130,
+                waitingForFix = false, altitudeMetres = 412.takeIf { gps },
+            ),
+        )
+    }
+
+    private fun live(session: String = "ride-1") = remote.live(Control(Command.LIVE, session))
+
+    @Test
+    fun `live while recording gives the figures in wire units, the zone off the watch's bounds`() {
+        send(Command.START)
+        runningWith(laps = 3)
+        now += 10_000
+
+        val figures = (live() as WearLinkWorkoutControl.LiveAnswer.Figures).live
+
+        assertEquals(WearLinkWorkoutControl.Live("ride-1", 3_725, 152, 3, 18_400, 61, 412, null, null, 3), figures)
+        assertEquals("one line, as the wire carries it", figures, WearLinkWorkoutControl.parseLive(WearLinkWorkoutControl.formatLive(figures)))
+    }
+
+    @Test
+    fun `live carries the plan's step and what is left of it, and misses what the watch lacks`() {
+        send(Command.START)
+        runningWith(steps = StepsTracker.Position(2, 5, null, 340, false), hr = null, gps = false)
+        now += 10_000
+
+        val figures = (live() as WearLinkWorkoutControl.LiveAnswer.Figures).live
+
+        assertEquals(WearLinkWorkoutControl.Live("ride-1", 3_725, null, null, null, null, null, 2, 340, 0), figures)
+        // A heart rate under the first zone has no zone.
+        runningWith(hr = 80)
+        assertEquals(null, (live() as WearLinkWorkoutControl.LiveAnswer.Figures).live.zone)
+    }
+
+    @Test
+    fun `live while paused still gives the figures, without a speed`() {
+        send(Command.START)
+        runningWith(paused = true)
+        now += 10_000
+
+        val figures = (live() as WearLinkWorkoutControl.LiveAnswer.Figures).live
+
+        assertEquals(null, figures.speedDecimetresPerSecond)
+        assertEquals(18_400, figures.distanceMetres)
+    }
+
+    @Test
+    fun `live is none for another session, before a start and after the workout ended`() {
+        assertEquals(Phase.NONE, (live() as WearLinkWorkoutControl.LiveAnswer.Unavailable).state.phase)
+        send(Command.START)
+        runningWith()
+        now += 10_000
+        assertEquals(Phase.NONE, (live("other") as WearLinkWorkoutControl.LiveAnswer.Unavailable).state.phase)
+        workout.value = WorkoutUiState(startMillis = 1L)
+        val ended = (live() as WearLinkWorkoutControl.LiveAnswer.Unavailable).state
+        assertEquals(Phase.STOPPED, ended.phase)
+    }
+
+    @Test
+    fun `lap goes to the workout while recording, is answered with the state and does nothing for a stranger or a pause`() {
+        send(Command.START)
+        runningWith()
+        now += 10_000
+        assertEquals(Phase.RECORDING, send(Command.LAP).phase)
+        assertEquals(listOf("start BIKING", "lap"), commands)
+
+        send(Command.PAUSE)
+        runningWith(paused = true)
+        now += 10_000
+        assertEquals(Phase.PAUSED, send(Command.LAP).phase)
+        assertEquals(Phase.NONE, send(Command.LAP, "other").phase)
+        assertEquals(listOf("start BIKING", "lap", "pause"), commands)
+    }
+
+    @Test
+    fun `a pause is answered while a hold waits for its five seconds, and a waiting request ends the hold`() {
+        send(Command.START)
+        runningWith()
+        now += 10_000
+        var released = false
+        var paused: WearLinkWorkoutControl.State? = null
+        val remote = RemoteWorkout(store, controls, workout, pause = { millis ->
+            now += millis
+            // While the hold sleeps, another connection's pause is served: no lock is held across the sleep.
+            if (paused == null) paused = this.remote.control(Control(Command.PAUSE, "ride-1"))
+        }) { now }
+
+        val held = remote.control(Control(Command.WATCH, "ride-1", known = Phase.RECORDING)) { released }
+        assertEquals(Phase.PAUSED, paused?.phase)
+        assertEquals(Phase.PAUSED, held.phase)
+
+        released = true
+        val quick = remote.control(Control(Command.WATCH, "ride-1", known = Phase.PAUSED)) { true }
+        assertEquals(Phase.PAUSED, quick.phase)
     }
 }

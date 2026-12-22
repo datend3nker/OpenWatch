@@ -219,6 +219,12 @@ class WearLinkSession internal constructor(
             WearLinkWorkoutControl.parseState(line)?.let { Reply.Done(it) } ?: Reply.Unexpected
         }
 
+    /** The figures of the workout of the session now, or its state when the watch has none. Only for a watch announcing `lv`. */
+    fun workoutLive(sessionId: String): WearLinkOutcome<WearLinkWorkoutControl.LiveAnswer> =
+        exchange(WearLinkProtocol.Request.WorkoutControl(WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.LIVE, sessionId))) { line ->
+            WearLinkWorkoutControl.parseAnswer(line)?.let { Reply.Done(it) } ?: Reply.Unexpected
+        }
+
     /** Closes the connection; the watch is waiting for exactly this. */
     fun close() = connection.close()
 

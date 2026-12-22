@@ -1,6 +1,8 @@
 package tech.mmarca.openwatch.wearlink
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
@@ -82,5 +84,143 @@ class WearLinkWorkoutControlTest {
         org.junit.Assert.assertEquals(control, WearLinkWorkoutControl.parseControl(WearLinkWorkoutControl.formatControl(control)))
         org.junit.Assert.assertTrue(WearLinkWorkoutControl.isStepsGoal(plan))
         org.junit.Assert.assertFalse(WearLinkWorkoutControl.isStepsGoal("interval:60:60:8"))
+    }
+
+    private val live = WearLinkWorkoutControl.Live(
+        "ride-1", 3_725, heartRateBpm = 152, zone = 3, distanceMetres = 18_400, speedDecimetresPerSecond = 61,
+        altitudeMetres = -12, stepIndex = 2, stepRemaining = 340, lapCount = 4,
+    )
+
+    @Test
+    fun `live and lap are commands, and a live line round trips with its missing parts`() {
+        for (command in listOf(Command.LIVE, Command.LAP)) {
+            val control = Control(command, "Fahrt 1")
+            assertEquals(control, WearLinkWorkoutControl.parseControl(WearLinkWorkoutControl.formatControl(control)))
+        }
+        assertEquals("WO_CTL live cmlkZS0x", WearLinkWorkoutControl.formatControl(Control(Command.LIVE, "ride-1")))
+        assertNull(WearLinkWorkoutControl.parseControl("WO_CTL lap czE 8"))
+        assertNull(WearLinkWorkoutControl.parseControl("WO_CTL LIVE czE"))
+        assertEquals(live, WearLinkWorkoutControl.parseLive(WearLinkWorkoutControl.formatLive(live)))
+        val bare = WearLinkWorkoutControl.Live("ride-1", 0)
+        assertEquals("WL cmlkZS0x 0 - - - - - - - -", WearLinkWorkoutControl.formatLive(bare))
+        assertEquals(bare, WearLinkWorkoutControl.parseLive(WearLinkWorkoutControl.formatLive(bare)))
+    }
+
+    @Test
+    fun `a live value out of its bound is left out, not sent`() {
+        val wild = live.copy(heartRateBpm = 900, zone = 0, distanceMetres = -1, speedDecimetresPerSecond = 5_000, altitudeMetres = 99_999)
+        val back = WearLinkWorkoutControl.parseLive(WearLinkWorkoutControl.formatLive(wild))
+        assertEquals(live.copy(heartRateBpm = null, zone = null, distanceMetres = null, speedDecimetresPerSecond = null, altitudeMetres = null), back)
+    }
+
+    @Test
+    fun `malformed live lines are refused`() {
+        val good = WearLinkWorkoutControl.formatLive(live)
+        val fields = good.split(' ')
+        val bad = mutableListOf(
+            "", "WL", "WS cmlkZS0x 5 - - - - - - - -", "$good extra", good.substringBeforeLast(' '), good.replace(" ", "  "),
+            "WL !! 5 - - - - - - - -", "WL cmlkZS0x -5 - - - - - - - -", "WL cmlkZS0x 99999999 - - - - - - - -",
+            "WL cmlkZS0x 5 x - - - - - - -", "WL cmlkZS0x 5 +1 - - - - - - -", "WL cmlkZS0x 5 007 - - - - - - -",
+            "WL cmlkZS0x 5 1.5 - - - - - - -", "WL cmlkZS0x 5 301 - - - - - - -", "WL cmlkZS0x 5 - 10 - - - - - -",
+            "WL cmlkZS0x 5 - - 99999999999999 - - - - -", "WL cmlkZS0x 5 - - - - - - - 10000", "WL cmlkZS0x 5 - - - - - - - --",
+            "WL cmlkZS0x 5 - - - - - - - \u0000", "WL " + "x".repeat(300) + " 5 - - - - - - - -",
+        )
+        for (index in 2 until fields.size) bad += fields.toMutableList().also { it[index] = "z" }.joinToString(" ")
+        for (line in bad) assertNull(line, WearLinkWorkoutControl.parseLive(line))
+        // Fuzz: random cuts and swaps of a good line never throw and never produce a value out of its bound.
+        val random = java.util.Random(7)
+        repeat(2_000) {
+            val chars = good.toCharArray()
+            repeat(1 + random.nextInt(3)) { chars[random.nextInt(chars.size)] = " -0129Zz+".random(kotlin.random.Random(random.nextLong())) }
+            val line = String(chars).let { if (random.nextBoolean()) it.take(random.nextInt(it.length + 1)) else it }
+            WearLinkWorkoutControl.parseLive(line)?.let { value ->
+                assertEquals(value, WearLinkWorkoutControl.parseLive(WearLinkWorkoutControl.formatLive(value)))
+            }
+            WearLinkWorkoutControl.parseAnswer(line)
+        }
+    }
+
+    @Test
+    fun `the answer to live is a figures line or a state line`() {
+        val figures = WearLinkWorkoutControl.LiveAnswer.Figures(live)
+        assertEquals(figures, WearLinkWorkoutControl.parseAnswer(WearLinkWorkoutControl.formatAnswer(figures)))
+        val none = WearLinkWorkoutControl.LiveAnswer.Unavailable(State("ride-1", Phase.NONE, 5L))
+        assertEquals(none, WearLinkWorkoutControl.parseAnswer(WearLinkWorkoutControl.formatAnswer(none)))
+        assertNull(WearLinkWorkoutControl.parseAnswer("ERROR bad_request"))
+    }
+
+    private fun session(loopback: Loopback, capabilities: Set<String> = setOf("hr")): Pair<WearLinkSession, Loopback.Link> {
+        val link = loopback.connect()
+        val hello = WearLinkProtocol.Hello(WearLinkProtocol.VERSION, capabilities, loopback.trust.tokens.getValue(loopback.phoneAddress), "Pixel")
+        return (WearLinkClient.hello(link.clientConnection, hello) as WearLinkOutcome.Ok).value to link
+    }
+
+    @Test
+    fun `live is served only by a watch that announced it, a watch from before answers a bad request`() {
+        val token = WearLinkToken.generate()
+        val old = Loopback().also { it.trust.tokens[it.phoneAddress] = token }
+        val (oldSession, _) = session(old)
+        val refused = oldSession.workoutLive("ride-1")
+        assertEquals(WearLinkOutcome.Refused(WearLinkProtocol.ErrorCode.BAD_REQUEST), refused)
+        assertEquals(WearLinkOutcome.Refused(WearLinkProtocol.ErrorCode.BAD_REQUEST), oldSession.workoutControl(Control(Command.LAP, "ride-1")))
+        oldSession.close()
+
+        val handler = MemoryHandler(announced = setOf("hr", WearLinkWorkoutControl.CAPABILITY_LIVE, WearLinkWorkoutControl.CAPABILITY_NEXT))
+        handler.liveAnswer = { WearLinkWorkoutControl.LiveAnswer.Figures(live.copy(sessionId = it.sessionId)) }
+        handler.controlAnswer = { control, _ -> State(control.sessionId, Phase.RECORDING, 9L) }
+        val fresh = Loopback(handler = handler).also { it.trust.tokens[it.phoneAddress] = token }
+        val (session, _) = session(fresh)
+        assertEquals(WearLinkOutcome.Ok(WearLinkWorkoutControl.LiveAnswer.Figures(live)), session.workoutLive("ride-1"))
+        assertEquals(WearLinkOutcome.Ok(State("ride-1", Phase.RECORDING, 9L)), session.workoutControl(Control(Command.LAP, "ride-1")))
+        session.close()
+    }
+
+    @Test
+    fun `the announcement of a watch from before holds neither capability, and a phone from before may announce them unheard`() {
+        assertFalse(WearLinkWorkoutControl.announced(Command.LIVE, setOf("wc", "wg", "wq")))
+        assertFalse(WearLinkWorkoutControl.announced(Command.LAP, setOf("wc", "wg", "wq")))
+        assertTrue(WearLinkWorkoutControl.announced(Command.PAUSE, emptySet()))
+        assertTrue(WearLinkWorkoutControl.announced(Command.LIVE, setOf("lv")))
+        assertTrue(WearLinkWorkoutControl.announced(Command.LAP, setOf("nx")))
+        val token = WearLinkToken.generate()
+        val loopback = Loopback().also { it.trust.tokens[it.phoneAddress] = token }
+        val (session, _) = session(loopback, setOf("hr", "lv", "nx", "zz"))
+        session.close()
+        assertEquals(setOf("hr", "lv", "nx", "zz"), loopback.handler.phoneAnnounced)
+    }
+
+    @Test
+    fun `a pause waits behind no live and no hold on a busy link`() {
+        val token = WearLinkToken.generate()
+        val handler = MemoryHandler(announced = setOf("hr", WearLinkWorkoutControl.CAPABILITY_LIVE))
+        val holdEnded = java.util.concurrent.atomic.AtomicLong(0)
+        // A `watch` holds up to ten seconds unless the phone's next request waits; a pause answers at once.
+        handler.controlAnswer = { control, requestWaiting ->
+            if (control.command == Command.WATCH) {
+                val until = System.nanoTime() + 10_000_000_000L
+                while (!requestWaiting() && System.nanoTime() < until) Thread.sleep(5)
+                holdEnded.set(System.nanoTime())
+            }
+            State(control.sessionId, if (control.command == Command.PAUSE) Phase.PAUSED else Phase.RECORDING, 1L)
+        }
+        handler.liveAnswer = { WearLinkWorkoutControl.LiveAnswer.Figures(live) }
+        val loopback = Loopback(handler = handler).also { it.trust.tokens[it.phoneAddress] = token }
+        val (session, link) = session(loopback)
+        val out = link.clientConnection.output
+        val started = System.nanoTime()
+        // Three requests in one write: the hold, a pause, a live.
+        out.write(
+            (WearLinkWorkoutControl.formatControl(Control(Command.WATCH, "ride-1", known = Phase.RECORDING)) + "\n" +
+                WearLinkWorkoutControl.formatControl(Control(Command.PAUSE, "ride-1")) + "\n" +
+                WearLinkWorkoutControl.formatControl(Control(Command.LIVE, "ride-1")) + "\n").toByteArray(),
+        )
+        out.flush()
+        val reader = LineReader(link.clientConnection.input)
+        val replies = List(3) { reader.readLine() }
+        assertTrue(replies[0]!!.startsWith("WS "))
+        assertTrue(replies[1]!!.contains(" paused "))
+        assertTrue(replies[2]!!.startsWith("WL "))
+        assertTrue("the hold ended for the waiting request, not after ten seconds", (holdEnded.get() - started) < 3_000_000_000L)
+        session.close()
     }
 }

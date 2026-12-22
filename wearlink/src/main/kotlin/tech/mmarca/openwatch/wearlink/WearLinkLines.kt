@@ -27,6 +27,9 @@ class LineReader(
     private var position = 0
     private var limit = 0
 
+    /** Whether bytes of a next request already arrived: a long answer to the one before may stop early for it. */
+    fun hasPending(): Boolean = position < limit || runCatching { input.available() > 0 }.getOrDefault(false)
+
     /** The next line without its terminator, or null at end of stream. */
     @Throws(IOException::class)
     fun readLine(): String? {

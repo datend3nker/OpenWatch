@@ -132,6 +132,24 @@ interface WearLinkRequestHandler {
         WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED)
 
     /**
+     * [workoutControl] where [requestWaiting] says the phone has already sent its next request on this link: a
+     * command that holds ([WearLinkWorkoutControl.Command.WATCH]) answers with what it has at once, so a pause or a stop
+     * never waits out the hold. Called for every control but `live`.
+     */
+    fun workoutControl(control: WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean): WearLinkWorkoutControl.State =
+        workoutControl(control)
+
+    /**
+     * The figures of the running workout of the session ([WearLinkWorkoutControl.Command.LIVE]), at once and from memory,
+     * or the state `none` when the watch holds no workout of it. Only called when the watch advertised
+     * [WearLinkWorkoutControl.CAPABILITY_LIVE].
+     */
+    fun workoutLive(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.LiveAnswer =
+        WearLinkWorkoutControl.LiveAnswer.Unavailable(
+            WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED),
+        )
+
+    /**
      * Blocks for up to [seconds], handing each heart rate reading to [emit]
      * on the caller's thread as it arrives; returns how many. Returns 0 at
      * once when the watch is off the wrist or cannot measure.
