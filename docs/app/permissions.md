@@ -222,8 +222,19 @@ The watch app removes the same three network permissions as the phone app.
 ## Bluetooth Permissions
 
 `BLUETOOTH_SCAN` (never for location) and `BLUETOOTH_CONNECT` on Android 12 and later;
-`BLUETOOTH`, `BLUETOOTH_ADMIN` and `ACCESS_FINE_LOCATION` on Android 11 and older, where a
-scan needs them.
+`BLUETOOTH` and `BLUETOOTH_ADMIN` on Android 11 and older, where a scan needs them (and
+`ACCESS_FINE_LOCATION` there, which the phone recording below also uses on every version).
+
+## Location Permission (phone recording)
+
+`ACCESS_FINE_LOCATION` (with `ACCESS_COARSE_LOCATION`, which Android requires beside it; only the precise grant is used), asked at runtime from Settings when the user switches on "Phone records
+when the watch is out of reach" (off by default; `POST_NOTIFICATIONS` is asked with it on Android
+13 and later). While another app has started a training on the user's watch over OpenLink and the
+watch has been out of reach for two minutes, the phone records the rest itself with Android's
+own `LocationManager` (no Google Play services, no network): distance, speed and altitude, no
+heart rate. The positions are added up to those figures in memory and returned only to the app
+that started the training; the track is never written to disk and no position is logged. Without
+the grant nothing is recorded and the app is told `no_gps`.
 
 ## Companion Device Permissions
 
@@ -287,7 +298,11 @@ answers it with 0 without asking. No Health Connect permission is added and no H
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second
-listening service. `POST_NOTIFICATIONS` goes with it. `WAKE_LOCK` keeps the phone awake for a
+listening service, and `FOREGROUND_SERVICE_LOCATION`, for the phone's recording of a
+user-started training whose watch went out of reach (above): that service runs only while the
+phone has taken such a training over, with an ongoing notification, and stops with the training.
+Android 14 and later may refuse to start a location service from the background; the phone then
+records nothing and tells the app `no_gps`. `POST_NOTIFICATIONS` goes with both. `WAKE_LOCK` keeps the phone awake for a
 watch sync no scheduled job holds awake (one you tap, one another app asks for over OpenLink, one
 the watch starts by announcing a recording), never for more than 30 minutes.
 

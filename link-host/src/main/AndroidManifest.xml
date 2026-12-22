@@ -15,6 +15,15 @@
                 <action android:name="tech.mmarca.openlink.action.HOST" />
             </intent-filter>
         </service>
+        <!--
+            The phone's recording of a training whose watch went out of reach (PhoneRecordingService).
+            Not exported; started only while an app started the training over OpenLink, stopped at its
+            stop. Foreground service type location: the positions stay on the device.
+        -->
+        <service
+            android:name="tech.mmarca.openwatch.link.PhoneRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 
 </manifest>

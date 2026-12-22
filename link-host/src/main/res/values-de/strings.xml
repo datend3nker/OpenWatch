@@ -8,4 +8,7 @@
     <string name="link_streaming_waiting">Warte auf die Uhr, für %1$s</string>
     <string name="link_streaming_from">Von %1$s</string>
     <string name="link_streaming_waiting_for">Warte auf einen Messwert von %1$s</string>
+    <string name="phone_recording_channel">Aufzeichnung des Trainings auf dem Handy</string>
+    <string name="phone_recording_title">Training wird auf dem Handy aufgezeichnet</string>
+    <string name="phone_recording_text">Die Uhr ist nicht erreichbar. Strecke und Geschwindigkeit kommen vom GPS des Handys.</string>
 </resources>

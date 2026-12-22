@@ -57,4 +57,7 @@
     <string name="settings_auto_confirm_naps_body">A nap that is unambiguous on every count (long, still, no steps, no screen, no workout) is taken without the question. You can undo it on Home. Anything less clear is asked first; a nap you did not confirm is never written.</string>
     <string name="settings_record_nap_candidates_title">Record nap candidates (debug)</string>
     <string name="settings_record_nap_candidates_body">Keeps each nap candidate with its evidence and answer in nap-candidates.csv on the phone: hours of day only, no dates. It never leaves the phone.</string>
+    <string name="settings_phone_fallback_title">Phone records when the watch is out of reach</string>
+    <string name="settings_phone_fallback_body">While another app (OpenVitals) records a training on your watch and the watch has been out of reach for two minutes, the phone records the rest with its GPS: distance, speed and altitude, no heart rate. A notification shows while it runs. The positions stay on the phone and go only to the app that started the training. Needs the location permission; the phone may refuse to start it while OpenWatch is in the background.</string>
+    <string name="settings_phone_fallback_no_location">The location permission is missing, so the phone cannot record. Switch this off and on again to ask for it.</string>
 </resources>

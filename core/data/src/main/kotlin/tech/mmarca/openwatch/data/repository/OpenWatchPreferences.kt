@@ -94,6 +94,21 @@ class OpenWatchPreferences(
             _recordNapCandidates.value = value
         }
 
+    private val _phoneFallbackRecording = MutableStateFlow(prefs.getBoolean(KEY_PHONE_FALLBACK_RECORDING, false))
+
+    /**
+     * Whether the phone records a user-started training itself (GPS, no heart rate) while its watch is out of reach.
+     * Off by default: it needs the location grant and shows an ongoing notification while it runs.
+     */
+    val phoneFallbackRecordingFlow: StateFlow<Boolean> = _phoneFallbackRecording.asStateFlow()
+
+    var phoneFallbackRecording: Boolean
+        get() = _phoneFallbackRecording.value
+        set(value) {
+            prefs.edit { putBoolean(KEY_PHONE_FALLBACK_RECORDING, value) }
+            _phoneFallbackRecording.value = value
+        }
+
     private val _autoConfirmUnambiguousNaps = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CONFIRM_NAPS, autoConfirmNapsDefault))
 
     /** Whether a nap that is unambiguous on every count is taken without the question ("Rückgängig" removes it). */
@@ -204,6 +219,7 @@ class OpenWatchPreferences(
         private const val KEY_WRITE_RESPIRATORY_RATE = "write_respiratory_rate"
         private const val KEY_WRITE_SLEEP_BESIDE_OTHERS = "write_sleep_beside_others"
         private const val KEY_RECORD_NAP_CANDIDATES = "record_nap_candidates"
+        private const val KEY_PHONE_FALLBACK_RECORDING = "phone_fallback_recording"
         private const val KEY_AUTO_CONFIRM_NAPS = "auto_confirm_unambiguous_naps"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_UNIT_SYSTEM = "unit_system"

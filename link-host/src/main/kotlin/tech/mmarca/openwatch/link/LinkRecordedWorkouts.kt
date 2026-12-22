@@ -26,6 +26,7 @@ import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.host.OpenLinkHost
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
+import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
@@ -65,11 +66,14 @@ class LinkRecordedWorkouts internal constructor(
     private val clock: () -> Long = System::currentTimeMillis,
     private val pollMillis: Long = POLL_MILLIS,
     private val kept: Kept = Kept.InMemory(),
+    private val phoneSource: PhoneLocationSource = PhoneLocationSource.None,
+    private val fallbackEnabled: () -> Boolean = { true },
 ) {
     @Inject
     constructor(
         @ApplicationContext context: Context,
         deviceRepository: BleDeviceRepository,
+        preferences: OpenWatchPreferences,
         ports: Set<@JvmSuppressWildcards RecordedWorkoutPort>,
         syncController: DeviceSyncController,
         host: Lazy<OpenLinkHost>,
@@ -101,6 +105,8 @@ class LinkRecordedWorkouts internal constructor(
         hasListener = { runCatching { host.get().hasListeners() }.getOrDefault(false) },
         scope = appScope,
         kept = Kept.InPreferences(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)),
+        phoneSource = AndroidPhoneLocationSource(context),
+        fallbackEnabled = { preferences.phoneFallbackRecording },
     )
 
     /** A recorded workout as it is kept over a restart: whose it is, on which device, of which sport, with which goal. */
@@ -207,6 +213,9 @@ class LinkRecordedWorkouts internal constructor(
 
         /** Null for a device that does not report live figures. */
         var live: RecordedLivePoller? = null
+
+        /** What the phone records while the watch is out of reach; memory only, so a restart of the process starts it over. */
+        var fallback: PhoneFallbackSession? = null
     }
 
     private val workouts = mutableMapOf<String, Workout>()
@@ -238,7 +247,7 @@ class LinkRecordedWorkouts internal constructor(
             kept.remove(sessionId)
             return null
         }
-        val workout = Workout(session.owner, device, session.exerciseType, session.goal).also { it.live = livePoller(sessionId, it) }
+        val workout = Workout(session.owner, device, session.exerciseType, session.goal).also { it.live = livePoller(sessionId, it); it.fallback = fallbackOf(sessionId) }
         workouts[sessionId] = workout
         showActive(sessionId, device)
         workout.poll = scope.launch { poll(sessionId, workout) }
@@ -258,13 +267,18 @@ class LinkRecordedWorkouts internal constructor(
         controlPending = { workout.controlsPending.get() > 0 },
         isCurrent = { synchronized(this) { workouts[sessionId] } === workout },
         ask = { watch.live(workout.device, sessionId) },
-        publish = { publishMetrics(sessionId, it) },
+        publish = {
+            workout.fallback?.watchSaid(it)
+            publishMetrics(sessionId, it)
+        },
         over = { state ->
             workout.lock.withLock {
                 if (synchronized(this) { workouts[sessionId] } === workout) report(sessionId, workout, state, asked = null)
             }
         },
     )
+
+    private fun fallbackOf(sessionId: String) = PhoneFallbackSession(phoneSource, clock, publish = { publishMetrics(sessionId, it) })
 
     private fun showActive(sessionId: String, device: BleSensorDevice) = _activity.update {
         it + (sessionId to LinkSessionActivity(sessionId, listOf(LinkSessionDevice(device.id, device.displayName, streaming = true)), recorded = true))
@@ -282,6 +296,7 @@ class LinkRecordedWorkouts internal constructor(
         if (held != null && held.owner != owner) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_BUSY), owner)
         val workout = held ?: Workout(owner, device, request.exerciseType, request.goal).also {
             it.live = livePoller(sessionId, it)
+            it.fallback = fallbackOf(sessionId)
             workouts[sessionId] = it
             kept.put(sessionId, Session(owner, device.id, request.exerciseType, request.goal))
         }
@@ -356,7 +371,14 @@ class LinkRecordedWorkouts internal constructor(
             // Out of reach. A start or a stop must be answered; a pause, a resume or a poll waits for the next ask.
             when (asked) {
                 RecordedWorkoutCommand.START, RecordedWorkoutCommand.STOP -> {
-                    end(sessionId, workout, failed(sessionId, deviceId, OpenLinkRecordingState.REASON_NOT_CONNECTED))
+                    val phoneRecorded = asked == RecordedWorkoutCommand.STOP && workout.fallback?.hasTrack == true
+                    if (phoneRecorded) {
+                        // The phone has the training's last stretch: the app's stop is not a failure, and its figures go once more.
+                        workout.fallback?.mergedNow()?.let { publishMetrics(sessionId, it) }
+                        end(sessionId, workout, OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.STOPPED, OpenLinkRecordingState.REASON_STOPPED_BY_CLIENT, clock()))
+                    } else {
+                        end(sessionId, workout, failed(sessionId, deviceId, OpenLinkRecordingState.REASON_NOT_CONNECTED))
+                    }
                     // The watch may record all the same: a start whose answer was lost, a workout it could not be told to stop.
                     stopLater(sessionId, workout)
                 }
@@ -427,7 +449,10 @@ class LinkRecordedWorkouts internal constructor(
             val state = ask(sessionId, workout, RecordedWorkoutCommand.WATCH, known = workout.last)
             workout.lock.withLock {
                 if (synchronized(this) { workouts[sessionId] } !== workout) return
-                if (workout.generation == askedGeneration) report(sessionId, workout, state, asked = null)
+                if (workout.generation == askedGeneration) {
+                    report(sessionId, workout, state, asked = null)
+                    fallbackTick(sessionId, workout, reachable = state != null)
+                }
             }
             when {
                 state == null -> delay(pollMillis)
@@ -435,6 +460,16 @@ class LinkRecordedWorkouts internal constructor(
                 clock() - askedAt < MIN_WATCH_MILLIS -> delay(MIN_WATCH_MILLIS)
             }
         }
+    }
+
+    /** Lets the phone take the workout over from a watch out of reach, or give it back; a refusal is told as `no_gps`, once. */
+    private fun fallbackTick(sessionId: String, workout: Workout, reachable: Boolean) {
+        if (!fallbackEnabled()) return
+        val tick = workout.fallback?.tick(reachable, workout.last) ?: return
+        if (tick != PhoneFallbackSession.Tick.FAILED || workout.lastReason == OpenLinkRecordingState.REASON_NO_GPS) return
+        val phase = workout.last ?: return
+        workout.lastReason = OpenLinkRecordingState.REASON_NO_GPS
+        publish(OpenLinkRecordingState(sessionId, workout.device.id, phaseOf(phase), workout.lastReason, clock()), workout.owner)
     }
 
     /**
@@ -503,6 +538,7 @@ class LinkRecordedWorkouts internal constructor(
         workout.poll?.cancel()
         workout.poll = null
         workout.live?.stop()
+        workout.fallback?.release()
         publish(state, workout.owner)
     }
 
