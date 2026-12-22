@@ -43,6 +43,8 @@ object NightHrvSchedule {
      * (`NightHrv.WINDOW_MILLIS`), so 24 are 120 minutes at most, where an 8.5 hour night at the
      * 15-minute gap could otherwise hold 34 (170 minutes). The 30-minute gap allowed 17 (85 minutes).
      * The sleep hold already keeps the processor for the night, so this bounds the sensor light, not a wake lock.
+     * It is a battery and storage cap of the recording, not a calculation: only the watch knows it, the shared
+     * health-calculations library does not. App heuristic: no published source.
      */
     const val MAX_WINDOWS_PER_NIGHT = 24
 
