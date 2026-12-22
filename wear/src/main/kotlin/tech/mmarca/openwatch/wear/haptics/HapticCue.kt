@@ -39,6 +39,12 @@ enum class HapticCue(
     LOW_BATTERY(longArrayOf(0, 100, 100, 100, 100, 100, 100, 100)),
     /** A question in the morning, not an alert: one soft, short pulse. */
     CHECK_IN(longArrayOf(0, 60)),
+
+    /** A tick while a button is held and a ring fills: the hold is on its way. */
+    TICK(longArrayOf(0, 15)),
+
+    /** One long pulse: a held button's hold is complete (the workout ends). */
+    HOLD_COMPLETE(longArrayOf(0, 220)),
 }
 
 /** The cue for the end of a workout: a pulse when it was saved, nothing for a slip that was dropped. */

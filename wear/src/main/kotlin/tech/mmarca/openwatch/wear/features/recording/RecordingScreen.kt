@@ -71,6 +71,7 @@ import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.features.metric.HeartZoneDisplay
+import tech.mmarca.openwatch.wear.LowerButtonMachine
 import tech.mmarca.openwatch.wear.haptics.HapticCue
 import tech.mmarca.openwatch.wear.haptics.Haptics
 import tech.mmarca.openwatch.wear.ui.components.MetricValueRow
@@ -185,13 +186,7 @@ fun RecordingScreen(
         onDismissRequest = { screenState.confirmStop = false },
         confirmButton = {
             AlertDialogDefaults.ConfirmButton(
-                onClick = {
-                    screenState.confirmStop = false
-                    when (val recovery = recoveryAtStop()) {
-                        RecoveryAtStop.LIVE -> screenState.askRecovery = true
-                        else -> onStop(recovery)
-                    }
-                },
+                onClick = { endWorkout(screenState, recoveryAtStop, onStop) },
             )
         },
         title = { Text(stringResource(R.string.recording_stop_confirm)) },
@@ -200,79 +195,132 @@ fun RecordingScreen(
 }
 
 /**
- * While a workout's screen shows, the watch's buttons work as in Samsung Health (`WorkoutButtons`): the
- * back key pauses or resumes and turns to the overview, which says which it did; a stem key turns to the
- * next page. The buzz comes once the recorder has paused or resumed ([paused] changed), a pause's and a
- * resume's as auto-pause plays them, so a press that changed nothing gives none; a second back press
- * before the first one's change is in toggles nothing more. While "End workout?" or the recovery question
- * is open, the dialog's own window takes the back key and closes it; in ambient, where the dialog is not
- * drawn, a press does nothing, so the workout screen is not left with the question unanswered.
- * Called above the ambient layout, so a press works there too.
+ * While a workout's screen shows, the watch's lower button runs it without the touch screen
+ * (`LowerButtonMachine`): a tap turns to the next page, or resumes while paused; a hold pauses, and a
+ * longer hold while paused ends the workout, a ring filling meanwhile (`HoldRing`). A stem key turns to the
+ * next page. The buzz of a pause or a resume comes once the recorder has paused or resumed ([paused]
+ * changed), as auto-pause plays them, so a press that changed nothing gives none; a second request
+ * within [PAUSE_REQUEST_WAIT_MILLIS] of the first, before the recorder answered, is not sent again. An open
+ * question is answered with the button too: a tap closes "End workout?", a tap at the recovery question
+ * measures, a hold skips it. [onEnd] ends the workout as the confirmed "End workout?" does.
  */
 @Composable
-internal fun WorkoutButtonsEffect(screenState: RecordingScreenState, paused: Boolean, onTogglePause: () -> Unit) {
+internal fun WorkoutButtonsEffect(
+    screenState: RecordingScreenState,
+    paused: Boolean,
+    onTogglePause: () -> Unit,
+    onEnd: () -> Unit,
+    onRecovery: (measure: Boolean) -> Unit,
+) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    // The screen state changes as the fields do; the listener must read the one on screen.
+    // The screen state changes as the fields do; the handler must read the one on screen.
     val current by rememberUpdatedState(screenState)
     val currentPaused by rememberUpdatedState(paused)
     val togglePause by rememberUpdatedState(onTogglePause)
-    // The pause state a back press asked for, and when, until the recorder reports it.
-    val asked = remember { BackToggle() }
+    val end by rememberUpdatedState(onEnd)
+    val recovery by rememberUpdatedState(onRecovery)
+    // The pause state a press asked for, and when, until the recorder reports it.
+    val asked = remember { PauseRequest() }
     LaunchedEffect(paused) {
         if (asked.target == paused) {
             asked.target = null
             Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
         }
     }
-    val dialogOpen = screenState.confirmStop || screenState.askRecovery
-    DisposableEffect(buttons, dialogOpen) {
-        buttons.listener = { button: WorkoutButtons.Button ->
+    val phase = when {
+        screenState.askRecovery -> LowerButtonMachine.Phase.ASKING
+        screenState.confirmStop -> LowerButtonMachine.Phase.CONFIRMING
+        paused -> LowerButtonMachine.Phase.PAUSED
+        else -> LowerButtonMachine.Phase.RECORDING
+    }
+    DisposableEffect(buttons, phase) {
+        val nextPage = {
             val pager = current.pagerState
-            when {
-                dialogOpen -> Unit
-                button == WorkoutButtons.Button.BACK -> {
-                    val now = SystemClock.elapsedRealtime()
-                    if (asked.target == null || now - asked.atMillis > BACK_TOGGLE_WAIT_MILLIS) {
-                        asked.target = !currentPaused
-                        asked.atMillis = now
-                        togglePause()
-                    }
-                    val overview = current.pages.indexOf(WorkoutPage.OVERVIEW)
-                    scope.launch { pager.animateScrollToPage(overview) }
-                }
-                else -> scope.launch { pager.animateScrollToPage((pager.currentPage + 1) % pager.pageCount) }
-            }
+            val next = (pager.currentPage + 1) % pager.pageCount
+            Haptics.play(context, HapticCue.TICK)
+            scope.launch { if (animationsOn(context)) pager.animateScrollToPage(next) else pager.scrollToPage(next) }
             Unit
         }
-        onDispose { buttons.listener = null }
+        val setPaused = { target: Boolean ->
+            val now = SystemClock.elapsedRealtime()
+            if (currentPaused != target && (asked.target == null || now - asked.atMillis > PAUSE_REQUEST_WAIT_MILLIS)) {
+                asked.target = target
+                asked.atMillis = now
+                togglePause()
+            }
+            // The overview says whether the workout is paused.
+            val overview = current.pages.indexOf(WorkoutPage.OVERVIEW)
+            scope.launch { current.pagerState.scrollToPage(overview) }
+            Unit
+        }
+        buttons.handler = WorkoutButtons.Handler(
+            phase = phase,
+            onStem = { if (phase == LowerButtonMachine.Phase.RECORDING || phase == LowerButtonMachine.Phase.PAUSED) nextPage() },
+            onAction = { action ->
+                when (action) {
+                    LowerButtonMachine.Action.NEXT_PAGE -> nextPage()
+                    LowerButtonMachine.Action.PAUSE -> setPaused(true)
+                    LowerButtonMachine.Action.RESUME -> setPaused(false)
+                    LowerButtonMachine.Action.END -> {
+                        Haptics.play(context, HapticCue.HOLD_COMPLETE)
+                        end()
+                    }
+                    LowerButtonMachine.Action.CLOSE_QUESTION -> current.confirmStop = false
+                    LowerButtonMachine.Action.MEASURE_RECOVERY -> recovery(true)
+                    LowerButtonMachine.Action.SKIP_RECOVERY -> {
+                        Haptics.play(context, HapticCue.PULSE)
+                        recovery(false)
+                    }
+                    LowerButtonMachine.Action.DONE -> Unit
+                }
+            },
+        )
+        onDispose { buttons.handler = null }
     }
 }
 
-/** What a back press asked of the recorder: the pause state it toggles to, and the press's time. */
-private class BackToggle {
+/** What a press asked of the recorder: the pause state it asks for, and the request's time. */
+private class PauseRequest {
     var target: Boolean? = null
     var atMillis = 0L
 }
 
-/** How long a back press waits for the recorder's change before another press toggles again. */
-private const val BACK_TOGGLE_WAIT_MILLIS = 1_500L
+/** How long a request waits for the recorder's change before another one is sent. */
+private const val PAUSE_REQUEST_WAIT_MILLIS = 1_500L
+
+/** Ends the workout as "End workout?" confirmed does: asks about the recovery where one is worth asking about. */
+internal fun endWorkout(screenState: RecordingScreenState, recoveryAtStop: () -> RecoveryAtStop, onStop: (RecoveryAtStop) -> Unit) {
+    screenState.confirmStop = false
+    when (val recovery = recoveryAtStop()) {
+        RecoveryAtStop.LIVE -> screenState.askRecovery = true
+        else -> onStop(recovery)
+    }
+}
+
+/** The recovery question's answer: [measure] it or not, and the workout ends. */
+internal fun answerRecovery(screenState: RecordingScreenState, measure: Boolean, onStop: (RecoveryAtStop) -> Unit) {
+    screenState.askRecovery = false
+    onStop(if (measure) RecoveryAtStop.LIVE else RecoveryAtStop.NONE)
+}
 
 /** After "End workout?": whether the heart rate recovery is measured. The workout ends either way, a swipe away or the back key too. */
 @Composable
 private fun RecoveryQuestion(screenState: RecordingScreenState, onStop: (RecoveryAtStop) -> Unit) {
-    val answer = { measure: Boolean ->
-        screenState.askRecovery = false
-        onStop(if (measure) RecoveryAtStop.LIVE else RecoveryAtStop.NONE)
-    }
+    val answer = { measure: Boolean -> answerRecovery(screenState, measure, onStop) }
     AlertDialog(
         visible = screenState.askRecovery,
         onDismissRequest = { answer(false) },
         confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = { answer(true) }) },
         dismissButton = { AlertDialogDefaults.DismissButton(onClick = { answer(false) }) },
         title = { Text(stringResource(R.string.recovery_ask)) },
-        text = { Text(stringResource(R.string.recovery_instruction)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.recovery_instruction))
+                Text(stringResource(R.string.recovery_buttons_hint), style = MaterialTheme.typography.bodySmall)
+            }
+        },
     )
 }
 
