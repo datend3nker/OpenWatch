@@ -548,4 +548,28 @@
     <string name="bp_calibration_channel">Cuff comparison</string>
     <string name="bp_calibration_title">Measure the pulse wave?</string>
     <string name="bp_calibration_text">Tap to measure, then take your cuff reading.</string>
+
+    <!-- The workout's goal page: progress, the pace or zone to hold, the plan's stage. -->
+    <string name="goal_of">%1$s of %2$s</string>
+    <string name="goal_left">%1$s left</string>
+    <string name="goal_reached">Goal reached</string>
+    <string name="goal_target_pace">Target %1$s %2$s</string>
+    <string name="goal_pace_fast">%1$d s/%2$s too fast</string>
+    <string name="goal_pace_slow">%1$d s/%2$s too slow</string>
+    <string name="goal_pace_ok">On pace</string>
+    <string name="goal_zone_target">Zone %1$d · %2$d–%3$d bpm</string>
+    <string name="goal_zone_below">%1$d bpm below the zone</string>
+    <string name="goal_zone_above">%1$d bpm above the zone</string>
+    <string name="goal_zone_ok">In the zone</string>
+    <string name="goal_no_reading">No reading yet</string>
+    <string name="goal_stage_of">Stage %1$d of %2$d</string>
+    <string name="goal_stage_hard">Hard</string>
+    <string name="goal_stage_easy">Easy</string>
+    <string name="goal_stage_next">Next: %1$s %2$s</string>
+    <string name="goal_stage_last">Last stage</string>
+    <string name="goal_plan_done">Plan done</string>
+    <string name="goal_round_of">Round %1$d of %2$d</string>
+    <string name="goal_round_work">Work</string>
+    <string name="goal_round_rest">Rest</string>
+    <string name="goal_lap_marker">Lap %1$d</string>
 </resources>

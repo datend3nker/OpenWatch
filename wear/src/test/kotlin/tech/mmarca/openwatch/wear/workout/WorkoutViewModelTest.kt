@@ -120,6 +120,12 @@ class WorkoutViewModelTest {
     }
 
     @Test
+    fun `the lap goes to the recorder`() {
+        viewModel.lap()
+        assertEquals(listOf("lap"), control.calls)
+    }
+
+    @Test
     fun `the pause button pauses a running workout and resumes a paused one`() {
         running(paused = false)
         viewModel.togglePause()
@@ -218,6 +224,10 @@ class WorkoutViewModelTest {
 
         override fun resume() {
             calls += "resume"
+        }
+
+        override fun lap() {
+            calls += "lap"
         }
 
         override fun stop(recovery: RecoveryAtStop) {

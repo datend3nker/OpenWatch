@@ -21,7 +21,7 @@ class LowerButtonMachine {
 
     enum class Phase { RECORDING, PAUSED, ASKING, CONFIRMING, SUMMARY }
 
-    enum class Action { NEXT_PAGE, PAUSE, RESUME, END, MEASURE_RECOVERY, SKIP_RECOVERY, CLOSE_QUESTION, DONE }
+    enum class Action { NEXT_STAGE, NEXT_PAGE, PAUSE, RESUME, END, MEASURE_RECOVERY, SKIP_RECOVERY, CLOSE_QUESTION, DONE }
 
     /** A hold on its way: the ring fills from [ringFromMillis] to [deadlineMillis], then [action] fires. */
     data class Hold(val ringFromMillis: Long, val deadlineMillis: Long, val action: Action) {
@@ -34,6 +34,10 @@ class LowerButtonMachine {
     private var downAt = 0L
     private var down = false
     private var fired = false
+
+    /** When the last tap that turned a page let go, for the pair window; null when none is waiting. */
+    private var tapUpAt: Long? = null
+    private var secondOfPair = false
 
     /** The hold the button is in, or null when it is up, has no hold in this phase, or has fired. */
     var hold: Hold? = null
@@ -48,6 +52,10 @@ class LowerButtonMachine {
         fired = false
         downAt = now
         this.phase = phase
+        // A press soon after a page-turning tap is the second of a pair; the window only counts while recording.
+        val before = tapUpAt
+        secondOfPair = phase == Phase.RECORDING && before != null && now - before in 0..DOUBLE_TAP_WINDOW_MILLIS
+        tapUpAt = null
         hold = holdOf(phase)?.let { (action, millis) -> Hold(now + RING_DELAY_MILLIS, now + millis, action) }
         return hold
     }
@@ -67,20 +75,31 @@ class LowerButtonMachine {
         val late = due(now)
         val held = now - downAt
         val wasFired = fired
+        val pair = secondOfPair
         reset()
-        return when {
+        val result = when {
             late != null -> late
             wasFired -> null
+            pair && held < RING_DELAY_MILLIS -> Action.NEXT_STAGE
             held < RING_DELAY_MILLIS -> shortOf(phase)
             holdOf(phase) == null -> shortOf(phase)
             else -> null
         }
+        tapUpAt = if (result == Action.NEXT_PAGE && phase == Phase.RECORDING) now else null
+        return result
     }
 
+    /** A press thought down whose release was lost is forgotten; a tap pair waiting stays. */
+    fun forgetPress() = reset()
+
     /** The system took the button (a cancelled event): nothing comes of the press. */
-    fun cancel() = reset()
+    fun cancel() {
+        tapUpAt = null
+        reset()
+    }
 
     private fun reset() {
+        secondOfPair = false
         down = false
         fired = false
         hold = null
@@ -89,6 +108,12 @@ class LowerButtonMachine {
     companion object {
         /** A press held this long is no tap any more: the ring starts. */
         const val RING_DELAY_MILLIS = 300L
+
+        /**
+         * A second short tap within this long of the first tap's release, while recording, is a pair: the first tap
+         * already turned the page (it is never delayed), the second says "next stage" and the caller turns the page back.
+         */
+        const val DOUBLE_TAP_WINDOW_MILLIS = 350L
 
         /** Held from the press: pauses. */
         const val PAUSE_HOLD_MILLIS = 1_000L
