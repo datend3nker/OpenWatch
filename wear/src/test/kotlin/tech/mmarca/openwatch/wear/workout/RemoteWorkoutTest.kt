@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wear.workout
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Control
@@ -49,6 +50,63 @@ class RemoteWorkoutTest {
         remote.control(Control(Command.START, "ride-1", exerciseType = 8, goal = "time:1800"))
 
         assertEquals(listOf(WorkoutGoal.Time(1800)), goals)
+    }
+
+    // The profile of a start: its bounds replace the watch's for that session, and only that session.
+    private val ownBounds = listOf(98, 118, 137, 157, 177)
+    private val profile = WearLinkStartProfile(185, listOf(60, 70, 80, 90, 100), imperial = false)
+    private val profiled = RemoteWorkout(
+        store, controls, workout,
+        zoneBounds = { ownBounds },
+        zoneBoundsFor = { it.zoneBoundsBpm },
+        summaryOf = { WearLinkWorkoutControl.Summary(zoneLowerBoundsBpm = ownBounds) },
+        summaryFor = { _, p -> WearLinkWorkoutControl.Summary(zoneLowerBoundsBpm = p.zoneBoundsBpm) },
+    ) { now }
+
+    private fun zoneOf(remote: RemoteWorkout, session: String = "ride-1") =
+        (remote.live(Control(Command.LIVE, session)) as WearLinkWorkoutControl.LiveAnswer.Figures).live.zone
+
+    @Test
+    fun `a start's profile gives the zone of its session, and the watch's own bounds are what a start without one has`() {
+        profiled.control(Control(Command.START, "ride-1", exerciseType = 8, profile = profile))
+        runningWith(hr = 152)
+        // 152 bpm is zone 3 on the watch's own bounds and zone 5 on the profile's.
+        assertEquals(5, zoneOf(profiled))
+
+        // The next session started without a profile does not inherit it.
+        profiled.control(Control(Command.STOP, "ride-1"))
+        workout.value = WorkoutUiState()
+        profiled.control(Control(Command.START, "ride-2", exerciseType = 8))
+        runningWith(hr = 152)
+        assertEquals(3, zoneOf(profiled, "ride-2"))
+    }
+
+    @Test
+    fun `the profile counts for its workout's summary and the next start's summary is the watch's own`() {
+        profiled.control(Control(Command.START, "ride-1", exerciseType = 8, profile = profile))
+        workout.value = WorkoutUiState(sport = WorkoutSport.BIKING, running = true, startMillis = 777L)
+        now += 10_000
+        assertEquals(profile.zoneBoundsBpm, profiled.control(Control(Command.STOP, "ride-1")).summary?.zoneLowerBoundsBpm)
+
+        workout.value = WorkoutUiState()
+        profiled.control(Control(Command.START, "ride-2", exerciseType = 8))
+        workout.value = WorkoutUiState(sport = WorkoutSport.BIKING, running = true, startMillis = 888L)
+        now += 10_000
+        assertEquals(ownBounds, profiled.control(Control(Command.STOP, "ride-2")).summary?.zoneLowerBoundsBpm)
+    }
+
+    @Test
+    fun `a restarted service has no profile and the held session falls back to the watch's own bounds`() {
+        profiled.control(Control(Command.START, "ride-1", exerciseType = 8, profile = profile))
+        runningWith(hr = 152)
+        val restarted = RemoteWorkout(store, controls, workout, zoneBounds = { ownBounds }, zoneBoundsFor = { it.zoneBoundsBpm }) { now }
+        assertEquals(3, zoneOf(restarted))
+    }
+
+    @Test
+    fun `a profile is not written to the store`() {
+        profiled.control(Control(Command.START, "ride-1", exerciseType = 8, profile = profile))
+        assertEquals(RemoteWorkout.Held("ride-1", Phase.RECORDING, now), store.held)
     }
 
     @Test

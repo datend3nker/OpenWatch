@@ -90,6 +90,8 @@ object WorkoutMetrics {
         day: LocalDate,
         /** The watch's step minutes over the workout: a run's cadence and stride rest on them. */
         steps: List<StepsInMinute> = emptyList(),
+        /** The zones' lower bounds an app gave for this workout; they replace the ones [zones] derives, the maximum and resting rate stay [zones]'. */
+        zoneBounds: List<Int> = emptyList(),
     ): Summary {
         val windows = activeWindows(workout)
         val samples = samples(beats, workout)
@@ -101,7 +103,7 @@ object WorkoutMetrics {
         return Summary(
             averageBpm = timeWeightedMeanHeartRate(samples.map { it.time to it.beatsPerMinute }, windows)?.roundToInt(),
             maxBpm = samples.maxOfOrNull { it.beatsPerMinute.toInt() },
-            zoneSeconds = zones?.let { basis -> HeartRateZones.timeInZones(samples, basis.boundsBpm, windows).map { it.seconds } }
+            zoneSeconds = (zoneBounds.takeIf { it.isNotEmpty() } ?: zones?.boundsBpm)?.let { bounds -> HeartRateZones.timeInZones(samples, bounds, windows).map { it.seconds } }
                 ?: List(HeartRateZones.COUNT) { 0L },
             trimp = if (resting != null && max != null) workoutTrimp(samples, resting, max, windows, profile.sex) else null,
             activeKcal = estimate?.activeKcal,

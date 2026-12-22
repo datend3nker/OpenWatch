@@ -5,6 +5,7 @@ import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.HeartRateZones
 import kotlinx.coroutines.flow.StateFlow
 import tech.mmarca.openwatch.wear.MetricStore
+import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Phase
@@ -27,8 +28,21 @@ internal class RemoteWorkout(
     private val pause: (Long) -> Unit = Thread::sleep,
     /** The lowest bpm of each heart rate zone, zone 1 first; empty without a basis. */
     private val zoneBounds: () -> List<Int> = { emptyList() },
+    /** [zoneBounds] for the workout whose start brought [WearLinkStartProfile]; the watch's own bounds where it has none. */
+    private val zoneBoundsFor: (WearLinkStartProfile) -> List<Int> = { zoneBounds() },
+    /** [summaryOf] for the workout whose start brought a profile: its zones, not the watch's. */
+    private val summaryFor: (workoutStartMillis: Long, WearLinkStartProfile) -> WearLinkWorkoutControl.Summary? = { start, _ -> summaryOf(start) },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /**
+     * The profile the phone's start brought, and the session it was for. Memory only: it is never stored, so a
+     * restarted service falls back to the watch's own zones, and it counts for that session's workout alone.
+     */
+    @Volatile
+    private var profile: Pair<String, WearLinkStartProfile>? = null
+
+    private fun profileOf(sessionId: String): WearLinkStartProfile? = profile?.takeIf { it.first == sessionId }?.second
+
     /** What starts and steers the watch's workout; each hands its command to the service and returns. */
     interface Controls {
         fun start(sport: WorkoutSport, goal: WorkoutGoal = WorkoutGoal.Open)
@@ -73,7 +87,8 @@ internal class RemoteWorkout(
             return WearLinkWorkoutControl.LiveAnswer.Unavailable(mine?.let { State(it.sessionId, it.phase, it.sinceMillis, it.reason) } ?: State(control.sessionId, Phase.NONE, clock()))
         }
         val bpm = snapshot.heartRateBpm
-        val zone = bpm?.let { HeartRateZones.zoneOf(it.toLong(), zoneBounds()) }?.plus(1)
+        val bounds = profileOf(mine.sessionId)?.let(zoneBoundsFor) ?: zoneBounds()
+        val zone = bpm?.let { HeartRateZones.zoneOf(it.toLong(), bounds) }?.plus(1)
         val step = now.steps?.takeIf { !it.done }
         WearLinkWorkoutControl.LiveAnswer.Figures(
             WearLinkWorkoutControl.Live(
@@ -102,6 +117,8 @@ internal class RemoteWorkout(
                     val sport = WorkoutSport.fromExerciseType(control.exerciseType)
                         ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)
                     controls.start(sport, goal = WorkoutGoal.fromId(control.goal))
+                    // This session's own, or none: a profile of an earlier session is dropped with the start of the next.
+                    profile = control.profile?.let { control.sessionId to it }
                     keep(Held(control.sessionId, Phase.RECORDING, clock())).state()
                 }
             }
@@ -193,7 +210,7 @@ internal class RemoteWorkout(
     private fun Held.state() = State(
         sessionId, phase, sinceMillis,
         reason = if (phase.isOver) reason else WearLinkWorkoutControl.REASON_NO_GPS.takeIf { workout.value.lacksGps() },
-        summary = if (phase == Phase.STOPPED) workoutStartMillis?.let(summaryOf) else null,
+        summary = if (phase == Phase.STOPPED) workoutStartMillis?.let { start -> profileOf(sessionId)?.let { summaryFor(start, it) } ?: summaryOf(start) } else null,
     )
 
     private companion object {

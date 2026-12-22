@@ -15,6 +15,9 @@ import java.util.Base64
  *   Two more, each only to a watch that announced its capability: `live` ([CAPABILITY_LIVE]), answered with a
  *   `WL` line ([Live]) or, for a session the watch holds no workout for, a `WS` line; and `lap` ([CAPABILITY_NEXT]),
  *   which goes to the next step of a running plan, or else marks a lap, answered with a `WS` line.
+ *   A `start` may end with the wearer's profile for that one workout ([WearLinkStartProfile], `p<maxHr>:<bounds>:<m|i>`,
+ *   after the goal if there is one), only to a watch that announced [CAPABILITY_PROFILE]; the watch uses it for the
+ *   workout's zones and units and neither keeps it nor changes its own settings.
  * - `WL <session> <elapsedS> <hr|-> <zone|-> <distM|-> <speedDmS|-> <altM|-> <stepIdx|-> <stepRemain|-> <lapCount|->`:
  *   the figures of a running workout now ([Live]): the seconds without pauses, the heart rate, its zone (1 is the
  *   lowest), the distance in metres, the speed in decimetres a second, the altitude in metres, the plan's step from 0
@@ -55,6 +58,12 @@ object WearLinkWorkoutControl {
 
     /** Announced by a watch that takes `lap`: the next step of a plan, or a lap marker. */
     const val CAPABILITY_NEXT: String = "nx"
+
+    /**
+     * Announced by a watch that takes the wearer's profile (maximum heart rate, zone bounds, units) on a start, for that
+     * workout only: one from before it refuses a start with the extra field, so the phone sends it only to a watch that announced this.
+     */
+    const val CAPABILITY_PROFILE: String = "sp"
 
     /** Whether a watch announcing [capabilities] serves [command]: `live` and `lap` have a capability of their own. */
     fun announced(command: Command, capabilities: Set<String>): Boolean = when (command) {
@@ -129,7 +138,7 @@ object WearLinkWorkoutControl {
     }
 
     /** [exerciseType] is read for [Command.START] only, [known] (the phase the phone was last told) for [Command.WATCH] only. */
-    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null)
+    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null, val profile: WearLinkStartProfile? = null)
 
     data class State(val sessionId: String?, val phase: Phase, val atMillis: Long, val reason: String? = null, val summary: Summary? = null)
 
@@ -181,7 +190,8 @@ object WearLinkWorkoutControl {
     fun formatControl(control: Control): String {
         val head = "$REQUEST ${control.command.word} ${encode(control.sessionId)}"
         return when (control.command) {
-            Command.START -> "$head ${control.exerciseType}" + (control.goal?.let { " $it" } ?: "")
+            Command.START -> "$head ${control.exerciseType}" + (control.goal?.let { " $it" } ?: "") +
+                (control.profile?.takeUnless { it.isEmpty }?.let { " ${it.format()}" } ?: "")
             Command.WATCH -> "$head ${(control.known ?: Phase.NONE).word}"
             else -> head
         }
@@ -190,14 +200,20 @@ object WearLinkWorkoutControl {
     /** Null unless [line] is a well-formed control with a session of at most [MAX_SESSION_LENGTH]. */
     fun parseControl(line: String): Control? {
         val fields = line.trim().split(' ')
-        if (fields.size !in 3..5 || fields[0] != REQUEST) return null
+        if (fields.size !in 3..6 || fields[0] != REQUEST) return null
         val command = Command.fromWord(fields[1]) ?: return null
         val session = decode(fields[2]) ?: return null
+        if (fields.size == 6 && command != Command.START) return null
         if (command == Command.START) {
             val type = fields.getOrNull(3)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
-            val goal = fields.getOrNull(4)?.takeIf { GOAL_PATTERN.matches(it) }
-            if (fields.size == 5 && goal == null) return null
-            return Control(command, session, type, goal = goal)
+            // The goal, if any, then the profile, if any: `start <type> [goal] [profile]`.
+            val rest = fields.drop(4)
+            val profileField = rest.lastOrNull()?.takeIf { WearLinkStartProfile.looksLike(it) }
+            val goalFields = if (profileField != null) rest.dropLast(1) else rest
+            if (goalFields.size > 1) return null
+            val goal = goalFields.firstOrNull()?.also { if (!GOAL_PATTERN.matches(it)) return null }
+            val profile = profileField?.let { WearLinkStartProfile.parse(it) ?: return null }
+            return Control(command, session, type, goal = goal, profile = profile)
         }
         if (command == Command.WATCH) {
             val known = fields.getOrNull(3)?.let(Phase::fromWord) ?: return null

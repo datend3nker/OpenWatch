@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
+import tech.mmarca.openlink.OpenLinkUnits
 import tech.mmarca.openlink.OpenLinkWorkoutSummary
 import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.host.OpenLinkHost
@@ -28,6 +29,7 @@ import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutProfile
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
@@ -84,7 +86,8 @@ class LinkRecordedWorkouts internal constructor(
                 background: Boolean,
                 known: RecordedWorkoutPhase?,
                 goal: String?,
-            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal)
+                profile: RecordedWorkoutProfile?,
+            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal, profile)
 
             override fun reportsLive(device: BleSensorDevice): Boolean = ports.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true
             override fun takesLap(device: BleSensorDevice): Boolean = ports.firstOrNull { it.canRecord(device) }?.takesLap(device) == true
@@ -168,6 +171,7 @@ class LinkRecordedWorkouts internal constructor(
             background: Boolean,
             known: RecordedWorkoutPhase? = null,
             goal: String? = null,
+            profile: RecordedWorkoutProfile? = null,
         ): RecordedWorkoutState?
 
         /** Whether the device answers [live]; false for a device from before the live figures. */
@@ -181,6 +185,13 @@ class LinkRecordedWorkouts internal constructor(
     }
 
     private class Workout(val owner: String, val device: BleSensorDevice, val exerciseType: Int, val goal: String? = null) {
+        /**
+         * What the app gave of the wearer for this workout (maximum heart rate, zones, units), handed to the device with
+         * the start only. Memory only: never kept over a restart, never logged.
+         */
+        @Volatile
+        var profile: RecordedWorkoutProfile? = null
+
         val lock = Mutex()
         var poll: Job? = null
         var last: RecordedWorkoutPhase? = null
@@ -274,6 +285,8 @@ class LinkRecordedWorkouts internal constructor(
             workouts[sessionId] = it
             kept.put(sessionId, Session(owner, device.id, request.exerciseType, request.goal))
         }
+        // A repeat of the start brings the profile again, which a restart of this process left behind.
+        workout.profile = profileOf(request)
         showActive(sessionId, workout.device)
         command(sessionId, workout, RecordedWorkoutCommand.START)
     }
@@ -324,7 +337,15 @@ class LinkRecordedWorkouts internal constructor(
         background = command == RecordedWorkoutCommand.STATE || command == RecordedWorkoutCommand.WATCH,
         known = known,
         goal = workout.goal.takeIf { command == RecordedWorkoutCommand.START },
+        profile = workout.profile.takeIf { command == RecordedWorkoutCommand.START },
     )
+
+    /** The request's wearer figures as the device takes them; null when it gave none. */
+    private fun profileOf(request: OpenLinkRecordingRequest): RecordedWorkoutProfile? = RecordedWorkoutProfile(
+        maxHeartRateBpm = request.maxHeartRateBpm,
+        zoneBoundsBpm = request.zoneBounds,
+        imperial = request.units?.let { it == OpenLinkUnits.IMPERIAL },
+    ).takeUnless { it.isEmpty }
 
     /** Tells the owner what the watch said; a workout that is over is let go and synced. */
     private fun report(sessionId: String, workout: Workout, state: RecordedWorkoutState?, asked: RecordedWorkoutCommand?) {

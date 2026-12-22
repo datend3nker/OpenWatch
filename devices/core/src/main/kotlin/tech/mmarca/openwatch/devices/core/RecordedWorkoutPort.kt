@@ -54,6 +54,19 @@ data class RecordedWorkoutLive(
     val lapCount: Int? = null,
 )
 
+/**
+ * What an app tells a device about its wearer for one recorded workout, in OpenLink's terms: the maximum heart rate, the
+ * lowest heart rate of each zone (zone 1 first), whether the device shows imperial units. Each part null or empty where the
+ * app gave none. The device uses it for that workout alone; never stored or logged.
+ */
+data class RecordedWorkoutProfile(
+    val maxHeartRateBpm: Int? = null,
+    val zoneBoundsBpm: List<Int> = emptyList(),
+    val imperial: Boolean? = null,
+) {
+    val isEmpty: Boolean get() = maxHeartRateBpm == null && zoneBoundsBpm.isEmpty() && imperial == null
+}
+
 /** The answer to a request for the live figures: the figures, or the state of a workout the device no longer runs. */
 sealed interface RecordedWorkoutLiveAnswer {
     data class Figures(val live: RecordedWorkoutLive) : RecordedWorkoutLiveAnswer
@@ -90,7 +103,8 @@ interface RecordedWorkoutPort {
      * Sends [command] for [sessionId] ([exerciseType], Health Connect's, for a start; [known], the
      * phase the host was last told, for a watch; [goal], the wearer's goal, for a start) and returns the state after it; null when the
      * device could not be reached (or [RecordedWorkoutCommand.LAP] is not taken). A [background] ask (a watch of the state) lets every other
-     * request on the device's link go first.
+     * request on the device's link go first. [profile], the wearer's maximum heart rate, zone bounds and units, goes with a
+     * start, for that workout only, and only to a device that announced it takes one.
      */
     suspend fun control(
         device: BleSensorDevice,
@@ -100,6 +114,7 @@ interface RecordedWorkoutPort {
         background: Boolean = false,
         known: RecordedWorkoutPhase? = null,
         goal: String? = null,
+        profile: RecordedWorkoutProfile? = null,
     ): RecordedWorkoutState?
 
     /**
