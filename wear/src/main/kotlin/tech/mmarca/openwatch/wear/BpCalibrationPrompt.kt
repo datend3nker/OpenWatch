@@ -21,8 +21,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
  * screen ([appVisible]) the measurement opens at once; otherwise a notification whose full-screen intent opens it (the
  * display is woken first, for a few seconds, as the move reminder does, since a full-screen intent does not start over a
  * dark display). Where full-screen intents are not granted (Android 14 and later, the wearer's special access), or the
- * watch is in Do not disturb, the same notification stays a heads-up and its tap opens the measurement. A request is shown
- * once (its minute is kept), the phone taking it back removes the notification, and one left alone goes after
+ * watch is in Do not disturb or a spot measurement runs (which a new screen would end), the same notification stays a heads-up and its tap opens the measurement. A request is shown
+ * once (its minute is kept; a wearer who blocked the notifications gets no screen either, not even with the app on screen, and the phone still shows the request), the phone taking it back removes the notification, and one left alone goes after
  * [TIMEOUT_MILLIS]. Notification id 11, channel `bp_calibration_open` (high importance for the full-screen intent, no
  * sound: the buzz is [HapticCue.CHECK_IN]).
  *
@@ -34,6 +34,8 @@ internal class BpCalibrationPrompt(
     private val context: Context,
     /** True while the watch app is on screen ([WearGraph.interactive]). */
     private val appVisible: () -> Boolean = { false },
+    /** True while a spot measurement runs: opening another screen would end it, so the request only asks by a heads-up. */
+    private val measuring: () -> Boolean = { false },
 ) {
     private val state = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -57,12 +59,13 @@ internal class BpCalibrationPrompt(
         state.edit { putLong(KEY_SHOWN_MINUTE, minute) }
         if (!manager.areNotificationsEnabled() || !makeChannel(manager)) return true
         Haptics.play(context, HapticCue.CHECK_IN)
-        if (appVisible() && openNow()) {
+        val busy = measuring()
+        if (!busy && appVisible() && openNow()) {
             manager.cancel(NOTIFICATION_ID)
             return true
         }
         val builder = notification()
-        if (!manager.isDoNotDisturbOn) {
+        if (!busy && !manager.isDoNotDisturbOn) {
             if (context.getSystemService(PowerManager::class.java)?.isInteractive != true) wakeDisplay()
             builder.setFullScreenIntent(openIntent(), true)
         }

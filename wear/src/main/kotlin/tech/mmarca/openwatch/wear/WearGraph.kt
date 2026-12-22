@@ -325,7 +325,7 @@ internal class WearGraph(private val app: Application) {
 
     /** The morning's question for the night's rating. The service starts it. */
     /** The phone's request to take the cuff comparison's pulse-wave window ([WearLinkBpCalibration]): a notification that opens the measurement. */
-    private val bpCalibrationPrompt: BpCalibrationPrompt by lazy { BpCalibrationPrompt(app, appVisible = { interactive }) }
+    private val bpCalibrationPrompt: BpCalibrationPrompt by lazy { BpCalibrationPrompt(app, appVisible = { interactive }, measuring = { hrvClaim.holder != null || spo2Claim.holder != null }) }
 
     val sleepRatingPrompt: SleepRatingPromptMonitor by lazy {
         SleepRatingPromptMonitor(
@@ -439,7 +439,7 @@ internal class WearGraph(private val app: Application) {
                 motion = { spotMotion },
                 claim = hrvClaim,
                 busy = { linkState.state.value.sleepHoldActive || spo2Claim.holder != null },
-                keep = { row -> if (store.put(WearMetrics.PULSE_WAVE, row)) store.prune(WearMetrics.PULSE_WAVE, System.currentTimeMillis()) },
+                keep = { row -> store.put(WearMetrics.PULSE_WAVE, row).also { if (it) store.prune(WearMetrics.PULSE_WAVE, System.currentTimeMillis()) } },
                 debug = debug,
             ),
             entries = entries,

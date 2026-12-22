@@ -132,8 +132,10 @@ fun WearOsWatchPanelRoute(
     }
     // A sync may have handled a night: what it keeps of the skin temperature baseline is read
     // again when one starts or ends, here or, by its time, while the screen was away.
+    // The same sync may have brought a window that matches a cuff reading: the pairs are made again too.
     LaunchedEffect(sync.isSyncingDevice(device.id), device.lastSyncedAt) {
         viewModel.refreshSkinBaseline()
+        bpViewModel.refresh()
     }
 
     content(

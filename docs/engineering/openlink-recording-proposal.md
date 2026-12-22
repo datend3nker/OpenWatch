@@ -153,8 +153,9 @@ sync of the watch writes it to Health Connect. Where it differs from below:
   the watch with `WO_CTL live` as a background request (every 5 s; 15 s while paused; 30 s when the
   watch is out of reach; nothing while no client listens) and hands the answer to
   `OpenLinkHost.publishRecordingMetrics`, stamped with the phone's clock. A control command of the app
-  (pause, resume, stop, lap) is never queued behind such an ask: no ask goes out while one is pending,
-  and a lap asks for the figures at once. The watch answering that the workout is over ends the session
+  (pause, resume, stop, lap) is not queued behind a new ask: no ask starts while a command is pending, and
+  one already on the link is not interrupted, so the command waits for it, bounded by the link's watchdog
+  (10 s); an answer that began before a command was answered is dropped. A lap asks for the figures at once. The watch answering that the workout is over ends the session
   like a state poll would. Nothing is logged but counts. `lapRecording` sends `WO_CTL lap`, a no-op
   for a watch without `nx`.
 - Summary after the stop: a watch that announced `lv` is asked again 1.5, 3.5 and 6.5 s after the

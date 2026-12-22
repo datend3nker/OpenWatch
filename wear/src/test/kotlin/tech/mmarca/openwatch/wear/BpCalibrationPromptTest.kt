@@ -21,7 +21,8 @@ class BpCalibrationPromptTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val manager = app.getSystemService(NotificationManager::class.java)
     private var visible = false
-    private val prompt get() = BpCalibrationPrompt(app, appVisible = { visible })
+    private var measuring = false
+    private val prompt get() = BpCalibrationPrompt(app, appVisible = { visible }, measuring = { measuring })
     private val shown get() = shadowOf(manager).getNotification(BpCalibrationPrompt.NOTIFICATION_ID)
 
     @Before
@@ -29,6 +30,7 @@ class BpCalibrationPromptTest {
         app.getSharedPreferences("bp_calibration_prompt", 0).edit().clear().commit()
         manager.cancelAll()
         visible = false
+        measuring = false
     }
 
     @Test fun `a request asks with a tap that opens the measurement and nothing more`() {
@@ -75,6 +77,16 @@ class BpCalibrationPromptTest {
         assertEquals(MainActivity::class.java.name, started.component!!.className)
         assertEquals(WearRoutes.measurement(SpotKind.PULSE_WAVE), started.getStringExtra(MainActivity.EXTRA_ROUTE))
         assertNull(shown)
+    }
+
+    @Test fun `a running spot measurement is not ended, the request is a heads-up only`() {
+        visible = true
+        measuring = true
+        assertTrue(prompt.request(WearLinkBpCalibration.format(1_900_000_000_000L), available = true))
+        assertNull(shadowOf(app).nextStartedActivity)
+        val n = checkNotNull(shown)
+        assertNull(n.fullScreenIntent)
+        assertNotNull(n.contentIntent)
     }
 
     @Test fun `in Do not disturb the notification is a heads-up without a full-screen intent`() {

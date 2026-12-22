@@ -98,7 +98,7 @@ internal class PulseWaveRecorder(
             val day = PulseWaveSchedule.dayStartMillis(now, zone())
             if (day != dayStartMillis) startsToday = 0
             dayStartMillis = day
-            val today = store.since(WearMetrics.PULSE_WAVE, dayStartMillis, PulseWaveSchedule.MAX_WINDOWS_PER_DAY * 2)
+            val today = store.since(WearMetrics.PULSE_WAVE, dayStartMillis, DAY_ROWS_LIMIT)
             // The stored rows only restore what a restart of the process lost; tries of this one count more.
             startsToday = maxOf(startsToday, today.count { !it.onDemand })
             lastStartMillis = maxOf(lastStartMillis ?: 0L, store.latest(WearMetrics.PULSE_WAVE)?.epochMillis ?: 0L).takeIf { it != 0L }
@@ -202,7 +202,10 @@ internal class PulseWaveRecorder(
         val (times, magnitudes) = moves.snapshot()
         endWindow()
         if (raw == null) return drop("no_samples")
-        if (lost) return drop("no_contact")
+        if (lost) {
+            debug.dumpPpgWindow(started, raw.timesMillis, raw.values, null, "no_contact")
+            return drop("no_contact")
+        }
         if (times.isEmpty() || Stillness.moved(times, magnitudes)) {
             debug.dumpPpgWindow(started, raw.timesMillis, raw.values, null, "movement")
             return drop("movement")
@@ -212,13 +215,19 @@ internal class PulseWaveRecorder(
         val features = diagnosis.window
         // The daytime log keeps only good windows; a window the wearer asked for is kept with its confidence.
         val weak = features?.reliability == PulseWaveReliability.LOW
-        debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, diagnosis.rejection?.name?.lowercase() ?: if (weak) "low_confidence" else "stored")
         if (features == null) {
+            debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, diagnosis.rejection?.name?.lowercase() ?: "no_value")
             debug.pulseWaveRejected(TAG, diagnosis)
             return drop("no_value")
         }
-        if (weak) return drop("low_confidence")
-        store.put(WearMetrics.PULSE_WAVE, PulseWaveRow.of(started, features, level))
+        if (weak) {
+            debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, "low_confidence")
+            return drop("low_confidence")
+        }
+        // "stored" only once the row is in: a refused write is its own outcome.
+        val stored = store.put(WearMetrics.PULSE_WAVE, PulseWaveRow.of(started, features, level))
+        debug.dumpPpgWindow(started, raw.timesMillis, raw.values, level, if (stored) "stored" else "write_failed")
+        if (!stored) return drop("write_failed")
         store.prune(WearMetrics.PULSE_WAVE, now)
         debug.event(TAG, "window_stored", "beats" to features.usableBeats, "detected" to features.detectedBeats)
     }
@@ -227,7 +236,8 @@ internal class PulseWaveRecorder(
 
     private fun endWindow() {
         stopWaiting()
-        source?.cancel()
+        // Only a window this recorder began is its to cancel: the source is shared with the spot measurement.
+        if (windowStartedAt != 0L) source?.cancel()
         closeListeners()
         if (wakeLock.isHeld) wakeLock.release()
         windowStartedAt = 0L
@@ -271,6 +281,9 @@ internal class PulseWaveRecorder(
     private companion object {
         const val TAG = "PulseWave"
         const val WAKE_LOCK_TAG = "OpenWatch:pulseWave"
+
+        /** Rows of one day read back to count the automatic ones: on-demand rows come among them, so the limit is far over the schedule's cap. */
+        const val DAY_ROWS_LIMIT = 1000
 
         /** The log's name on [SensorClaim]. */
         const val CLAIM = "pulseWave"
