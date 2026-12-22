@@ -138,7 +138,7 @@ from the numpy prototype to Kotlin on the watch.
 
 ## Update (2026-11-05) — the first full night on the watch, and what else the sensors can give
 
-**Night HRV on the watch (Kotlin port, then in OpenVitals' `review/wear-all` branch).** One night, 03:12 to 10:30, Galaxy Watch7 (`SM-L310`), 6-minute windows from `hr_raw` with the accelerometer gate:
+**Night HRV on the watch (Kotlin port, then in OpenVitals' `review/wear-all` branch).** One night, 03:12 to 10:30, Galaxy Watch7 (`SM-L310`), 5-minute windows (`NightHrv.WINDOW_MILLIS`) from `hr_raw` with the accelerometer gate:
 
 - 9 windows stored (219 to 257 beats each), 1 dropped for movement.
 - RMSSD fell from 106 ms in the first window to 54 ms in the last one, at wake-up. That is the shape a night should have (high in deep sleep, lower toward morning).
@@ -159,7 +159,7 @@ Sources: [Samsung: how the sensor breaks new ground](https://news.samsung.com/ca
 2. From the PPG itself: the baseline wander and the pulse amplitude also move with breathing. The same band applies, and it works as a second estimate when the beats are too few.
 3. Take the value only when both agree within 2 breaths per minute, and only in still windows (the accelerometer gate exists).
 
-Needs: no new sensor, no extra wake time (the 6-minute windows already run). It is written as `RespiratoryRateRecord` only when the user switches it on. Still open: compare against Samsung Health's own sleep respiratory rate over several nights.
+Needs: no new sensor, no extra wake time (the 5-minute windows already run). It is written as `RespiratoryRateRecord` only when the user switches it on. Still open: compare against Samsung Health's own sleep respiratory rate over several nights.
 
 ## What came of it
 
@@ -203,7 +203,7 @@ the 10 still minutes before a window and the window's length are unchanged, so a
 to twice the samples for the HRV baseline. A cap bounds the light: at most
 **`MAX_WINDOWS_PER_NIGHT` = 24 windows** (120 minutes), where 8.5 hours at the new gap could
 otherwise hold 34 (170 minutes). A night is counted from 12:00 to 12:00 local time, so the count
-survives midnight, and a restart recounts it from the night's stored HRV rows (a window that was started and dropped is not recounted, so after a restart the cap can be exceeded by the few dropped ones). The windows' wake lock
+survives midnight. The cap is a battery and sensor-light budget of the recording, not a calculation: it exists on the watch only (`NightHrvSchedule`) and the shared health-calculations library does not know it. App heuristic: no published source. A restart recounts it from the night's stored HRV rows (a window that was started and dropped is not recounted, so after a restart the cap can be exceeded by the few dropped ones). The windows' wake lock
 (`OpenWatch:nightHrv`, five minutes plus a minute of slack) is separate from the sleep hold's
 lock and runs inside it; `SleepHoldBudget` counts only the hold, so the budget figure is
 unchanged. `window_started` now carries `tonight` (windows started this night); the yield of a
