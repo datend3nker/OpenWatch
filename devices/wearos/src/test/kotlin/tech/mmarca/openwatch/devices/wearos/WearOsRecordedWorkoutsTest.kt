@@ -14,9 +14,11 @@ import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutProfile
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 
 class WearOsRecordedWorkoutsTest {
@@ -66,6 +68,39 @@ class WearOsRecordedWorkoutsTest {
 
         // A watch app from before goals would refuse the start with one.
         assertEquals(listOf(null, "time:1800"), sent.map { it.goal })
+    }
+
+    @Test
+    fun `a profile goes only to a watch that announced it takes one, and only with a start`() = runTest {
+        val sent = mutableListOf<WearLinkWorkoutControl.Control>()
+        coEvery { manager.controlWorkout(any(), any(), capture(sent), any()) } returns
+            WearLinkWorkoutControl.State("s", WearLinkWorkoutControl.Phase.RECORDING, 5L)
+        val profile = RecordedWorkoutProfile(185, listOf(100, 120, 140, 160, 175), imperial = true)
+
+        // A watch app from before the profile would refuse the start with the extra field.
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_GOAL))
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, goal = "time:1800", profile = profile)
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_GOAL, WearLinkWorkoutControl.CAPABILITY_PROFILE))
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, goal = "time:1800", profile = profile)
+        port.control(watch, RecordedWorkoutCommand.STATE, "s", profile = profile)
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, profile = null)
+        // Parts out of OpenLink's bounds are dropped rather than sent.
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, profile = RecordedWorkoutProfile(300, listOf(120, 100), imperial = false))
+        port.control(watch, RecordedWorkoutCommand.START, "s", exerciseType = 56, profile = RecordedWorkoutProfile(300, listOf(120, 100)))
+
+        assertEquals(
+            listOf(
+                null,
+                WearLinkStartProfile(185, listOf(100, 120, 140, 160, 175), imperial = true),
+                null,
+                null,
+                WearLinkStartProfile(null, emptyList(), imperial = false),
+                null,
+            ),
+            sent.map { it.profile },
+        )
+        // The goal is gated on its own capability, independent of the profile's.
+        assertEquals(listOf("time:1800", "time:1800", null, null, null, null), sent.map { it.goal })
     }
 
     @Test

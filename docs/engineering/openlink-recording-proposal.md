@@ -160,9 +160,14 @@ sync of the watch writes it to Health Connect. Where it differs from below:
 - Summary after the stop: a watch that announced `lv` is asked again 1.5, 3.5 and 6.5 s after the
   stop until the summary is there, then at 65 s and 150 s for the recovery, and each fuller one is sent
   as `STOPPED` again; an older watch keeps the single ask at 5 s or 150 s.
-- Gap: the start payload fields `maxHeartRateBpm`, `zoneBounds` and `units` are not forwarded. The
-  watch protocol's start command has only the goal field (`GOAL_SHAPE`), which has no place for them;
-  `:wearlink` is to change first.
+- The start payload's `maxHeartRateBpm`, `zoneBounds` and `units` go to the watch as one trailing field of the
+  `start` line (`p<maxHr|->:<b1,..,b5|->:<m|i|->`, `WearLinkStartProfile`), only when the hello announced
+  `sp`; a watch app from before announces nothing and is sent the start without it, as an app from before
+  sends none. Out-of-bound parts are dropped before sending (maximum 30..250, at most five strictly rising
+  bounds in 30..250). The watch uses them for that workout alone: the live zone, the zone seconds and the load of its
+  summary. They are kept in memory only, never written to the watch's settings and never logged; the next start, with or
+  without a profile, replaces them, and a restarted watch service falls back to its own zones. The units are
+  carried too, but the watch app's own screens (zone arc, units) do not yet follow the profile, only what goes back over the link and its summary.
 - A workout whose sport has a route and that gets no position is `RECORDING` (or `PAUSED`) with the
   reason `no_gps`, and the state comes again without it once the GPS is back: the watch app may not
   use the location, Location is off in the watch's settings, or Android withholds it because the

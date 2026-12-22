@@ -18,10 +18,12 @@ import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
+import tech.mmarca.openlink.OpenLinkUnits
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutProfile
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
@@ -43,6 +45,7 @@ class LinkRecordedWorkoutsTest {
         val commands = mutableListOf<RecordedWorkoutCommand>()
         val backgrounds = mutableListOf<Boolean>()
         val goals = mutableListOf<Pair<RecordedWorkoutCommand, String?>>()
+        val profiles = mutableListOf<Pair<RecordedWorkoutCommand, RecordedWorkoutProfile?>>()
         var phase = RecordedWorkoutPhase.NONE
         var reason: String? = null
         var reachable = true
@@ -81,8 +84,10 @@ class LinkRecordedWorkoutsTest {
             background: Boolean,
             known: RecordedWorkoutPhase?,
             goal: String?,
+            profile: RecordedWorkoutProfile?,
         ): RecordedWorkoutState? {
             if (!reachable) return null
+            profiles += command to profile
             if (command != RecordedWorkoutCommand.WATCH && command != RecordedWorkoutCommand.STATE) order += command.name
             if (command == RecordedWorkoutCommand.PAUSE || command == RecordedWorkoutCommand.LAP) holdControl?.await()
             commands += command
@@ -129,6 +134,33 @@ class LinkRecordedWorkoutsTest {
             phases,
         )
         assertTrue(watch.commands.isEmpty())
+    }
+
+    @Test
+    fun `the maximum, the zone bounds and the units go with the start and with nothing else`() = runTest {
+        val recorded = recorded()
+        recorded.start(request().copy(maxHeartRateBpm = 185, zoneBounds = listOf(100, 120, 140, 160, 175), units = OpenLinkUnits.IMPERIAL), owner)
+        runCurrent()
+        recorded.pause("ride-1")
+        runCurrent()
+
+        val expected = RecordedWorkoutProfile(185, listOf(100, 120, 140, 160, 175), imperial = true)
+        assertEquals(RecordedWorkoutCommand.START to expected, watch.profiles.first())
+        assertEquals(RecordedWorkoutCommand.PAUSE to null, watch.profiles.first { it.first == RecordedWorkoutCommand.PAUSE })
+    }
+
+    @Test
+    fun `metric units, or one part alone, are a profile and none at all is no profile`() = runTest {
+        val recorded = recorded()
+        recorded.start(request().copy(units = OpenLinkUnits.METRIC), owner)
+        runCurrent()
+        assertEquals(RecordedWorkoutCommand.START to RecordedWorkoutProfile(imperial = false), watch.profiles.first())
+
+        val other = recorded()
+        watch.profiles.clear()
+        other.start(request().copy(sessionId = "ride-2"), owner)
+        runCurrent()
+        assertEquals(RecordedWorkoutCommand.START to null, watch.profiles.first())
     }
 
     @Test

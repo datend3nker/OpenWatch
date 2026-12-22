@@ -96,5 +96,7 @@ class WearLinkServerHostTest {
         assertTrue(WearLinkWorkoutControl.CAPABILITY_STEPS in capabilities)
         assertEquals("lv", WearLinkWorkoutControl.CAPABILITY_LIVE)
         assertEquals("nx", WearLinkWorkoutControl.CAPABILITY_NEXT)
+        assertTrue(WearLinkWorkoutControl.CAPABILITY_PROFILE in capabilities)
+        assertEquals("sp", WearLinkWorkoutControl.CAPABILITY_PROFILE)
     }
 }
