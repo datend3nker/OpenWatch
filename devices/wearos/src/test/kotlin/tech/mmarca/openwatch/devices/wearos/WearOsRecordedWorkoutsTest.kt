@@ -12,6 +12,7 @@ import org.junit.Test
 import tech.mmarca.openwatch.core.security.testSeal
 import tech.mmarca.openwatch.devices.FakeSharedPreferences
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -74,5 +75,60 @@ class WearOsRecordedWorkoutsTest {
         val state = port.control(watch, RecordedWorkoutCommand.STATE, "s")!!
         assertEquals(RecordedWorkoutPhase.FAILED, state.phase)
         assertEquals(WearLinkWorkoutControl.REASON_UNSUPPORTED, state.reason)
+    }
+
+    @Test
+    fun `live figures and a lap are offered only once the watch's hello announced them`() {
+        assertFalse(port.reportsLive(watch))
+        assertFalse(port.takesLap(watch))
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY))
+        assertFalse("a watch app from before", port.reportsLive(watch) || port.takesLap(watch))
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_LIVE))
+        assertTrue(port.reportsLive(watch))
+        assertFalse(port.takesLap(watch))
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_NEXT))
+        assertTrue(port.takesLap(watch))
+        assertFalse(port.reportsLive(watch))
+    }
+
+    @Test
+    fun `a lap goes to a watch that takes one and to no other`() = runTest {
+        val sent = mutableListOf<WearLinkWorkoutControl.Control>()
+        coEvery { manager.controlWorkout(any(), any(), capture(sent), any()) } returns
+            WearLinkWorkoutControl.State("s", WearLinkWorkoutControl.Phase.RECORDING, 5L)
+
+        assertNull(port.control(watch, RecordedWorkoutCommand.LAP, "s"))
+        assertTrue("nothing was sent to a watch app from before", sent.isEmpty())
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_NEXT))
+        assertEquals(RecordedWorkoutPhase.RECORDING, port.control(watch, RecordedWorkoutCommand.LAP, "s")?.phase)
+        assertEquals(listOf(WearLinkWorkoutControl.Command.LAP), sent.map { it.command })
+    }
+
+    @Test
+    fun `the live figures are mapped, a workout the watch no longer runs is its state, and an unreachable watch is none`() = runTest {
+        assertNull("not announced: not asked", port.live(watch, "s"))
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_LIVE))
+
+        coEvery { manager.liveWorkout(any(), any(), "s") } returns WearLinkWorkoutControl.LiveAnswer.Figures(
+            WearLinkWorkoutControl.Live("s", 90, heartRateBpm = 140, zone = 3, distanceMetres = 1200, speedDecimetresPerSecond = 28, stepIndex = 1, stepRemaining = 30, lapCount = 2),
+        )
+        val figures = (port.live(watch, "s") as RecordedWorkoutLiveAnswer.Figures).live
+        assertEquals(90, figures.elapsedSeconds)
+        assertEquals(140, figures.heartRateBpm)
+        assertEquals(3, figures.zone)
+        assertEquals(1200, figures.distanceMeters)
+        assertEquals(28, figures.speedDmPerSecond)
+        assertNull(figures.altitudeMeters)
+        assertEquals(1, figures.stepIndex)
+        assertEquals(30, figures.stepRemainingSeconds)
+        assertEquals(2, figures.lapCount)
+
+        coEvery { manager.liveWorkout(any(), any(), "s") } returns WearLinkWorkoutControl.LiveAnswer.Unavailable(
+            WearLinkWorkoutControl.State("s", WearLinkWorkoutControl.Phase.STOPPED, 9L, "stopped_on_device"),
+        )
+        assertEquals(RecordedWorkoutPhase.STOPPED, (port.live(watch, "s") as RecordedWorkoutLiveAnswer.Over).state.phase)
+
+        coEvery { manager.liveWorkout(any(), any(), "s") } throws WearOsLinkFailure.NoAnswer()
+        assertNull(port.live(watch, "s"))
     }
 }

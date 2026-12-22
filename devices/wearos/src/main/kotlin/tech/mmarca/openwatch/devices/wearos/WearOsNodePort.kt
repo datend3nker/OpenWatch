@@ -242,6 +242,18 @@ interface WearOsNodePort {
     ): WearLinkWorkoutControl.State? = null
 
     /**
+     * The figures of the workout the watch records for [control]'s session now, at once and from the watch's memory
+     * ([WearLinkWorkoutControl.Command.LIVE]), always a background ask: every other request on the link goes first.
+     * A watch that did not announce [WearLinkWorkoutControl.CAPABILITY_LIVE] is not asked: null, as for no bonded watch.
+     * Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun liveWorkout(
+        targetAddress: String?,
+        targetName: String?,
+        sessionId: String,
+    ): WearLinkWorkoutControl.LiveAnswer? = null
+
+    /**
      * Workouts that started after [since], oldest first, at most a few per page. Empty page: the watch
      * app is too old to record workouts. Null: no bonded watch matches. Any other failure throws
      * [WearOsLinkFailure].

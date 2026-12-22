@@ -79,6 +79,8 @@ class OpenWatchLinkCapabilities @Inject constructor(
 
     override fun resumeRecording(caller: OpenLinkCaller, sessionId: String, atMillis: Long) = recorded.resume(sessionId)
 
+    override fun lapRecording(caller: OpenLinkCaller, sessionId: String) = recorded.lap(sessionId)
+
     override fun subscribeLive(caller: OpenLinkCaller, subscription: OpenLinkLiveSubscription) =
         sessions.subscribe(subscription)
 

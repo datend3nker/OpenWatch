@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.link
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.openlink.OpenLinkConnection
@@ -170,5 +171,22 @@ class LinkDevicesTest {
         val withGps = linkDevices(listOf(watch), emptySet(), families, emptyMap(), recordedExerciseTypes = { setOf(8) }, recordsRoute = { true }).single()
         assertTrue(OpenLinkRecordingFeature.GPS in withGps.recordingFeatures)
         assertTrue(linkDevices(listOf(watch), emptySet(), families, emptyMap()).single().recordingFeatures.isEmpty())
+    }
+
+    @Test
+    fun `live figures and a lap are advertised only for a watch that announced them`() {
+        val watch = device("Galaxy Watch8", BleDeviceKind.WATCH, DeviceIntegration.WEAROS)
+        fun features(live: Boolean, lap: Boolean) = linkDevices(
+            listOf(watch), emptySet(), families, emptyMap(),
+            recordedExerciseTypes = { setOf(8) }, reportsLive = { live }, takesLap = { lap },
+        ).single().recordingFeatures
+
+        assertFalse(OpenLinkRecordingFeature.LIVE_METRICS in features(live = false, lap = false) || OpenLinkRecordingFeature.LAP in features(live = false, lap = false))
+        assertTrue(OpenLinkRecordingFeature.LIVE_METRICS in features(live = true, lap = false))
+        assertFalse(OpenLinkRecordingFeature.LAP in features(live = true, lap = false))
+        assertTrue(OpenLinkRecordingFeature.LAP in features(live = false, lap = true))
+        assertFalse(OpenLinkRecordingFeature.LIVE_METRICS in features(live = false, lap = true))
+        // A device that records no workout for an app offers neither.
+        assertTrue(linkDevices(listOf(watch), emptySet(), families, emptyMap(), reportsLive = { true }, takesLap = { true }).single().recordingFeatures.isEmpty())
     }
 }

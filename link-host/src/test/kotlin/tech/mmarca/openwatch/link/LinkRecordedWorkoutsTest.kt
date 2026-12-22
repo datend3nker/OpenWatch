@@ -9,13 +9,18 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
@@ -42,6 +47,24 @@ class LinkRecordedWorkoutsTest {
         var reason: String? = null
         var reachable = true
         var summary: RecordedWorkoutSummary? = null
+        var live = false
+        var lap = false
+        var liveAnswer: RecordedWorkoutLiveAnswer? = RecordedWorkoutLiveAnswer.Figures(RecordedWorkoutLive(elapsedSeconds = 10, heartRateBpm = 120))
+        val liveAsks = mutableListOf<Long>()
+        var liveClock: () -> Long = { 0L }
+
+        /** Whether a `LAP`, `PAUSE` or `STOP` was pending (`control` called, not returned) when a live ask was made. */
+        val order = mutableListOf<String>()
+        var holdControl: CompletableDeferred<Unit>? = null
+
+        override fun reportsLive(device: BleSensorDevice) = live
+        override fun takesLap(device: BleSensorDevice) = lap
+
+        override suspend fun live(device: BleSensorDevice, sessionId: String): RecordedWorkoutLiveAnswer? {
+            liveAsks += liveClock()
+            order += "live"
+            return liveAnswer
+        }
 
         /** Set before a `WATCH` call, it gates that call's return at the phase it had when asked, not when answered. */
         var watchGate: CompletableDeferred<Unit>? = null
@@ -60,6 +83,8 @@ class LinkRecordedWorkoutsTest {
             goal: String?,
         ): RecordedWorkoutState? {
             if (!reachable) return null
+            if (command != RecordedWorkoutCommand.WATCH && command != RecordedWorkoutCommand.STATE) order += command.name
+            if (command == RecordedWorkoutCommand.PAUSE || command == RecordedWorkoutCommand.LAP) holdControl?.await()
             commands += command
             goals += command to goal
             backgrounds += background
@@ -73,18 +98,20 @@ class LinkRecordedWorkoutsTest {
                 RecordedWorkoutCommand.PAUSE -> phase = RecordedWorkoutPhase.PAUSED
                 RecordedWorkoutCommand.RESUME -> phase = RecordedWorkoutPhase.RECORDING
                 RecordedWorkoutCommand.STOP -> { phase = RecordedWorkoutPhase.STOPPED; reason = OpenLinkRecordingState.REASON_STOPPED_BY_CLIENT }
-                RecordedWorkoutCommand.STATE, RecordedWorkoutCommand.WATCH -> Unit
+                RecordedWorkoutCommand.STATE, RecordedWorkoutCommand.WATCH, RecordedWorkoutCommand.LAP -> Unit
             }
             return RecordedWorkoutState(phase, 0L, reason, summary.takeIf { phase == RecordedWorkoutPhase.STOPPED })
         }
     }
 
+    private val metrics = mutableListOf<Pair<String, OpenLinkLiveMetrics>>()
+    private var listening = true
     private val published = mutableListOf<Pair<OpenLinkRecordingState, String>>()
     private val synced = mutableListOf<String>()
     private val watch = FakeWatch(listOf(device("pixel", DeviceIntegration.WEAROS), device("venu", DeviceIntegration.GARMIN)))
 
     private fun TestScope.recorded(kept: LinkRecordedWorkouts.Kept = LinkRecordedWorkouts.Kept.InMemory()) =
-        LinkRecordedWorkouts(watch, { state, owner -> published += state to owner }, { synced += it }, backgroundScope, clock = { currentTime }, pollMillis = 20_000L, kept = kept)
+        LinkRecordedWorkouts(watch, { state, owner -> published += state to owner }, { synced += it }, { id, m -> metrics += id to m }, { listening }, backgroundScope, clock = { currentTime }, pollMillis = 20_000L, kept = kept)
 
     private fun request(deviceId: String = "pixel") =
         OpenLinkRecordingRequest(sessionId = "ride-1", exerciseType = 8, startedAtMillis = 0L, deviceId = deviceId, mode = OpenLinkRecordingMode.RECORD)
@@ -363,5 +390,153 @@ class LinkRecordedWorkoutsTest {
         assertEquals(listOf("pixel"), synced)
         // The session ended for the app when the stop failed: it is not told again.
         assertEquals(told, published.size)
+    }
+
+    private fun TestScope.startLive(): LinkRecordedWorkouts {
+        watch.live = true
+        watch.liveClock = { currentTime }
+        val recorded = recorded()
+        recorded.start(request(), owner)
+        runCurrent()
+        return recorded
+    }
+
+    @Test
+    fun `a watch that reports live figures is asked every five seconds and the figures go to the host`() = runTest {
+        startLive()
+        advanceTimeBy(5_000)
+        runCurrent()
+        advanceTimeBy(5_000)
+        runCurrent()
+
+        assertEquals(listOf(5_000L, 10_000L), watch.liveAsks)
+        assertEquals("ride-1", metrics.first().first)
+        assertEquals(120, metrics.first().second.heartRateBpm)
+        assertEquals(5_000L, metrics.first().second.atMillis)
+    }
+
+    @Test
+    fun `a paused workout is asked every fifteen seconds, and an unreachable watch every thirty`() = runTest {
+        val recorded = startLive()
+        recorded.pause("ride-1")
+        runCurrent()
+        advanceTimeBy(5_000); runCurrent()
+        val first = watch.liveAsks.size
+        assertEquals(1, first)
+        advanceTimeBy(14_999); runCurrent()
+        assertEquals(first, watch.liveAsks.size)
+        advanceTimeBy(1); runCurrent()
+        assertEquals(first + 1, watch.liveAsks.size)
+
+        watch.liveAnswer = null
+        advanceTimeBy(15_000); runCurrent()
+        val unreachable = watch.liveAsks.size
+        advanceTimeBy(29_999); runCurrent()
+        assertEquals(unreachable, watch.liveAsks.size)
+        advanceTimeBy(1); runCurrent()
+        assertEquals(unreachable + 1, watch.liveAsks.size)
+    }
+
+    @Test
+    fun `nothing is asked of the watch while no client listens, and it goes on when one does`() = runTest {
+        listening = false
+        startLive()
+        advanceTimeBy(60_000); runCurrent()
+        assertTrue(watch.liveAsks.isEmpty())
+        assertTrue(metrics.isEmpty())
+        listening = true
+        advanceTimeBy(15_000); runCurrent()
+        assertTrue(watch.liveAsks.isNotEmpty())
+    }
+
+    @Test
+    fun `a watch from before the live figures is never asked for them`() = runTest {
+        watch.live = false
+        recorded().start(request(), owner)
+        runCurrent()
+        advanceTimeBy(120_000); runCurrent()
+        assertTrue(watch.liveAsks.isEmpty())
+        assertTrue(metrics.isEmpty())
+        assertTrue("its state is watched all the same", RecordedWorkoutCommand.WATCH in watch.commands)
+    }
+
+    @Test
+    fun `no live ask goes out after the workout is over`() = runTest {
+        val recorded = startLive()
+        advanceTimeBy(5_000); runCurrent()
+        recorded.stop("ride-1")
+        runCurrent()
+        val asks = watch.liveAsks.size
+        advanceTimeBy(120_000); runCurrent()
+        assertEquals(asks, watch.liveAsks.size)
+        assertEquals(OpenLinkRecordingPhase.STOPPED, published.last().first.phase)
+    }
+
+    @Test
+    fun `the watch saying it no longer runs the workout ends it for the owner and ends the live asks`() = runTest {
+        startLive()
+        watch.phase = RecordedWorkoutPhase.STOPPED
+        watch.liveAnswer = RecordedWorkoutLiveAnswer.Over(RecordedWorkoutState(RecordedWorkoutPhase.STOPPED, 0L, OpenLinkRecordingState.REASON_STOPPED_ON_DEVICE))
+        advanceTimeBy(5_000); runCurrent()
+        assertEquals(OpenLinkRecordingPhase.STOPPED, published.last().first.phase)
+        val asks = watch.liveAsks.size
+        advanceTimeBy(60_000); runCurrent()
+        assertEquals(asks, watch.liveAsks.size)
+    }
+
+    @Test
+    fun `a control command is never queued behind a live ask, and the live ask waits for it`() = runTest {
+        val recorded = startLive()
+        advanceTimeBy(5_000); runCurrent()
+        watch.order.clear()
+        val gate = CompletableDeferred<Unit>()
+        watch.holdControl = gate
+        recorded.pause("ride-1")
+        runCurrent()
+        // The pause is on the link, unanswered: the due live ask holds back.
+        advanceTimeBy(20_000); runCurrent()
+        assertEquals(listOf("PAUSE"), watch.order)
+        gate.complete(Unit)
+        runCurrent()
+        advanceTimeBy(1_000); runCurrent()
+        assertEquals("PAUSE", watch.order.first())
+        assertTrue("then the live ask goes on", "live" in watch.order)
+    }
+
+    @Test
+    fun `a lap is handed on to a watch that takes one, nudges the figures, and is a no-op for any other`() = runTest {
+        val recorded = startLive()
+        watch.lap = false
+        recorded.lap("ride-1")
+        runCurrent()
+        assertFalse(RecordedWorkoutCommand.LAP in watch.commands)
+
+        watch.lap = true
+        advanceTimeBy(1_000); runCurrent()
+        val asks = watch.liveAsks.size
+        recorded.lap("ride-1")
+        runCurrent()
+        assertTrue(RecordedWorkoutCommand.LAP in watch.commands)
+        assertEquals("the figures are asked at once, not at the next interval", asks + 1, watch.liveAsks.size)
+        assertFalse("a lap tells the owner no state of its own", published.any { it.first.reason == "lap" })
+        recorded.lap("unknown")
+        runCurrent()
+        assertEquals(1, watch.commands.count { it == RecordedWorkoutCommand.LAP })
+    }
+
+    @Test
+    fun `the summary of a watch that reports live figures is asked sooner, in a ladder, and ends with the recovery`() = runTest {
+        val recorded = startLive()
+        // The stop answers without a summary: the header is not written yet.
+        recorded.stop("ride-1")
+        runCurrent()
+        assertTrue(published.none { it.first.summary != null })
+        watch.summary = RecordedWorkoutSummary(listOf(10, 20, 0, 0, 0), emptyList(), 3.0, null, null)
+        advanceTimeBy(1_501); runCurrent()
+        assertEquals(listOf(10, 20, 0, 0, 0), published.last().first.summary?.zoneSeconds)
+        assertNull(published.last().first.summary?.heartRateRecovery1MinBpm)
+        watch.summary = RecordedWorkoutSummary(listOf(10, 20, 0, 0, 0), emptyList(), 3.0, 20, 30)
+        advanceTimeBy(65_000); runCurrent()
+        assertEquals(30, published.last().first.summary?.heartRateRecovery2MinBpm)
     }
 }

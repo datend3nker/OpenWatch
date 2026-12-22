@@ -53,6 +53,10 @@ class WearOsCompanionManager @Inject constructor(
         background: Boolean = false,
     ): WearLinkWorkoutControl.State? = nodePort.controlWorkout(targetAddress, targetName, control, background)
 
+    /** See [WearOsNodePort.liveWorkout]. */
+    suspend fun liveWorkout(targetAddress: String?, targetName: String?, sessionId: String): WearLinkWorkoutControl.LiveAnswer? =
+        nodePort.liveWorkout(targetAddress, targetName, sessionId)
+
     /**
      * The watch's heart rate as it happens, for as long as it is collected:
      * each reading's bpm, and null whenever the stream pauses (the watch is

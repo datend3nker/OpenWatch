@@ -5,8 +5,11 @@ import kotlinx.coroutines.flow.emptyFlow
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 
 /** What an app connected over OpenLink asks of a workout a device records for it (OpenLink's `RECORD`). */
-/** [WATCH]: the state, once it differs from the phase the host knows, or after the device's few seconds. */
-enum class RecordedWorkoutCommand { START, PAUSE, RESUME, STOP, STATE, WATCH }
+/**
+ * [WATCH]: the state, once it differs from the phase the host knows, or after the device's few seconds.
+ * [LAP]: the next step of the plan the workout runs, or a lap marker; only for a device that [RecordedWorkoutPort.takesLap].
+ */
+enum class RecordedWorkoutCommand { START, PAUSE, RESUME, STOP, STATE, WATCH, LAP }
 
 /** Where a recorded workout stands on the device; [NONE]: the device holds none for the session. */
 enum class RecordedWorkoutPhase { RECORDING, PAUSED, STOPPED, FAILED, NONE }
@@ -36,6 +39,29 @@ data class RecordedWorkoutSummary(
 )
 
 /**
+ * What a device measures of a running recorded workout now, in OpenLink's units (metres, decimetres a second, seconds;
+ * the zone from 1). Every figure but the elapsed seconds is null where the device lacks it. Held in memory, never stored or logged.
+ */
+data class RecordedWorkoutLive(
+    val elapsedSeconds: Int,
+    val heartRateBpm: Int? = null,
+    val zone: Int? = null,
+    val distanceMeters: Int? = null,
+    val speedDmPerSecond: Int? = null,
+    val altitudeMeters: Int? = null,
+    val stepIndex: Int? = null,
+    val stepRemainingSeconds: Int? = null,
+    val lapCount: Int? = null,
+)
+
+/** The answer to a request for the live figures: the figures, or the state of a workout the device no longer runs. */
+sealed interface RecordedWorkoutLiveAnswer {
+    data class Figures(val live: RecordedWorkoutLive) : RecordedWorkoutLiveAnswer
+
+    data class Over(val state: RecordedWorkoutState) : RecordedWorkoutLiveAnswer
+}
+
+/**
  * A device family whose devices record a workout themselves for an app on the phone, steered from
  * the phone; the link host takes every one bound into a set and hands each device to the one that
  * claims it, so it names no family. Its reasons are OpenLink's words (`busy`, `unsupported`,
@@ -51,13 +77,19 @@ interface RecordedWorkoutPort {
     /** Whether [device] records a route with a workout: it has a GPS receiver, as far as the phone last heard. */
     fun recordsRoute(device: BleSensorDevice): Boolean
 
-    /** Emits when [recordsRoute] may answer otherwise than before (a device announced what it has), so what is offered is read again. */
+    /** Whether [device] answers [live] with the figures of its workout, as far as the phone last heard. */
+    fun reportsLive(device: BleSensorDevice): Boolean = false
+
+    /** Whether [device] takes [RecordedWorkoutCommand.LAP], as far as the phone last heard. */
+    fun takesLap(device: BleSensorDevice): Boolean = false
+
+    /** Emits when [recordsRoute], [reportsLive] or [takesLap] may answer otherwise than before (a device announced what it has), so what is offered is read again. */
     val routeChanges: Flow<Unit> get() = emptyFlow()
 
     /**
      * Sends [command] for [sessionId] ([exerciseType], Health Connect's, for a start; [known], the
      * phase the host was last told, for a watch; [goal], the wearer's goal, for a start) and returns the state after it; null when the
-     * device could not be reached. A [background] ask (a watch of the state) lets every other
+     * device could not be reached (or [RecordedWorkoutCommand.LAP] is not taken). A [background] ask (a watch of the state) lets every other
      * request on the device's link go first.
      */
     suspend fun control(
@@ -69,4 +101,10 @@ interface RecordedWorkoutPort {
         known: RecordedWorkoutPhase? = null,
         goal: String? = null,
     ): RecordedWorkoutState?
+
+    /**
+     * The live figures of the workout of [sessionId], at once, as a background ask that lets every other request on the
+     * device's link go first; null when the device could not be reached or does not [reportsLive].
+     */
+    suspend fun live(device: BleSensorDevice, sessionId: String): RecordedWorkoutLiveAnswer? = null
 }

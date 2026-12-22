@@ -57,6 +57,8 @@ class LinkDevices @Inject constructor(
             registered, sync.syncingDeviceIds, families, connections, sync.attempts,
             recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes.orEmpty() },
             recordsRoute = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.recordsRoute(device) == true },
+            reportsLive = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true },
+            takesLap = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesLap(device) == true },
         )
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyList())
 }
@@ -72,6 +74,10 @@ internal fun linkDevices(
     recordedExerciseTypes: (BleSensorDevice) -> Set<Int> = { emptySet() },
     /** Whether [device] records a route with such a workout (it has a GPS receiver). */
     recordsRoute: (BleSensorDevice) -> Boolean = { false },
+    /** Whether [device] answers with the live figures of such a workout (OpenLink's `LIVE_METRICS`). */
+    reportsLive: (BleSensorDevice) -> Boolean = { false },
+    /** Whether [device] takes a lap or a next step (OpenLink's `LAP`). */
+    takesLap: (BleSensorDevice) -> Boolean = { false },
 ): List<OpenLinkDevice> =
     registered.mapNotNull { device ->
         val family = families.of(device) ?: return@mapNotNull null
@@ -100,10 +106,16 @@ internal fun linkDevices(
                 if (DeviceFeature.LIVE_HEART_RATE in features) add(OpenLinkSampleType.HEART_RATE)
                 if (DeviceFeature.LIVE_STEPS in features) add(OpenLinkSampleType.STEPS)
             },
-            recordingFeatures = when {
-                recordedExerciseTypes(device).isEmpty() -> emptySet()
-                recordsRoute(device) -> RECORDED_WORKOUT_FEATURES + OpenLinkRecordingFeature.GPS
-                else -> RECORDED_WORKOUT_FEATURES
+            recordingFeatures = if (recordedExerciseTypes(device).isEmpty()) {
+                emptySet()
+            } else {
+                // What a watch app announced is read again when it changes; one from before announces none of the last three.
+                buildSet {
+                    addAll(RECORDED_WORKOUT_FEATURES)
+                    if (recordsRoute(device)) add(OpenLinkRecordingFeature.GPS)
+                    if (reportsLive(device)) add(OpenLinkRecordingFeature.LIVE_METRICS)
+                    if (takesLap(device)) add(OpenLinkRecordingFeature.LAP)
+                }
             },
             exerciseTypes = recordedExerciseTypes(device),
             lastSyncResult = attempts[device.id]?.result?.let(::linkSyncResult),
