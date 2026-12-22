@@ -378,6 +378,10 @@
     <string name="unit_cm">cm</string>
     <string name="unit_inch">in</string>
     <string name="recovery_ask">Erholungspuls messen?</string>
+    <string name="recovery_buttons_hint">Untere Taste: messen. Halten: überspringen.</string>
+    <string name="hold_to_pause">Halten zum Pausieren</string>
+    <string name="hold_to_end">Weiter halten zum Beenden</string>
+    <string name="hold_to_skip">Weiter halten zum Überspringen</string>
     <string name="recovery_instruction">Zwei Minuten langsam weitergehen.</string>
     <string name="recovery_title">Erholung</string>
     <string name="summary_max_heart_rate">Max. Puls</string>

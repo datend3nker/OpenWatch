@@ -35,7 +35,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   zone), auto-pause, a recovery measurement and a summary that matches what the phone writes. A
   run's dynamics (cadence, estimated ground contact, impact, arm swing), a pool swim's lengths
   and strokes, the strokes on a rowing machine, an elliptical or a stepper, and a strength
-  workout's sets and repetitions are worked out on the watch from its motion sensors, the back button pauses a workout as Samsung Health's does, a detected
+  workout's sets and repetitions are worked out on the watch from its motion sensors, the lower button runs a workout without touch (a press turns the page, a hold pauses, and a long hold while paused ends it), a detected
   walk, run or ride can start and end by itself, and a full-screen reminder to move comes after fifty minutes of sitting. It
   offers six tiles and four watch face complications, shows the sleep, energy and distance
   the phone knows, and its settings and daily goals can be changed from the phone. With a

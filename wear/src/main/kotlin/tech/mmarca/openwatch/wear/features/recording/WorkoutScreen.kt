@@ -4,8 +4,12 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +40,7 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tech.mmarca.openwatch.wear.LowerButtonMachine
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.WearSettings
@@ -85,71 +90,100 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
 
     val snapshot = state.snapshot
     val sport = state.sport
-    when {
-        state.running && sport != null && snapshot != null -> {
-            val fields = workoutFieldsOf(sport, state.gps, sensors)
-            // Remembered here, above the ambient layout: the page and an open "End workout?" outlive it.
-            val screenState = rememberRecordingScreenState(fields)
-            WorkoutButtonsEffect(screenState, paused = snapshot.paused, onTogglePause = viewModel::togglePause)
-            RunningWorkout(sport, snapshot, unitSystem) {
-                RecordingScreen(
-                    state = snapshot.toRecordingState(sport, sportName(sport)).copy(
-                        aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
-                        locationOff = state.gpsProblem == GpsProblem.LOCATION_OFF,
-                        goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
-                        phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
-                        step = state.steps,
-                    ),
-                    fields = fields,
-                    unitSystem = unitSystem,
-                    zoneBasis = zoneBasis,
+    val buttons = LocalWorkoutButtons.current
+    Box(Modifier.fillMaxSize()) {
+        when {
+            state.running && sport != null && snapshot != null -> {
+                val fields = workoutFieldsOf(sport, state.gps, sensors)
+                // Remembered here, above the ambient layout: the page and an open "End workout?" outlive it.
+                val screenState = rememberRecordingScreenState(fields)
+                WorkoutButtonsEffect(
+                    screenState,
+                    paused = snapshot.paused,
                     onTogglePause = viewModel::togglePause,
-                    onStop = viewModel::stop,
-                    screenState = screenState,
-                    recoveryAtStop = viewModel::recoveryAtStop,
+                    onEnd = { endWorkout(screenState, viewModel::recoveryAtStop, viewModel::stop) },
+                    onRecovery = { measure -> answerRecovery(screenState, measure, viewModel::stop) },
+                )
+                RunningWorkout(sport, snapshot, unitSystem) {
+                    RecordingScreen(
+                        state = snapshot.toRecordingState(sport, sportName(sport)).copy(
+                            aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
+                            locationOff = state.gpsProblem == GpsProblem.LOCATION_OFF,
+                            goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
+                            phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
+                            step = state.steps,
+                        ),
+                        fields = fields,
+                        unitSystem = unitSystem,
+                        zoneBasis = zoneBasis,
+                        onTogglePause = viewModel::togglePause,
+                        onStop = viewModel::stop,
+                        screenState = screenState,
+                        recoveryAtStop = viewModel::recoveryAtStop,
+                    )
+                }
+            }
+            state.finished && state.recovery?.measuring == true -> state.recovery?.let { RecoveryScreen(it) }
+            state.finished && sport != null && snapshot != null -> {
+                val done = {
+                    viewModel.closeSummary()
+                    onClose()
+                }
+                SummaryButtonsEffect(onDone = done)
+                WorkoutSummaryScreen(
+                    state = snapshot.toRecordingState(sport, sportName(sport)),
+                    fields = workoutFieldsOf(sport, state.gps, sensors),
+                    unitSystem = unitSystem,
+                    onDone = done,
+                    figures = figures,
+                    recovery = state.recovery?.falls,
                 )
             }
+            choosing != null -> {
+                val choice = WorkoutSport.fromId(choosing)
+                if (choice == null) choosing = null else GoalPicker(
+                    sport = choice,
+                    allMeasures = GoalMeasures(
+                        route = sensors?.gps != false,
+                        weight = hasWeight,
+                        zones = zoneBasis != null,
+                    ),
+                    onPick = { goal, mode ->
+                        choosing = null
+                        val saver = mode?.saver
+                        if (mode == GpsSaver.Mode.OFF) {
+                            // No location asked for: the workout records without it.
+                            viewModel.start(choice, gps = false, goal = goal)
+                        } else if (viewModel.needsLocation(choice)) {
+                            pending = choice.id
+                            pendingGoal = goal.id
+                            pendingSaver = saver
+                            askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        } else {
+                            viewModel.start(choice, goal = goal, gpsSaver = saver)
+                        }
+                    },
+                    onBack = { choosing = null },
+                )
+            }
+            else -> SportPicker(onPick = { choosing = it.id }, onBack = onClose)
         }
-        state.finished && state.recovery?.measuring == true -> state.recovery?.let { RecoveryScreen(it) }
-        state.finished && sport != null && snapshot != null -> WorkoutSummaryScreen(
-            state = snapshot.toRecordingState(sport, sportName(sport)),
-            fields = workoutFieldsOf(sport, state.gps, sensors),
-            unitSystem = unitSystem,
-            onDone = {
-                viewModel.closeSummary()
-                onClose()
-            },
-            figures = figures,
-            recovery = state.recovery?.falls,
+        HoldOverlay(buttons, paused = if (state.running) snapshot?.paused else null)
+    }
+}
+
+/** The summary's "Done" on the watch's buttons: a press of the lower button or a stem key. */
+@Composable
+private fun SummaryButtonsEffect(onDone: () -> Unit) {
+    val buttons = LocalWorkoutButtons.current
+    val done by rememberUpdatedState(onDone)
+    DisposableEffect(buttons) {
+        buttons.handler = WorkoutButtons.Handler(
+            phase = LowerButtonMachine.Phase.SUMMARY,
+            onAction = { done() },
+            onStem = { done() },
         )
-        choosing != null -> {
-            val choice = WorkoutSport.fromId(choosing)
-            if (choice == null) choosing = null else GoalPicker(
-                sport = choice,
-                allMeasures = GoalMeasures(
-                    route = sensors?.gps != false,
-                    weight = hasWeight,
-                    zones = zoneBasis != null,
-                ),
-                onPick = { goal, mode ->
-                    choosing = null
-                    val saver = mode?.saver
-                    if (mode == GpsSaver.Mode.OFF) {
-                        // No location asked for: the workout records without it.
-                        viewModel.start(choice, gps = false, goal = goal)
-                    } else if (viewModel.needsLocation(choice)) {
-                        pending = choice.id
-                        pendingGoal = goal.id
-                        pendingSaver = saver
-                        askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    } else {
-                        viewModel.start(choice, goal = goal, gpsSaver = saver)
-                    }
-                },
-                onBack = { choosing = null },
-            )
-        }
-        else -> SportPicker(onPick = { choosing = it.id }, onBack = onClose)
+        onDispose { buttons.handler = null }
     }
 }
 
