@@ -38,4 +38,8 @@ data class RecordingUiState(
     val phase: tech.mmarca.openwatch.wear.workout.WorkoutGoal.Interval.Phase? = null,
     /** Where a plan's workout is: the step and what is left of it. */
     val step: tech.mmarca.openwatch.wear.workout.StepsTracker.Position? = null,
+    /** What the goal page shows; null for a workout with no goal or plan, which has no such page. */
+    val goalStage: tech.mmarca.openwatch.wear.workout.GoalStageView? = null,
+    /** The lap markers a workout without a plan has taken, so a new one can be flashed. */
+    val laps: Int = 0,
 )

@@ -116,3 +116,62 @@ class LowerButtonMachineTest {
     @Test
     fun `an up without a down does nothing`() = assertNull(machine.up(10))
 }
+
+/** The tap pair: the first tap turns the page at once, a second one soon after is "next stage". */
+class LowerButtonMachineDoubleTapTest {
+    private val machine = LowerButtonMachine()
+
+    private fun tap(phase: LowerButtonMachine.Phase, at: Long, held: Long = 80): LowerButtonMachine.Action? {
+        machine.down(at, phase)
+        return machine.up(at + held)
+    }
+
+    private val rec = LowerButtonMachine.Phase.RECORDING
+
+    @Test
+    fun `a single tap is next page at once, not delayed`() =
+        assertEquals(LowerButtonMachine.Action.NEXT_PAGE, tap(rec, 0))
+
+    @Test
+    fun `a second tap inside the window is next stage`() {
+        assertEquals(LowerButtonMachine.Action.NEXT_PAGE, tap(rec, 0))
+        assertEquals(LowerButtonMachine.Action.NEXT_STAGE, tap(rec, 80 + LowerButtonMachine.DOUBLE_TAP_WINDOW_MILLIS))
+    }
+
+    @Test
+    fun `a second tap after the window is a page turn again`() {
+        tap(rec, 0)
+        assertEquals(LowerButtonMachine.Action.NEXT_PAGE, tap(rec, 80 + LowerButtonMachine.DOUBLE_TAP_WINDOW_MILLIS + 1))
+    }
+
+    @Test
+    fun `a third tap right after a pair starts over as a page turn`() {
+        tap(rec, 0)
+        tap(rec, 200)
+        assertEquals(LowerButtonMachine.Action.NEXT_PAGE, tap(rec, 400))
+    }
+
+    @Test
+    fun `the second press held becomes the pause hold, not a stage`() {
+        tap(rec, 0)
+        machine.down(200, rec)
+        assertEquals(LowerButtonMachine.Action.PAUSE, machine.due(200 + LowerButtonMachine.PAUSE_HOLD_MILLIS))
+        assertNull(machine.up(200 + LowerButtonMachine.PAUSE_HOLD_MILLIS + 10))
+    }
+
+    @Test
+    fun `no pair while paused or after a cancel`() {
+        tap(rec, 0)
+        assertEquals(LowerButtonMachine.Action.RESUME, tap(LowerButtonMachine.Phase.PAUSED, 200))
+        tap(rec, 1_000)
+        machine.cancel()
+        assertEquals(LowerButtonMachine.Action.NEXT_PAGE, tap(rec, 1_200))
+    }
+
+    @Test
+    fun `a lost release does not break the pair window`() {
+        tap(rec, 0)
+        machine.forgetPress()
+        assertEquals(LowerButtonMachine.Action.NEXT_STAGE, tap(rec, 200))
+    }
+}

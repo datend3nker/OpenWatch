@@ -80,4 +80,29 @@ class WorkoutAmbientTest {
         assertEquals(listOf(WorkoutPage.CONTROLS, WorkoutPage.OVERVIEW, WorkoutPage.HEART), workoutPagesOf(setOf(WorkoutField.HEART_RATE)))
         assertEquals(listOf(WorkoutPage.CONTROLS, WorkoutPage.OVERVIEW), workoutPagesOf(emptySet()))
     }
+
+    @Test
+    fun `the goal page sits right after the overview and only with a goal or a plan`() {
+        val fields = workoutFieldsOf(WorkoutSport.RUNNING, gps = true, WatchSensors.ALL)
+        assertEquals(
+            listOf(WorkoutPage.CONTROLS, WorkoutPage.OVERVIEW, WorkoutPage.GOAL, WorkoutPage.HEART, WorkoutPage.PACE),
+            workoutPagesOf(fields, goalPage = true),
+        )
+        assertEquals(
+            listOf(WorkoutPage.CONTROLS, WorkoutPage.OVERVIEW, WorkoutPage.HEART, WorkoutPage.PACE),
+            workoutPagesOf(fields, goalPage = false),
+        )
+        assertEquals(listOf(WorkoutPage.CONTROLS, WorkoutPage.OVERVIEW, WorkoutPage.GOAL), workoutPagesOf(emptySet(), goalPage = true))
+    }
+
+    @Test
+    fun `a stage key changes with the stage and with nothing else`() {
+        val step = tech.mmarca.openwatch.wear.workout.WorkoutGoal.Steps.Step(false, 60)
+        fun stage(index: Int, remaining: Int) =
+            tech.mmarca.openwatch.wear.workout.GoalStageView.PlanStage(index, 3, step, remaining, null, null)
+        assertEquals(stageKeyOf(stage(1, 50)), stageKeyOf(stage(1, 49)))
+        assert(stageKeyOf(stage(1, 50)) != stageKeyOf(stage(2, 50)))
+        assertEquals(null, stageKeyOf(null))
+        assertEquals(null, stageKeyOf(tech.mmarca.openwatch.wear.workout.GoalStageView.Amount(tech.mmarca.openwatch.wear.workout.GoalStageView.Measure.TIME, 1, 2)))
+    }
 }

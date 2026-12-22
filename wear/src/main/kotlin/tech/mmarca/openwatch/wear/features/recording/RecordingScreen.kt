@@ -92,12 +92,14 @@ import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
 import tech.mmarca.openwatch.wear.workout.StepsTracker
 
-internal enum class WorkoutPage { CONTROLS, OVERVIEW, HEART, PACE }
+internal enum class WorkoutPage { CONTROLS, OVERVIEW, GOAL, HEART, PACE }
 
 /** The pages a workout that reports [fields] has, left to right: the controls, the overview, then the pages its values fill. */
-internal fun workoutPagesOf(fields: Set<WorkoutField>): List<WorkoutPage> = buildList {
+internal fun workoutPagesOf(fields: Set<WorkoutField>, goalPage: Boolean = false): List<WorkoutPage> = buildList {
     add(WorkoutPage.CONTROLS)
     add(WorkoutPage.OVERVIEW)
+    // Right after the overview, and only for a workout with a goal or a plan.
+    if (goalPage) add(WorkoutPage.GOAL)
     if (WorkoutField.HEART_RATE in fields) add(WorkoutPage.HEART)
     if (fields.any { it == WorkoutField.PACE || it == WorkoutField.SPEED || it == WorkoutField.ELEVATION }) {
         add(WorkoutPage.PACE)
@@ -118,14 +120,21 @@ class RecordingScreenState internal constructor(
     confirmStop: MutableState<Boolean>,
     askRecovery: MutableState<Boolean>,
 ) {
+    /** The stage and the lap count last seen, so only a change is shown; kept here because ambient mode drops the screen. */
+    internal var seenStage: Int? = null
+    internal var seenLaps: Int? = null
+
+    /** The page the lower button's last tap turned from, which a second tap of a pair turns back to. */
+    internal var pageBeforeTap: Int? = null
+
     internal var confirmStop by confirmStop
     internal var askRecovery by askRecovery
 }
 
 /** The screen state of a workout that reports [fields], opened on the overview. */
 @Composable
-fun rememberRecordingScreenState(fields: Set<WorkoutField>): RecordingScreenState {
-    val pages = remember(fields) { workoutPagesOf(fields) }
+fun rememberRecordingScreenState(fields: Set<WorkoutField>, goalPage: Boolean = false): RecordingScreenState {
+    val pages = remember(fields, goalPage) { workoutPagesOf(fields, goalPage) }
     val pagerState = rememberPagerState(initialPage = pages.indexOf(WorkoutPage.OVERVIEW)) { pages.size }
     val confirmStop = rememberSaveable { mutableStateOf(false) }
     val askRecovery = rememberSaveable { mutableStateOf(false) }
@@ -174,6 +183,7 @@ fun RecordingScreen(
             when (pages[page]) {
                 WorkoutPage.CONTROLS -> ControlsPage(state, onTogglePause, onStop = { screenState.confirmStop = true })
                 WorkoutPage.OVERVIEW -> OverviewPage(state, fields, unitSystem, zoneBasis)
+                WorkoutPage.GOAL -> state.goalStage?.let { GoalPage(it, unitSystem) }
                 // The arc runs along the screen's edge: this page is the screen, and has nothing to scroll.
                 WorkoutPage.HEART -> ScreenScaffold { HeartPage(state, zoneBasis) }
                 WorkoutPage.PACE -> PacePage(state, fields, unitSystem)
@@ -181,6 +191,7 @@ fun RecordingScreen(
         }
     }
 
+    StageCueEffect(screenState, state)
     AlertDialog(
         visible = screenState.confirmStop,
         onDismissRequest = { screenState.confirmStop = false },
@@ -211,6 +222,7 @@ internal fun WorkoutButtonsEffect(
     onTogglePause: () -> Unit,
     onEnd: () -> Unit,
     onRecovery: (measure: Boolean) -> Unit,
+    onNextStage: () -> Unit = {},
 ) {
     val buttons = LocalWorkoutButtons.current
     val scope = rememberCoroutineScope()
@@ -220,6 +232,7 @@ internal fun WorkoutButtonsEffect(
     val currentPaused by rememberUpdatedState(paused)
     val togglePause by rememberUpdatedState(onTogglePause)
     val end by rememberUpdatedState(onEnd)
+    val nextStage by rememberUpdatedState(onNextStage)
     val recovery by rememberUpdatedState(onRecovery)
     // The pause state a press asked for, and when, until the recorder reports it.
     val asked = remember { PauseRequest() }
@@ -239,6 +252,8 @@ internal fun WorkoutButtonsEffect(
         val nextPage = {
             val pager = current.pagerState
             val next = (pager.currentPage + 1) % pager.pageCount
+            // A second tap soon after this one is "next stage": it turns the page back to where this one left.
+            current.pageBeforeTap = pager.currentPage
             Haptics.play(context, HapticCue.TICK)
             scope.launch { if (animationsOn(context)) pager.animateScrollToPage(next) else pager.scrollToPage(next) }
             Unit
@@ -261,6 +276,12 @@ internal fun WorkoutButtonsEffect(
             onAction = { action ->
                 when (action) {
                     LowerButtonMachine.Action.NEXT_PAGE -> nextPage()
+                    LowerButtonMachine.Action.NEXT_STAGE -> {
+                        // The tap before already turned the page: put it back, then take the stage (or the lap), which the
+                        // recorder buzzes for as it does for the phone's lap.
+                        current.pageBeforeTap?.let { back -> scope.launch { current.pagerState.scrollToPage(back) } }
+                        nextStage()
+                    }
                     LowerButtonMachine.Action.PAUSE -> setPaused(true)
                     LowerButtonMachine.Action.RESUME -> setPaused(false)
                     LowerButtonMachine.Action.END -> {
@@ -648,7 +669,7 @@ internal fun <T> firstThatFits(candidates: List<T>, room: Int, heightOf: (T) -> 
  * scrolls by touch.
  */
 @Composable
-private fun PageColumn(content: @Composable (fit: PageFit) -> Unit) {
+internal fun PageColumn(content: @Composable (fit: PageFit) -> Unit) {
     val scrollState = rememberScrollState()
     ScreenScaffold(scrollState = scrollState) { contentPadding ->
         SubcomposeLayout(

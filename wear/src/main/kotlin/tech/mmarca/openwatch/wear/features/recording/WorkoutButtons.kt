@@ -67,7 +67,7 @@ internal class WorkoutButtons(private val clock: () -> Long = SystemClock::uptim
             event.action == KeyEvent.ACTION_DOWN -> {
                 // A fresh press while one is thought down: its release was lost, so it starts again. A repeat
                 // of a press that is over (it fired and the screen moved on, or the screen changed) starts nothing.
-                if (event.repeatCount == 0) machine.cancel() else if (!machine.isDown) return
+                if (event.repeatCount == 0) machine.forgetPress() else if (!machine.isDown) return
                 hold = machine.down(event.eventTime, target.phase)
             }
             event.action == KeyEvent.ACTION_UP -> {

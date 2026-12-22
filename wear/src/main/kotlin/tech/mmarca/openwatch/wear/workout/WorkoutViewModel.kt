@@ -36,6 +36,9 @@ internal interface WorkoutControl {
 
     fun resume()
 
+    /** The next step of a running plan, or a lap marker: the recorder's, as the phone's lap command takes it. */
+    fun lap()
+
     /** Ends the workout; [recovery] says what becomes of its heart rate recovery. */
     fun stop(recovery: RecoveryAtStop)
 }
@@ -107,6 +110,8 @@ internal class WorkoutViewModel(
     private fun recordsRoute(sport: WorkoutSport): Boolean = sport.gps && sensors.value?.gps != false
 
     /** Pauses a running workout, or resumes a paused one. */
+    fun lap() = control.lap()
+
     fun togglePause() {
         val snapshot = workout.state.value.snapshot ?: return
         if (!workout.state.value.running) return
@@ -159,6 +164,8 @@ private class ServiceWorkoutControl(private val context: Context) : WorkoutContr
     override fun pause() = WearAppService.pauseWorkout(context)
 
     override fun resume() = WearAppService.resumeWorkout(context)
+
+    override fun lap() = WearAppService.lapWorkout(context)
 
     override fun stop(recovery: RecoveryAtStop) = WearAppService.stopWorkout(context, recovery)
 }

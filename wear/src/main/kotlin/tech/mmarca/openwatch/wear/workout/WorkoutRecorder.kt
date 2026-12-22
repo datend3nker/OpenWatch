@@ -105,6 +105,16 @@ class WorkoutRecorder internal constructor(
     private var motionLog: MotionLog? = null
     private var goalWatch: GoalWatch? = null
     private var zoneGuard: ZoneGuard? = null
+
+    /** A pace goal's average pace, held within [GoalStageView.PACE_TOLERANCE_SECONDS] like a plan step's. */
+    private var goalPaceGuard: PaceGuard? = null
+
+    /** The warning buzzes of every guard share one minute's rate limit; a stage's own start cue is not one. */
+    private var nudges = NudgeLimiter()
+
+    private fun nudge(cue: HapticCue, now: Long) {
+        if (nudges.allow(now)) Haptics.play(context, cue)
+    }
     private var goal: WorkoutGoal = WorkoutGoal.Open
 
     /** Energy above rest so far, by health-calculations' one estimate; null without a body weight in the settings. */
@@ -131,10 +141,8 @@ class WorkoutRecorder internal constructor(
 
     private fun zoneGuardFor(goal: WorkoutGoal.Zone, prefs: WatchPreferences): ZoneGuard? {
         val basis = prefs.zoneBasis() ?: return null
-        val bounds = basis.boundsBpm
-        val lower = bounds.getOrNull(goal.zone - 1) ?: return null
-        val upper = bounds.getOrNull(goal.zone)?.minus(1) ?: basis.maxBpm
-        return ZoneGuard(lower, upper)
+        val band = GoalStageView.zoneBand(basis, goal.zone) ?: return null
+        return ZoneGuard(band.first, band.last)
     }
 
     @Volatile
@@ -195,6 +203,11 @@ class WorkoutRecorder internal constructor(
         lastPhase = null
         intervalGoal = kept as? WorkoutGoal.Interval
         stepsTracker = (kept as? WorkoutGoal.Steps)?.let(::StepsTracker)
+        nudges = NudgeLimiter()
+        goalPaceGuard = (kept as? WorkoutGoal.Pace)?.let {
+            val target = (it.seconds * 1000.0 / it.metres).toInt()
+            PaceGuard(target - GoalStageView.PACE_TOLERANCE_SECONDS, target + GoalStageView.PACE_TOLERANCE_SECONDS)
+        }
         lastStepIndex = -1
         paceGuard = null
         stepHeartGuard = null
@@ -241,14 +254,14 @@ class WorkoutRecorder internal constructor(
             if (position.index > 0) Haptics.play(context, if (step.hasTarget) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
         }
         when (stepHeartGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
-            ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
-            ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            ZoneGuard.Drift.TOO_HIGH -> nudge(HapticCue.ZONE_HIGH, now)
+            ZoneGuard.Drift.TOO_LOW -> nudge(HapticCue.ZONE_LOW, now)
             null -> Unit
         }
         // Too fast is "ease off", as a heart rate above its zone; too slow is the low pulse.
         when (paceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })) {
-            PaceGuard.Drift.TOO_FAST -> Haptics.play(context, HapticCue.ZONE_HIGH)
-            PaceGuard.Drift.TOO_SLOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+            PaceGuard.Drift.TOO_FAST -> nudge(HapticCue.ZONE_HIGH, now)
+            PaceGuard.Drift.TOO_SLOW -> nudge(HapticCue.ZONE_LOW, now)
             null -> Unit
         }
     }
@@ -381,6 +394,7 @@ class WorkoutRecorder internal constructor(
                 if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace || goal is WorkoutGoal.Steps) {
                     goal = WorkoutGoal.Open
                     stepsTracker = null
+                    goalPaceGuard = null
                     goalWatch = GoalWatch(WorkoutGoal.Open)
                     state.update { it.copy(goal = WorkoutGoal.Open) }
                 }
@@ -454,8 +468,13 @@ class WorkoutRecorder internal constructor(
             }
             stepsTracker?.let { tracker -> onStepsTick(tracker.advance(snapshot), snapshot, now) }
             when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
-                ZoneGuard.Drift.TOO_HIGH -> Haptics.play(context, HapticCue.ZONE_HIGH)
-                ZoneGuard.Drift.TOO_LOW -> Haptics.play(context, HapticCue.ZONE_LOW)
+                ZoneGuard.Drift.TOO_HIGH -> nudge(HapticCue.ZONE_HIGH, now)
+                ZoneGuard.Drift.TOO_LOW -> nudge(HapticCue.ZONE_LOW, now)
+                null -> Unit
+            }
+            when (goalPaceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })) {
+                PaceGuard.Drift.TOO_FAST -> nudge(HapticCue.ZONE_HIGH, now)
+                PaceGuard.Drift.TOO_SLOW -> nudge(HapticCue.ZONE_LOW, now)
                 null -> Unit
             }
             sweatLoss.onTick(now, snapshot.steps, snapshot.paused)
