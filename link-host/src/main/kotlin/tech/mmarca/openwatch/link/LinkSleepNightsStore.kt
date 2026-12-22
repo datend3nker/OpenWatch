@@ -19,8 +19,7 @@ import tech.mmarca.openwatch.devices.core.SharedSleepNights
 /**
  * The sleep nights the apps connected over OpenLink share (version 9, capability `sleep`): each
  * app's last list, replacing what it said before, kept so a restart still has them. [current] is
- * what the watches get, and only from an app still trusted with `sleep`, so the nights go with the
- * permission. Read from memory, since a sync asks for it often.
+ * what the watches get; an app no longer trusted with `sleep` loses its nights, at the next read. Read from memory, since a sync asks for it often.
  */
 @Singleton
 class LinkSleepNightsStore(
@@ -47,12 +46,25 @@ class LinkSleepNightsStore(
     @Synchronized
     override fun current(): Map<Long, SharedSleepNight> {
         val allowed = clients.value.filter { it.trust == OpenLinkTrust.TRUSTED && OpenLink.CAPABILITY_SLEEP in it.capabilities }
+        dropUnallowed(allowed.map { it.packageName }.toSet())
         val byDay = LinkedHashMap<Long, SharedSleepNight>()
         // The first package by name wins a date it shares with another app.
         for (client in allowed.sortedByDescending { it.packageName }) {
             for (night in held[client.packageName].orEmpty()) byDay[night.epochDay] = night.toShared()
         }
         return byDay
+    }
+
+    /**
+     * The copy goes with the permission: an app that is blocked, forgotten or no longer allowed `sleep`
+     * loses its nights, so a later grant shows only what it shares afterwards. The records are read
+     * when the host is built, so an empty list here is the real one.
+     */
+    private fun dropUnallowed(allowed: Set<String>) {
+        val gone = held.keys - allowed
+        if (gone.isEmpty()) return
+        held = held - gone
+        prefs.edit { gone.forEach(::remove) }
     }
 
     private fun OpenLinkSleepNight.toShared() = SharedSleepNight(

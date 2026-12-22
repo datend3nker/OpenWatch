@@ -52,4 +52,13 @@ class LinkSleepNightsStoreTest {
         assertEquals(emptyMap<Long, SharedSleepNight>(), store(record(vitals, OpenLinkTrust.BLOCKED)).current())
         assertEquals(emptyMap<Long, SharedSleepNight>(), store().current())
     }
+
+    @Test
+    fun `a revoked app's nights are gone for good, a regrant shows only what it shares afterwards`() {
+        store(record(vitals)).accept(vitals, nights(night))
+        assertEquals(emptyMap<Long, SharedSleepNight>(), store(record(vitals, capabilities = emptySet())).current())
+
+        assertEquals(emptyMap<Long, SharedSleepNight>(), store(record(vitals)).current())
+        assertEquals(null, prefs.getString(vitals, null))
+    }
 }

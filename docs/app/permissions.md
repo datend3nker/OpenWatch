@@ -297,12 +297,12 @@ answers it with 0 without asking. No Health Connect permission is added and no H
 
 ## OpenLink Sleep Nights
 
-The OpenLink capability `sleep` (a switch on the Connected apps screen, off until allowed) lets a
+The OpenLink capability `sleep` (a switch on the Connected apps screen; a first-party app such as OpenVitals is allowed it when it connects, any other app only once asked) lets a
 connected app (OpenVitals) hand OpenWatch the last 14 nights it shows, after its own choice of sleep
 source and its merging: the minutes asleep, awake, in each stage and in bed, and the clock minutes
 of going to bed and getting up, per date. OpenWatch keeps the newest list per app in its own private
 preferences (`link_sleep_nights`), shows those nights on a Wear OS watch in place of the night it
-would pick from Health Connect, and drops them when the permission is revoked. A date the app did
+would pick from Health Connect, and drops them when the permission is revoked, the app is blocked or forgotten (at the next sync); they are not carried to a new phone. A date the app did
 not share is still taken from Health Connect. No Health Connect permission is added and no Health
 Connect record is carried or written.
 
