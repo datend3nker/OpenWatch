@@ -6,6 +6,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
@@ -36,6 +38,13 @@ class WearOsRecordedWorkouts @Inject constructor(
     override fun recordsRoute(device: BleSensorDevice): Boolean =
         WearLinkWorkoutControl.CAPABILITY_GPS in linkStore.capabilities(device.address).orEmpty()
 
+    /** From the watch's last hello: a watch app from before the live figures does not announce them, and is never asked. */
+    override fun reportsLive(device: BleSensorDevice): Boolean = announces(device, WearLinkWorkoutControl.CAPABILITY_LIVE)
+
+    override fun takesLap(device: BleSensorDevice): Boolean = announces(device, WearLinkWorkoutControl.CAPABILITY_NEXT)
+
+    private fun announces(device: BleSensorDevice, capability: String): Boolean = capability in linkStore.capabilities(device.address).orEmpty()
+
     override val routeChanges: Flow<Unit> = linkStore.capabilityChanges.map { }
 
     override suspend fun control(
@@ -47,6 +56,8 @@ class WearOsRecordedWorkouts @Inject constructor(
         known: RecordedWorkoutPhase?,
         goal: String?,
     ): RecordedWorkoutState? {
+        // A watch app from before the lap is not sent one: it would read the command as unknown.
+        if (command == RecordedWorkoutCommand.LAP && !takesLap(device)) return null
         // A watch app from before goals refuses a start that carries one, and one from before plans a plan: each gets
         // the start without.
         val announced = linkStore.capabilities(device.address).orEmpty()
@@ -65,6 +76,39 @@ class WearOsRecordedWorkouts @Inject constructor(
             // The nearby-devices grant is gone: no link, so no answer.
             null
         } ?: return null
+        return stateOf(state)
+    }
+
+    override suspend fun live(device: BleSensorDevice, sessionId: String): RecordedWorkoutLiveAnswer? {
+        if (!reportsLive(device)) return null
+        val answer = try {
+            companionManager.liveWorkout(device.address, device.bluetoothName, sessionId)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: WearOsLinkFailure) {
+            null
+        } catch (_: SecurityException) {
+            null
+        } ?: return null
+        return when (answer) {
+            is WearLinkWorkoutControl.LiveAnswer.Figures -> RecordedWorkoutLiveAnswer.Figures(answer.live.let {
+                RecordedWorkoutLive(
+                    elapsedSeconds = it.elapsedSeconds,
+                    heartRateBpm = it.heartRateBpm,
+                    zone = it.zone,
+                    distanceMeters = it.distanceMetres,
+                    speedDmPerSecond = it.speedDecimetresPerSecond,
+                    altitudeMeters = it.altitudeMetres,
+                    stepIndex = it.stepIndex,
+                    stepRemainingSeconds = it.stepRemaining,
+                    lapCount = it.lapCount,
+                )
+            })
+            is WearLinkWorkoutControl.LiveAnswer.Unavailable -> RecordedWorkoutLiveAnswer.Over(stateOf(answer.state))
+        }
+    }
+
+    private fun stateOf(state: WearLinkWorkoutControl.State): RecordedWorkoutState {
         val summary = state.summary?.let {
             RecordedWorkoutSummary(it.zoneSeconds, it.zoneLowerBoundsBpm, it.trimp, it.recovery1MinBpm, it.recovery2MinBpm)
         }
@@ -82,6 +126,7 @@ class WearOsRecordedWorkouts @Inject constructor(
         RecordedWorkoutCommand.STOP -> Command.STOP
         RecordedWorkoutCommand.STATE -> Command.STATE
         RecordedWorkoutCommand.WATCH -> Command.WATCH
+        RecordedWorkoutCommand.LAP -> Command.LAP
     }
 
     private fun wirePhaseOf(phase: RecordedWorkoutPhase): Phase = when (phase) {

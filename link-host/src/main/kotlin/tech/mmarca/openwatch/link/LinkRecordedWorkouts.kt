@@ -21,12 +21,14 @@ import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
 import tech.mmarca.openlink.OpenLinkWorkoutSummary
+import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.host.OpenLinkHost
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncController
@@ -55,6 +57,8 @@ class LinkRecordedWorkouts internal constructor(
     private val watch: Watch,
     private val publish: (OpenLinkRecordingState, String) -> Unit,
     private val syncAfter: (deviceId: String) -> Unit,
+    private val publishMetrics: (sessionId: String, OpenLinkLiveMetrics) -> Unit = { _, _ -> },
+    private val hasListener: () -> Boolean = { true },
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val pollMillis: Long = POLL_MILLIS,
@@ -81,10 +85,17 @@ class LinkRecordedWorkouts internal constructor(
                 known: RecordedWorkoutPhase?,
                 goal: String?,
             ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal)
+
+            override fun reportsLive(device: BleSensorDevice): Boolean = ports.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true
+            override fun takesLap(device: BleSensorDevice): Boolean = ports.firstOrNull { it.canRecord(device) }?.takesLap(device) == true
+            override suspend fun live(device: BleSensorDevice, sessionId: String): RecordedWorkoutLiveAnswer? =
+                ports.firstOrNull { it.canRecord(device) }?.live(device, sessionId)
         },
         // A client that went away while it was told cannot be told otherwise.
         publish = { state, owner -> runCatching { host.get().publishRecordingState(state, owner) } },
         syncAfter = { deviceId -> syncController.syncDevice(deviceId) },
+        publishMetrics = { sessionId, metrics -> runCatching { host.get().publishRecordingMetrics(sessionId, metrics) } },
+        hasListener = { runCatching { host.get().hasListeners() }.getOrDefault(false) },
         scope = appScope,
         kept = Kept.InPreferences(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)),
     )
@@ -158,6 +169,15 @@ class LinkRecordedWorkouts internal constructor(
             known: RecordedWorkoutPhase? = null,
             goal: String? = null,
         ): RecordedWorkoutState?
+
+        /** Whether the device answers [live]; false for a device from before the live figures. */
+        fun reportsLive(device: BleSensorDevice): Boolean = false
+
+        /** Whether the device takes [RecordedWorkoutCommand.LAP]. */
+        fun takesLap(device: BleSensorDevice): Boolean = false
+
+        /** The live figures, or null when the device could not be reached. A background ask. */
+        suspend fun live(device: BleSensorDevice, sessionId: String): RecordedWorkoutLiveAnswer? = null
     }
 
     private class Workout(val owner: String, val device: BleSensorDevice, val exerciseType: Int, val goal: String? = null) {
@@ -170,6 +190,12 @@ class LinkRecordedWorkouts internal constructor(
 
         /** Bumped each time [report] answers an explicit command: how stale a [poll]'s own ask was. */
         var generation = 0
+
+        /** Control commands of the app handed on and not yet answered: no live ask goes out meanwhile. */
+        val controlsPending = java.util.concurrent.atomic.AtomicInteger(0)
+
+        /** Null for a device that does not report live figures. */
+        var live: RecordedLivePoller? = null
     }
 
     private val workouts = mutableMapOf<String, Workout>()
@@ -201,12 +227,33 @@ class LinkRecordedWorkouts internal constructor(
             kept.remove(sessionId)
             return null
         }
-        val workout = Workout(session.owner, device, session.exerciseType, session.goal)
+        val workout = Workout(session.owner, device, session.exerciseType, session.goal).also { it.live = livePoller(sessionId, it) }
         workouts[sessionId] = workout
         showActive(sessionId, device)
         workout.poll = scope.launch { poll(sessionId, workout) }
         return workout
     }
+
+    /**
+     * The live figures of [workout], asked of the device while it runs and a client listens ([RecordedLivePoller]).
+     * Never under the workout's lock and never while a control command is pending, so a pause or a stop is not held
+     * behind it; the watch lets such a command go first on the link too.
+     */
+    private fun livePoller(sessionId: String, workout: Workout) = RecordedLivePoller(
+        scope = scope,
+        clock = clock,
+        hasListener = hasListener,
+        phase = { workout.last },
+        controlPending = { workout.controlsPending.get() > 0 },
+        isCurrent = { synchronized(this) { workouts[sessionId] } === workout },
+        ask = { watch.live(workout.device, sessionId) },
+        publish = { publishMetrics(sessionId, it) },
+        over = { state ->
+            workout.lock.withLock {
+                if (synchronized(this) { workouts[sessionId] } === workout) report(sessionId, workout, state, asked = null)
+            }
+        },
+    )
 
     private fun showActive(sessionId: String, device: BleSensorDevice) = _activity.update {
         it + (sessionId to LinkSessionActivity(sessionId, listOf(LinkSessionDevice(device.id, device.displayName, streaming = true)), recorded = true))
@@ -223,6 +270,7 @@ class LinkRecordedWorkouts internal constructor(
         // Another app's session is not taken over; the same app starting again is a repeat.
         if (held != null && held.owner != owner) return publish(failed(sessionId, deviceId, OpenLinkRecordingState.REASON_BUSY), owner)
         val workout = held ?: Workout(owner, device, request.exerciseType, request.goal).also {
+            it.live = livePoller(sessionId, it)
             workouts[sessionId] = it
             kept.put(sessionId, Session(owner, device.id, request.exerciseType, request.goal))
         }
@@ -241,12 +289,27 @@ class LinkRecordedWorkouts internal constructor(
         command(sessionId, workout, command)
     }
 
+    /** The next step of the plan, or a lap marker: a no-op for a device that takes none (its app is told nothing). */
+    fun lap(sessionId: String) {
+        val workout = held(sessionId) ?: return
+        if (!watch.takesLap(workout.device)) return
+        command(sessionId, workout, RecordedWorkoutCommand.LAP)
+    }
+
     private fun command(sessionId: String, workout: Workout, command: RecordedWorkoutCommand) {
+        // Counted before the launch, so a live ask that is about to go out sees it and gives way.
+        workout.controlsPending.incrementAndGet()
         scope.launch {
-            workout.lock.withLock {
-                val state = ask(sessionId, workout, command)
-                report(sessionId, workout, state, asked = command)
+            try {
+                workout.lock.withLock {
+                    val state = ask(sessionId, workout, command)
+                    report(sessionId, workout, state, asked = command)
+                }
+            } finally {
+                workout.controlsPending.decrementAndGet()
             }
+            // A lap changes the step at once: the figures are not left to the next interval.
+            if (command == RecordedWorkoutCommand.LAP) workout.live?.nudge()
         }
     }
 
@@ -276,7 +339,7 @@ class LinkRecordedWorkouts internal constructor(
                     // The watch may record all the same: a start whose answer was lost, a workout it could not be told to stop.
                     stopLater(sessionId, workout)
                 }
-                else -> if (asked != null && workout.last != null) {
+                else -> if (asked != null && asked != RecordedWorkoutCommand.LAP && workout.last != null) {
                     publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(workout.last!!), workout.lastReason, clock()), workout.owner)
                 }
             }
@@ -286,12 +349,13 @@ class LinkRecordedWorkouts internal constructor(
         when (phase) {
             RecordedWorkoutPhase.RECORDING, RecordedWorkoutPhase.PAUSED -> {
                 val reason = state.reason?.takeIf { it == OpenLinkRecordingState.REASON_NO_GPS }
-                if (phase != workout.last || reason != workout.lastReason || asked != null) {
+                if (phase != workout.last || reason != workout.lastReason || (asked != null && asked != RecordedWorkoutCommand.LAP)) {
                     publish(OpenLinkRecordingState(sessionId, deviceId, phaseOf(phase), reason, clock()), workout.owner)
                 }
                 workout.last = phase
                 workout.lastReason = reason
                 if (workout.poll == null) workout.poll = scope.launch { poll(sessionId, workout) }
+                if (watch.reportsLive(workout.device)) workout.live?.start()
             }
             RecordedWorkoutPhase.STOPPED -> {
                 val reason = state.reason ?: OpenLinkRecordingState.REASON_STOPPED_ON_DEVICE
@@ -300,9 +364,15 @@ class LinkRecordedWorkouts internal constructor(
                 when {
                     // The watch's own answer to STOP races the recorder's header write (WorkoutRecorder.finish
                     // runs on its own thread, after this answer): asking again shortly after usually finds it.
-                    summary == null -> retryForFullerSummary(SUMMARY_WAIT_MILLIS, sessionId, workout, reason, deviceId, summary)
+                    // A watch that reports live figures is asked sooner and more often, so the summary reaches the app as soon as the
+                    // watch has it, not at the next periodic ask; one from before is asked once, as it always was.
+                    summary == null -> retryForFullerSummary(
+                        summaryWaits(workout, SUMMARY_WAIT_MILLIS, SUMMARY_LADDER_MILLIS),
+                        sessionId, workout, reason, deviceId, summary, skipOnceSummarised = SUMMARY_STEPS,
+                    )
                     // A recovery is worked out two minutes after the stop: once it may be there, the end goes again, fuller.
-                    summary.heartRateRecovery1MinBpm == null -> retryForFullerSummary(RECOVERY_WAIT_MILLIS, sessionId, workout, reason, deviceId, summary)
+                    summary.heartRateRecovery1MinBpm == null ->
+                        retryForFullerSummary(summaryWaits(workout, RECOVERY_WAIT_MILLIS, RECOVERY_LADDER_MILLIS), sessionId, workout, reason, deviceId, summary)
                 }
                 // The watch keeps the workout a moment after the stop; the sync writes it to Health Connect.
                 scope.launch {
@@ -352,21 +422,33 @@ class LinkRecordedWorkouts internal constructor(
      * watch directly and needs no entry in [workouts]. Publishes only a fuller answer, and only if one comes.
      */
     private fun retryForFullerSummary(
-        waitMillis: Long,
+        waitsMillis: List<Long>,
         sessionId: String,
         workout: Workout,
         reason: String,
         deviceId: String,
         previous: OpenLinkWorkoutSummary?,
+        skipOnceSummarised: Int = 0,
     ) {
         scope.launch {
-            delay(waitMillis)
-            val fuller = ask(sessionId, workout, RecordedWorkoutCommand.STATE)?.summary?.let(::linkSummary)
-            if (fuller != null && fuller != previous) {
-                publish(OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.STOPPED, reason, clock(), fuller), workout.owner)
+            var published = previous
+            waitsMillis.forEachIndexed { index, waitMillis ->
+                delay(waitMillis)
+                // The summary came with an earlier ask: only the recovery is still awaited, and it is not due yet.
+                if (index < skipOnceSummarised && published != null) return@forEachIndexed
+                val fuller = ask(sessionId, workout, RecordedWorkoutCommand.STATE)?.summary?.let(::linkSummary)
+                if (fuller != null && fuller != published) {
+                    publish(OpenLinkRecordingState(sessionId, deviceId, OpenLinkRecordingPhase.STOPPED, reason, clock(), fuller), workout.owner)
+                    published = fuller
+                }
+                if (published?.heartRateRecovery2MinBpm != null) return@launch
             }
         }
     }
+
+    /** The gaps between the asks for a fuller summary: a ladder for a device that reports live figures, else one ask after [late]. */
+    private fun summaryWaits(workout: Workout, late: Long, ladder: List<Long>): List<Long> =
+        if (watch.reportsLive(workout.device)) ladder else listOf(late)
 
     /**
      * Sends the stop after a session that ended for its app with the watch out of reach, every
@@ -399,6 +481,7 @@ class LinkRecordedWorkouts internal constructor(
         // From inside the poll too: it ends at its next wait.
         workout.poll?.cancel()
         workout.poll = null
+        workout.live?.stop()
         publish(state, workout.owner)
     }
 
@@ -432,6 +515,16 @@ class LinkRecordedWorkouts internal constructor(
 
         /** The recovery's two minutes after the stop, and a margin for working its falls out. */
         const val RECOVERY_WAIT_MILLIS = 150_000L
+
+        /**
+         * After a stop, a watch that reports live figures is asked again at 1.5, 3.5 and 6.5 s for the summary, then at 65 s
+         * and 150 s for the recovery's two figures, each time a fuller end is told; it ends with the second recovery figure.
+         */
+        val SUMMARY_LADDER_MILLIS = listOf(1_500L, 2_000L, 3_000L, 58_500L, 85_000L)
+        const val SUMMARY_STEPS = 3
+
+        /** The same from a summary that came with the stop but had no recovery yet: the 65 s and the 150 s ask. */
+        val RECOVERY_LADDER_MILLIS = listOf(65_000L, 85_000L)
 
         /** A margin over how long the recorder's own thread takes to write the workout's header after a stop. */
         const val SUMMARY_WAIT_MILLIS = 5_000L

@@ -162,6 +162,14 @@ class BluetoothWearOsNodePort internal constructor(
         unwrap(outcome)
     }
 
+    override suspend fun liveWorkout(targetAddress: String?, targetName: String?, sessionId: String): WearLinkWorkoutControl.LiveAnswer? = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
+        // Background: a pause, a stop or a sync waits for no poll. Answered from the watch's memory, so the short timeout.
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkWorkoutControl.CAPABILITY_LIVE, background = true) {
+            it.workoutLive(sessionId)
+        }?.let { unwrap(it) }
+    }
+
     /**
      * [control] as it goes out while the watch's live heart rate is streamed: a `watch` becomes a
      * `state`. Both are background requests and take turns on the one link, and the watch reads no

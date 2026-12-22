@@ -147,6 +147,22 @@ sync of the watch writes it to Health Connect. Where it differs from below:
   minutes after it when the heart rate was in a zone); a measured one starts without asking.
 - `recordingFeatures` names heart rate, pause and auto-pause, and GPS where the watch's last hello
   announced a GPS receiver (capability `gp`), which the phone keeps per watch.
+  `LIVE_METRICS` and `LAP` are added the same way, only when the hello announced `lv` / `nx`: a watch
+  app from before announces neither, is never asked for figures and is sent no lap.
+- Live figures (OpenLink version 8): while a recorded session runs and a client listens, the phone asks
+  the watch with `WO_CTL live` as a background request (every 5 s; 15 s while paused; 30 s when the
+  watch is out of reach; nothing while no client listens) and hands the answer to
+  `OpenLinkHost.publishRecordingMetrics`, stamped with the phone's clock. A control command of the app
+  (pause, resume, stop, lap) is never queued behind such an ask: no ask goes out while one is pending,
+  and a lap asks for the figures at once. The watch answering that the workout is over ends the session
+  like a state poll would. Nothing is logged but counts. `lapRecording` sends `WO_CTL lap`, a no-op
+  for a watch without `nx`.
+- Summary after the stop: a watch that announced `lv` is asked again 1.5, 3.5 and 6.5 s after the
+  stop until the summary is there, then at 65 s and 150 s for the recovery, and each fuller one is sent
+  as `STOPPED` again; an older watch keeps the single ask at 5 s or 150 s.
+- Gap: the start payload fields `maxHeartRateBpm`, `zoneBounds` and `units` are not forwarded. The
+  watch protocol's start command has only the goal field (`GOAL_SHAPE`), which has no place for them;
+  `:wearlink` is to change first.
 - A workout whose sport has a route and that gets no position is `RECORDING` (or `PAUSED`) with the
   reason `no_gps`, and the state comes again without it once the GPS is back: the watch app may not
   use the location, Location is off in the watch's settings, or Android withholds it because the
