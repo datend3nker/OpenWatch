@@ -38,7 +38,7 @@ The tables name the code by class; the constants live in `wear/`, `wear/recordin
 | Sleep/wake from movement | Cole-Kripke weights with Webster rescoring. | Cole et al., Sleep 1992;15:461, [10.1093/sleep/15.5.461](https://doi.org/10.1093/sleep/15.5.461). Sundararajan et al., Sci Rep 2021;11:24, [10.1038/s41598-020-79217-x](https://doi.org/10.1038/s41598-020-79217-x) (wrist accelerometer, stages "difficult"). | supported | An older wrist-actigraphy method; wake detection stays weak. |
 | Sleep duration and quality score | Duration bands and quality indicators with weights and zero points. | Hirshkowitz et al., Sleep Health 2015;1:40, [10.1016/j.sleh.2014.12.010](https://doi.org/10.1016/j.sleh.2014.12.010) (adults 7 to 9 h). Ohayon et al., Sleep Health 2017;3:6, [10.1016/j.sleh.2016.11.006](https://doi.org/10.1016/j.sleh.2016.11.006) (latency, awakenings, WASO, efficiency as quality indicators). | concept only | The weights and zero points are app heuristics. |
 | Movement-based "LIDS" feature | LIDS (locomotor inactivity during sleep) is computed per minute. The library's default `lidsWeight` is 0; only the rule-based staging path of `WearSleepEstimator` sets 0.3, and the tree model that restages a night with a pulse does not read it. | Winnebeck et al., Curr Biol 2018;28:49, [10.1016/j.cub.2017.11.063](https://doi.org/10.1016/j.cub.2017.11.063) (supports the feature as such). | concept only | Validation outstanding: whether a non-zero weight improves stages has not been checked on our nights (an offline comparison is planned). Do not cite it as a validated component. |
-| Naps (minimum 20 min) | A nap is offered after 20 min and written only after the wearer confirms. | None. App heuristic: no published source. | app heuristic | The library's KDoc cites Brooks & Lack 2006 for the 20 min; that study compares nap lengths for benefit and does not give a minimum length to detect, so it is not used as a source here. |
+| Naps (minimum 20 min) | A nap is offered after 20 min and written only after the wearer confirms. | None. App heuristic: no published source. | app heuristic | The library's KDoc cites Brooks & Lack 2006 for the 20 min; that paper has not been read for this, so it is not used as a source here. |
 
 ## 2. HRV and stress
 
@@ -109,7 +109,7 @@ Cited in code or reports but not opened in this check. Do not rely on them.
 - Task Force of ESC/NASPE 1996, Circulation 93:1043 (PMID 8598068). The DOI 10.1161/01.CIR.93.5.1043 in the code was not seen.
 - The training sets of the stage model: "DREAMT: Wang, Yang, Shetty & Dunn, PhysioNet 2.2.0" and "Wang 2024".
 - Perez-Pozuelo et al., Sci Rep 2022, 10.1038/s41598-022-11792-7 (heart-rate sleep window): author list not confirmed.
-- Brooks & Lack, Sleep 2006;29:831, 10.1093/sleep/29.6.831 (naps): cited in the library's KDoc for the 20 min nap length; not used here, because the finding was not read and does not give a minimum length.
+- Brooks & Lack, Sleep 2006;29:831, 10.1093/sleep/29.6.831 (naps): cited in the library's KDoc for the 20 min nap length; not used here: the paper has not been read for this claim.
 - Physiol Rep 2025, 10.14814/phy2.70527 (wearable night validation): title and authors not captured; the figures are not used above.
 - Pecchia et al. 2018 (ultra-short HRV) and Castaldo et al. 2019 (ultra-short HRV for stress; the row above relies only on its record): no DOI captured; Castaldo 2015 meta-analysis not found.
 - Karvonen 1957; ACSM "Table 1/4" numbers; the Banister constants in doi:10.2147/CIA.S211568.
