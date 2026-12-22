@@ -45,4 +45,16 @@ class SweatCadenceTest {
         assertNull(cadence.next(at(60), 2_000, paused = false))
         assertEquals(160f, cadence.next(at(120), 2_160, paused = false)!!, 0.01f)
     }
+
+    @Test fun `a minute the step counter had not delivered yet is averaged with the burst after it`() {
+        cadence.next(at(0), 0, paused = false)
+        assertNull(cadence.next(at(60), 0, paused = false))
+        assertEquals(160f, cadence.next(at(120), 320, paused = false)!!, 0.01f)
+    }
+
+    @Test fun `a standstill of three minutes is a cadence of zero`() {
+        cadence.next(at(0), 50, paused = false)
+        assertNull(cadence.next(at(120), 50, paused = false))
+        assertEquals(0f, cadence.next(at(180), 50, paused = false)!!, 0.01f)
+    }
 }

@@ -249,6 +249,13 @@ without all four nothing is started (a debug event counts what is missing, never
   then the tracker is dropped with no value. Meanwhile the watch does not hand the workout to
   the phone (`WorkoutStore.workoutsSince`'s `heldFromMillis`, at most 70 s): the phone asks only
   for workouts after its cursor, so one taken without its result would never get it.
+- *Statuses above zero* (Samsung's API reference, `ValueKey.SweatLossSet`): 1 to 127 are bits 0 to 6,
+  several may be set: 0 the exercise under 5 minutes, 1 under 2 km or 90 kcal or less burned, 2 a
+  sweat loss under 100 ml, 3 over 20 % of the heart rate values zero, 4 over 20 % of the steps per
+  minute zero, 5 initialisation failed, 6 a mean cadence at or below 110. A first run on a watch
+  ended with 6 (bits 1 and 2) and 14 (bits 1, 2 and 3) and no value: the cadence handed over was
+  zero for many minutes, as the step counter delivers in bursts (`SweatCadence` now holds a window
+  with no step open until the next burst, for up to three minutes).
 - The unit is very likely millilitres, but the code does not prove it; the watch says "ml".
   The value is written into the workout's stored header (the `WO` line's eighth field) and the
   phone adds "Sweat loss N ml" to the session's notes in Health Connect; there is no Health
