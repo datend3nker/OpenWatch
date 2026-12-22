@@ -222,7 +222,7 @@ asks for it when one of them is first chosen.
   Skeletal muscle and the basal rate stay on the watch's screen: Health Connect has no record
   for the first, and the second is Samsung's estimate where the phone has its own.
 
-**Sweat loss (code; not yet run on a watch).** A run's or a walk's sweat loss, from the
+**Sweat loss (code; first run on a watch gave no value, see the statuses below).** A run's or a walk's sweat loss, from the
 platform's `SWEAT_LOSS` tracker, as Health Platform 1.7.00.05's code lays it out. Opt-in (the
 watch's `sweat_loss` setting, off by default), offered only where the kept tracker list holds
 `SWEAT_LOSS`, and started only for a run or a walk the wearer started (a detected one began
@@ -237,8 +237,9 @@ without all four nothing is started (a debug event counts what is missing, never
   A start asked for before the binding connects is sent once the listener is set.
 - *Exercise data* (code 7): `appId`, type, `SPM`, a float array with the steps per minute and a
   long array with its time; accepted only between start and stop. The cadence is the only input
-  the client gives. It is sent once a minute while the workout is not paused, from the workout's
-  own step count over that minute (`SweatCadence`); a pause ends the window.
+  the client gives. It is sent about once a minute while the workout is not paused, from the workout's
+  own step count over that minute (`SweatCadence`); a pause ends the window, and a window with no
+  step yet stays open (up to three minutes), so the cadence then covers the longer interval.
 - *Result*: an ordinary data callback; a point's float 0 is the sweat loss, its int 1 the status:
   0 fine, -2 a library error, -4 ended because another client started an exercise, anything
   else an error. Points before the stop are interim (errors with value 0 while the heart rate is
@@ -249,6 +250,13 @@ without all four nothing is started (a debug event counts what is missing, never
   then the tracker is dropped with no value. Meanwhile the watch does not hand the workout to
   the phone (`WorkoutStore.workoutsSince`'s `heldFromMillis`, at most 70 s): the phone asks only
   for workouts after its cursor, so one taken without its result would never get it.
+- *Statuses above zero* (Samsung's API reference, `ValueKey.SweatLossSet`): 1 to 127 are bits 0 to 6,
+  several may be set: 0 the exercise under 5 minutes, 1 under 2 km or 90 kcal or less burned, 2 a
+  sweat loss under 100 ml, 3 over 20 % of the heart rate values zero, 4 over 20 % of the steps per
+  minute zero, 5 initialisation failed, 6 a mean cadence at or below 110. A first run on a watch
+  ended with 6 (bits 1 and 2) and 14 (bits 1, 2 and 3) and no value: the cadence handed over was
+  zero for many minutes, as the step counter delivers in bursts (`SweatCadence` now holds a window
+  with no step open until the next burst, for up to three minutes).
 - The unit is very likely millilitres, but the code does not prove it; the watch says "ml".
   The value is written into the workout's stored header (the `WO` line's eighth field) and the
   phone adds "Sweat loss N ml" to the session's notes in Health Connect; there is no Health
