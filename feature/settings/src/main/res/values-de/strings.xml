@@ -55,4 +55,7 @@
     <string name="settings_auto_confirm_naps_body">Ein Nickerchen, das in jeder Hinsicht eindeutig ist (lang, ruhig, keine Schritte, kein Bildschirm, kein Training), wird ohne Nachfrage übernommen. Du kannst es auf der Startseite rückgängig machen. Alles Unklarere wird zuerst gefragt; ein nicht bestätigtes Nickerchen wird nie geschrieben.</string>
     <string name="settings_record_nap_candidates_title">Nickerchen-Kandidaten aufzeichnen (Debug)</string>
     <string name="settings_record_nap_candidates_body">Speichert jeden Nickerchen-Kandidaten mit Belegen und Antwort in nap-candidates.csv auf dem Handy: nur Uhrzeiten, keine Daten. Die Datei verlässt das Handy nie.</string>
+    <string name="settings_phone_fallback_title">Handy zeichnet auf, wenn die Uhr nicht erreichbar ist</string>
+    <string name="settings_phone_fallback_body">Zeichnet eine andere App (OpenVitals) ein Training auf deiner Uhr auf und ist die Uhr zwei Minuten nicht erreichbar, nimmt das Handy den Rest per GPS auf: Strecke, Geschwindigkeit und Höhe, ohne Herzfrequenz. Währenddessen zeigt eine Benachrichtigung das an. Die Positionen bleiben auf dem Handy und gehen nur an die App, die das Training gestartet hat. Braucht die Standortberechtigung; das Handy kann den Start verweigern, solange OpenWatch im Hintergrund ist.</string>
+    <string name="settings_phone_fallback_no_location">Die Standortberechtigung fehlt, das Handy kann daher nicht aufzeichnen. Schalte dies aus und wieder ein, um sie anzufordern.</string>
 </resources>

@@ -171,9 +171,13 @@ Do not break these without an explicit decision.
   source is the clean-room Binder client in `wear/.../vendor/samsung/`, opt-in and offered only on a
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
-- **One foreground service, and only for the scale.** The 45-second `ScaleListeningService`
-  is the one service the app starts without a tap. A watch sync runs with no foreground
-  service; its process-priority story is the companion association. One job is expedited: the
+- **Two foreground services, each for one reason.** The 45-second `ScaleListeningService` is the
+  one service the app starts without a tap. The second is `PhoneRecordingService` (`:link-host`,
+  type location): it runs only during a training another app started over OpenLink (`RECORD`),
+  only after its watch was out of reach for two minutes, with the user's switch "Phone records
+  when the watch is out of reach" on and location granted, and stops with the training or when
+  the watch is back; it keeps positions in memory only. Nothing else starts a foreground
+  service. A watch sync runs with no foreground service; its process-priority story is the companion association. One job is expedited: the
   sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,
   where that is no foreground service; every other job is a plain one.
 - **One BLE radio, leased per address.** Everything that opens a BLE link takes a lease from

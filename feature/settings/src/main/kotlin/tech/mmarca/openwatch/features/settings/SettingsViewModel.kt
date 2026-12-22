@@ -20,6 +20,8 @@ data class SettingsUiState(
     /** Whether the system lets this app read notifications, for the watch forwarder. */
     val notificationAccessGranted: Boolean = false,
     val writeRespiratoryRate: Boolean = true,
+    /** The phone records a user-started training itself, without heart rate, while its watch is out of reach. */
+    val phoneFallbackRecording: Boolean = false,
     val writeSleepBesideOthers: Boolean = true,
     /** A nap that is unambiguous on every count is taken without the question. */
     val autoConfirmNaps: Boolean = true,
@@ -53,6 +55,7 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(
             syncEnabled = preferences.healthConnectSyncEnabled,
             writeRespiratoryRate = preferences.writeRespiratoryRate,
+            phoneFallbackRecording = preferences.phoneFallbackRecording,
             writeSleepBesideOthers = preferences.writeSleepBesideOthers,
             autoConfirmNaps = preferences.autoConfirmUnambiguousNaps,
             recordNapCandidates = preferences.recordNapCandidates,
@@ -103,6 +106,11 @@ class SettingsViewModel @Inject constructor(
     fun setWriteRespiratoryRate(enabled: Boolean) {
         preferences.writeRespiratoryRate = enabled
         _uiState.update { it.copy(writeRespiratoryRate = enabled) }
+    }
+
+    fun setPhoneFallbackRecording(enabled: Boolean) {
+        preferences.phoneFallbackRecording = enabled
+        _uiState.update { it.copy(phoneFallbackRecording = enabled) }
     }
 
     fun setWriteSleepBesideOthers(enabled: Boolean) {

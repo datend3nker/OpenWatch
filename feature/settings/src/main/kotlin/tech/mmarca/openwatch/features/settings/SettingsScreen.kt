@@ -1,7 +1,11 @@
 package tech.mmarca.openwatch.features.settings
 
+import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,6 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -45,6 +51,7 @@ import tech.mmarca.openwatch.ui.components.OpenWatchCard
 import tech.mmarca.openwatch.ui.components.ScreenColumn
 import tech.mmarca.openwatch.ui.components.SectionHeader
 import tech.mmarca.openwatch.ui.components.SwitchCard
+import tech.mmarca.openwatch.ui.components.rememberRuntimePermissionRequester
 import tech.mmarca.openwatch.ui.theme.OpenWatchTheme
 import tech.mmarca.openwatch.ui.theme.Spacing
 
@@ -68,7 +75,15 @@ fun SettingsRoute(
     val noBrowserMessage = stringResource(R.string.settings_privacy_policy_no_browser, privacyPolicyUrl)
     val snackbar = LocalSnackbarHostState.current
     val scope = rememberCoroutineScope()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    var locationGranted by remember { mutableStateOf(hasLocationGrant(context)) }
+    val locationRequester = rememberRuntimePermissionRequester { granted ->
+        locationGranted = hasLocationGrant(context)
+        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) viewModel.setPhoneFallbackRecording(true)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        locationGranted = hasLocationGrant(context)
+        viewModel.refresh()
+    }
 
     SettingsScreen(
         state = state,
@@ -81,6 +96,15 @@ fun SettingsRoute(
         onUnitSystemChange = viewModel::setUnitSystemPreference,
         onAutoConfirmNapsChange = viewModel::setAutoConfirmNaps,
         onRecordNapCandidatesChange = viewModel::setRecordNapCandidates,
+        phoneLocationGranted = locationGranted,
+        onPhoneFallbackRecordingChange = { enabled ->
+            when {
+                !enabled -> viewModel.setPhoneFallbackRecording(false)
+                locationGranted -> viewModel.setPhoneFallbackRecording(true)
+                // The notification grant is asked with it: the training's ongoing notice shows only with it.
+                else -> locationRequester.request(phoneFallbackPermissions())
+            }
+        },
         onOpenNotificationAccess = {
             if (state.notificationAccessGranted) {
                 context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -129,6 +153,8 @@ fun SettingsScreen(
     onUnitSystemChange: (UnitSystemPreference) -> Unit = {},
     onAutoConfirmNapsChange: (Boolean) -> Unit = {},
     onRecordNapCandidatesChange: (Boolean) -> Unit = {},
+    phoneLocationGranted: Boolean = true,
+    onPhoneFallbackRecordingChange: (Boolean) -> Unit = {},
 ) {
     ScreenColumn(
         modifier = modifier,
@@ -202,6 +228,19 @@ fun SettingsScreen(
             onSelect = onUnitSystemChange,
         )
         SectionHeader(stringResource(R.string.settings_section_access))
+        SwitchCard(
+            title = stringResource(R.string.settings_phone_fallback_title),
+            info = stringResource(
+                if (state.phoneFallbackRecording && !phoneLocationGranted) {
+                    R.string.settings_phone_fallback_no_location
+                } else {
+                    R.string.settings_phone_fallback_body
+                },
+            ),
+            checked = state.phoneFallbackRecording,
+            onCheckedChange = onPhoneFallbackRecordingChange,
+            modifier = Modifier.fillMaxWidth(),
+        )
         SettingsRow(
             title = stringResource(R.string.connected_apps_title),
             info = stringResource(R.string.connected_apps_settings_body),
@@ -349,3 +388,14 @@ private fun SettingsRow(title: String, onClick: (() -> Unit)?, body: String? = n
         }
     }
 }
+
+private fun hasLocationGrant(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+/** The location grant the phone's recording needs, and on Android 13 and later the notification one that shows it. */
+private fun phoneFallbackPermissions(): List<String> =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+        listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
