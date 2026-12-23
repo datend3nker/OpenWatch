@@ -46,9 +46,9 @@ object FastingTimer {
         var windows = state.plan.windows
         var stopped = false
         var silenced = false
-        // An action no phone has yet is one no plan's author can have known, whatever another watch's time says.
-        state.actions.filter { !it.sent || it.event.atMillis > state.plan.absorbedMillis }
-            .map { it.event }
+        // Every action still kept applies: [withPlan] drops those a plan has taken in, and a phone's
+        // receipt alone, which comes before its next plan, changes nothing.
+        state.actions.map { it.event }
             .sortedBy { it.atMillis }
             .forEach { event ->
                 val at = event.atMillis
@@ -93,7 +93,7 @@ object FastingTimer {
             sent && (event.atMillis <= valid.absorbedMillis || (event.action != WearLinkFasting.Action.STOP && now - event.atMillis > KEEP_MILLIS))
         }
         val length = (valid.windows.firstOrNull { it.endMillis > now } ?: valid.windows.lastOrNull())?.lengthMillis
-        val wearerStopped = actions.any { it.event.action == WearLinkFasting.Action.STOP && it.event.atMillis > valid.absorbedMillis }
+        val wearerStopped = actions.any { it.event.action == WearLinkFasting.Action.STOP }
         return FastingState(
             valid,
             actions,

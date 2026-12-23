@@ -58,7 +58,8 @@ class LinkFastingStore(
     private var held: Held? = readPlan()
     private val events: LinkedHashMap<String, OpenLinkFastingEvent> = readEvents()
     private val acknowledged: LinkedHashSet<String> = LinkedHashSet(prefs.getString(KEY_ACKNOWLEDGED, "").orEmpty().lines().filter { it.isNotEmpty() })
-    private var acknowledgedThrough: Long = prefs.getLong(KEY_ACKNOWLEDGED_THROUGH, 0L)
+    /** Per app, the newest action it acknowledged: only that app is known to have applied it. */
+    private val acknowledgedThrough = HashMap<String, Long>()
     private val revision = MutableStateFlow(0)
 
     override val changes: Flow<SharedFastingPlan?> = combine(revision, clients) { _, _ -> plan() }.distinctUntilChanged()
@@ -69,7 +70,7 @@ class LinkFastingStore(
         val previous = held
         // An action still waiting for a client was not known to this plan's author, nor is any after it.
         val unknownFrom = events.values.minOfOrNull { it.atMillis } ?: Long.MAX_VALUE
-        held = Held(owner, plan.valid(), minOf(acknowledgedThrough, unknownFrom - 1), clock())
+        held = Held(owner, plan.valid(), minOf(through(owner), unknownFrom - 1).coerceAtLeast(0), clock())
         if (!save()) {
             held = previous
             error("fasting plan not saved")
@@ -120,8 +121,8 @@ class LinkFastingStore(
 
     /** A client applied these. Throws if that cannot be stored, so the host keeps them for another try. */
     @Synchronized
-    fun acknowledged(ids: List<String>) {
-        ids.mapNotNull { events[it]?.atMillis }.maxOrNull()?.let { acknowledgedThrough = maxOf(acknowledgedThrough, it) }
+    fun acknowledged(owner: String, ids: List<String>) {
+        ids.mapNotNull { events[it]?.atMillis }.maxOrNull()?.let { acknowledgedThrough[owner] = maxOf(through(owner), it) }
         retire(ids)
         check(save()) { "fasting events not saved" }
     }
@@ -139,6 +140,8 @@ class LinkFastingStore(
         restoreInHost(kept)
     }
 
+    private fun through(owner: String): Long = acknowledgedThrough[owner] ?: prefs.getLong(KEY_THROUGH + owner, 0L)
+
     private fun retire(ids: List<String>) {
         ids.forEach {
             events.remove(it)
@@ -155,7 +158,7 @@ class LinkFastingStore(
     @SuppressLint("ApplySharedPref", "UseKtx")
     private fun save(): Boolean {
         val editor = prefs.edit()
-        editor.putLong(KEY_ACKNOWLEDGED_THROUGH, acknowledgedThrough)
+        acknowledgedThrough.forEach { (owner, at) -> editor.putLong(KEY_THROUGH + owner, at) }
         val current = held
         if (current == null) {
             editor.remove(KEY_PLAN)
@@ -225,7 +228,7 @@ class LinkFastingStore(
         const val KEY_PLAN = "plan"
         const val KEY_EVENTS = "events"
         const val KEY_ACKNOWLEDGED = "acknowledged"
-        const val KEY_ACKNOWLEDGED_THROUGH = "acknowledged_through"
+        const val KEY_THROUGH = "through:"
         const val PLAN_FIELDS = 7
         const val MAX_ACKNOWLEDGED = 256
     }

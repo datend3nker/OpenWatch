@@ -81,7 +81,11 @@ class FastingTimerTest {
     fun `an action no phone has holds over a plan that claims a later time`() {
         val broken = state.act(Action.BREAK, start + 5 * hour)
         val after = FastingTimer.withPlan(broken, plan.copy(absorbedMillis = start + 6 * hour), start + 7 * hour)
-        assertEquals(FastingView.Eating(start + 5 * hour, start + day, true), FastingTimer.view(after, start + 7 * hour))
+        val broken5 = FastingView.Eating(start + 5 * hour, start + day, true)
+        assertEquals(broken5, FastingTimer.view(after, start + 7 * hour))
+        // The phone's receipt comes before its next plan: alone it must not bring the fast back.
+        val received = FastingTimer.sent(after, after.unsent.map { it.id })
+        assertEquals(broken5, FastingTimer.view(received, start + 7 * hour))
     }
 
     @Test

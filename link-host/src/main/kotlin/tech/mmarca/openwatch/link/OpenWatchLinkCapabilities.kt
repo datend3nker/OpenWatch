@@ -101,7 +101,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     /** Kept here and handed to the watches, at once and with their next syncs. */
     override fun setFastingPlan(caller: OpenLinkCaller, plan: OpenLinkFastingPlan) = fasting.accept(caller.packageName, plan)
 
-    override fun fastingEventsAcknowledged(caller: OpenLinkCaller, ids: List<String>) = fasting.acknowledged(ids)
+    override fun fastingEventsAcknowledged(caller: OpenLinkCaller, ids: List<String>) = fasting.acknowledged(caller.packageName, ids)
 
     override fun fastingEventsDropped(ids: List<String>) = fasting.dropped(ids)
 

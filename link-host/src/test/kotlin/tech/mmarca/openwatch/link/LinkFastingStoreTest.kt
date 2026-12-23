@@ -56,7 +56,7 @@ class LinkFastingStoreTest {
         store().restore()
         assertEquals(published, restored)
 
-        store.acknowledged(listOf("a"))
+        store.acknowledged(vitals, listOf("a"))
         restored.clear()
         store().restore()
         assertTrue(restored.isEmpty())
@@ -72,9 +72,18 @@ class LinkFastingStoreTest {
         store.accept(vitals, plan)
         assertEquals(0L, store.plan()?.absorbedThroughMillis)
 
-        store.acknowledged(listOf("a"))
+        store.acknowledged(vitals, listOf("a"))
         store.accept(vitals, plan)
         assertEquals(3_000L, store().plan()?.absorbedThroughMillis)
+    }
+
+    @Test
+    fun `what one app acknowledged, another's plan did not know`() {
+        val store = store()
+        store.take(listOf(event("a", SharedFastingAction.BREAK, 3_000)))
+        store.acknowledged("another.app", listOf("a"))
+        store.accept(vitals, plan)
+        assertEquals(0L, store.plan()?.absorbedThroughMillis)
     }
 
     @Test
@@ -100,11 +109,11 @@ class LinkFastingStoreTest {
     fun `an action not yet acknowledged, from this watch or another, is never counted as known`() {
         val store = store()
         store.take(listOf(event("a", SharedFastingAction.START, 1_000), event("b", SharedFastingAction.BREAK, 2_000)))
-        store.acknowledged(listOf("b"))
+        store.acknowledged(vitals, listOf("b"))
         store.accept(vitals, plan)
         assertEquals(999L, store.plan()?.absorbedThroughMillis)
 
-        store.acknowledged(listOf("a"))
+        store.acknowledged(vitals, listOf("a"))
         store.accept(vitals, plan)
         assertEquals(2_000L, store.plan()?.absorbedThroughMillis)
         store.take(listOf(event("late", SharedFastingAction.BREAK, 1_500)))
