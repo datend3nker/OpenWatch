@@ -225,8 +225,8 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
 /**
  * The goal screen: "no goal", the training plan and each kind the sport offers, cycled by a tap, a kind's numbers set
  * below, from what the wearer set last, which stays while the button goes round the other kinds. The training plan
- * lists the plans the phone gave the watch for the sport picked at the top, the one picked highlighted; it is where
- * the screen opens when there is one. A plan that needs a route is offered where a route can be had.
+ * lists the plans the phone gave the watch for the sport picked at the top, the one picked highlighted. The screen
+ * opens on "no goal". A plan that needs a route is offered where a route can be had.
  */
 @Composable
 private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (WorkoutGoal, GpsSaver.Mode?) -> Unit, onBack: () -> Unit) {
