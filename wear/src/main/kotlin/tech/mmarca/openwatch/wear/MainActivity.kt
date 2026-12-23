@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
             deepLink = deepLink,
             onDeepLinkHandled = { deepLink = null },
             onLog = viewModel::log,
+            onFast = viewModel::fast,
             onEditTiles = viewModel::editTiles,
             onResetTiles = viewModel::resetTiles,
             onEditQuickLog = viewModel::editQuickLog,

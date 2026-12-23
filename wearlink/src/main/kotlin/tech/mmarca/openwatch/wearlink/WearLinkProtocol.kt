@@ -117,8 +117,7 @@ import java.util.UUID
  *   limit cut the reply short and another request would return more. The `END`
  *   of a `SINCE` reply carries the cursor to ask with next as a fourth field.
  *
- * A line the receiver cannot parse is skipped, never fatal. A data line may grow
- * at its end: a reader takes the fields it knows and ignores any after them.
+ * A line the receiver cannot parse is skipped, never fatal; a data line may grow at its end.
  *
  * The other way, from the watch to the phone, is a connection of its own: the
  * watch dials the phone's [PHONE_SERVICE_UUID] to carry what the wearer did on a
@@ -266,7 +265,6 @@ object WearLinkProtocol {
 
     const val NO_CAPABILITIES: String = "-"
 
-    /** The phone's opening line. */
     data class Hello(val version: Int, val capabilities: Set<String>, val token: String, val name: String)
 
     enum class UnauthorizedReason(val word: String) {
@@ -329,6 +327,7 @@ object WearLinkProtocol {
         /** One line of the reconcile ([WearLinkNotifications.KeepLine]). */
         data class NotificationKeep(val line: WearLinkNotifications.KeepLine) : Request()
         data class WorkoutControl(val control: WearLinkWorkoutControl.Control) : Request()
+        data class Fasting(val request: WearLinkFasting.Request) : Request()
     }
 
     fun formatHello(hello: Hello): String =
@@ -402,6 +401,7 @@ object WearLinkProtocol {
         is Request.NotificationDelete -> WearLinkNotifications.formatDelete(request.id)
         is Request.NotificationKeep -> WearLinkNotifications.format(request.line)
         is Request.WorkoutControl -> WearLinkWorkoutControl.formatControl(request.control)
+        is Request.Fasting -> WearLinkFasting.format(request.request)
     }
 
     /** Null unless [line] is a well-formed request. */
@@ -421,6 +421,7 @@ object WearLinkProtocol {
         WearLinkNotifications.parseDelete(line)?.let { return Request.NotificationDelete(it) }
         WearLinkNotifications.parseKeep(line)?.let { return Request.NotificationKeep(it) }
         WearLinkWorkoutControl.parseControl(line)?.let { return Request.WorkoutControl(it) }
+        WearLinkFasting.parse(line)?.let { return Request.Fasting(it) }
         return null
     }
 
@@ -722,7 +723,6 @@ object WearLinkProtocol {
         )
     }
 
-    /** An integer or `-`. Null for anything else, so the caller can reject the line. */
     private class Optional(val value: Int?)
 
     private fun optional(field: String): Optional? =
@@ -746,7 +746,6 @@ object WearLinkProtocol {
         return End(count, more)
     }
 
-    /** True when [line] is the ping request. */
     fun isPing(line: String): Boolean = line.trim() == PING
 
     private fun parseSinceRequest(line: String, word: String, maxLimit: Int): Pair<Long, Int>? {

@@ -572,4 +572,27 @@
     <string name="goal_round_work">Work</string>
     <string name="goal_round_rest">Rest</string>
     <string name="goal_lap_marker">Lap %1$d</string>
+
+    <!-- The fasting timer. -->
+    <string name="fasting_title">Fasting</string>
+    <string name="fasting_now">Fasting</string>
+    <string name="fasting_eating">Eating window</string>
+    <string name="fasting_left">%1$s left</string>
+    <string name="fasting_next_in">Next fast in %1$s</string>
+    <string name="fasting_off">Timer off</string>
+    <string name="fasting_until">until %1$s</string>
+    <string name="fasting_next_at">next fast %1$s</string>
+    <string name="fasting_none_planned">No fast planned</string>
+    <string name="fasting_no_plan">Plan a fast in OpenVitals</string>
+    <string name="fasting_start">Start fast</string>
+    <string name="fasting_end">End fast</string>
+    <string name="fasting_turn_off">Turn timer off</string>
+    <string name="fasting_end_question">End this fast?</string>
+    <string name="fasting_off_question">Turn the timer off?</string>
+    <string name="fasting_off_hint">No further fasts until you plan again.</string>
+    <string name="fasting_channel">Fasting reminders</string>
+    <string name="fasting_meal_title">Meal reminder</string>
+    <string name="fasting_meal_text">Time for your meal.</string>
+    <string name="fasting_drink_title">Water reminder</string>
+    <string name="fasting_drink_text">Time for a glass of water.</string>
 </resources>

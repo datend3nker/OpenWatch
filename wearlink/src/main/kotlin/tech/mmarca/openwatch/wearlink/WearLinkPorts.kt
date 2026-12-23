@@ -150,6 +150,12 @@ interface WearLinkRequestHandler {
         )
 
     /**
+     * One request of [WearLinkFasting] from the phone at [peerAddress]: the reply lines, or null for
+     * one the watch does not take. Only called when the watch advertised [WearLinkFasting.CAP].
+     */
+    fun fasting(peerAddress: String, request: WearLinkFasting.Request): List<String>? = null
+
+    /**
      * Blocks for up to [seconds], handing each heart rate reading to [emit]
      * on the caller's thread as it arrives; returns how many. Returns 0 at
      * once when the watch is off the wrist or cannot measure.

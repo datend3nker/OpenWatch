@@ -11,6 +11,7 @@ import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
+import tech.mmarca.openwatch.wearlink.WearLinkFasting
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkNapQuestions
@@ -69,10 +70,12 @@ class WearLinkServerHost(
     hardwareReport: () -> WearLinkHardware.Report? = { null },
     /** The settings the phone shows, as the watch describes them (`GET_SETS`). Called on the link's thread. */
     describedSettings: () -> List<WearLinkSettings.Setting> = { emptyList() },
+    /** One request about the fasting timer ([WearLinkFasting]), null where refused. Called on the link's thread. */
+    fasting: (peerAddress: String, request: WearLinkFasting.Request) -> List<String>? = { _, _ -> null },
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, workoutLive, hasGps, localName, hardwareReport, describedSettings),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, workoutLive, hasGps, localName, hardwareReport, describedSettings, fasting),
     )
 
     @Volatile
@@ -172,6 +175,7 @@ class WearLinkServerHost(
         private val localName: () -> String,
         private val hardwareReport: () -> WearLinkHardware.Report?,
         private val describedSettings: () -> List<WearLinkSettings.Setting>,
+        private val fasting: (String, WearLinkFasting.Request) -> List<String>?,
     ) : WearLinkRequestHandler {
         override fun localName(): String = localName.invoke()
 
@@ -215,6 +219,8 @@ class WearLinkServerHost(
         override fun hardwareReport(): WearLinkHardware.Report? = hardwareReport.invoke()
 
         override fun describedSettings(): List<WearLinkSettings.Setting> = describedSettings.invoke()
+
+        override fun fasting(peerAddress: String, request: WearLinkFasting.Request): List<String>? = fasting.invoke(peerAddress, request)
 
         override fun putDay(day: DaySummary): Boolean = putDay.invoke(day)
 
@@ -274,6 +280,7 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_PREFERENCES)
                 add(WearLinkProtocol.CAP_DAY_SUMMARY)
                 add(WearLinkProtocol.CAP_PLANS)
+                add(WearLinkFasting.CAP)
                 add(WearLinkNapQuestions.CAP)
                 add(WearLinkWokeQuestion.CAP)
                 if (hrvAvailable) add(WearLinkBpCalibration.CAP)

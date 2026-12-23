@@ -79,6 +79,12 @@ abstract class WearOsModule {
 
         @Provides
         @IntoSet
+        fun provideWearOsFastingAtStart(fasting: WearOsFastingSync) =
+            // A plan a connected app shares reaches the watches at once, not at their next sync.
+            StartupActor("fasting plan", fasting::start)
+
+        @Provides
+        @IntoSet
         fun provideWearOsWristListenerAtStart(actor: WearOsWristListenerActor) =
             // Opens the phone's listener for the wrist's actions while a watch is switched on for notifications.
             StartupActor("wrist actions", actor::start)

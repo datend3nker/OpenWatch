@@ -24,6 +24,8 @@ import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import tech.mmarca.openwatch.wear.FastingState
+import tech.mmarca.openwatch.wear.features.fasting.FastingButton
 import tech.mmarca.openwatch.wear.MetricKind
 import tech.mmarca.openwatch.wear.MetricUiState
 import tech.mmarca.openwatch.wear.R
@@ -61,6 +63,8 @@ fun DashboardScreen(
     onEditTiles: () -> Unit,
     onStartActivity: () -> Unit,
     onOpenSettings: () -> Unit,
+    fasting: FastingState = FastingState(),
+    onFasting: () -> Unit = {},
 ) {
     val listState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
@@ -109,6 +113,14 @@ fun DashboardScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .transformedHeight(this, transformationSpec),
+                    transformation = SurfaceTransformation(transformationSpec),
+                )
+            }
+            item {
+                FastingButton(
+                    fasting,
+                    onClick = onFasting,
+                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                 )
             }

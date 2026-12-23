@@ -137,6 +137,40 @@ class WearLinkSession internal constructor(
         return WearLinkOutcome.Ok(Unit)
     }
 
+    /** Hands the watch the fasting plan ([WearLinkFasting]), an empty one too. Only call when the peer advertised [WearLinkFasting.CAP]. */
+    fun putFasting(plan: WearLinkFasting.Plan): WearLinkOutcome<Unit> {
+        for (part in WearLinkFasting.planParts(plan)) {
+            val outcome = exchange(WearLinkProtocol.Request.Fasting(part)) { reply ->
+                if (reply.trim() == WearLinkFasting.OK) Reply.Done(Unit) else Reply.Unexpected
+            }
+            if (outcome !is WearLinkOutcome.Ok) return outcome
+        }
+        return WearLinkOutcome.Ok(Unit)
+    }
+
+    /** What the wearer did with the fasting timer that no phone has taken yet. Only for a watch announcing [WearLinkFasting.CAP]. */
+    fun pullFastingEvents(): WearLinkOutcome<List<WearLinkFasting.Event>> {
+        val events = ArrayList<WearLinkFasting.Event>()
+        return exchange(WearLinkProtocol.Request.Fasting(WearLinkFasting.Request.Events)) { line ->
+            WearLinkFasting.parseEvent(line)?.let {
+                if (events.size < WearLinkFasting.MAX_EVENTS) events += it
+                return@exchange Reply.More
+            }
+            if (WearLinkProtocol.parseEnd(line) != null) Reply.Done(events.toList()) else Reply.Unexpected
+        }
+    }
+
+    /** Has the watch forget these events. Only for a watch announcing [WearLinkFasting.CAP]. */
+    fun ackFastingEvents(ids: List<String>): WearLinkOutcome<Unit> {
+        for (chunk in ids.chunked(WearLinkFasting.ACK_PER_LINE)) {
+            val outcome = exchange(WearLinkProtocol.Request.Fasting(WearLinkFasting.Request.Ack(chunk))) { line ->
+                if (WearLinkProtocol.parseEnd(line) != null) Reply.Done(Unit) else Reply.Unexpected
+            }
+            if (outcome !is WearLinkOutcome.Ok) return outcome
+        }
+        return WearLinkOutcome.Ok(Unit)
+    }
+
     /**
      * Hands the watch the phone's notifications in one go ([WearLinkNotifications]): the reconcile
      * first when [keep] is given, then the removals, then each of [posted], line by line. A line the

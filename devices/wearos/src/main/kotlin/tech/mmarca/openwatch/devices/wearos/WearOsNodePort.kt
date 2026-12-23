@@ -316,6 +316,19 @@ interface WearOsNodePort {
     suspend fun pushWokeAnswered(targetAddress: String?, targetName: String?, days: List<Long>): Boolean = false
 
     /**
+     * What the wearer did with the watch's fasting timer that no phone has taken
+     * ([tech.mmarca.openwatch.wearlink.WearLinkFasting]). Null when no bonded watch matches or the watch app has no timer
+     * (`fa`), which is also the answer of a port that has none. Any other failure throws [WearOsLinkFailure].
+     */
+    suspend fun pullFastingEvents(targetAddress: String?, targetName: String?): List<tech.mmarca.openwatch.wearlink.WearLinkFasting.Event>? = null
+
+    /** Has the watch forget the events [ids], which the phone has stored. Failures as [pullFastingEvents]. */
+    suspend fun ackFastingEvents(targetAddress: String?, targetName: String?, ids: List<String>) = Unit
+
+    /** Hands the watch the fasting plan, which replaces its own. False as [pullFastingEvents] gives null. */
+    suspend fun pushFasting(targetAddress: String?, targetName: String?, plan: tech.mmarca.openwatch.wearlink.WearLinkFasting.Plan): Boolean = false
+
+    /**
      * Hands the watch [batch] in one turn (`NT_KEEP`, `NT_DEL`, `NT_PUT`). A notification the watch
      * refuses is left out and the rest go on. False when no bonded watch matches or the watch app
      * does not show notifications (`nt`). Any other failure throws [WearOsLinkFailure].

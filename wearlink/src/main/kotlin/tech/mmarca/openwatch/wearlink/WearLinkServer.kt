@@ -191,6 +191,11 @@ class WearLinkServer(
                 handler.phoneActive(request.epochMillis)
                 writer.line(WearLinkProtocol.formatEnd(0, false))
             }
+            is WearLinkProtocol.Request.Fasting -> {
+                val replies = handler.fasting(peerAddress, request.request)
+                    ?: listOf(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
+                for (reply in replies) writer.line(reply)
+            }
             is WearLinkProtocol.Request.WorkoutControl ->
                 if (!WearLinkWorkoutControl.announced(request.control.command, handler.capabilities())) {
                     // A command of a capability this watch did not announce is a request it does not know.

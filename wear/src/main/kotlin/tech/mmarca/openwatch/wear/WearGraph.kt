@@ -488,6 +488,11 @@ internal class WearGraph(private val app: Application) {
         PhoneWristSender(tokenFor = trust::tokenFor, dialer = { phoneDialer }, notifications = phoneNotifications, count = { debug.count(it) })
     }
 
+    /** The fasting timer: the phone's plan and what the wearer did with it. */
+    val fasting: FastingStore by lazy { FastingStore(FastingStore.preferences(app), onChanged = { fastingReminders.arm() }) }
+
+    val fastingReminders: FastingReminders by lazy { FastingReminders(app, state = { fasting.state.value }) }
+
     /** The workout plans the phone gave the watch, which the goal screen offers. */
     val workoutPlans: WorkoutPlans by lazy { WorkoutPlans.of(app) }
 
@@ -518,6 +523,7 @@ internal class WearGraph(private val app: Application) {
                 }
             },
             putPlan = workoutPlans::apply,
+            fasting = { peer, request -> fasting.request(peer, request) },
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             workoutLive = remoteWorkout::live,

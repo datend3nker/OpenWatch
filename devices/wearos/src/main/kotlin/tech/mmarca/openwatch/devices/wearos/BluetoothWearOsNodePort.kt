@@ -23,6 +23,7 @@ import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.WearLinkClient
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
+import tech.mmarca.openwatch.wearlink.WearLinkFasting
 import tech.mmarca.openwatch.wearlink.WearLinkHardware
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
 import tech.mmarca.openwatch.wearlink.WearLinkOutcome
@@ -213,6 +214,23 @@ class BluetoothWearOsNodePort internal constructor(
         val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, WearLinkProtocol.CAP_PLANS) { session ->
             session.putPlans(plans)
         } ?: return@onIo false
+        unwrap(outcome)
+        true
+    }
+
+    override suspend fun pullFastingEvents(targetAddress: String?, targetName: String?): List<WearLinkFasting.Event>? = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkFasting.CAP) { it.pullFastingEvents() }?.let { unwrap(it) }
+    }
+
+    override suspend fun ackFastingEvents(targetAddress: String?, targetName: String?, ids: List<String>): Unit = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkFasting.CAP) { it.ackFastingEvents(ids) }?.let { unwrap(it) }
+    }
+
+    override suspend fun pushFasting(targetAddress: String?, targetName: String?, plan: WearLinkFasting.Plan): Boolean = onIo { owner ->
+        val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
+        val outcome = exchange(owner, match, targetAddress, PULL_TIMEOUT_MS, WearLinkFasting.CAP) { it.putFasting(plan) } ?: return@onIo false
         unwrap(outcome)
         true
     }

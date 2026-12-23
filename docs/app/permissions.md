@@ -306,6 +306,16 @@ would pick from Health Connect, and drops them when the permission is revoked, t
 not share is still taken from Health Connect. No Health Connect permission is added and no Health
 Connect record is carried or written.
 
+## OpenLink Fasting
+
+The OpenLink capability `fasting` (a switch on the Connected apps screen; a first-party app such as OpenVitals is allowed it when it connects, any other app only once asked) lets a
+connected app hand OpenWatch a fasting plan (times of fasts, a short name, meal and water reminder
+times) and hear what the wearer did with the watch's timer (started a fast, broke it off, stopped the
+timer). OpenWatch keeps the plan and the events not yet taken in its own private preferences
+(`link_fasting`), which are not carried to a new phone, drops the plan when the permission is revoked,
+and sends it to Wear OS watches. The watch shows its reminders as notifications, with the notification
+grant it already asks for. No phone or Health Connect permission is added.
+
 ## Foreground Service Permissions
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second

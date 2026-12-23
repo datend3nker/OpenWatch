@@ -35,6 +35,9 @@ object WearRoutes {
     /** The workout: the sport picker, the running workout, and the summary of a saved one. */
     const val WORKOUT = "workout"
 
+    /** The fasting timer: the phone's plan, and start, end and off. */
+    const val FASTING = "fasting"
+
     /** The quick log: water at a tap, and the ways to the other entries. */
     const val QUICK_LOG = "quick_log"
 
@@ -66,7 +69,7 @@ object WearRoutes {
     fun spotKindOf(argument: String?): SpotKind? = SpotKind.entries.firstOrNull { it.name == argument }
 
     /** The screens a caller outside the app, a tile, may open: the logging and the measuring ones. */
-    private val DEEP_LINKABLE = setOf(QUICK_LOG, LOG_WEIGHT, LOG_BLOOD_PRESSURE, BREATHE, MEASURE)
+    private val DEEP_LINKABLE = setOf(FASTING, QUICK_LOG, LOG_WEIGHT, LOG_BLOOD_PRESSURE, BREATHE, MEASURE)
 
     /**
      * Whether a caller outside the app, a tile, may open [route]

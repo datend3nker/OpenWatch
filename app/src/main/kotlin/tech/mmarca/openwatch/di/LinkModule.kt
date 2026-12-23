@@ -10,6 +10,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import tech.mmarca.openlink.host.OpenLinkCallerResolver
 import tech.mmarca.openlink.host.OpenLinkHost
 import tech.mmarca.openlink.host.OpenLinkHostCore
@@ -18,7 +20,10 @@ import tech.mmarca.openlink.host.SharedPreferencesTrustStorage
 import tech.mmarca.openwatch.MainActivity
 import tech.mmarca.openwatch.StartupActor
 import tech.mmarca.openwatch.core.geo.SharedElevationTiles
+import tech.mmarca.openwatch.core.performance.ApplicationScope
+import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.devices.core.SharedDrinkSizes
+import tech.mmarca.openwatch.devices.core.SharedFasting
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
 import tech.mmarca.openwatch.devices.core.SharedSleepNights
@@ -26,6 +31,7 @@ import tech.mmarca.openwatch.domain.preferences.SharedUnits
 import tech.mmarca.openwatch.link.AppLabelResolver
 import tech.mmarca.openwatch.link.ConnectedAppsIntent
 import tech.mmarca.openwatch.link.FirstPartyApps
+import tech.mmarca.openwatch.link.LinkFastingStore
 import tech.mmarca.openwatch.link.InstalledApps
 import tech.mmarca.openwatch.link.LinkElevationTiles
 import tech.mmarca.openwatch.link.LinkSettingsStore
@@ -57,6 +63,19 @@ object LinkModule {
 
     @Provides
     fun provideSharedSleepNights(store: LinkSleepNightsStore): SharedSleepNights = store
+
+    /** The fasting plan a connected app shares and what the watches report back. */
+    @Provides
+    fun provideSharedFasting(store: LinkFastingStore): SharedFasting = store
+
+    /** Events a watch reported before the process ended go to the host again. */
+    @Provides
+    @IntoSet
+    fun provideFastingEventsAtStart(
+        store: dagger.Lazy<LinkFastingStore>,
+        @ApplicationScope scope: CoroutineScope,
+        dispatchers: DispatcherProvider,
+    ) = StartupActor("fasting events") { scope.launch(dispatchers.io) { store.get().restore() } }
 
     /** The quick drink sizes a connected app (OpenVitals) shares, which a Garmin watch's hydration widget lists. */
     @Provides
