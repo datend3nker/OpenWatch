@@ -2,6 +2,8 @@ package tech.mmarca.openwatch.wear.workout
 
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.HeartRateZones
+import tech.mmarca.healthcalculations.insights.ShadowReference
+import tech.mmarca.healthcalculations.insights.ShadowStatus
 
 /**
  * What the workout's goal page shows, worked out from the goal and the latest snapshot: pure, so the figures
@@ -57,6 +59,12 @@ sealed interface GoalStageView {
         val deviation: Deviation?,
     ) : GoalStageView
 
+    /**
+     * A shadow training ([WorkoutGoal.Shadow]): the [status] against the earlier workout named [label], with [fraction]
+     * of its distance done and [position] the lead on a bar from -1 (far behind) to 1 (far ahead).
+     */
+    data class ShadowRace(val status: ShadowStatus, val label: String, val fraction: Float, val position: Float) : GoalStageView
+
     /** Every step of the plan is done. */
     data class PlanDone(val count: Int) : GoalStageView
 
@@ -82,6 +90,9 @@ sealed interface GoalStageView {
         /** The deviation bar's reach: a pace this far (seconds a kilometre) outside the band is at the bar's end. */
         const val PACE_BAR_SECONDS = 30
 
+        /** The lead's bar ends here, seconds ahead or behind the shadow. */
+        const val SHADOW_BAR_SECONDS = 30
+
         /** The same for a heart rate, in beats a minute. */
         const val HEART_BAR_BPM = 20
 
@@ -97,7 +108,9 @@ sealed interface GoalStageView {
             snapshot: WorkoutSnapshot,
             position: StepsTracker.Position?,
             zoneBpm: IntRange? = null,
+            shadow: ShadowStatus? = null,
         ): GoalStageView? = when (goal) {
+            is WorkoutGoal.Shadow -> shadow?.let { shadowOf(goal.reference, it) } ?: Waiting
             WorkoutGoal.Open -> null
             is WorkoutGoal.Time -> Amount(Measure.TIME, snapshot.activeSeconds.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), goal.seconds.toInt())
             is WorkoutGoal.Distance -> Amount(Measure.DISTANCE, snapshot.distanceMetres, goal.metres)
@@ -123,6 +136,13 @@ sealed interface GoalStageView {
             is WorkoutGoal.Interval -> intervalOf(goal, snapshot.activeSeconds)
             is WorkoutGoal.Steps -> planOf(goal, snapshot, position)
         }
+
+        private fun shadowOf(reference: ShadowReference, status: ShadowStatus) = ShadowRace(
+            status = status,
+            label = reference.label,
+            fraction = (1f - status.remainingMeters.toFloat() / reference.distanceMeters).coerceIn(0f, 1f),
+            position = (status.leadSeconds.toFloat() / SHADOW_BAR_SECONDS).coerceIn(-1f, 1f),
+        )
 
         private fun intervalOf(goal: WorkoutGoal.Interval, activeSeconds: Long): GoalStageView {
             val phase = goal.phaseAt(activeSeconds)

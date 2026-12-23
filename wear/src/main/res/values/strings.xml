@@ -572,6 +572,16 @@
     <string name="goal_round_work">Work</string>
     <string name="goal_round_rest">Rest</string>
     <string name="goal_lap_marker">Lap %1$d</string>
+    <string name="goal_shadow">Shadow</string>
+    <string name="goal_shadow_of">Shadow · %1$s</string>
+    <string name="goal_shadow_finished">Shadow run finished</string>
+    <string name="goal_shadow_ahead">%1$d %2$s ahead</string>
+    <string name="goal_shadow_behind">%1$d %2$s behind</string>
+    <string name="goal_shadow_unit_metres">m</string>
+    <string name="goal_shadow_unit_feet">ft</string>
+    <string name="goal_shadow_pace">Pace %1$s s/%2$s</string>
+    <string name="goal_shadow_heart_rate">HR %1$s</string>
+    <string name="goal_shadow_power">%1$s W</string>
 
     <!-- The fasting timer. -->
     <string name="fasting_title">Fasting</string>

@@ -552,6 +552,16 @@
     <string name="goal_round_work">Belastung</string>
     <string name="goal_round_rest">Pause</string>
     <string name="goal_lap_marker">Runde %1$d</string>
+    <string name="goal_shadow">Schatten</string>
+    <string name="goal_shadow_of">Schatten · %1$s</string>
+    <string name="goal_shadow_finished">Schattenlauf beendet</string>
+    <string name="goal_shadow_ahead">%1$d %2$s voraus</string>
+    <string name="goal_shadow_behind">%1$d %2$s zurück</string>
+    <string name="goal_shadow_unit_metres">m</string>
+    <string name="goal_shadow_unit_feet">ft</string>
+    <string name="goal_shadow_pace">Pace %1$s s/%2$s</string>
+    <string name="goal_shadow_heart_rate">HF %1$s</string>
+    <string name="goal_shadow_power">%1$s W</string>
 
     <!-- The fasting timer. -->
     <string name="fasting_title">Fasten</string>

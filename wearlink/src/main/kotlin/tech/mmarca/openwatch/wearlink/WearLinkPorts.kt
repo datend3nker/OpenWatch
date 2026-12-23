@@ -124,6 +124,9 @@ interface WearLinkRequestHandler {
      */
     fun keepNotifications(peerAddress: String, line: WearLinkNotifications.KeepLine): Boolean = false
 
+    /** One part of a shadow training's reference ([WearLinkShadow]). False for one that does not fit; only called with [WearLinkShadow.CAPABILITY]. */
+    fun workoutShadow(part: WearLinkShadow.Part): Boolean = false
+
     /**
      * Starts, pauses, resumes or stops the workout the phone has the watch record for an app, or tells its
      * state. Only called when the watch advertised [WearLinkWorkoutControl.CAPABILITY].

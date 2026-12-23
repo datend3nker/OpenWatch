@@ -4,7 +4,9 @@ import java.util.Base64
 import kotlin.math.roundToInt
 import tech.mmarca.healthcalculations.insights.HeartRateZones
 import kotlinx.coroutines.flow.StateFlow
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import tech.mmarca.openwatch.wear.MetricStore
+import tech.mmarca.openwatch.wearlink.WearLinkShadow
 import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
@@ -40,6 +42,13 @@ internal class RemoteWorkout(
      */
     @Volatile
     private var profile: Pair<String, WearLinkStartProfile>? = null
+
+    /** The shadow's reference that came before a start, and its session. Memory only: it counts for that workout alone. */
+    @Volatile
+    private var shadow: Pair<String, ShadowReference>? = null
+    private val shadowParts = WearLinkShadow.Assembler()
+
+    fun takeShadow(part: WearLinkShadow.Part): Boolean = synchronized(this) { shadowParts.take(part) { id, reference -> shadow = id to reference } }
 
     private fun profileOf(sessionId: String): WearLinkStartProfile? = profile?.takeIf { it.first == sessionId }?.second
 
@@ -93,6 +102,7 @@ internal class RemoteWorkout(
         WearLinkWorkoutControl.LiveAnswer.Figures(
             WearLinkWorkoutControl.Live(
                 sessionId = control.sessionId,
+                shadow = now.shadow?.let { WearLinkWorkoutControl.Shadow(it.leadSeconds, it.leadMeters, it.paceDeltaSecPerKm, it.heartRateDeltaBpm, it.powerDeltaWatts) },
                 elapsedSeconds = snapshot.activeSeconds.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
                 heartRateBpm = bpm,
                 zone = zone,
@@ -116,7 +126,7 @@ internal class RemoteWorkout(
                 else -> {
                     val sport = WorkoutSport.fromExerciseType(control.exerciseType)
                         ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)
-                    controls.start(sport, goal = WorkoutGoal.fromId(control.goal))
+                    controls.start(sport, goal = WorkoutGoal.fromId(control.goal, shadow?.takeIf { it.first == control.sessionId }?.second))
                     // This session's own, or none: a profile of an earlier session is dropped with the start of the next.
                     profile = control.profile?.let { control.sessionId to it }
                     keep(Held(control.sessionId, Phase.RECORDING, clock())).state()

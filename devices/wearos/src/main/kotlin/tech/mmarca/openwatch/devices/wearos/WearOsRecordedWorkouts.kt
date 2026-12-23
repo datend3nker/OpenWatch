@@ -9,12 +9,15 @@ import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutProfile
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutShadow
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutSummary
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
+import tech.mmarca.openwatch.wearlink.WearLinkShadow
 import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
@@ -43,6 +46,8 @@ class WearOsRecordedWorkouts @Inject constructor(
     /** From the watch's last hello: a watch app from before the live figures does not announce them, and is never asked. */
     override fun reportsLive(device: BleSensorDevice): Boolean = announces(device, WearLinkWorkoutControl.CAPABILITY_LIVE)
 
+    override fun takesShadow(device: BleSensorDevice): Boolean = announces(device, WearLinkShadow.CAPABILITY)
+
     override fun takesLap(device: BleSensorDevice): Boolean = announces(device, WearLinkWorkoutControl.CAPABILITY_NEXT)
 
     private fun announces(device: BleSensorDevice, capability: String): Boolean = capability in linkStore.capabilities(device.address).orEmpty()
@@ -58,6 +63,7 @@ class WearOsRecordedWorkouts @Inject constructor(
         known: RecordedWorkoutPhase?,
         goal: String?,
         profile: RecordedWorkoutProfile?,
+        shadow: ShadowReference?,
     ): RecordedWorkoutState? {
         // A watch app from before the lap is not sent one: it would read the command as unknown.
         if (command == RecordedWorkoutCommand.LAP && !takesLap(device)) return null
@@ -71,7 +77,8 @@ class WearOsRecordedWorkouts @Inject constructor(
         // A watch app from before the profile refuses a start with the extra field: it gets the start without. Only a start carries it.
         val sent = profile?.takeIf { command == RecordedWorkoutCommand.START && WearLinkWorkoutControl.CAPABILITY_PROFILE in announced }
             ?.let { WearLinkStartProfile.of(it.maxHeartRateBpm, it.zoneBoundsBpm, it.imperial) }
-        val control = WearLinkWorkoutControl.Control(commandOf(command), sessionId, exerciseType, known?.let(::wirePhaseOf), taken, sent)
+        val reference = shadow?.takeIf { command == RecordedWorkoutCommand.START && takesShadow(device) }
+        val control = WearLinkWorkoutControl.Control(commandOf(command), sessionId, exerciseType, known?.let(::wirePhaseOf), taken, sent, reference)
         val state = try {
             companionManager.controlWorkout(device.address, device.bluetoothName, control, background)
         } catch (error: CancellationException) {
@@ -108,6 +115,7 @@ class WearOsRecordedWorkouts @Inject constructor(
                     stepIndex = it.stepIndex,
                     stepRemainingSeconds = it.stepRemaining,
                     lapCount = it.lapCount,
+                    shadow = it.shadow?.let { s -> RecordedWorkoutShadow(s.leadSeconds, s.leadMetres, s.paceDeltaSecPerKm, s.heartRateDeltaBpm, s.powerDeltaWatts) },
                 )
             })
             is WearLinkWorkoutControl.LiveAnswer.Unavailable -> RecordedWorkoutLiveAnswer.Over(stateOf(answer.state))

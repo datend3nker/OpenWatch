@@ -25,6 +25,7 @@ import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ProgressIndicatorDefaults
 import androidx.wear.compose.material3.Text
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import tech.mmarca.openwatch.wear.MetricTile
 import tech.mmarca.openwatch.wear.R
@@ -57,6 +58,7 @@ internal fun GoalPage(view: GoalStageView, unitSystem: UnitSystem) {
         val ring = when (view) {
             is GoalStageView.Amount -> view.fraction
             is GoalStageView.PaceTarget -> view.distance.fraction
+            is GoalStageView.ShadowRace -> view.fraction
             else -> null
         }
         if (ring != null) {
@@ -78,6 +80,7 @@ internal fun GoalPage(view: GoalStageView, unitSystem: UnitSystem) {
                     is GoalStageView.ZoneTarget -> ZoneLines(view)
                     is GoalStageView.IntervalRound -> IntervalLines(view)
                     is GoalStageView.PlanStage -> StageLines(view, unitSystem)
+                    is GoalStageView.ShadowRace -> ShadowLines(view, unitSystem)
                     is GoalStageView.PlanDone -> Line(stringResource(R.string.goal_plan_done), MaterialTheme.typography.titleLarge, WorkoutColor)
                     GoalStageView.Waiting -> Line(stringResource(R.string.goal_no_reading), MaterialTheme.typography.titleMedium)
                 }
@@ -195,6 +198,44 @@ private fun DeviationBar(position: Float, color: Color) {
 }
 
 private const val BAND_FRACTION_DIVISOR = 5f
+
+/** The lead in time and way, ahead to the right of the bar, then pace, heart rate and power against the shadow; the ring is the distance. */
+@Composable
+private fun ShadowLines(view: GoalStageView.ShadowRace, unitSystem: UnitSystem) {
+    val status = view.status
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = if (status.leadSeconds >= 0) WorkoutColor else HeartColor
+    val title = if (view.label.isEmpty()) stringResource(R.string.goal_shadow) else stringResource(R.string.goal_shadow_of, view.label)
+    Line(if (status.finished) stringResource(R.string.goal_shadow_finished) else title, MaterialTheme.typography.labelMedium, muted)
+    Line(
+        (if (status.leadSeconds >= 0) "+" else "−") + DateUtils.formatElapsedTime(abs(status.leadSeconds).toLong()),
+        MaterialTheme.typography.numeralMedium,
+        color,
+    )
+    val imperial = unitSystem == UnitSystem.IMPERIAL
+    val way = abs(if (imperial) (status.leadMeters * FEET_PER_METRE).roundToInt() else status.leadMeters)
+    val wayUnit = stringResource(if (imperial) R.string.goal_shadow_unit_feet else R.string.goal_shadow_unit_metres)
+    Line(
+        stringResource(if (status.leadMeters >= 0) R.string.goal_shadow_ahead else R.string.goal_shadow_behind, way, wayUnit),
+        MaterialTheme.typography.titleMedium,
+        color,
+    )
+    DeviationBar(view.position, color)
+    val pace = status.paceDeltaSecPerKm?.let { delta ->
+        val shown = if (imperial) (delta * MILE_PER_KILOMETRE).roundToInt() else delta
+        stringResource(R.string.goal_shadow_pace, signed(shown), stringResource(metricUnitLabel(MetricTile.DISTANCE, unitSystem)))
+    }
+    val body = listOfNotNull(
+        status.heartRateDeltaBpm?.let { stringResource(R.string.goal_shadow_heart_rate, signed(it)) },
+        status.powerDeltaWatts?.let { stringResource(R.string.goal_shadow_power, signed(it)) },
+    ).joinToString(" · ")
+    pace?.let { Line(it, MaterialTheme.typography.labelMedium, muted) }
+    if (body.isNotEmpty()) Line(body, MaterialTheme.typography.labelMedium, muted)
+}
+
+private fun signed(value: Int): String = if (value > 0) "+$value" else value.toString().replace('-', '−')
+
+private const val FEET_PER_METRE = 3.28084
 
 @Composable
 private fun IntervalLines(view: GoalStageView.IntervalRound) {

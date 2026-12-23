@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear.workout
 
+import tech.mmarca.healthcalculations.insights.ShadowStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -30,6 +31,8 @@ data class WorkoutUiState(
     val activeKcal: Double? = null,
     /** Where a plan's workout is: the step, its remainder; null for any other goal. */
     val steps: StepsTracker.Position? = null,
+    /** A shadow training's standing; null for any other goal and until the first fix. */
+    val shadow: ShadowStatus? = null,
     /** The laps marked in a workout without a plan, by the phone's `lap`. */
     val laps: Int = 0,
 )

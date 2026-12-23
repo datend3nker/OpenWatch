@@ -98,7 +98,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                 val fields = workoutFieldsOf(sport, state.gps, sensors)
                 // Remembered here, above the ambient layout: the page and an open "End workout?" outlive it.
                 val zoneBand = (state.goal as? WorkoutGoal.Zone)?.let { goal -> zoneBasis?.let { GoalStageView.zoneBand(it, goal.zone) } }
-                val goalStage = GoalStageView.of(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.steps, zoneBand)
+                val goalStage = GoalStageView.of(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.steps, zoneBand, state.shadow)
                 val screenState = rememberRecordingScreenState(fields, goalPage = goalStage != null)
                 WorkoutButtonsEffect(
                     screenState,

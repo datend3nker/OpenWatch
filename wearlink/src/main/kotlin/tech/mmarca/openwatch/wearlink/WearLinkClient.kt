@@ -248,10 +248,23 @@ class WearLinkSession internal constructor(
     }
 
     /** A workout the watch records for an app on the phone: the state after [control]. Only for a watch announcing `wc`. */
-    fun workoutControl(control: WearLinkWorkoutControl.Control): WearLinkOutcome<WearLinkWorkoutControl.State> =
-        exchange(WearLinkProtocol.Request.WorkoutControl(control)) { line ->
+    fun workoutControl(control: WearLinkWorkoutControl.Control): WearLinkOutcome<WearLinkWorkoutControl.State> {
+        val shadow = control.shadow?.takeIf { control.command == WearLinkWorkoutControl.Command.START }
+        for (part in shadow?.let { WearLinkShadow.parts(control.sessionId, it) }.orEmpty()) {
+            val outcome = exchange(WearLinkProtocol.Request.Shadow(part)) { reply ->
+                if (reply.trim() == WearLinkShadow.OK) Reply.Done(Unit) else Reply.Unexpected
+            }
+            // A watch that refuses a part runs the workout without its shadow; a link that failed starts nothing.
+            if (outcome is WearLinkOutcome.Refused) break
+            if (outcome !is WearLinkOutcome.Ok) {
+                @Suppress("UNCHECKED_CAST")
+                return outcome as WearLinkOutcome<WearLinkWorkoutControl.State>
+            }
+        }
+        return exchange(WearLinkProtocol.Request.WorkoutControl(control)) { line ->
             WearLinkWorkoutControl.parseState(line)?.let { Reply.Done(it) } ?: Reply.Unexpected
         }
+    }
 
     /** The figures of the workout of the session now, or its state when the watch has none. Only for a watch announcing `lv`. */
     fun workoutLive(sessionId: String): WearLinkOutcome<WearLinkWorkoutControl.LiveAnswer> =
