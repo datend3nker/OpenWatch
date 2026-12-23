@@ -76,4 +76,7 @@ object LayoutMetrics {
     val actionRowHeight: Dp = 48.dp
     val iconSurfaceSize: Dp = 52.dp
     val minTouchTarget: Dp = 48.dp
+
+    /** As in OpenVitals, so both apps start their content at the same height. Material's own is 64dp. */
+    val topBarHeight: Dp = 56.dp
 }

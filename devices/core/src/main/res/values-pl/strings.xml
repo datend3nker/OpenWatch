@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Podnoszenie ciężarów</string>
     <string name="hc_exercise_type_yoga">Joga</string>
     <string name="hc_segment_squat">Przysiad</string>
+    <string name="find_phone_channel">Znajdź mój telefon</string>
+    <string name="find_phone_title">Twój zegarek szuka tego telefonu</string>
+    <string name="find_phone_body">Dotknij, aby przestać dzwonić.</string>
+    <string name="find_phone_stop">Stop</string>
 </resources>

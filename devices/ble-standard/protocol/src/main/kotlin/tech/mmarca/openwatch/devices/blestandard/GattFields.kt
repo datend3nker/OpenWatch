@@ -17,6 +17,10 @@ internal class GattFields(private val bytes: ByteArray) {
 
     fun sint16(): Int? = uint16()?.let { if (it >= 0x8000) it - 0x10000 else it }
 
+    fun uint32(): Long? = field(4) {
+        (0 until 4).fold(0L) { value, i -> value or ((bytes[offset + i].toLong() and 0xFF) shl (8 * i)) }
+    }
+
     /** Skips [count] bytes; false when fewer are left. */
     fun skip(count: Int): Boolean = field(count) { } != null
 

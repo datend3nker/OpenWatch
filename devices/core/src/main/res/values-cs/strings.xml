@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Vzpírání</string>
     <string name="hc_exercise_type_yoga">Jóga</string>
     <string name="hc_segment_squat">Dřep</string>
+    <string name="find_phone_channel">Najít můj telefon</string>
+    <string name="find_phone_title">Vaše hodinky hledají tento telefon</string>
+    <string name="find_phone_body">Klepnutím vyzvánění zastavíte.</string>
+    <string name="find_phone_stop">Zastavit</string>
 </resources>

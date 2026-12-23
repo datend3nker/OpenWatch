@@ -91,11 +91,11 @@ class GarminMusicRelay(
 
     private fun syncSource() {
         if (!wantsMusicOnWatch()) {
-            media.stop()
+            media.stop(MEDIA_OWNER)
             policy.reset()
             return
         }
-        media.start(::relay)
+        media.start(MEDIA_OWNER, ::relay)
     }
 
     private fun relay(phone: PhoneMediaState?) {
@@ -110,6 +110,9 @@ class GarminMusicRelay(
         return stateStore.musicControls(watch.id)
     }
 }
+
+/** Garmin's name with the phone's media source, which a Huawei band follows beside it. */
+private const val MEDIA_OWNER = "garmin"
 
 /**
  * Decides which player changes reach the watch. A player reports its

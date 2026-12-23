@@ -1,20 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <issues format="6" by="lint 9.4.1" type="baseline" client="gradle" dependencies="false" name="AGP (9.4.1)" variant="all" version="9.4.1">
 
-    <issue
-        id="LaunchActivityFromNotification"
-        message="Notifications should only launch a `BroadcastReceiver` from notification actions (`addAction`)"
-        errorLine1="            .setContentIntent(stopIntent)"
-        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/kotlin/tech/mmarca/openwatch/devices/garmin/GarminFindPhoneRinger.kt"
-            line="129"
-            column="14"/>
-        <location
-            file="src/main/kotlin/tech/mmarca/openwatch/devices/garmin/GarminFindPhoneRinger.kt"
-            line="113"
-            column="26"
-            message="This `BroadcastReceiver` intent is launched from a notification; this is discouraged except as notification actions"/>
-    </issue>
 
 </issues>

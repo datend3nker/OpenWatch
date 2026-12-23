@@ -109,11 +109,15 @@
     <string name="devices_pair_refused">Сопряжение не завершено. Примите запрос Android на сопряжение, чтобы завершить его.</string>
     <string name="devices_pair_unreachable">Не удалось связаться с устройством. Разбудите его, держите рядом и попробуйте снова.</string>
     <string name="devices_pair_not_associated">Разрешите OpenWatch в диалоге Android: так телефон узнаёт, что у устройства есть новое измерение.</string>
+    <string name="devices_pair_app_missing">Эти наушники читаются через LibrePods, который не установлен. Установите LibrePods, подключите в нём наушники и включите в нём пульс, затем добавьте их снова.</string>
     <string name="devices_pair_not_pairing_mode">Устройство не в режиме сопряжения. Удерживайте его кнопку Bluetooth, пока оно не покажет, что идёт сопряжение (на тонометре Omron мигает -P-), и выполните сопряжение в это время.</string>
     <string name="devices_last_reading">Последнее измерение: %1$s</string>
     <string name="devices_no_reading">Измерений пока нет</string>
+    <string name="devices_live_only">Откройте, чтобы видеть пульс в реальном времени</string>
+    <string name="devices_live_sensor_only">Откройте, чтобы видеть измерения в реальном времени</string>
     <string name="device_live_section">В реальном времени</string>
     <string name="device_live_waiting">Ожидание измерения…</string>
+    <string name="device_live_grant">Этот пульс читается из Health Connect, куда его записывает другое приложение. Разрешите OpenWatch читать пульс, в том числе в фоне, чтобы приложение, с которым вы записываете, получало его, когда OpenWatch закрыт.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d измерение ещё не в Health Connect</item>
         <item quantity="few">%1$d измерения ещё не в Health Connect</item>
@@ -149,4 +153,20 @@
     <string name="settings_watch_notifications_hide_sensitive">Скрывать конфиденциальное содержимое</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Если настройки уведомлений Android скрывают конфиденциальное содержимое приложения на заблокированном экране, на часы приходит только заголовок.</string>
     <string name="settings_watch_notifications_apps_empty">Приложения не найдены.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">Синхронизирована %1$d тренировка</item>
+        <item quantity="few">Синхронизировано %1$d тренировки</item>
+        <item quantity="many">Синхронизировано %1$d тренировок</item>
+        <item quantity="other">Синхронизировано %1$d тренировки</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">Сведения о синхронизации</string>
+    <string name="settings_watch_sync_details_show">Показать</string>
+    <string name="settings_watch_sync_details_none">Пока ничего. Синхронизируйте часы и откройте это снова. Сведения хранятся, только пока приложение запущено.</string>
+    <string name="settings_watch_sync_details_copy">Копировать</string>
+    <string name="settings_watch_sync_details_share">Поделиться</string>
+    <string name="settings_watch_sync_details_close">Закрыть</string>
+    <string name="settings_watch_pair_details_show">Показать, что произошло</string>
+    <string name="settings_watch_pair_details_title">Сведения о сопряжении</string>
+    <string name="settings_sensors_wheel_circumference">Окружность колеса (мм)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Введите целое число от %1$d до %2$d.</string>
 </resources>

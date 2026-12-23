@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Тяжёлая атлетика</string>
     <string name="hc_exercise_type_yoga">Йога</string>
     <string name="hc_segment_squat">Приседания</string>
+    <string name="find_phone_channel">Найти мой телефон</string>
+    <string name="find_phone_title">Часы ищут этот телефон</string>
+    <string name="find_phone_body">Нажмите, чтобы прекратить звонок.</string>
+    <string name="find_phone_stop">Остановить</string>
 </resources>

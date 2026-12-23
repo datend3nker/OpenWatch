@@ -17,7 +17,7 @@ import tech.mmarca.openwatch.devices.core.SharedSleepNight
 import tech.mmarca.openwatch.devices.core.SharedSleepNights
 
 /**
- * The sleep nights the apps connected over OpenLink share (version 9, capability `sleep`): each
+ * The sleep nights the apps connected over OpenLink share (version 10, capability `sleep`): each
  * app's last list, replacing what it said before, kept so a restart still has them. [current] is
  * what the watches get; an app no longer trusted with `sleep` loses its nights, at the next read. Read from memory, since a sync asks for it often.
  */

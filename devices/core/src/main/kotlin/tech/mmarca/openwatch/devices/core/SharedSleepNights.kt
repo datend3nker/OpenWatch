@@ -18,7 +18,7 @@ data class SharedSleepNight(
 )
 
 /**
- * The nights the apps connected over OpenLink share (version 9, capability `sleep`), which the
+ * The nights the apps connected over OpenLink share (version 10, capability `sleep`), which the
  * watch shows instead of the night picked from Health Connect. Read from memory.
  */
 interface SharedSleepNights {

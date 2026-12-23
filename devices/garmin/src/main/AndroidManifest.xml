@@ -3,9 +3,5 @@
      with the reasons the privacy documents give. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
-        <!-- The find-my-phone notification's stop action (GarminFindPhoneRinger). -->
-        <receiver
-            android:name="tech.mmarca.openwatch.devices.garmin.GarminFindPhoneStopReceiver"
-            android:exported="false" />
     </application>
 </manifest>

@@ -74,11 +74,18 @@ object WearLinkEcg {
      * samples carry an offset of their own (the Samsung platform's sit near 190 with a swing of
      * about 12, which no millivolt scale fits, so the trace clipped flat at the 16-bit limit):
      * the trace is kept as [EcgTrace.kept] makes it, so its shape is the recording's and its height
-     * is relative, not calibrated.
+     * is relative, not calibrated. A [calibrated] trace, in true millivolts (a Huawei band's), is kept
+     * as it comes.
      * A sample past the 16-bit range is clipped to it.
      */
-    fun of(startMillis: Long, sampleRateHz: Int, rawMillivolts: FloatArray, result: EcgHeartRate.Result?): Pair<WearLinkEcgRecording, List<WearLinkEcgChunk>> {
-        val millivolts = EcgTrace.kept(rawMillivolts)
+    fun of(
+        startMillis: Long,
+        sampleRateHz: Int,
+        rawMillivolts: FloatArray,
+        result: EcgHeartRate.Result?,
+        calibrated: Boolean = false,
+    ): Pair<WearLinkEcgRecording, List<WearLinkEcgChunk>> {
+        val millivolts = if (calibrated) rawMillivolts else EcgTrace.kept(rawMillivolts)
         val recording = WearLinkEcgRecording(
             epochMillis = startMillis,
             sampleRateHz = sampleRateHz,

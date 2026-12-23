@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">من جهاز قياس سكر الدم، القراءات التي خزّنها، ويسلّمها عند تنشيطه. لا يُكتب الفحص الذي يُجرى بمحلول الضبط.</string>
     <string name="health_data_note_standard_weight">من ميزان يعمل بملف Weight Scale القياسي، كل وزنة يسلّمها عند تنشيطه.</string>
     <string name="health_data_section_reads">يُقرأ من Health Connect</string>
+    <string name="health_data_section_librepods">يُقرأ من LibrePods، لسماعات AirPods أو Beats</string>
+    <string name="health_data_librepods_heart_rate">معدل نبض القلب الذي يكتبه LibrePods أثناء قياس سماعاتك له، وتُعاد قراءته ما دامت شاشة السماعات مفتوحة أو ما دام تطبيق سمحت له يسجّل بها. لا يُكتب شيء مرة أخرى.</string>
+    <string name="health_data_librepods_background">ليحصل تطبيق سمحت له على معدل نبض القلب من السماعات أثناء التسجيل بينما OpenWatch مغلق.</string>
     <string name="health_data_section_watch_app">يطلبه تطبيق الساعة، على الساعة</string>
     <string name="health_data_note_garmin_weight">وزن يرسله ميزان Garmin عبر الساعة.</string>
     <string name="health_data_note_garmin_hydration">ما تسجّله في أداة شرب الماء على الساعة.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">ليلًا فقط من ساعة Samsung، مع تفعيل «قياس SpO2 كل ساعة ليلًا» لتلك الساعة؛ إضافةً إلى مستوى الأكسجين في الدم الذي تسجّله أو تقيسه على الساعة.</string>
     <string name="health_data_note_wearos_vo2">تقدير من مشي أو جري تسجّله على الساعة مع مساره، عندما يحتوي ملفك الجسدي على معدل نبض القلب أثناء الراحة.</string>
     <string name="health_data_watch_spo2_spot">فقط على ساعة Samsung: عند تفعيل SpO2 ليلًا، وعند قياس الأكسجين في الدم على الساعة.</string>
+    <string name="health_data_section_huawei">يُكتب من سوار أو ساعة Huawei</string>
 </resources>

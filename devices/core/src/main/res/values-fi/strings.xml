@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Painonnosto</string>
     <string name="hc_exercise_type_yoga">Jooga</string>
     <string name="hc_segment_squat">Kyykky</string>
+    <string name="find_phone_channel">Etsi puhelimeni</string>
+    <string name="find_phone_title">Kellosi etsii tätä puhelinta</string>
+    <string name="find_phone_body">Napauta lopettaaksesi soiton.</string>
+    <string name="find_phone_stop">Lopeta</string>
 </resources>

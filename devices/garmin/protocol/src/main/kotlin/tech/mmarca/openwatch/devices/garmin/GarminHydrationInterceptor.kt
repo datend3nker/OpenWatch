@@ -56,7 +56,7 @@ public interface GarminHydrationLog {
  * every answer comes from what it kept, so the widget shows the day the phone has. The watch takes
  * the containers of a settings answer as its own, so that ask is answered only with sizes the user
  * chose on the phone and refused without them: the sizes set on the watch stay. The paths and the
- * answers' shapes are Gadgetbridge's (`HydrationInterceptor`).
+ * answers' shapes are the ones the watches were seen to take.
  */
 public class GarminHydrationInterceptor(private val log: GarminHydrationLog) : GarminHttpInterceptor {
 

@@ -73,6 +73,60 @@ public class GarminSyncTrace(
                 "notPulled=[${listing.skipped.joinToString(", ")}]"
         }
 
+        /** A FileSync file as the sub-type its name spells, `4` for `FIT_TYPE_4`; `?` for any other name. */
+        public fun code(file: GarminFileSyncProtocol.RemoteFile): String =
+            file.typeName.removePrefix("FIT_TYPE_").takeIf { it.isNotEmpty() && it.all(Char::isDigit) } ?: "?"
+
+        /** The watch's own FileSync notice: the types of the files it added, or the wearer's sync button. */
+        public fun notice(notice: GarminFileSyncProtocol.Notice, state: String): String = when (notice) {
+            is GarminFileSyncProtocol.Notice.Added -> {
+                val types = notice.files.take(MAX_LISTED).joinToString(", ") { code(it) }
+                "announced new-files items=${notice.files.size} [$types] while=$state"
+            }
+            GarminFileSyncProtocol.Notice.SyncButton -> "announced sync-button while=$state"
+        }
+
+        /**
+         * A FileSync listing as one line: each type with what its files are to this phone, and
+         * how many of them when more than one, so a long listing hides none.
+         */
+        public fun fileSyncListing(
+            listed: List<Pair<GarminFileSyncProtocol.RemoteFile, GarminFileSyncTransfer.Verdict>>,
+        ): String {
+            val named = counted(listed.map { (file, verdict) -> "${code(file)} ${verdict.name.lowercase(Locale.ROOT)}" })
+            val fresh = listed.count { it.second == GarminFileSyncTransfer.Verdict.NEW }
+            return "file-sync listing files=${listed.size} new=$fresh [$named]"
+        }
+
+        /**
+         * The whole directory as one line: the workouts [taken], how many workouts the phone
+         * holds and how many are from before the watch was added, then every type with how many
+         * files it has and how many the watch has marked synced.
+         */
+        public fun wholeListing(
+            listing: GarminDirectoryListing,
+            taken: List<GarminDirectoryEntry>,
+            workoutsHeld: Int,
+            workoutsOlder: Int,
+        ): String {
+            val named = taken.take(MAX_LISTED).joinToString(", ") { code(it) }
+            val more = (taken.size - MAX_LISTED).takeIf { it > 0 }?.let { ", +$it more" }.orEmpty()
+            val types = listing.entries.groupBy { it.type }.entries.joinToString(", ") { (type, entries) ->
+                val synced = entries.count { it.fileFlags and ARCHIVED != 0 }
+                "${type.dataType}/${type.subType} n=${entries.size} synced=$synced"
+            }
+            // A skipped record is `index:type`; the type alone, counted.
+            val others = counted(listing.skipped.map { it.substringAfter(':') })
+            return "listing all records=${listing.totalRecords} take=${taken.size} [$named$more] " +
+                "workouts held=$workoutsHeld older=$workoutsOlder types=[$types] notPulled=[$others]"
+        }
+
+        /** [labels] in the order they first appear, each once, with its count when it comes more than once. */
+        private fun counted(labels: List<String>): String =
+            labels.groupingBy { it }.eachCount().entries.joinToString(", ") { (label, count) ->
+                if (count > 1) "$label x$count" else label
+            }
+
         /**
          * Why a sync or a transfer ended early, as one of a few fixed words. The reason itself
          * can be an exception's text or the platform's, which a trace never holds.

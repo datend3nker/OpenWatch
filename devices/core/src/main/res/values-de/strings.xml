@@ -80,4 +80,8 @@
     <string name="woke_question_title">Schon wach?</string>
     <string name="woke_question_text">Bist du von selbst aufgewacht?</string>
     <string name="woke_question_card">Bist du von selbst aufgewacht?</string>
+    <string name="find_phone_channel">Mein Telefon finden</string>
+    <string name="find_phone_title">Deine Uhr sucht dieses Telefon</string>
+    <string name="find_phone_body">Tippen, um das Klingeln zu beenden.</string>
+    <string name="find_phone_stop">Stopp</string>
 </resources>

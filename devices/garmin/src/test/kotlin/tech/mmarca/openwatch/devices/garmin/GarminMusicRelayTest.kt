@@ -33,14 +33,15 @@ class GarminMusicRelayTest {
         val performed = mutableListOf<PhoneMediaCommand>()
 
         override fun hasAccess(): Boolean = access
-        override fun start(onChanged: (PhoneMediaState?) -> Unit): Boolean {
+        override fun start(owner: String, onChanged: (PhoneMediaState?) -> Unit): Boolean {
             if (!access) return false
             listener = onChanged
             return true
         }
-        override fun stop() {
+        override fun stop(owner: String) {
             listener = null
         }
+        override fun setVolume(level: Int) = Unit
         override fun current(): PhoneMediaState? = now
         override fun perform(command: PhoneMediaCommand) {
             performed += command

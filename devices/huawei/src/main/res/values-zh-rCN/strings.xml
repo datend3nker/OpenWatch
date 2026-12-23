@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">手环已不再识别此手机，在与其他应用配对或重置后会出现这种情况。请在 OpenWatch 中手环的页面重新配对；为它保存的内容不会丢失。</string>
+    <string name="huawei_gps_channel">手环锻炼 GPS</string>
+    <string name="huawei_gps_notification">正在将手机位置发送到手环的锻炼</string>
+    <string name="huawei_quick_replies_default">好的\n是\n不是\n谢谢\n在路上了\n稍后给你回电话</string>
+</resources>

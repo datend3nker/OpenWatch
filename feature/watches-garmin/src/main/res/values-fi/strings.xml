@@ -6,13 +6,7 @@
     <string name="settings_watch_stay_connected_body">Pitää yhteyden kelloon aina, kun se on kantaman sisällä. Kello voi silloin hakea sään, etsiä tämän puhelimen ja luovuttaa uudet tallennukset heti niiden valmistuttua — kellon ja puhelimen akun kustannuksella.</string>
     <string name="settings_watch_high_mtu">Suuret Bluetooth-paketit</string>
     <string name="settings_watch_high_mtu_body">Pyytää kellolta suurempia Bluetooth-paketteja, mikä nopeuttaa synkronointia huomattavasti. Poista käytöstä, jos kellon yhteys katkeilee jatkuvasti tai synkronointi ei koskaan käynnisty.</string>
-    <string name="settings_watch_sync_details_title">Synkronoinnin tiedot</string>
     <string name="settings_watch_sync_details_body">Mitä viimeisimmät synkronoinnit tekivät, vaihe vaiheelta: mitä kello ilmoitti ja luetteli ja mitkä tiedostot siirtyivät, tyyppikoodin ja numeron mukaan. Ei lukemia, ei päivämääriä eikä mitään, mikä nimeäisi sinut tai kellon. Lähetä ne raportin mukana, kun synkronoinnista jää jotain pois.</string>
-    <string name="settings_watch_sync_details_show">Näytä</string>
-    <string name="settings_watch_sync_details_none">Ei vielä mitään. Synkronoi kello ja avaa tämä sitten uudelleen. Tiedot säilyvät vain sovelluksen ollessa käynnissä.</string>
-    <string name="settings_watch_sync_details_copy">Kopioi</string>
-    <string name="settings_watch_sync_details_share">Jaa</string>
-    <string name="settings_watch_sync_details_close">Sulje</string>
     <string name="settings_watch_music">Musiikin hallinta kellossa</string>
     <string name="settings_watch_music_body">Näytä kellossa, mitä puhelin soittaa, ja toista, keskeytä, ohita ja säädä äänenvoimakkuutta ranteesta. Toimii, kun kello pysyy yhdistettynä.</string>
     <string name="settings_watch_music_no_access">Ilmoitusten käyttöoikeus on pois. Android näyttää puhelimen soittimet vain sovellukselle, jolla se on. Myönnä se järjestelmän asetuksissa.</string>

@@ -118,6 +118,8 @@ fun DevicesSection(
         state.devices.forEach { device ->
             DeviceRow(
                 device = device,
+                liveOnly = device.id in state.liveOnly,
+                liveSensorOnly = device.id in state.liveSensorOnly,
                 selected = device.id == selectedDeviceId,
                 onOpen = { onOpenDevice(device.id) },
                 modifier = Modifier.padding(horizontal = Spacing.lg),
@@ -149,14 +151,31 @@ fun DevicesSection(
     if (state.showAddFlow) AddDeviceDialog(state, actions)
 }
 
-/** A paired device: its name, whether it is enabled, and when its last reading came. */
+/**
+ * A paired device: its name, whether it is enabled, and when its last reading came; for one that
+ * only streams ([liveOnly], [liveSensorOnly]), which keeps no reading, that its screen shows what
+ * it measures live.
+ */
 @Composable
-private fun DeviceRow(device: BleSensorDevice, selected: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+private fun DeviceRow(
+    device: BleSensorDevice,
+    liveOnly: Boolean,
+    liveSensorOnly: Boolean,
+    selected: Boolean,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     DeviceListRow(
         name = device.displayName,
         status = stringResource(if (device.enabled) R.string.settings_watch_connected else R.string.settings_watch_not_connected),
-        detail = device.lastSyncedAt?.let { stringResource(R.string.devices_last_reading, formatDeviceTime(it)) }
-            ?: stringResource(R.string.devices_no_reading),
+        detail = if (liveOnly) {
+            stringResource(R.string.devices_live_only)
+        } else if (liveSensorOnly) {
+            stringResource(R.string.devices_live_sensor_only)
+        } else {
+            device.lastSyncedAt?.let { stringResource(R.string.devices_last_reading, formatDeviceTime(it)) }
+                ?: stringResource(R.string.devices_no_reading)
+        },
         onOpen = onOpen,
         modifier = modifier,
         icon = Icons.Outlined.Sensors,

@@ -1,0 +1,1 @@
+Garmin: synchronizacja odczytuje teraz dodatkowo, raz, całą listę plików zegarka i pobiera treningi nagrane od dodania zegarka, których telefon nie ma. Fenix 6X nie uznaje treningu nagranego z dala od telefonu za nowy, więc nigdy nie docierał. Jeszcze niesprawdzone na zegarku. Szczegóły synchronizacji pokazują całą listę według typu i nie ucinają już długiej listy.

@@ -1068,14 +1068,17 @@ public fun buildNotificationDataFinalAck(): ByteArray {
 }
 
 /**
- * Answers a [GarminSynchronization]. The byte is the filter type a real
- * watch accepts.
+ * Sets what the next directory lists: the files the watch counts as new, which answers a
+ * [GarminSynchronization], or with [all] every file it holds, synced or not. The bytes are
+ * `ONLY_NEW_3` and `ALL_FILES_0` in the protocol's own terms.
  */
-public fun buildFilterMessage(): ByteArray {
-    val filterTypeUnk3 = 3
-    val writer = GarminByteWriter().writeByte(filterTypeUnk3)
+public fun buildFilterMessage(all: Boolean = false): ByteArray {
+    val writer = GarminByteWriter().writeByte(if (all) FILTER_ALL_FILES else FILTER_ONLY_NEW)
     return GarminGfdiFrame.build(GarminMessageId.FILTER, writer.toBytes())
 }
+
+private const val FILTER_ALL_FILES = 0
+private const val FILTER_ONLY_NEW = 3
 
 /** Answers the auth challenge with ACK + GUESS_OK, echoing the watch's bytes. */
 public fun buildAuthNegotiationResponse(incoming: GarminAuthNegotiation): ByteArray {

@@ -112,6 +112,8 @@ class GarminNotificationForwarderTest {
         }
 
         override fun owner(address: String): String? = holder
+
+        override fun waiter(address: String): String? = requestedBy
     }
 
     private fun notification(id: Long) = GarminNotification(
@@ -136,6 +138,7 @@ class GarminNotificationForwarderTest {
         maxSyncHold: Duration = 2.minutes,
         /** How many links, from the first, fail every send. */
         brokenLinks: Int = 0,
+        trace: GarminSyncTrace? = null,
     ): Fixture {
         val links = mutableListOf<FakeLink>()
         val forwarder = GarminNotificationForwarder(
@@ -158,6 +161,7 @@ class GarminNotificationForwarderTest {
             onIdle = onIdle,
             maxSyncHold = maxSyncHold,
             timeSource = testScheduler.timeSource,
+            trace = trace,
         )
         return Fixture(forwarder, links, lease)
     }
@@ -461,7 +465,8 @@ class GarminNotificationForwarderTest {
     @Test
     fun `the radio is given up when a sync asks for it, and taken back after`() = runTest {
         // Without this a held link would block every sync, find and settings browse.
-        val f = build()
+        val trace = GarminSyncTrace()
+        val f = build(trace = trace)
         f.forwarder.post(notification(1))
         runCurrent()
         elapse(2_000)
@@ -472,12 +477,29 @@ class GarminNotificationForwarderTest {
 
         assertFalse(f.forwarder.isLinkOpen)
         assertNull("so the sync can take it", f.lease.holder)
+        // The details name who asked: the settings link and a find take the radio the same way.
+        assertTrue(trace.lines().any { it.endsWith("held link given up for sync") })
 
         // The sync finishes and stops asking.
         f.lease.requestedBy = null
         elapse(30_000)
 
         assertTrue(f.forwarder.isLinkOpen)
+    }
+
+    @Test
+    fun `a link whose lease another task took says which, though nothing waits any more`() = runTest {
+        val trace = GarminSyncTrace()
+        val f = build(trace = trace)
+        f.forwarder.post(notification(1))
+        runCurrent()
+        elapse(2_000)
+
+        // The lease lapsed and the settings link took it: it holds, it does not wait.
+        f.lease.holder = GarminRadioOwners.SETTINGS
+        elapse(10_000)
+
+        assertTrue(trace.lines().any { it.endsWith("held link given up for settings") })
     }
 
     @Test

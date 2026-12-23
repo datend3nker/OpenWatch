@@ -97,6 +97,13 @@ class RadioLeaseRegistry @Inject constructor() {
         return leases[address]?.owner
     }
 
+    /** Who is waiting for [address] while another holds it, or null. Diagnostic. */
+    @Synchronized
+    fun waiter(address: String): String? {
+        prune()
+        return waiters[address]?.owner
+    }
+
     private companion object {
         /** A little longer than any caller waits for a handover. */
         const val WAITER_TTL_MILLIS = 10_000L

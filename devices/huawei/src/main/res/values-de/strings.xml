@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Das Armband kennt dieses Telefon nicht mehr, wie nach dem Koppeln mit einer anderen App oder nach einem Zurücksetzen. Kopple es auf seinem Bildschirm in OpenWatch erneut; nichts, was dafür gespeichert ist, geht verloren.</string>
+    <string name="huawei_gps_channel">GPS für Armband-Trainings</string>
+    <string name="huawei_gps_notification">Sende den Standort des Telefons an das Training auf dem Armband</string>
+    <string name="huawei_quick_replies_default">OK\nJa\nNein\nDanke\nBin unterwegs\nIch rufe zurück</string>
+</resources>

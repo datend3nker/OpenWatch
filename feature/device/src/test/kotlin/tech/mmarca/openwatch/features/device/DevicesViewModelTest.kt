@@ -72,11 +72,12 @@ class DevicesViewModelTest {
     /** A family that pairs devices advertising its one service, and fails as told. */
     private inner class PairingFamily : DeviceFamily, DevicePairing {
         var failure: PairingFailure? = null
+        var features = emptySet<DeviceFeature>()
         override val id = FAMILY
         override val pairing: DevicePairing = this
         override val scanServiceUuids = setOf(SERVICE)
         override fun owns(device: BleSensorDevice) = device.integration?.storageName == FAMILY
-        override fun features(device: BleSensorDevice) = emptySet<DeviceFeature>()
+        override fun features(device: BleSensorDevice) = features
         override suspend fun forget(device: BleSensorDevice, deleteHistory: Boolean) = Unit
         override fun claim(device: BleDiscoveredDevice): BleDeviceKind? = METER.takeIf { SERVICE in device.advertisedServiceUuids }
         override suspend fun pair(device: BleDiscoveredDevice, displayName: String): DevicePairingResult {
@@ -118,6 +119,17 @@ class DevicesViewModelTest {
         assertEquals(listOf("AA:00:00:00:00:01"), offered.map { it.device.address })
         assertEquals(FAMILY, offered.single().familyId)
         assertEquals(METER, offered.single().kind)
+    }
+
+    @Test
+    fun `a device that only streams heart rate is marked live only, not one that syncs too`() = runTest {
+        val row = registry.addDevice("Earbuds", "AA:00:00:00:00:01", null, emptySet(), kind = METER, integration = DeviceIntegration(FAMILY))
+
+        family.features = setOf(DeviceFeature.LIVE_HEART_RATE)
+        assertEquals(setOf(row.id), viewModel().uiState.value.liveOnly)
+
+        family.features = setOf(DeviceFeature.LIVE_HEART_RATE, DeviceFeature.SYNC)
+        assertEquals(emptySet<String>(), viewModel().uiState.value.liveOnly)
     }
 
     @Test

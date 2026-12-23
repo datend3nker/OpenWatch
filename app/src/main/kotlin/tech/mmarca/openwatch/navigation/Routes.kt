@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 import tech.mmarca.openwatch.R
 import tech.mmarca.openwatch.features.settings.R as SettingsR
 import tech.mmarca.openwatch.features.watches.garmin.R as GarminR
+import tech.mmarca.openwatch.features.watches.huawei.R as HuaweiR
 
 /*
  * The app's destinations. Each is a @Serializable type whose properties are its arguments:
@@ -46,6 +47,10 @@ private val routeTitles: List<Pair<KClass<*>, Int>> = listOf(
     BodyProfile::class to SettingsR.string.body_profile_title,
     ConnectedApps::class to SettingsR.string.connected_apps_title,
     WatchData::class to GarminR.string.settings_watch_data_title,
+    HuaweiBandData::class to HuaweiR.string.huawei_data_title,
+    HuaweiBandAlarms::class to HuaweiR.string.huawei_alarms,
+    HuaweiSettings::class to HuaweiR.string.huawei_settings,
+    HuaweiBandFaces::class to HuaweiR.string.huawei_faces,
     WatchNotifications::class to R.string.screen_watch_notifications,
     WatchAlarms::class to GarminR.string.settings_watch_action_alarms,
     WatchSettings::class to GarminR.string.settings_watch_on_device_settings,
@@ -60,6 +65,10 @@ fun NavDestination.titleRes(): Int? = routeTitles.firstOrNull { (route, _) -> ha
 fun NavBackStackEntry.deviceId(): String? = when {
     destination.hasRoute(DeviceDetail::class) -> toRoute<DeviceDetail>().deviceId
     destination.hasRoute(WatchData::class) -> toRoute<WatchData>().deviceId
+    destination.hasRoute(HuaweiBandData::class) -> toRoute<HuaweiBandData>().deviceId
+    destination.hasRoute(HuaweiBandAlarms::class) -> toRoute<HuaweiBandAlarms>().deviceId
+    destination.hasRoute(HuaweiSettings::class) -> toRoute<HuaweiSettings>().deviceId
+    destination.hasRoute(HuaweiBandFaces::class) -> toRoute<HuaweiBandFaces>().deviceId
     destination.hasRoute(WatchNotifications::class) -> toRoute<WatchNotifications>().deviceId
     destination.hasRoute(WatchAlarms::class) -> toRoute<WatchAlarms>().deviceId
     destination.hasRoute(WatchSettings::class) -> toRoute<WatchSettings>().deviceId

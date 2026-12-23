@@ -38,6 +38,9 @@ import tech.mmarca.openwatch.core.health.R
 enum class HealthDataSection(@param:StringRes val titleRes: Int) {
     GARMIN_WATCH(R.string.health_data_section_garmin),
     WEAROS_WATCH(R.string.health_data_section_wearos),
+
+    /** The Huawei bands and watches (`:devices:huawei`). */
+    HUAWEI_WATCH(R.string.health_data_section_huawei),
     SCALE(R.string.health_data_section_scale),
 
     /** The devices of the Bluetooth standard health profiles (`:devices:ble-standard`). */
@@ -45,6 +48,9 @@ enum class HealthDataSection(@param:StringRes val titleRes: Int) {
 
     /** The Omron blood pressure monitors (`:devices:omron`). */
     OMRON_MONITOR(R.string.health_data_section_omron),
+
+    /** AirPods and Beats through LibrePods (`:devices:librepods`): what is read back, nothing written. */
+    LIBREPODS(R.string.health_data_section_librepods),
     READS(R.string.health_data_section_reads),
 
     /** What the watch app asks for on the watch, to read the watch's own sensors. */
@@ -125,6 +131,26 @@ object HealthDataCatalog {
             write(HeightRecord::class, R.string.health_data_note_wearos_entry),
             write(Vo2MaxRecord::class, R.string.health_data_note_wearos_vo2),
         ),
+        HealthDataSection.HUAWEI_WATCH to listOf(
+            write(StepsRecord::class),
+            write(DistanceRecord::class),
+            write(ActiveCaloriesBurnedRecord::class),
+            write(HeartRateRecord::class),
+            write(RestingHeartRateRecord::class),
+            write(OxygenSaturationRecord::class),
+            write(SleepSessionRecord::class),
+            write(RespiratoryRateRecord::class),
+            write(HeartRateVariabilityRmssdRecord::class),
+            write(BloodPressureRecord::class),
+            write(ExerciseSessionRecord::class),
+            HealthDataEntry(HealthPermission.PERMISSION_WRITE_EXERCISE_ROUTE),
+            write(SpeedRecord::class),
+            write(PowerRecord::class),
+            write(ElevationGainedRecord::class),
+            write(FloorsClimbedRecord::class),
+            write(TotalCaloriesBurnedRecord::class),
+            write(Vo2MaxRecord::class),
+        ),
         HealthDataSection.SCALE to listOf(
             write(WeightRecord::class),
             write(HeartRateRecord::class),
@@ -141,6 +167,13 @@ object HealthDataCatalog {
         HealthDataSection.OMRON_MONITOR to listOf(
             write(BloodPressureRecord::class, R.string.health_data_note_omron_blood_pressure),
             write(HeartRateRecord::class, R.string.health_data_note_omron_heart_rate),
+        ),
+        HealthDataSection.LIBREPODS to listOf(
+            read(HeartRateRecord::class, R.string.health_data_librepods_heart_rate),
+            HealthDataEntry(
+                HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND,
+                noteRes = R.string.health_data_librepods_background,
+            ),
         ),
         HealthDataSection.READS to listOf(
             read(WeightRecord::class, R.string.health_data_read_weight),

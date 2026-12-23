@@ -38,7 +38,7 @@ import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 /**
  * A heart rate strap from the add flow to Health Connect, over a fake radio: it pairs, is a
  * sensor that streams its heart rate, and what it streams is written through the record sink,
- * one record per clock minute.
+ * one record per clock minute, so an app that records it writes no copy.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HeartRateStrapTest {
@@ -70,9 +70,9 @@ class HeartRateStrapTest {
         val sink = DeviceMeasurementSink(
             registry, state, store, reads, mapOf(StandardProfiles.FAMILY_ID to StandardMeasurementRecords()),
         ) { clock }
-        val stream = HeartRateStream(radio, sink, registry, scope, { clock }, { ZoneId.of("Europe/Madrid") })
+        val stream = LiveSensorStream(radio, sink, registry, scope, { clock }, { ZoneId.of("Europe/Madrid") })
         val collector = MeasurementCollector(radio, sink, registry, state, scope, { clock }, { ZoneId.of("Europe/Madrid") })
-        return StandardDeviceFamily(registry, state, stream, FakeWatchPairing(), collector)
+        return StandardDeviceFamily(registry, state, stream, FakeWatchPairing(), collector, radio)
     }
 
     @Test
@@ -80,7 +80,7 @@ class HeartRateStrapTest {
         val family = family()
 
         assertEquals(BleDeviceKind.SENSOR, family.claim(strap))
-        assertNull(family.claim(strap.copy(advertisedServiceUuids = setOf("00001816-0000-1000-8000-00805f9b34fb"))))
+        assertNull(family.claim(strap.copy(advertisedServiceUuids = setOf("0000110b-0000-1000-8000-00805f9b34fb"))))
         assertTrue("0000180d-0000-1000-8000-00805f9b34fb" in family.scanServiceUuids)
 
         val result = family.pair(strap, "Chest strap")
@@ -91,9 +91,11 @@ class HeartRateStrapTest {
         assertEquals(StandardProfiles.INTEGRATION, device.integration)
         assertEquals(setOf(BleSensorCapability.HEART_RATE), device.capabilities)
         assertTrue(family.owns(device))
-        assertEquals(setOf(DeviceFeature.LIVE_HEART_RATE), family.features(device))
-        // Nothing was dialled, bonded or associated to pair it.
-        assertTrue(radio.links.isEmpty())
+        assertEquals(setOf(DeviceFeature.LIVE_HEART_RATE, DeviceFeature.LIVE_HEART_RATE_WRITTEN), family.features(device))
+        // Nothing was bonded or associated to pair it: one look at its services, and the link closed.
+        val probe = radio.links.single()
+        assertEquals(RadioLeaseOwner.PROBE, probe.owner)
+        assertTrue(probe.closed)
     }
 
     @Test
@@ -104,7 +106,7 @@ class HeartRateStrapTest {
         val seen = mutableListOf<LiveReading>()
 
         val collecting = backgroundScope.launch { family.liveReadings(device).collect { seen += it } }
-        val link = radio.links.single()
+        val link = radio.links.last()
         assertEquals(RadioLeaseOwner.LIVE, link.owner)
         assertEquals(listOf(StandardProfiles.HEART_RATE_MEASUREMENT to false), link.enabled)
         assertEquals(85, registry.devices.single().batteryPercent)
@@ -145,15 +147,16 @@ class HeartRateStrapTest {
         family.pair(strap, "Chest strap")
         val device = registry.devices.single()
 
+        val paired = radio.links.size
         val screen = backgroundScope.launch { family.liveReadings(device).collect {} }
         val app = backgroundScope.launch { family.liveReadings(device).collect {} }
-        assertEquals(1, radio.links.size)
+        assertEquals(paired + 1, radio.links.size)
 
         radio.drop()
         advanceTimeBy(9_000)
-        assertEquals(1, radio.links.size)
+        assertEquals(paired + 1, radio.links.size)
         advanceTimeBy(2_000)
-        assertEquals(2, radio.links.size)
+        assertEquals(paired + 2, radio.links.size)
 
         screen.cancel()
         app.cancel()

@@ -4,7 +4,7 @@
 > **Audience:** Users choosing or checking a device, and testers.
 > **Related:** [Watches](watches.md), [Install the watch app on a Wear OS watch](../how-to/wear-os-sideload.md).
 
-OpenWatch talks to five kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
+OpenWatch talks to seven kinds of device. A device of a supported kind usually works even if nobody has tried that exact model yet; the tables say which models someone has actually used, and where the report comes from. Tried a model that is not listed, or one that misbehaves? Open an issue with the model, its software version and what worked.
 
 **Status:**
 
@@ -61,6 +61,22 @@ OpenWatch speaks Garmin's own Bluetooth protocol and asks each watch what it can
 | Garmin Instinct (first generation) | Reported | Syncs; reports no settings tree, so only its alarms can be changed | [Watches](watches.md) |
 | Garmin Edge bike computers | Expected | Recognised as a bike computer: live sensor readings during a ride | [Watches](watches.md) |
 
+## Huawei bands and watches
+
+OpenWatch speaks Huawei's own Bluetooth protocol and asks each band what it can do, so a band or watch of the same protocol is expected to pair and sync; what a model offers (sleep stages, stress, HRV, watch faces, the phone's GPS) depends on the band. No Huawei app or sign-in is used, and no Huawei app may run beside OpenWatch: a band keeps one phone app.
+
+| Band or watch | Status | What was checked | Source |
+|---|---|---|---|
+| HUAWEI Band 11 | Tested | Pairing over Classic Bluetooth (found in pairing mode or already paired with Android), the setup the band waits for, the held link, notifications, weather, settings | Developer |
+| HUAWEI Band 2, 2 Pro, 3, 3 Pro, 3e, 4, 4 Pro, 4e, 6, 7, 8, 9, 10, 11 Pro | Expected | Recognised by name; untried | |
+| HUAWEI WATCH FIT, WATCH GT, WATCH GT 2e | Expected | Recognised by name; untried | |
+| Honor Band 3, 4, 5, 6, Honor Watch | Expected | Recognised by name; untried | |
+| HUAWEI WATCH D2, WATCH D3 | Expected | Recognised by name in pairing mode, or once paired with Android; blood pressure read as a WATCH D3 is known to send it; untried | [Watches](watches.md#huawei-bands) |
+
+Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
+
+To add one: put the band in pairing mode (a new or reset band shows it on its screen), then in OpenWatch, Home, Pair a watch, pick it. OpenWatch pairs it with Android and then with the band; nothing needs typing. A band paired with another phone must be reset first (on the band: Settings, System, Reset). One used with the Huawei app can be reset too, or keep what it holds: stop the Huawei app, then type your Huawei ID in the pairing's optional Huawei ID field, or afterwards under the band's Band settings, Huawei ID (see [Watches](watches.md#huawei-bands)).
+
 ## Scales
 
 | Scale | Status | What was checked | Source |
@@ -84,11 +100,29 @@ A reading reaches Health Connect soon after you take it, with the phone in range
 
 ## Standard Bluetooth devices
 
-Devices on the Bluetooth standard health profiles are supported as one kind, whatever the brand: a heart rate strap (Heart Rate profile), a blood pressure monitor (Blood Pressure profile), a weight scale (Weight Scale profile) and a glucose meter (Glucose profile). No model has been reported yet.
+Devices on the Bluetooth standard health profiles are supported as one kind, whatever the brand: a heart rate strap (Heart Rate profile), a bike's speed and cadence sensor (Cycling Speed and Cadence profile), a power meter (Cycling Power profile), a running foot pod (Running Speed and Cadence profile), a blood pressure monitor (Blood Pressure profile), a weight scale (Weight Scale profile) and a glucose meter (Glucose profile). No model has been reported yet.
+
+A strap, a bike's sensor and a foot pod are sensors: adding one looks once at which of those four profiles it has (a power meter may also be a speed sensor, a strap a foot pod), and it is read while its screen is open or an app records with it over OpenLink. A recording in OpenVitals takes all of them: the strap's heart rate, which OpenWatch also writes a minute at a time, so OpenVitals writes no copy; and a bike's speed, the distance its wheel turns, its cadence and power, and a foot pod's speed and steps a minute, which OpenVitals writes with the workout. A recording follows only the sensors its workout reads: a run leaves a power meter alone, a ride a foot pod. A speed sensor's screen has the wheel's circumference (2,100 mm unless you type another); a change counts from the next turn. A Wahoo TICKR X counts each foot's fall twice, so its count is halved.
 
 | Device | Status | What it gives |
 |---|---|---|
 | Heart rate strap | Expected | Live heart rate, one Health Connect record a minute while it is collected |
+| Speed and cadence sensor | Expected | Live speed, wheel distance and crank cadence, to the app that records |
+| Power meter | Expected | Live power and crank cadence, to the app that records |
+| Running foot pod | Expected | Live speed and steps a minute, to the app that records |
 | Blood pressure monitor | Expected | Each reading, when the monitor wakes |
 | Weight scale | Expected | Each weigh-in, when the scale wakes |
 | Glucose meter | Expected | Each reading, when the meter wakes |
+
+## AirPods and Beats through LibrePods
+
+Earbuds that measure heart rate, read through [LibrePods](https://github.com/kavishdevar/librepods), the free app that speaks Apple's accessory protocol on Android. OpenWatch makes no link to the earbuds: LibrePods holds it and writes each heart rate the earbuds measure to Health Connect, a reading a second while its heart rate is on, and OpenWatch reads those records back as the earbuds' live heart rate. It writes nothing: the records stay LibrePods'.
+
+| Earbuds | Status | What was checked | Source |
+|---|---|---|---|
+| AirPods Pro 3 | Tested | Live heart rate on the earbuds' screen and in an OpenVitals workout, with LibrePods 2.0.0-alpha.4 on Android 17 | [#171](https://github.com/Hale-MTU/OpenWatch/pull/171) |
+| Powerbeats Pro 2 | Expected | The same, if LibrePods reads their heart rate | |
+
+To add them: install LibrePods, connect the earbuds in it and turn on its heart rate and its Health Connect access. Then in OpenWatch, Home, Other devices, Add: earbuds already paired with the phone are listed by their name. Their screen shows the heart rate while it is open, and asks Health Connect for the heart rate read and the background read the first time. OpenWatch keeps no reading of theirs, so their row on Home says to open them to see it, as a strap's does.
+
+An app that records over OpenLink, such as OpenVitals, gets the earbuds' heart rate like a strap's, about ten seconds late, since OpenWatch reads Health Connect about every ten seconds. It shows it and counts it in the workout's figures, but writes no copy: the workout's heart rate in Health Connect is LibrePods' records. A strap or a watch that streams as it measures goes first. The heart rate reaches only an app that Health Connect lets read heart rate itself.

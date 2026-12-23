@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">来自血糖仪：它存储的读数，在唤醒时传来。用质控液进行的检测不会写入。</string>
     <string name="health_data_note_standard_weight">来自使用标准 Weight Scale 配置文件的体重秤：它唤醒时传来的每次称重。</string>
     <string name="health_data_section_reads">从 Health Connect 读取</string>
+    <string name="health_data_section_librepods">从 LibrePods 读取，适用于 AirPods 或 Beats</string>
+    <string name="health_data_librepods_heart_rate">LibrePods 在耳机测量时写入的心率，在耳机页面打开时，或在你允许的应用用耳机记录时读回。不会再次写入任何内容。</string>
+    <string name="health_data_librepods_background">以便你允许的应用在记录时，即使 OpenWatch 已关闭，也能获得耳机的心率。</string>
     <string name="health_data_section_watch_app">由手表应用在手表上请求</string>
     <string name="health_data_note_garmin_weight">Garmin 体重秤通过手表转发的体重。</string>
     <string name="health_data_note_garmin_hydration">你在手表的饮水小组件中记录的内容。</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">夜间数据仅来自 Samsung 手表，且需为该手表开启“夜间每小时 SpO2”；另有你在手表上记录或测量的血氧。</string>
     <string name="health_data_note_wearos_vo2">根据你在手表上记录的带路线的步行或跑步估算，前提是你的身体档案中有静息心率。</string>
     <string name="health_data_watch_spo2_spot">仅限 Samsung 手表：在你开启夜间 SpO2 时，以及在手表上测量血氧时。</string>
+    <string name="health_data_section_huawei">从 Huawei 手环或手表写入</string>
 </resources>

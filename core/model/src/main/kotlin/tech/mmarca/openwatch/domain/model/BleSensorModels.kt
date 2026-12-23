@@ -294,4 +294,9 @@ data class BleDiscoveredDevice(
      * state changes (a monitor that enters pairing mode says so here).
      */
     val manufacturerData: Map<Int, String> = emptyMap(),
+    /**
+     * Found by a Classic (BR/EDR) inquiry, not bonded yet: a watch a family reaches over
+     * Classic Bluetooth, which may advertise nothing over BLE (a Huawei band in pairing mode).
+     */
+    val foundOverClassic: Boolean = false,
 )

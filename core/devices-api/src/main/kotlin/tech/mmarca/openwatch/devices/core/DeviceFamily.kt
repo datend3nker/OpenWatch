@@ -25,11 +25,97 @@ enum class DeviceFeature {
     /** Streams heart rate as it is measured. */
     LIVE_HEART_RATE,
 
+    /**
+     * Its live heart rate is in Health Connect already, written by another app as it is measured
+     * (earbuds whose own app writes each reading): an app over OpenLink shows it and writes no copy.
+     */
+    LIVE_HEART_RATE_STORED,
+
+    /**
+     * Its live heart rate goes to Health Connect from this app as it is measured (a strap): an app
+     * over OpenLink shows it and writes no copy. Unlike [LIVE_HEART_RATE_STORED], nothing of it is
+     * read back out of Health Connect.
+     */
+    LIVE_HEART_RATE_WRITTEN,
+
     /** Streams the day's steps as they are counted. */
     LIVE_STEPS,
+
+    /**
+     * Streams a run's cadence, steps a minute: a foot pod, or a band while a workout another app
+     * records is shown on it ([SHOWS_RECORDING]).
+     */
+    LIVE_CADENCE,
+
+    /** Streams a run's speed (a foot pod). */
+    LIVE_RUNNING_SPEED,
+
+    /** Streams a bike's power (a power meter). */
+    LIVE_POWER,
+
+    /** Streams a crank's cadence, revolutions a minute (a cadence sensor, a power meter). */
+    LIVE_CYCLING_CADENCE,
+
+    /** Streams a wheel's speed and the distance it turns (a speed sensor). */
+    LIVE_CYCLING_SPEED,
+
+    /** Shows a workout another app records, as it goes ([DeviceFamily.showRecording]). */
+    SHOWS_RECORDING,
 }
 
-enum class LiveReadingKind { HEART_RATE, STEPS }
+/** Whether a workout another app records is running, paused or over, as that app says. */
+enum class RecordingPhase { RUNNING, PAUSED, STOPPED }
+
+/**
+ * Where a workout another app records stands at [atMillis] (OpenLink's recording progress): the
+ * time recorded, pauses left out, and what else it measures; a figure it does not is null.
+ */
+data class RecordingProgress(
+    val atMillis: Long,
+    val phase: RecordingPhase,
+    val elapsedSeconds: Long,
+    val distanceMetres: Double? = null,
+    val speedMetresPerSecond: Double? = null,
+    val averageSpeedMetresPerSecond: Double? = null,
+    val maxSpeedMetresPerSecond: Double? = null,
+    val activeKcal: Double? = null,
+    val totalKcal: Double? = null,
+    val ascentMetres: Double? = null,
+    val descentMetres: Double? = null,
+)
+
+/**
+ * A workout another app records, for a device to show: its Health Connect exercise type, when it
+ * began, and its [progress] as it comes, about once a second, until it says it ended.
+ */
+class ShownRecording(val exerciseType: Int, val startedAtMillis: Long, val progress: Flow<RecordingProgress>)
+
+/** What a live reading measures, and in what unit. */
+enum class LiveReadingKind {
+    /** Beats a minute. */
+    HEART_RATE,
+
+    /** Steps. */
+    STEPS,
+
+    /** A run's cadence: steps a minute. */
+    CADENCE,
+
+    /** A run's speed: metres a second. */
+    RUNNING_SPEED,
+
+    /** Watts. */
+    POWER,
+
+    /** A crank's cadence: revolutions a minute. */
+    CYCLING_CADENCE,
+
+    /** A wheel's speed: metres a second. */
+    CYCLING_SPEED,
+
+    /** The metres a wheel turned since the device's previous reading of this kind. */
+    CYCLING_DISTANCE,
+}
 
 /** One reading as a device measured it, at [atMillis]. */
 data class LiveReading(val kind: LiveReadingKind, val atMillis: Long, val value: Double)
@@ -50,6 +136,21 @@ interface DeviceFamily {
 
     /** [device]'s readings as they are measured, while collected; the kinds its LIVE features name. */
     fun liveReadings(device: BleSensorDevice): Flow<LiveReading> = emptyFlow()
+
+    /**
+     * Shows [recording] on [device] while it goes ([DeviceFeature.SHOWS_RECORDING]): a band that
+     * displays a phone's workout. Returns once the recording says it ended; cancelled first (the
+     * app stopped its session, or went), the device is told it ended. Does nothing for a device
+     * that shows none, or a workout it cannot show.
+     */
+    suspend fun showRecording(device: BleSensorDevice, recording: ShownRecording) = Unit
+
+    /**
+     * The Health Connect grants [device]'s live readings need that the app does not hold now, for
+     * a family that reads them from Health Connect; the device screen asks for them. Empty for the
+     * rest.
+     */
+    suspend fun missingLiveGrants(device: BleSensorDevice): Set<String> = emptySet()
 
     /** Whether each of the family's devices has its link up now, by device id; absent is not known. */
     val connections: Flow<Map<String, Boolean>> get() = flowOf(emptyMap())

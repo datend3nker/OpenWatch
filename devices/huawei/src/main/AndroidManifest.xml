@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+            The phone's GPS for a Huawei band's workout (HuaweiGpsService): started when a
+            band whose switch is on asks for the phone's location, stopped when no band asks.
+            Not exported.
+        -->
+        <service
+            android:name="tech.mmarca.openwatch.devices.huawei.HuaweiGpsService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+    </application>
+</manifest>

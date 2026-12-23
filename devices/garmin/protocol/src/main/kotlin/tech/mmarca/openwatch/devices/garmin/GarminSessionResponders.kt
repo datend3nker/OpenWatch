@@ -75,6 +75,27 @@ internal class GarminSessionResponders(
     /** Weather records waiting for the watch to accept the definitions. Sent together, it dropped them. */
     private var pendingWeatherData: ByteArray? = null
 
+    /**
+     * The watch asking whether notifications are forwarded. Always answered: it re-asks until
+     * it gets a status. `message.enable` is the watch's state and drives [handler]; the reply
+     * is the phone's willingness and must not echo it, since a watch never told a phone would
+     * forward sends enable=false.
+     */
+    suspend fun handleNotificationSubscription(
+        message: GarminNotificationSubscription,
+        handler: GarminNotificationsHandler?,
+    ) {
+        handler?.setEnabled(enabled = message.enable)
+        val willing = handler != null
+        GarminLog.log(
+            "[GARMIN-SYNC] notification subscription: watch enable=${message.enable}, replying " +
+                if (willing) "enabled" else "disabled",
+        )
+        send(buildNotificationSubscriptionStatus(message, enabled = willing))
+        // Held announcements go out after the status, so the watch is listening for them.
+        handler?.flushHeld()
+    }
+
     /** A protobuf request from the watch. Replies are launched: this runs inside frame handling. */
     fun handleServiceRequest(requestId: Int, payload: ByteArray) {
         val httpReply = http?.handle(payload)
@@ -177,3 +198,12 @@ internal class GarminSessionResponders(
         )
     }
 }
+
+/** The settings a companion sends on every connection. The weather flag enables the watch's weather feature. */
+internal fun buildConnectionDeviceSettings(): ByteArray = buildDeviceSettings(
+    listOf(
+        GarminDeviceSetting.AUTO_UPLOAD_ENABLED to true,
+        GarminDeviceSetting.WEATHER_CONDITIONS_ENABLED to true,
+        GarminDeviceSetting.WEATHER_ALERTS_ENABLED to false,
+    ),
+)

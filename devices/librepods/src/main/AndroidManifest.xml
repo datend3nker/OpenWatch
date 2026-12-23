@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged into the app's manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Whether LibrePods is installed, when a pair of earbuds is added: since Android 11 an app
+         sees another only when it names it (LibrePodsApp.kt). Nothing of LibrePods is opened. -->
+    <queries>
+        <package android:name="me.kavishdevar.librepods" />
+    </queries>
+</manifest>

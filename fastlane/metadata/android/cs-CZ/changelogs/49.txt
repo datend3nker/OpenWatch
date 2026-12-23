@@ -1,0 +1,1 @@
+Garmin: synchronizace nyní navíc jednou přečte celý seznam souborů v hodinkách a vezme tréninky zaznamenané od přidání hodinek, které telefon nemá. Fenix 6X nepočítá trénink zaznamenaný mimo dosah telefonu jako nový, takže nikdy nedorazil. Na hodinkách zatím nevyzkoušeno. Podrobnosti synchronizace ukazují celý seznam podle typu a dlouhý seznam už nezkracují.

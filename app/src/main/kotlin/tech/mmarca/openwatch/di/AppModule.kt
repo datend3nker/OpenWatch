@@ -37,6 +37,7 @@ import tech.mmarca.openwatch.wearlink.SecretSeal
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import tech.mmarca.openwatch.core.performance.ApplicationScope
+import tech.mmarca.openwatch.data.local.huawei.HuaweiWellnessDao
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -105,6 +106,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideEcgDao(database: OpenWatchDatabase): EcgDao = database.ecgDao()
+
+    @Provides
+    @Singleton
+    fun provideHuaweiWellnessDao(database: OpenWatchDatabase): HuaweiWellnessDao = database.huaweiWellnessDao()
 
     /** The version Settings shows: this build's, suffixes included. */
     @Provides

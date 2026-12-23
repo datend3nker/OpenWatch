@@ -102,11 +102,15 @@
     <string name="devices_pair_refused">O emparelhamento não foi concluído. Aceite o pedido de emparelhamento do Android para terminar.</string>
     <string name="devices_pair_unreachable">Não foi possível contactar o dispositivo. Acorde-o, mantenha-o perto e tente novamente.</string>
     <string name="devices_pair_not_associated">Permita o OpenWatch na caixa de diálogo do Android: é assim que o telemóvel ouve o dispositivo quando este tem uma leitura.</string>
+    <string name="devices_pair_app_missing">Estes auriculares são lidos através do LibrePods, que não está instalado. Instale o LibrePods, ligue nele os auriculares e ative a frequência cardíaca, depois adicione-os novamente.</string>
     <string name="devices_pair_not_pairing_mode">O dispositivo não está em modo de emparelhamento. Mantenha premido o botão Bluetooth até indicar que está a emparelhar (num medidor Omron pisca -P-) e emparelhe-o enquanto o faz.</string>
     <string name="devices_last_reading">Última leitura %1$s</string>
     <string name="devices_no_reading">Ainda sem leituras</string>
+    <string name="devices_live_only">Abra para ver a frequência cardíaca em direto</string>
+    <string name="devices_live_sensor_only">Abra para ver as leituras em direto</string>
     <string name="device_live_section">Em direto</string>
     <string name="device_live_waiting">A aguardar uma leitura…</string>
+    <string name="device_live_grant">Esta frequência cardíaca é lida do Health Connect, onde outra app a escreve. Permita que o OpenWatch leia a frequência cardíaca, também em segundo plano, para que uma app com que grava a receba enquanto o OpenWatch está fechado.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d leitura ainda não está no Health Connect</item>
         <item quantity="many">%1$d leituras ainda não estão no Health Connect</item>
@@ -137,4 +141,19 @@
     <string name="settings_watch_notifications_hide_sensitive">Ocultar conteúdo sensível</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Quando as definições de notificações do Android ocultam o conteúdo sensível de uma aplicação no ecrã de bloqueio, o relógio recebe apenas o título.</string>
     <string name="settings_watch_notifications_apps_empty">Nenhuma aplicação encontrada.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d treino sincronizado</item>
+        <item quantity="many">%1$d treinos sincronizados</item>
+        <item quantity="other">%1$d treinos sincronizados</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">Detalhes da sincronização</string>
+    <string name="settings_watch_sync_details_show">Mostrar</string>
+    <string name="settings_watch_sync_details_none">Ainda nada. Sincronize o relógio e volte a abrir isto. Os detalhes só são guardados enquanto a app está a funcionar.</string>
+    <string name="settings_watch_sync_details_copy">Copiar</string>
+    <string name="settings_watch_sync_details_share">Partilhar</string>
+    <string name="settings_watch_sync_details_close">Fechar</string>
+    <string name="settings_watch_pair_details_show">Mostrar o que aconteceu</string>
+    <string name="settings_watch_pair_details_title">Detalhes do emparelhamento</string>
+    <string name="settings_sensors_wheel_circumference">Perímetro da roda (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Introduza um número inteiro entre %1$d e %2$d.</string>
 </resources>

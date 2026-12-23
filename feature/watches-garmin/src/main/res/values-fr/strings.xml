@@ -33,13 +33,7 @@
     <string name="settings_watch_stay_connected_body">Maintient une liaison avec la montre dès qu\'elle est à portée. La montre peut alors récupérer la météo, retrouver ce téléphone et transmettre les nouveaux enregistrements dès qu\'ils se terminent — au prix d\'une consommation de batterie accrue sur la montre et le téléphone.</string>
     <string name="settings_watch_high_mtu">Grands paquets Bluetooth</string>
     <string name="settings_watch_high_mtu_body">Demande à la montre des paquets Bluetooth plus grands, ce qui accélère nettement la synchronisation. Désactivez-le si la montre perd sans cesse la connexion ou si une synchronisation ne démarre jamais.</string>
-    <string name="settings_watch_sync_details_title">Détails de synchronisation</string>
     <string name="settings_watch_sync_details_body">Ce que les dernières synchronisations ont fait, étape par étape : ce que la montre a annoncé et listé, et quels fichiers sont arrivés, par code de type et numéro. Aucune mesure, aucune date, et rien qui donne votre nom ou celui de la montre. Envoyez-les avec un signalement quand une synchronisation oublie quelque chose.</string>
-    <string name="settings_watch_sync_details_show">Afficher</string>
-    <string name="settings_watch_sync_details_none">Rien pour l\'instant. Synchronisez la montre, puis rouvrez ceci. Les détails ne sont conservés que tant que l\'app est en cours d\'exécution.</string>
-    <string name="settings_watch_sync_details_copy">Copier</string>
-    <string name="settings_watch_sync_details_share">Partager</string>
-    <string name="settings_watch_sync_details_close">Fermer</string>
     <string name="dashboard_summary_today">Aujourd\'hui</string>
     <string name="settings_watch_pair_title">Appairer cette montre</string>
     <string name="settings_watch_pair_body">OpenWatch va s\'appairer avec la montre, puis copier ses fichiers d\'activité, de sommeil et de santé. Confirmez le code affiché sur la montre lorsqu\'il apparaît.</string>

@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">הרמת משקולות</string>
     <string name="hc_exercise_type_yoga">יוגה</string>
     <string name="hc_segment_squat">סקוואט</string>
+    <string name="find_phone_channel">איתור הטלפון שלי</string>
+    <string name="find_phone_title">השעון שלך מחפש את הטלפון הזה</string>
+    <string name="find_phone_body">הקשה תפסיק את הצלצול.</string>
+    <string name="find_phone_stop">עצירה</string>
 </resources>

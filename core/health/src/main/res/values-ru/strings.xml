@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">С глюкометра — сохранённые в нём измерения, которые он передаёт при пробуждении. Проверка контрольным раствором не записывается.</string>
     <string name="health_data_note_standard_weight">С весов со стандартным профилем Weight Scale — каждое взвешивание, которое они передают при пробуждении.</string>
     <string name="health_data_section_reads">Читается из Health Connect</string>
+    <string name="health_data_section_librepods">Читается из LibrePods, для AirPods или Beats</string>
+    <string name="health_data_librepods_heart_rate">Пульс, который LibrePods записывает по мере измерения вашими наушниками, читается обратно, пока открыт экран наушников или с ними записывает разрешённое вами приложение. Ничего не записывается повторно.</string>
+    <string name="health_data_librepods_background">Чтобы разрешённое вами приложение получало пульс с наушников во время записи, когда OpenWatch закрыт.</string>
     <string name="health_data_section_watch_app">Запрашивается приложением для часов на самих часах</string>
     <string name="health_data_note_garmin_weight">Вес, который весы Garmin передают через часы.</string>
     <string name="health_data_note_garmin_hydration">То, что вы записываете в виджете гидратации на часах.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">Ночью — только с часов Samsung, если для этих часов включён параметр «SpO2 каждый час ночью»; а также кислород в крови, который вы записываете или измеряете на часах.</string>
     <string name="health_data_note_wearos_vo2">Оценка по ходьбе или бегу, записанным на часах с маршрутом, если в вашем профиле тела есть пульс в покое.</string>
     <string name="health_data_watch_spo2_spot">Только на часах Samsung: когда вы включаете SpO2 ночью и когда измеряете кислород в крови на часах.</string>
+    <string name="health_data_section_huawei">Записывается с браслета или часов Huawei</string>
 </resources>

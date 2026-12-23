@@ -28,7 +28,7 @@ import tech.mmarca.openwatch.devices.core.SharedFastingPlan
 import tech.mmarca.openwatch.devices.core.SharedFastingWindow
 
 /**
- * The fasting timer's side of OpenLink (version 10, capability `fasting`): the one plan the last
+ * The fasting timer's side of OpenLink (version 11, capability `fasting`): the one plan the last
  * caller shared, and the events the watches report until a client acknowledges them. Both are kept
  * across a restart. The plan goes with the permission. The ids of acknowledged events are kept too,
  * since a watch that missed the phone's answer sends an event again.

@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Z glukometru: zapisane w nim odczyty, przekazywane po wybudzeniu. Test z płynem kontrolnym nie jest zapisywany.</string>
     <string name="health_data_note_standard_weight">Z wagi ze standardowym profilem Weight Scale: każde ważenie, które przekaże po wybudzeniu.</string>
     <string name="health_data_section_reads">Odczytywane z Health Connect</string>
+    <string name="health_data_section_librepods">Odczytywane z LibrePods, dla AirPods lub Beats</string>
+    <string name="health_data_librepods_heart_rate">Tętno, które LibrePods zapisuje, gdy Twoje słuchawki je mierzą, odczytywane z powrotem, gdy ekran słuchawek jest otwarty lub nagrywa z nimi aplikacja, która ma Twoją zgodę. Nic nie jest zapisywane ponownie.</string>
+    <string name="health_data_librepods_background">Aby aplikacja, która ma Twoją zgodę, otrzymywała tętno ze słuchawek podczas nagrywania, gdy OpenWatch jest zamknięty.</string>
     <string name="health_data_section_watch_app">Wymagane przez aplikację zegarka, udzielane na zegarku</string>
     <string name="health_data_note_garmin_weight">Pomiar masy ciała, który waga Garmin przekazuje przez zegarek.</string>
     <string name="health_data_note_garmin_hydration">To, co wpiszesz w widżecie nawodnienia na zegarku.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">W nocy tylko z zegarka Samsung, z włączoną dla niego opcją „SpO2 co godzinę w nocy”; oraz natlenienie krwi wpisane lub zmierzone na zegarku.</string>
     <string name="health_data_note_wearos_vo2">Szacunek z marszu lub biegu nagranego na zegarku z trasą, gdy Twój profil ciała zawiera tętno spoczynkowe.</string>
     <string name="health_data_watch_spo2_spot">Tylko na zegarku Samsung: gdy włączysz SpO2 w nocy i gdy zmierzysz natlenienie krwi na zegarku.</string>
+    <string name="health_data_section_huawei">Zapisywane z opaski lub zegarka Huawei</string>
 </resources>

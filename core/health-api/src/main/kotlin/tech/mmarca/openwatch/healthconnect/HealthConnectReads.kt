@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.healthconnect
 
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import java.time.Instant
 import java.time.LocalDate
@@ -28,6 +29,9 @@ interface HealthConnectReads {
      */
     suspend fun readsOtherAppsDataNow(): Boolean
 
+    /** True when this Health Connect offers the background-read grant at all. */
+    fun isBackgroundReadAvailable(): Boolean
+
     /** True when this Health Connect stores skin temperature (a feature of newer versions). */
     fun isSkinTemperatureAvailable(): Boolean
 
@@ -54,4 +58,12 @@ interface HealthConnectReads {
 
     /** The time spans of every exercise session overlapping `[start, end)`, from any app. */
     suspend fun readExerciseSessionRanges(start: Instant, end: Instant): List<ClosedRange<Instant>>
+
+    /**
+     * The heart rate samples the app [packageName] wrote, timed in `(after, until]`, oldest first:
+     * at most [limit], the newest kept, from one read. That app's records only. It needs the heart
+     * rate read grant, and in the background [readsOtherAppsDataNow]: without them Health Connect
+     * answers with none and says nothing.
+     */
+    suspend fun readHeartRateSamples(packageName: String, after: Instant, until: Instant, limit: Int): List<HeartRateRecord.Sample>
 }
