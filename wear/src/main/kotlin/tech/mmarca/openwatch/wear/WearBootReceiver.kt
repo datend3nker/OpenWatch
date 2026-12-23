@@ -15,7 +15,19 @@ class WearBootReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
-            -> WearAppService.startIfPermitted(context)
+            -> {
+                WearAppService.startIfPermitted(context)
+                // A restart drops the fasting reminder's alarm; it needs no phone and no Bluetooth grant.
+                val graph = context.wearGraph
+                val pending = goAsync()
+                Thread({
+                    try {
+                        graph.fastingReminders.arm()
+                    } finally {
+                        pending?.finish()
+                    }
+                }, "FastingReminder").start()
+            }
         }
     }
 }

@@ -15,6 +15,17 @@ internal interface WearOsLinkRetry {
     suspend fun <T> run(pull: suspend () -> T): T
 }
 
+/** A pull again after one link failure: a watch dozing in bedtime mode refuses the first connection now and then. */
+internal class WearOsLinkRetryOnce(private val delayMillis: Long) : WearOsLinkRetry {
+    override suspend fun <T> run(pull: suspend () -> T): T = try {
+        pull()
+    } catch (failure: WearOsLinkFailure.NoAnswer) {
+        WearOsLog.log("link failed once (${failure.message}); trying again")
+        kotlinx.coroutines.delay(delayMillis)
+        pull()
+    }
+}
+
 /**
  * Reads a series from the watch page by page with `SINCE`: from a start cursor, each page handed
  * on before the next is asked, until the watch has no more.

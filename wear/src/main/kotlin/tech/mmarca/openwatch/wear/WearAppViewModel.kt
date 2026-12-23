@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkFasting
 
 /**
  * Puts the app-wide state together: what the watch recorded today, with the
@@ -50,6 +51,9 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
     private val sensors = flow { emit(graph.sensors) }.flowOn(Dispatchers.IO)
         .combine(graph.listedSpots) { sensors, listed -> graph.withListedSpots(sensors, listed) }
 
+    /** The fasting timer; the first read loads its file. */
+    private val fasting = flow { emitAll(graph.fasting.state) }.flowOn(Dispatchers.IO)
+
     val uiState: StateFlow<WearUiState> =
         combine(
             readings.metrics(zoneBasis = settings.map { it.zoneBasis() }, phoneDays = phoneDays),
@@ -74,12 +78,17 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
                 tiles = tiles,
                 quickLogItems = quickLogItems,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), WearUiState())
+        }.combine(fasting) { state, fasting -> state.copy(fasting = fasting) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), WearUiState())
 
     /** Logs [value] (and [second]) of [type], entered by hand now. The write is off the main thread. */
     fun log(type: WearLinkEntry.Type, value: Double, second: Double? = null) {
         val at = System.currentTimeMillis()
         viewModelScope.launch(Dispatchers.IO) { graph.entries.log(type, value, second, atMillis = at) }
+    }
+
+    /** Starts, ends or turns off the fasting timer. */
+    fun fast(action: WearLinkFasting.Action) {
+        viewModelScope.launch(Dispatchers.IO) { graph.fasting.act(action) }
     }
 
     /** Changes the dashboard's chosen tiles: [change] gets them as they are when it runs. The write is off the main thread. */

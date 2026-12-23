@@ -22,6 +22,8 @@ data class WearUiState(
     val sleepNight: SleepNight? = null,
     /** The entries made on this watch, by hand or by a spot measurement, oldest first. */
     val entries: List<WearLinkEntry> = emptyList(),
+    /** The fasting timer's plan and the wearer's actions. */
+    val fasting: FastingState = FastingState(),
     /**
      * The dashboard's tiles the wearer chose, in their order
      * ([WearTilePreferences]), whether the watch offers them now or not.

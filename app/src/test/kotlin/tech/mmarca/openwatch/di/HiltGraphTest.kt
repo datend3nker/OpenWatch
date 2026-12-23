@@ -91,6 +91,8 @@ class HiltGraphTest {
         assertThat(syncController.state.value.isSyncing).isFalse()
         // Every integration's actors and the app's own, contributed by their modules.
         assertThat(startupActors.names).containsExactly(
+            "fasting events",
+            "fasting plan",
             "garmin music",
             "garmin navigation",
             "garmin notifications",

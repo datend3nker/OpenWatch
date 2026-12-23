@@ -118,6 +118,11 @@
             android:name=".WearPhoneConfirmReceiver"
             android:exported="false" />
 
+        <!-- A meal or water reminder of the fasting plan is due (FastingReminders). -->
+        <receiver
+            android:name=".FastingReminderReceiver"
+            android:exported="false" />
+
         <!-- Yes or No on a nap question (NapQuestionPrompt): logged as an answer for the phone. -->
         <receiver
             android:name=".NapAnswerReceiver"

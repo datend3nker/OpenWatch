@@ -35,6 +35,8 @@ class WearOsPhoneActivity @Inject constructor(
     private val nodePort: WearOsNodePort,
     @ApplicationScope appScope: CoroutineScope,
     private val dispatchers: DispatcherProvider = DefaultDispatcherProvider,
+    /** Takes what was done with a watch's fasting timer while the phone was away; null for none. */
+    private val fasting: WearOsFastingSync? = null,
 ) {
     private val scope = appScope + dispatchers.io
 
@@ -68,6 +70,7 @@ class WearOsPhoneActivity @Inject constructor(
                     Log.d(TAG, "Phone activity not delivered", error)
                 }
             }
+            fasting?.syncAll()
         }
     }
 

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import tech.mmarca.openwatch.wear.features.dashboard.TileChoice
 import tech.mmarca.openwatch.wear.features.dashboard.dashboardDestinations
+import tech.mmarca.openwatch.wear.features.fasting.fastingDestination
 import tech.mmarca.openwatch.wear.features.measure.measureDestinations
 import tech.mmarca.openwatch.wear.features.metric.metricDestination
 import tech.mmarca.openwatch.wear.features.quicklog.QuickLogChoice
@@ -21,6 +22,7 @@ import tech.mmarca.openwatch.wear.features.settings.settingsDestinations
 import tech.mmarca.openwatch.wear.features.status.statusDestination
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkFasting
 
 /**
  * The whole watch UI: theme, scaffold and navigation. It renders [state],
@@ -53,6 +55,8 @@ fun OpenWatchWearApp(
     onDeepLinkHandled: () -> Unit = {},
     /** Logs a value entered by hand now: its type, its value and the second value of a pair. */
     onLog: (type: WearLinkEntry.Type, value: Double, second: Double?) -> Unit = { _, _, _ -> },
+    /** Starts, ends or turns off the fasting timer. */
+    onFast: (WearLinkFasting.Action) -> Unit = {},
     /** Changes the dashboard's chosen tiles; the change gets them as they are when it runs. */
     onEditTiles: ((List<MetricTile>) -> List<MetricTile>) -> Unit = {},
     onResetTiles: () -> Unit = {},
@@ -72,6 +76,7 @@ fun OpenWatchWearApp(
     val currentState by rememberUpdatedState(state)
     val currentLog by rememberUpdatedState(onLog)
     val currentSpot by rememberUpdatedState(spot)
+    val currentFast by rememberUpdatedState(onFast)
     val currentListOpened by rememberUpdatedState(onMeasureListOpened)
     val currentLiveHeartRate by rememberUpdatedState(liveHeartRate)
     val currentEditTiles by rememberUpdatedState(onEditTiles)
@@ -91,6 +96,7 @@ fun OpenWatchWearApp(
                 startDestination = WearRoutes.DASHBOARD,
             ) {
                 dashboardDestinations(navController, { currentState }, tiles, onStartActivity = openWorkout)
+                fastingDestination({ currentState }) { currentFast(it) }
                 metricDestination(navController, { currentState }) { currentLiveHeartRate() }
                 measureDestinations(navController, { currentState }, spot = { kind -> currentSpot(kind) }, onListOpened = { currentListOpened() })
                 quickLogDestinations(navController, { currentState }, quickLog) { type, value, second -> currentLog(type, value, second) }

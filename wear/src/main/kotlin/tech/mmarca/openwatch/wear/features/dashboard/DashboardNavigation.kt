@@ -32,6 +32,8 @@ internal fun NavGraphBuilder.dashboardDestinations(
             tiles = current.shownTiles,
             metrics = current.metrics,
             unitSystem = current.preferences.unitSystem,
+            fasting = current.fasting,
+            onFasting = { navController.navigate(WearRoutes.FASTING) { launchSingleTop = true } },
             canMeasure = current.sensors?.spotKinds.orEmpty().isNotEmpty(),
             // A second tap before the screen is up must not push it twice.
             onOpenMetric = { navController.navigate(WearRoutes.metric(it)) { launchSingleTop = true } },

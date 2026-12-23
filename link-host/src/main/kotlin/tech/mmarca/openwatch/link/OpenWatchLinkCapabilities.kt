@@ -5,6 +5,7 @@ import javax.inject.Singleton
 import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkElevationTiles
+import tech.mmarca.openlink.OpenLinkFastingPlan
 import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkObservation
 import tech.mmarca.openlink.OpenLinkObservationKey
@@ -35,6 +36,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val plans: LinkPlansStore,
     private val observations: LinkObservations,
     private val sleepNights: LinkSleepNightsStore,
+    private val fasting: LinkFastingStore,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -95,6 +97,13 @@ class OpenWatchLinkCapabilities @Inject constructor(
     override fun setPlans(caller: OpenLinkCaller, plans: OpenLinkPlans) = this.plans.accept(caller.packageName, plans)
 
     override fun setSleepNights(caller: OpenLinkCaller, nights: OpenLinkSleepNights) = sleepNights.accept(caller.packageName, nights)
+
+    /** Kept here and handed to the watches, at once and with their next syncs. */
+    override fun setFastingPlan(caller: OpenLinkCaller, plan: OpenLinkFastingPlan) = fasting.accept(caller.packageName, plan)
+
+    override fun fastingEventsAcknowledged(caller: OpenLinkCaller, ids: List<String>) = fasting.acknowledged(ids)
+
+    override fun fastingEventsDropped(ids: List<String>) = fasting.dropped(ids)
 
     override fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = ecgRecordings.current()
 

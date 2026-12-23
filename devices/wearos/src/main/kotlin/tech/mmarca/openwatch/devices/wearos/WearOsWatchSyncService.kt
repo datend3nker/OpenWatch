@@ -142,6 +142,8 @@ class WearOsWatchSyncService(
     /** The workout plans the connected apps share, which the watch runs without the phone. */
     private val plans: () -> List<SharedPlan> = { emptyList() },
     private val sleepNights: () -> Map<Long, SharedSleepNight> = { emptyMap() },
+    /** The fasting timer's plan and actions; null for none. */
+    private val fasting: WearOsFastingSync? = null,
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
     /** Where the watch's ECGs and pulse-wave windows are kept; no Health Connect type holds them either. */
@@ -166,6 +168,7 @@ class WearOsWatchSyncService(
         sharedGoals: SharedGoals,
         sharedPlans: SharedPlans,
         sharedSleepNights: SharedSleepNights,
+        fastingSync: WearOsFastingSync,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
@@ -184,6 +187,7 @@ class WearOsWatchSyncService(
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
         sharedSleepNights::current,
+        fastingSync,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add, watchAlarms::add, skiMinutes,
         napStore, { preferences.autoConfirmUnambiguousNaps }, wokeStore, { mergeAlarmSamples(alarmClock.samples(), watchAlarms.samplesFlow.value) },
@@ -241,7 +245,7 @@ class WearOsWatchSyncService(
     private val napQuestions = WearOsNapQuestionSync(nodePort, napStore, clock)
     private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() })
 
-    private val linkRetry = object : WearOsLinkRetry { override suspend fun <T> run(pull: suspend () -> T): T = retryOnce(pull) }
+    private val linkRetry = WearOsLinkRetryOnce(RETRY_DELAY_MILLIS)
 
     private val reader = WearOsSeriesReader(nodePort, linkRetry)
     private val skiMinutes = WearOsSkiMinutes(skiMinutes, reader)
@@ -293,6 +297,7 @@ class WearOsWatchSyncService(
                 days.sync(device, linkRetry)
                 planSync.sync(device, linkRetry)
                 napQuestions.sync(device, linkRetry)
+                fasting?.sync(device, linkRetry)
                 woke.sync(device, linkRetry)
             }
         } catch (error: CancellationException) {
@@ -632,7 +637,7 @@ class WearOsWatchSyncService(
             salt = device.idSalt,
             afterWritten = { writeWorkoutEnergy(it, progress); skiMinutes.keep(device, it) },
         ) { since ->
-            retryOnce { nodePort.pullWorkouts(device.address, device.bluetoothName, since) }
+            linkRetry.run { nodePort.pullWorkouts(device.address, device.bluetoothName, since) }
         } ?: return false
         if (outcome.withheld.isNotEmpty()) {
             progress.withheld(HealthSeries.WORKOUTS, outcome.withheld)
@@ -640,15 +645,6 @@ class WearOsWatchSyncService(
         }
         WearOsLog.log("workouts: ${outcome.written} written")
         return true
-    }
-
-    /** A pull again after one link failure: a watch dozing in bedtime mode refuses the first connection now and then. */
-    private suspend fun <T> retryOnce(pull: suspend () -> T): T = try {
-        pull()
-    } catch (failure: WearOsLinkFailure.NoAnswer) {
-        WearOsLog.log("link failed once (${failure.message}); trying again")
-        kotlinx.coroutines.delay(RETRY_DELAY_MILLIS)
-        pull()
     }
 
     /**
