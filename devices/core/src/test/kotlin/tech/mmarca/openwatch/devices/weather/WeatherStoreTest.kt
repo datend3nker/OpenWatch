@@ -36,6 +36,8 @@ class WeatherStoreTest {
         assertEquals(t0, store.receivedAt())
         assertTrue(store.save(snapshot, t0.plusSeconds(60)))
         assertEquals(t0.plusSeconds(60), store.receivedAt())
+        // Only the reports kept are counted for the watches that are sent the weather.
+        assertEquals(2, store.saves.value)
     }
 
     @Test

@@ -90,11 +90,15 @@
     <string name="devices_pair_refused">لم يكتمل الإقران. اقبل طلب الإقران من Android لإتمامه.</string>
     <string name="devices_pair_unreachable">تعذّر الوصول إلى الجهاز. نشّطه وأبقِه قريبًا، ثم أعد المحاولة.</string>
     <string name="devices_pair_not_associated">اسمح لـ OpenWatch في مربع حوار Android: فبهذا يسمع الهاتف الجهاز عندما تكون لديه قراءة.</string>
+    <string name="devices_pair_app_missing">تُقرأ هذه السماعات عبر LibrePods، وهو غير مثبّت. ثبّت LibrePods، ووصّل السماعات فيه وشغّل فيه معدل نبض القلب، ثم أضفها مرة أخرى.</string>
     <string name="devices_pair_not_pairing_mode">الجهاز ليس في وضع الإقران. اضغط مطولًا على زر Bluetooth فيه حتى يُظهر أنه يقترن (يومض -P- في جهاز قياس Omron)، ثم أقرنه أثناء ذلك.</string>
     <string name="devices_last_reading">آخر قراءة %1$s</string>
     <string name="devices_no_reading">لا توجد قراءة بعد</string>
+    <string name="devices_live_only">افتح لرؤية معدل نبض القلب مباشرة</string>
+    <string name="devices_live_sensor_only">افتح لرؤية قراءاته مباشرة</string>
     <string name="device_live_section">مباشر</string>
     <string name="device_live_waiting">في انتظار قراءة…</string>
+    <string name="device_live_grant">يُقرأ معدل نبض القلب هذا من Health Connect، حيث يكتبه تطبيق آخر. اسمح لـ OpenWatch بقراءة معدل نبض القلب، في الخلفية أيضًا، ليحصل عليه التطبيق الذي تسجّل به بينما OpenWatch مغلق.</string>
     <plurals name="device_readings_waiting">
         <item quantity="zero">%1$d قراءة لم تُحفظ بعد في Health Connect</item>
         <item quantity="one">%1$d قراءة لم تُحفظ بعد في Health Connect</item>
@@ -165,4 +169,22 @@
     <string name="settings_watch_notifications_hide_sensitive">إخفاء المحتوى الحساس</string>
     <string name="settings_watch_notifications_hide_sensitive_body">عندما تخفي إعدادات الإشعارات في Android المحتوى الحساس لتطبيق ما على شاشة القفل، لا تتلقى الساعة سوى العنوان.</string>
     <string name="settings_watch_notifications_apps_empty">لم يتم العثور على تطبيقات.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="zero">تمت مزامنة %1$d تمرين</item>
+        <item quantity="one">تمت مزامنة %1$d تمرين</item>
+        <item quantity="two">تمت مزامنة %1$d تمرين</item>
+        <item quantity="few">تمت مزامنة %1$d تمارين</item>
+        <item quantity="many">تمت مزامنة %1$d تمرينًا</item>
+        <item quantity="other">تمت مزامنة %1$d تمرين</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">تفاصيل المزامنة</string>
+    <string name="settings_watch_sync_details_show">عرض</string>
+    <string name="settings_watch_sync_details_none">لا شيء بعد. زامِن الساعة ثم افتح هذا من جديد. تُحفظ التفاصيل فقط ما دام التطبيق يعمل.</string>
+    <string name="settings_watch_sync_details_copy">نسخ</string>
+    <string name="settings_watch_sync_details_share">مشاركة</string>
+    <string name="settings_watch_sync_details_close">إغلق</string>
+    <string name="settings_watch_pair_details_show">عرض ما حدث</string>
+    <string name="settings_watch_pair_details_title">تفاصيل الإقران</string>
+    <string name="settings_sensors_wheel_circumference">محيط العجلة (مم)</string>
+    <string name="settings_sensors_wheel_circumference_hint">أدخل عددًا صحيحًا من %1$d إلى %2$d.</string>
 </resources>

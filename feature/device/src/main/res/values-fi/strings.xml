@@ -99,11 +99,15 @@
     <string name="devices_pair_refused">Pariliitos jäi kesken. Viimeistele se hyväksymällä Androidin pariliitospyyntö.</string>
     <string name="devices_pair_unreachable">Laitetta ei tavoitettu. Herätä se, pidä se lähellä ja yritä sitten uudelleen.</string>
     <string name="devices_pair_not_associated">Salli OpenWatch Androidin valintaikkunassa: sen avulla puhelin kuulee laitteen, kun sillä on lukema.</string>
+    <string name="devices_pair_app_missing">Näitä kuulokkeita luetaan LibrePodsin kautta, jota ei ole asennettu. Asenna LibrePods, yhdistä kuulokkeet siinä ja ota sen syke käyttöön, ja lisää ne sitten uudelleen.</string>
     <string name="devices_pair_not_pairing_mode">Laite ei ole pariliitostilassa. Pidä sen Bluetooth-painiketta painettuna, kunnes se näyttää muodostavansa pariliitosta (Omron-mittarissa vilkkuu -P-), ja muodosta pariliitos sillä aikaa.</string>
     <string name="devices_last_reading">Viimeisin lukema %1$s</string>
     <string name="devices_no_reading">Ei vielä lukemaa</string>
+    <string name="devices_live_only">Avaa nähdäksesi sykkeen reaaliajassa</string>
+    <string name="devices_live_sensor_only">Avaa nähdäksesi lukemat reaaliajassa</string>
     <string name="device_live_section">Reaaliajassa</string>
     <string name="device_live_waiting">Odotetaan lukemaa…</string>
+    <string name="device_live_grant">Tämä syke luetaan Health Connectista, johon toinen sovellus sen kirjoittaa. Salli OpenWatchin lukea syke, myös taustalla, jotta sovellus, jolla tallennat, saa sen, kun OpenWatch on suljettu.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d lukema puuttuu vielä Health Connectista</item>
         <item quantity="other">%1$d lukemaa puuttuu vielä Health Connectista</item>
@@ -133,4 +137,18 @@
     <string name="settings_watch_notifications_hide_sensitive">Piilota arkaluontoinen sisältö</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Kun Androidin ilmoitusasetukset piilottavat sovelluksen arkaluontoisen sisällön lukitusnäytöllä, kello saa vain otsikon.</string>
     <string name="settings_watch_notifications_apps_empty">Sovelluksia ei löytynyt.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d treeni synkronoitu</item>
+        <item quantity="other">%1$d treeniä synkronoitu</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">Synkronoinnin tiedot</string>
+    <string name="settings_watch_sync_details_show">Näytä</string>
+    <string name="settings_watch_sync_details_none">Ei vielä mitään. Synkronoi kello ja avaa tämä sitten uudelleen. Tiedot säilyvät vain sovelluksen ollessa käynnissä.</string>
+    <string name="settings_watch_sync_details_copy">Kopioi</string>
+    <string name="settings_watch_sync_details_share">Jaa</string>
+    <string name="settings_watch_sync_details_close">Sulje</string>
+    <string name="settings_watch_pair_details_show">Näytä, mitä tapahtui</string>
+    <string name="settings_watch_pair_details_title">Pariliitoksen tiedot</string>
+    <string name="settings_sensors_wheel_circumference">Renkaan ympärysmitta (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Anna kokonaisluku väliltä %1$d–%2$d.</string>
 </resources>

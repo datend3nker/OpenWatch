@@ -109,11 +109,15 @@
     <string name="devices_pair_refused">Párování nebylo dokončeno. Dokončete ho přijetím žádosti Androidu o spárování.</string>
     <string name="devices_pair_unreachable">Zařízení se nepodařilo zastihnout. Probuďte ho, mějte ho blízko a zkuste to znovu.</string>
     <string name="devices_pair_not_associated">Povolte OpenWatch v dialogu Androidu: tak telefon zařízení uslyší, když má nové měření.</string>
+    <string name="devices_pair_app_missing">Tato sluchátka se čtou přes LibrePods, který není nainstalovaný. Nainstalujte LibrePods, připojte v něm sluchátka a zapněte v něm tep, pak je přidejte znovu.</string>
     <string name="devices_pair_not_pairing_mode">Zařízení není v režimu párování. Podržte jeho tlačítko Bluetooth, dokud neukáže, že se páruje (na tlakoměru Omron bliká -P-), a mezitím ho spárujte.</string>
     <string name="devices_last_reading">Poslední měření %1$s</string>
     <string name="devices_no_reading">Zatím žádné měření</string>
+    <string name="devices_live_only">Otevřete pro živý tep</string>
+    <string name="devices_live_sensor_only">Otevřete pro živá měření</string>
     <string name="device_live_section">Živě</string>
     <string name="device_live_waiting">Čeká se na měření…</string>
+    <string name="device_live_grant">Tento tep se čte z Health Connect, kam ho zapisuje jiná aplikace. Povolte OpenWatch číst tep, i na pozadí, aby ho aplikace, se kterou zaznamenáváte, dostávala, i když je OpenWatch zavřený.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d měření zatím není v Health Connect</item>
         <item quantity="few">%1$d měření zatím nejsou v Health Connect</item>
@@ -149,4 +153,20 @@
     <string name="settings_watch_notifications_hide_sensitive">Skrýt citlivý obsah</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Pokud nastavení oznámení v Androidu skrývá citlivý obsah aplikace na obrazovce uzamčení, hodinky dostanou jen nadpis.</string>
     <string name="settings_watch_notifications_apps_empty">Nebyly nalezeny žádné aplikace.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d trénink synchronizován</item>
+        <item quantity="few">%1$d tréninky synchronizovány</item>
+        <item quantity="many">%1$d tréninku synchronizováno</item>
+        <item quantity="other">%1$d tréninků synchronizováno</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">Podrobnosti synchronizace</string>
+    <string name="settings_watch_sync_details_show">Zobrazit</string>
+    <string name="settings_watch_sync_details_none">Zatím nic. Synchronizujte hodinky a pak toto otevřete znovu. Podrobnosti se uchovávají jen po dobu běhu aplikace.</string>
+    <string name="settings_watch_sync_details_copy">Kopírovat</string>
+    <string name="settings_watch_sync_details_share">Sdílet</string>
+    <string name="settings_watch_sync_details_close">Zavřít</string>
+    <string name="settings_watch_pair_details_show">Zobrazit, co se stalo</string>
+    <string name="settings_watch_pair_details_title">Podrobnosti párování</string>
+    <string name="settings_sensors_wheel_circumference">Obvod kola (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Zadejte celé číslo od %1$d do %2$d.</string>
 </resources>

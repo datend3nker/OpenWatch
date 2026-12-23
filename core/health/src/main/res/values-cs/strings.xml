@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Z glukometru: uložená měření, která předá, když se probudí. Test kontrolním roztokem se nezapisuje.</string>
     <string name="health_data_note_standard_weight">Z váhy se standardním profilem Weight Scale: každé vážení, které předá, když se probudí.</string>
     <string name="health_data_section_reads">Čte se z Health Connect</string>
+    <string name="health_data_section_librepods">Čte se z LibrePods, pro AirPods nebo Beats</string>
+    <string name="health_data_librepods_heart_rate">Tep, který LibrePods zapisuje, jak ho vaše sluchátka měří, se čte zpět, dokud je otevřená obrazovka sluchátek nebo s nimi zaznamenává aplikace, kterou jste povolili. Nic se nezapisuje znovu.</string>
+    <string name="health_data_librepods_background">Aby aplikace, kterou jste povolili, dostávala tep ze sluchátek, když zaznamenává a OpenWatch je zavřený.</string>
     <string name="health_data_section_watch_app">Žádá o ně aplikace v hodinkách, přímo na hodinkách</string>
     <string name="health_data_note_garmin_weight">Hmotnost, kterou váha Garmin předá přes hodinky.</string>
     <string name="health_data_note_garmin_hydration">Co zapíšete ve widgetu hydratace v hodinkách.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">V noci jen z hodinek Samsung se zapnutou volbou „SpO2 každou hodinu v noci“ pro tyto hodinky; a okysličení krve, které na hodinkách zapíšete nebo změříte.</string>
     <string name="health_data_note_wearos_vo2">Odhad z chůze nebo běhu, který zaznamenáte na hodinkách i s trasou, pokud váš tělesný profil obsahuje klidový tep.</string>
     <string name="health_data_watch_spo2_spot">Jen na hodinkách Samsung: když zapnete SpO2 v noci a když si na hodinkách změříte okysličení krve.</string>
+    <string name="health_data_section_huawei">Zapisuje se z náramku nebo hodinek Huawei</string>
 </resources>

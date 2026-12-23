@@ -30,13 +30,7 @@
     <string name="settings_watch_stay_connected_body">Hoiab kellaga ühendust alati, kui see on levialas. Nii saab kell tuua ilmateate, leida selle telefoni ja anda uued salvestused üle kohe, kui need valmivad. See kulutab veidi kella ja telefoni akut.</string>
     <string name="settings_watch_high_mtu">Suured Bluetoothi paketid</string>
     <string name="settings_watch_high_mtu_body">Küsib kellalt suuremaid Bluetoothi pakette, mis teeb sünkroonimise palju kiiremaks. Lülita välja, kui kell kaotab pidevalt ühenduse või sünkroonimine ei käivitu kunagi.</string>
-    <string name="settings_watch_sync_details_title">Sünkroonimise üksikasjad</string>
     <string name="settings_watch_sync_details_body">Mida viimased sünkroonimised tegid, samm-sammult: mida kell teatas ja loetles ning millised failid üle tulid, tüübikoodi ja numbri järgi. Ei sisalda näite, kuupäevi ega midagi, mis sind või kella nimetaks. Saada need koos veateatega, kui sünkroonimine midagi välja jätab.</string>
-    <string name="settings_watch_sync_details_show">Näita</string>
-    <string name="settings_watch_sync_details_none">Veel pole midagi. Sünkrooni kell ja ava see siis uuesti. Üksikasju hoitakse ainult seni, kuni rakendus töötab.</string>
-    <string name="settings_watch_sync_details_copy">Kopeeri</string>
-    <string name="settings_watch_sync_details_share">Jaga</string>
-    <string name="settings_watch_sync_details_close">Sulge</string>
     <string name="dashboard_summary_today">Täna</string>
     <string name="settings_watch_pair_title">Seo see kell</string>
     <string name="settings_watch_pair_body">OpenWatch seob end kellaga ja kopeerib seejärel selle salvestatud tegevus-, une- ja tervisefailid. Kinnita kellal kuvatav kood, kui see ilmub.</string>

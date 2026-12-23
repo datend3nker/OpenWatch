@@ -48,6 +48,7 @@ import tech.mmarca.openwatch.features.settings.BodyProfileRoute
 import tech.mmarca.openwatch.features.settings.SettingsRoute
 import tech.mmarca.openwatch.ui.components.LocalAppBarState
 import tech.mmarca.openwatch.ui.components.LocalSnackbarHostState
+import tech.mmarca.openwatch.ui.theme.LayoutMetrics
 
 /**
  * One app bar for every screen: the route's title, or what the screen declared
@@ -86,6 +87,7 @@ fun AppNavigation(
             if (declared?.hidesAppBar != true) {
                 TopAppBar(
                     title = { Text(title) },
+                    expandedHeight = LayoutMetrics.topBarHeight,
                     navigationIcon = {
                         if (!isRoot) {
                             IconButton(onClick = { navController.popBackStack() }) {

@@ -62,23 +62,28 @@ class RouteElevationCorrector @Inject constructor(
     fun correct(
         routeImport: RouteFileImport,
         onOutcome: (RouteElevationOutcome) -> Unit = {},
-    ): RouteFileImport {
-        if (routeImport.points.isEmpty() || !tiles.hasTiles) {
+    ): RouteFileImport = correctedPoints(routeImport.points, onOutcome)?.let(routeImport::withDemElevation) ?: routeImport
+
+    /**
+     * [points] with the tiles' altitudes, when the tiles cover every one; null otherwise, and the
+     * watch's altitudes stand. The ascent from the corrected points is [RouteElevation.routeElevationGain]'s.
+     */
+    fun correctedPoints(
+        points: List<ExerciseRoutePoint>,
+        onOutcome: (RouteElevationOutcome) -> Unit = {},
+    ): List<ExerciseRoutePoint>? {
+        if (points.isEmpty() || !tiles.hasTiles) {
             onOutcome(RouteElevationOutcome.NOT_TRIED)
-            return routeImport
+            return null
         }
         val corrected = try {
-            correctRouteAltitudes(routeImport.points, tiles::elevationAt)
+            correctRouteAltitudes(points, tiles::elevationAt)
         } catch (error: IOException) {
             // A tile that vanished under a mapping: keep what the watch said.
             onOutcome(RouteElevationOutcome.TILE_UNREADABLE)
-            return routeImport
+            return null
         }
-        if (corrected == null) {
-            onOutcome(RouteElevationOutcome.NOT_COVERED)
-            return routeImport
-        }
-        onOutcome(RouteElevationOutcome.CORRECTED)
-        return routeImport.withDemElevation(corrected)
+        onOutcome(if (corrected == null) RouteElevationOutcome.NOT_COVERED else RouteElevationOutcome.CORRECTED)
+        return corrected
     }
 }

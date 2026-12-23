@@ -1,0 +1,25 @@
+The Huawei protocol in this module (the frames and their slices, the tagged values, the three
+handshakes and their keys, the sealed session, and each service's messages and file layouts) is a
+Kotlin port of the Huawei support of Gadgetbridge, https://codeberg.org/Freeyourgadget/Gadgetbridge,
+read at commit 7413fc897f, which is under the GNU Affero General Public License, version 3 or
+later, the licence of this repository (LICENSE). The stress calibration (`HuaweiStress`,
+`HuaweiStressHrv`, `HuaweiStressSpectrum`, `HuaweiStressScore`) is a port of its
+`devices/huawei/stress` package and stress requests, read at commit 0f4846a708.
+
+The files it was ported from are those under
+app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/huawei and
+app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/huawei, whose headers name
+their authors: Damien Gaignon, Martin.JM, Me7c7, Vitalii Tomin, José Rebelo, Thomas Kuehne,
+Andreas Shimokawa and the other Gadgetbridge contributors those headers list.
+
+    Copyright (C) 2021-2026 the Gadgetbridge authors named above
+
+    Gadgetbridge is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Gadgetbridge is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.

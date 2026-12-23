@@ -111,11 +111,18 @@ class GarminFileSyncTransferTest {
         }
     }
 
-    private class Fixture(val watch: FakeWatch, val transfer: GarminFileSyncTransfer, val kept: List<GarminDownloadedFile>, val proven: () -> Int)
+    private class Fixture(
+        val watch: FakeWatch,
+        val transfer: GarminFileSyncTransfer,
+        val kept: List<GarminDownloadedFile>,
+        val proven: () -> Int,
+        val notes: List<String>,
+    )
 
     private fun fixture(): Fixture {
         val watch = FakeWatch()
         val kept = mutableListOf<GarminDownloadedFile>()
+        val notes = mutableListOf<String>()
         var proven = 0
         watch.protobuf = GarminProtobufTransport(send = { frame -> watch.onGfdi(GarminGfdiFrame.parse(frame)) })
         watch.ml = GarminMlTransport(write = { packet -> watch.onMl(packet) }, onFrame = {})
@@ -128,8 +135,9 @@ class GarminFileSyncTransferTest {
             },
             onProtocolProven = { proven++ },
             fileDate = { null },
+            note = { notes += it },
         )
-        return Fixture(watch, transfer, kept) { proven }
+        return Fixture(watch, transfer, kept, { proven }, notes)
     }
 
     private fun listResponse(
@@ -244,6 +252,63 @@ class GarminFileSyncTransferTest {
         assertTrue(f.transfer.pull(alreadySynced = emptySet()).isEmpty())
         assertTrue(f.watch.events.none { it == "keep" || it == "mark" })
         assertTrue(f.kept.isEmpty())
+    }
+
+    @Test
+    fun `a file the legacy directory listed, or brought before, is left to it`() = runTest {
+        val f = fixture()
+        val activity = Listed(GarminFileSyncProtocol.FileId(5, 6), "FIT_TYPE_4", 4, 9_000)
+        val sleep = Listed(GarminFileSyncProtocol.FileId(7, 8), "FIT_TYPE_49", 49, 700)
+        f.watch.listReplies += listResponse(listOf(monitor, sleep, activity))
+
+        val files = f.transfer.pull(
+            // The sleep file came the legacy way in an earlier sync: same type, same size.
+            alreadySynced = setOf("128/49/3/1000/700"),
+            // The monitoring file is in this link's directory.
+            legacyListed = setOf(GarminFileType.MONITOR to 440L),
+        )
+
+        assertEquals(listOf(GarminFileType.ACTIVITY), files.map { it.entry.type })
+        assertEquals(1, f.watch.events.count { it == "file" })
+        assertEquals(
+            listOf("file-sync listing files=3 new=1 [32 legacy, 49 legacy, 4 new]", "file-sync got 4"),
+            f.notes,
+        )
+    }
+
+    @Test
+    fun `a pull takes no more files than it is allowed and says which the watch refused`() = runTest {
+        val f = fixture()
+        val second = Listed(GarminFileSyncProtocol.FileId(5, 6), "FIT_TYPE_4", 4, 9_000)
+        f.watch.listReplies += listResponse(listOf(monitor, second))
+        f.watch.fileStatus = 8
+
+        assertTrue(f.transfer.pull(alreadySynced = emptySet(), maxFiles = 1).isEmpty())
+
+        assertEquals(1, f.watch.events.count { it == "file" })
+        assertEquals("file-sync refused 32 status=8", f.notes.last())
+    }
+
+    @Test
+    fun `a long listing is noted by type and count, so none of it is hidden`() = runTest {
+        val f = fixture()
+        val sports = (1..70L).map { Listed(GarminFileSyncProtocol.FileId(it, it), "FIT_TYPE_3", 3, 100 + it) }
+        val held = Listed(GarminFileSyncProtocol.FileId(5, 6), "FIT_TYPE_4", 4, 9_000)
+        f.watch.listReplies += listResponse(sports + held)
+
+        assertTrue(f.transfer.pull(alreadySynced = setOf("sync/5/6/9000")).isEmpty())
+
+        assertEquals(listOf("file-sync listing files=71 new=0 [3 unwanted x70, 4 held]"), f.notes)
+    }
+
+    @Test
+    fun `legacy keys give their type and size, and FileSync keys neither`() {
+        assertEquals(
+            setOf(GarminFileType.ACTIVITY to 9_000L, GarminFileType.MONITOR to 440L),
+            GarminFileSyncTransfer.legacyHeld(
+                setOf("128/4/12/1000/9000", "128/32/7/2000/440", "sync/11/22/440", "128/200/1/1/1", "nonsense"),
+            ),
+        )
     }
 
     @Test

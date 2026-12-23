@@ -2,7 +2,9 @@ package tech.mmarca.openwatch.data.repository
 
 import javax.inject.Inject
 import tech.mmarca.openwatch.data.repository.contract.GarminActivityPreferences
+import tech.mmarca.openwatch.data.repository.contract.HuaweiPhonePreferences
 import tech.mmarca.openwatch.data.repository.contract.WearOsSyncPreferences
+import tech.mmarca.openwatch.domain.preferences.UnitSystem
 
 /**
  * What the Garmin activity import keeps, in [OpenWatchPreferences] under its old keys. The
@@ -37,4 +39,12 @@ class WearOsSyncPreferencesStore @Inject constructor(
 
     override val autoConfirmUnambiguousNaps: Boolean
         get() = preferences.autoConfirmUnambiguousNaps
+}
+
+/** What a Huawei band is told of the app's choices (`:devices:huawei`), from [OpenWatchPreferences]. */
+class HuaweiPhonePreferencesStore @Inject constructor(
+    private val preferences: OpenWatchPreferences,
+) : HuaweiPhonePreferences {
+    override val imperialUnits: Boolean
+        get() = preferences.unitSystem == UnitSystem.IMPERIAL
 }

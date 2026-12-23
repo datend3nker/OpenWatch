@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="garmin_find_phone_channel">查找手机</string>
-    <string name="garmin_find_phone_title">你的手表正在寻找此手机</string>
-    <string name="garmin_find_phone_body">点击停止响铃。</string>
-    <string name="garmin_find_phone_stop">停止</string>
-</resources>

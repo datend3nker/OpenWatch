@@ -52,9 +52,7 @@ public class GarminFileStore(
             .filter { it.isFile && it.name.endsWith(PENDING_SUFFIX) }
             .sortedBy { it.lastModified() }
         return notes.mapNotNull { note ->
-            val fields = runCatching { note.readLines() }.getOrNull()
-                ?.mapNotNull { line -> line.split('=', limit = 2).takeIf { it.size == 2 } }
-                ?.associate { it[0] to it[1] }
+            val fields = noteFields(note)
             if (fields == null || fields["device"] != deviceId) return@mapNotNull null
             val data = File(directory, note.name.removeSuffix(PENDING_SUFFIX))
             val entry = fields.toDirectoryEntry()
@@ -66,6 +64,22 @@ public class GarminFileStore(
             GarminDownloadedFile(entry, data.readBytes()).also { pendingNotes[it] = note }
         }
     }
+
+    /**
+     * The dedup keys of the files [pending] would hand out for [deviceId], read from the notes
+     * alone. A sync counts them as held: the whole directory lists a kept workout at every
+     * sync, and one that is still waiting for a grant must not be fetched and saved again.
+     */
+    public suspend fun pendingKeys(deviceId: String): Set<String> =
+        resolveDirectory().listFiles().orEmpty()
+            .filter { it.isFile && it.name.endsWith(PENDING_SUFFIX) }
+            .mapNotNullTo(HashSet()) { note ->
+                noteFields(note)?.takeIf { it["device"] == deviceId }?.toDirectoryEntry()?.dedupKey
+            }
+
+    private fun noteFields(note: File): Map<String, String>? = runCatching { note.readLines() }.getOrNull()
+        ?.mapNotNull { line -> line.split('=', limit = 2).takeIf { it.size == 2 } }
+        ?.associate { it[0] to it[1] }
 
     /** The import is done with [files], whatever it made of them. Their notes go. */
     public fun markImported(files: List<GarminDownloadedFile>) {

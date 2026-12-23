@@ -43,6 +43,20 @@ class RadioLeasesTest {
     }
 
     @Test
+    fun `whoever asks for a held lease is named until it gets it`() {
+        assertTrue(leases.acquire(ADDRESS, "forwarder", 10_000))
+        assertNull(leases.waiter(ADDRESS))
+
+        leases.request(ADDRESS, "settings")
+        assertEquals("settings", leases.waiter(ADDRESS))
+
+        leases.release(ADDRESS, "forwarder")
+        nowMillis += 1_000
+        assertTrue(leases.acquire(ADDRESS, "settings", 10_000))
+        assertNull(leases.waiter(ADDRESS))
+    }
+
+    @Test
     fun `leases are keyed by address, not global`() {
         assertTrue(leases.acquire(ADDRESS, "sync", 10_000))
         assertTrue(leases.acquire(OTHER_ADDRESS, "forwarder", 10_000))

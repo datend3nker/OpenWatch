@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Von einem Blutzuckermessgerät, die gespeicherten Messungen, die es beim Aufwachen übergibt. Eine Messung mit Kontrolllösung wird nicht geschrieben.</string>
     <string name="health_data_note_standard_weight">Von einer Waage mit dem Standardprofil Weight Scale, jedes Wiegen, das sie beim Aufwachen übergibt.</string>
     <string name="health_data_section_reads">Aus Health Connect gelesen</string>
+    <string name="health_data_section_librepods">Aus LibrePods gelesen, für AirPods oder Beats</string>
+    <string name="health_data_librepods_heart_rate">Die Herzfrequenz, die LibrePods schreibt, während deine Ohrhörer sie messen, zurückgelesen, solange die Ansicht der Ohrhörer geöffnet ist oder eine App, die du erlaubt hast, damit aufzeichnet. Nichts wird erneut geschrieben.</string>
+    <string name="health_data_librepods_background">Damit eine App, die du erlaubt hast, die Herzfrequenz der Ohrhörer erhält, während sie aufzeichnet und OpenWatch geschlossen ist.</string>
     <string name="health_data_section_watch_app">Von der Uhr-App angefordert, auf der Uhr</string>
     <string name="health_data_note_garmin_weight">Ein Gewicht, das eine Garmin-Waage über die Uhr weitergibt.</string>
     <string name="health_data_note_garmin_hydration">Was du im Widget für die Flüssigkeitsaufnahme der Uhr einträgst.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">In der Nacht nur von einer Samsung-Uhr, wenn „SpO2 stündlich in der Nacht“ für diese Uhr eingeschaltet ist; und ein Blutsauerstoff, den du auf der Uhr einträgst oder misst.</string>
     <string name="health_data_note_wearos_vo2">Eine Schätzung aus einem Gang oder Lauf, den du mit Route auf der Uhr aufzeichnest, wenn dein Körperprofil eine Ruheherzfrequenz enthält.</string>
     <string name="health_data_watch_spo2_spot">Nur auf einer Samsung-Uhr: wenn du SpO2 in der Nacht einschaltest und wenn du deinen Blutsauerstoff auf der Uhr misst.</string>
+    <string name="health_data_section_huawei">Von einem Huawei-Armband oder einer Huawei-Uhr geschrieben</string>
 </resources>

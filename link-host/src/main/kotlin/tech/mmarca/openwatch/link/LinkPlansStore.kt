@@ -17,7 +17,7 @@ import tech.mmarca.openwatch.devices.core.SharedPlan
 import tech.mmarca.openwatch.devices.core.SharedPlans
 
 /**
- * The workout plans the apps connected over OpenLink share (version 6, capability `plans`): each
+ * The workout plans the apps connected over OpenLink share (version 7, capability `plans`): each
  * app's last list, replacing what it said before. A plan is a choice of the person, kept as sent;
  * [current] is what the watches get, and only from an app still trusted with `plans`, so a plan
  * goes with the permission. Read from memory, since a sync asks for it often.

@@ -14,7 +14,7 @@
     <string name="settings_about_body">AGPL-3.0-or-later のオープンソースです。ウォッチ、体重計、同期のコードは OpenVitals に由来します。</string>
     <string name="body_profile_title">体のプロフィール</string>
     <string name="body_profile_settings_body">推定に使う生年、性別、身長、体重</string>
-    <string name="body_profile_intro">体重計の体組成には性別と身長が、歩行エネルギーの推定には体重が必要です。Health Connect に体重や身長がある場合は、ここで入力した値の代わりにそちらが使われます。</string>
+    <string name="body_profile_intro">歩行エネルギーの推定には体重が必要です。Health Connect に体重や身長がある場合は、ここで入力した値の代わりにそちらが使われます。</string>
     <string name="body_profile_birth_year">生年</string>
     <string name="body_profile_sex">性別</string>
     <string name="body_profile_sex_female">女性</string>

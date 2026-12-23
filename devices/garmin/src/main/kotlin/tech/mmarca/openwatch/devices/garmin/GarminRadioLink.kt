@@ -6,9 +6,9 @@ import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
-import kotlin.time.TimeSource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -20,14 +20,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openwatch.core.performance.DispatcherProvider
+import tech.mmarca.openwatch.core.performance.runSuspendCatching
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.devices.core.findphone.FindPhoneRinger
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncProgress
 import tech.mmarca.openwatch.devices.weather.WeatherStore
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
-import tech.mmarca.openwatch.core.performance.runSuspendCatching
-import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
-import tech.mmarca.openwatch.core.performance.DispatcherProvider
 
 /** What a pull landed, and why it stopped early if it did. */
 data class GarminPullResult(
@@ -73,7 +74,7 @@ class GarminGattRadio @Inject constructor(
     private val bleDeviceRepository: DeviceRegistry,
     private val stateStore: GarminDeviceStateStore,
     private val fileStore: GarminFileStore,
-    private val findPhoneRinger: GarminFindPhoneRinger,
+    private val findPhoneRinger: FindPhoneRinger,
     private val weatherStore: WeatherStore,
     private val locationSource: GarminPhoneLocationSource,
     private val agpsStore: GarminAgpsStore,
@@ -108,6 +109,7 @@ class GarminGattRadio @Inject constructor(
         val client = GarminGattClient(context, device.address, highMtu = stateStore.highMtu(device.address))
         var transport: GarminFrameTransport? = null
         val handshakeReady = CompletableDeferred<Unit>()
+        val trace = traces.of(device.address)
         val session = GarminSession(
             scope = this,
             // Bound after the transport opens.
@@ -117,7 +119,9 @@ class GarminGattRadio @Inject constructor(
             bluetoothName = phone.bluetoothName,
             manufacturer = phone.manufacturer,
             model = phone.model,
-            alreadySynced = stateStore.syncedFileKeys(device.id),
+            // A file kept on the phone and not imported yet is held too: the whole directory lists
+            // a workout that waits for a grant at every sync.
+            alreadySynced = stateStore.syncedFileKeys(device.id) + fileStore.pendingKeys(device.id),
             onProgress = { progress ->
                 devicePhase(progress.phase)?.let { phase ->
                     onProgress?.invoke(DeviceSyncProgress(phase, total = progress.filesTotal, done = progress.filesDone))
@@ -139,7 +143,9 @@ class GarminGattRadio @Inject constructor(
                 onHandshakeReady = { handshakeReady.complete(Unit) },
                 hydration = hydrationStore.log(device.id),
             ),
-            trace = traces.of(device.address),
+            trace = trace,
+            // The whole directory is searched for workouts since the watch was added (#144).
+            wholeDirectorySince = device.addedAt,
         )
 
         // Housekeeping before the link opens, so it cannot delay the sync.
@@ -154,6 +160,7 @@ class GarminGattRadio @Inject constructor(
             // Logged before connecting: a wedge inside connect read as "nothing happened".
             GarminLog.log("[GARMIN-SYNC] connecting to the watch")
             transport = client.connect(onFrame = { frame -> frames.trySend(frame) })
+            trace.add(GarminSyncTrace.SYNC, "transport ${if (transport is GarminMlTransport) "v2" else "v1"}")
             session.start()
             if (withTimeoutOrNull(HANDSHAKE_TIMEOUT) { handshakeReady.await() } == null) {
                 session.abort(
@@ -194,12 +201,15 @@ class GarminGattRadio @Inject constructor(
             if (session.directoryRecordCount > 0 && knownProtocol != GarminSyncProtocol.FILE_SYNC) {
                 stateStore.recordSyncProtocol(device.id, GarminSyncProtocol.LEGACY)
             }
-            if (files.isEmpty() &&
-                legacyReason == null &&
-                knownProtocol != GarminSyncProtocol.LEGACY
-            ) {
+            // A watch that answers the FileSync service, or announced over it on this link, is
+            // asked there as well, whatever its directory brought: it may list a file nowhere else.
+            val speaksFileSync = knownProtocol == GarminSyncProtocol.FILE_SYNC || session.fileSync.heard
+            val probe = files.isEmpty() && knownProtocol != GarminSyncProtocol.LEGACY
+            if (legacyReason == null && (speaksFileSync || probe)) {
                 val ml = transport as? GarminMlTransport
-                if (ml != null) {
+                if (ml == null) {
+                    if (speaksFileSync) trace.add(GarminSyncTrace.SYNC, "file-sync not possible transport=v1")
+                } else {
                     // The fallback shares the sync's time budget.
                     val budget = SYNC_TIMEOUT - started.elapsedNow()
                     val newer = try {
@@ -216,7 +226,14 @@ class GarminGattRadio @Inject constructor(
                                         DeviceSyncProgress(DeviceSyncPhase.DOWNLOADING, total = total, done = done),
                                     )
                                 },
-                            ).pull(stateStore.syncedFileKeys(device.id))
+                                note = { line -> trace.add(GarminSyncTrace.SYNC, line) },
+                            ).pull(
+                                stateStore.syncedFileKeys(device.id),
+                                session.fileSync.legacyListed(),
+                                // Beside a directory that lists, the service is a second source: bounded,
+                                // should it list what the directory handed over long ago under another size.
+                                maxFiles = if (session.directoryRecordCount > 0) FILE_SYNC_BESIDE_LEGACY_MAX else Int.MAX_VALUE,
+                            )
                         } ?: run {
                             fallbackReason = timedOut
                             emptyList()
@@ -227,16 +244,21 @@ class GarminGattRadio @Inject constructor(
                         GarminLog.log("[GARMIN-SYNC] new file sync interrupted: $error")
                         val failure = "Garmin FileSyncService failed: " +
                             (error.message ?: error::class.java.simpleName)
+                        trace.add(
+                            GarminSyncTrace.SYNC,
+                            "file-sync failed ${if (error is GarminFileSyncException) "listing" else "other"}",
+                        )
                         if (!session.hasValidDirectoryListing) {
                             session.abort(failure)
-                        } else if (knownProtocol == GarminSyncProtocol.FILE_SYNC) {
-                            // A proven FileSync watch that fails is interrupted, not empty.
+                        } else if (knownProtocol == GarminSyncProtocol.FILE_SYNC && session.directoryRecordCount == 0) {
+                            // A proven FileSync watch that fails is interrupted, not empty. One whose
+                            // directory lists too has synced what that brought; the details say the rest.
                             fallbackReason = failure
                         }
                         emptyList()
                     }
-                    if (newer.isNotEmpty()) files = newer
-                    traces.of(device.address).add(GarminSyncTrace.SYNC, "file-sync service files=${newer.size}")
+                    files = files + newer
+                    trace.add(GarminSyncTrace.SYNC, "file-sync service files=${newer.size}")
                     // A drop during the fallback is a real interruption.
                     if (fallbackReason == null) fallbackReason = session.abortReason
                 }
@@ -443,6 +465,9 @@ class GarminGattRadio @Inject constructor(
          * stage timers catch a stall long before this does.
          */
         val SYNC_TIMEOUT = 30.minutes
+
+        /** The most files one sync pulls from the FileSync service of a watch whose legacy directory lists too. */
+        const val FILE_SYNC_BESIDE_LEGACY_MAX = 50
 
         /** A best-effort cancel must not hold the link hostage. */
         val FIND_CANCEL_TIMEOUT = 3.seconds

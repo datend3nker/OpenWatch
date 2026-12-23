@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Tõstmine</string>
     <string name="hc_exercise_type_yoga">Jooga</string>
     <string name="hc_segment_squat">Kükk</string>
+    <string name="find_phone_channel">Leia mu telefon</string>
+    <string name="find_phone_title">Sinu kell otsib seda telefoni</string>
+    <string name="find_phone_body">Puuduta helisemise lõpetamiseks.</string>
+    <string name="find_phone_stop">Peata</string>
 </resources>

@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">De um glucómetro, as leituras que guardou, entregues quando acorda. Um teste com solução de controlo não é gravado.</string>
     <string name="health_data_note_standard_weight">De uma balança com o perfil padrão Weight Scale, cada pesagem que entrega quando acorda.</string>
     <string name="health_data_section_reads">Lido do Health Connect</string>
+    <string name="health_data_section_librepods">Lido do LibrePods, para AirPods ou Beats</string>
+    <string name="health_data_librepods_heart_rate">A frequência cardíaca que o LibrePods escreve à medida que os seus auriculares a medem, lida de volta enquanto o ecrã dos auriculares está aberto ou uma app que autorizou grava com eles. Nada é escrito de novo.</string>
+    <string name="health_data_librepods_background">Para que uma app que autorizou receba a frequência cardíaca dos auriculares enquanto grava e o OpenWatch está fechado.</string>
     <string name="health_data_section_watch_app">Pedido pela app do relógio, no próprio relógio</string>
     <string name="health_data_note_garmin_weight">Um peso que uma balança Garmin transmite através do relógio.</string>
     <string name="health_data_note_garmin_hydration">O que regista no widget de hidratação do relógio.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">À noite, só a partir de um relógio Samsung, com «SpO2 de hora em hora à noite» ativada para esse relógio; e um valor de oxigénio no sangue que regista ou mede no relógio.</string>
     <string name="health_data_note_wearos_vo2">Uma estimativa a partir de uma caminhada ou corrida que regista no relógio com a sua rota, quando o seu perfil corporal tem uma frequência cardíaca em repouso.</string>
     <string name="health_data_watch_spo2_spot">Só num relógio Samsung: quando ativa a SpO2 à noite e quando mede o seu oxigénio no sangue no relógio.</string>
+    <string name="health_data_section_huawei">Escrito a partir de uma pulseira ou relógio Huawei</string>
 </resources>

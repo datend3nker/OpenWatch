@@ -15,6 +15,10 @@ data class PhoneMediaState(
     val positionSeconds: Int = 0,
     /** Media volume, 0.0 to 1.0. */
     val volume: Float? = null,
+    /** Media volume in the phone's own steps, 0 to [volumeMax]; null when it cannot be read. */
+    val volumeLevel: Int? = null,
+    /** How many steps the phone's media volume has. */
+    val volumeMax: Int? = null,
 )
 
 /** What a wrist can ask of the phone's player. */
@@ -40,15 +44,21 @@ interface PhoneMediaSource {
     fun hasAccess(): Boolean
 
     /**
-     * Follows the foremost player and reports every change. False when
-     * access is missing; the caller may try again later. Idempotent.
+     * Follows the foremost player for [owner] and reports every change to it, the media volume's
+     * too. Several owners follow at once, each told every change (a Garmin watch and a Huawei
+     * band, say). False when access is missing; the caller may try again later. Idempotent for
+     * an owner: a second call keeps the first [onChanged].
      */
-    fun start(onChanged: (PhoneMediaState?) -> Unit): Boolean
+    fun start(owner: String, onChanged: (PhoneMediaState?) -> Unit): Boolean
 
-    fun stop()
+    /** Stops telling [owner]; the source lets go of the players when no owner is left. */
+    fun stop(owner: String)
 
     /** What is playing now, or null when no player has a session. */
     fun current(): PhoneMediaState?
 
     fun perform(command: PhoneMediaCommand)
+
+    /** Sets the media volume to [level] of the phone's own steps, kept within them. */
+    fun setVolume(level: Int)
 }

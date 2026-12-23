@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.garmin
 
+import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
@@ -60,6 +61,10 @@ public class GarminSession(
     private val notifications: GarminNotificationsHandler? = null,
     /** Where the steps of the file protocol are noted for the wearer to copy. Null notes nothing. */
     private val trace: GarminSyncTrace? = null,
+    /** What the watch says over the FileSync service on this link, for whoever pulls from it. */
+    public val fileSync: GarminFileSyncNotices = GarminFileSyncNotices(),
+    /** A sync reads the whole directory once for workouts recorded since then that it does not hold. Null never does. */
+    private val wholeDirectorySince: Instant? = null,
 ) {
 
     /** What the watch can do. Empty until the handshake reaches CONFIGURATION. */
@@ -131,7 +136,7 @@ public class GarminSession(
     private var awaitingFilterAck = false
 
     /** What this sync's listings queued, and whether the watch announced data during one. */
-    private val passes = GarminListingPasses()
+    private val passes = GarminListingPasses(wholeSince = wholeDirectorySince)
 
     /** Files the watch listed and then did not hand over. They stay on it for the next sync. */
     public var notTransferred: Int = 0
@@ -184,9 +189,9 @@ public class GarminSession(
 
     public fun start() {
         protobuf.onServiceRequest = { requestId, payload ->
-            if (GarminFileSyncProtocol.isSyncAnnouncement(payload)) {
+            fileSync.read(payload)?.let { notice ->
                 // This hook runs inside frame handling, which holds the mutex already.
-                scope.launch { mutex.withLock { onFileSyncAnnouncement() } }
+                scope.launch { mutex.withLock { onFileSyncAnnouncement(notice) } }
             }
             responders.handleServiceRequest(requestId, payload)
         }
@@ -286,23 +291,7 @@ public class GarminSession(
                 fitCapabilities.capabilitiesIn(message.payload)?.let { onFitCapabilities(it) }
             }
 
-            is GarminNotificationSubscription -> {
-                // Always answered; the watch re-asks until it gets a status.
-                // message.enable is the watch's state and drives the handler.
-                // The reply is the phone's willingness and must not echo it:
-                // a watch never told a phone would forward sends enable=false.
-                val handler = notifications
-                handler?.setEnabled(enabled = message.enable)
-                val willing = handler != null
-                GarminLog.log(
-                    "[GARMIN-SYNC] notification subscription: watch " +
-                        "enable=${message.enable}, replying " +
-                        if (willing) "enabled" else "disabled",
-                )
-                send(buildNotificationSubscriptionStatus(message, enabled = willing))
-                // Held announcements go out after the status, so the watch is listening for them.
-                handler?.flushHeld()
-            }
+            is GarminNotificationSubscription -> responders.handleNotificationSubscription(message, notifications)
 
             is GarminNotificationControl -> {
                 // Status before answer. Safe only while no control request can fail.
@@ -450,16 +439,7 @@ public class GarminSession(
         }
         initialised = true
         send(buildSupportedFileTypesRequest())
-        // Sent on every connection. The weather flag enables the watch's weather feature.
-        send(
-            buildDeviceSettings(
-                listOf(
-                    GarminDeviceSetting.AUTO_UPLOAD_ENABLED to true,
-                    GarminDeviceSetting.WEATHER_CONDITIONS_ENABLED to true,
-                    GarminDeviceSetting.WEATHER_ALERTS_ENABLED to false,
-                ),
-            ),
-        )
+        send(buildConnectionDeviceSettings())
         if (hooks.setupWizardPending || GarminCapability.REQUEST_PAIR_FLOW in capabilities) {
             // Fresh watch on the pairing wizard: the trio a companion sends on first connect.
             GarminLog.log("[GARMIN-SYNC] fresh watch asked for the pair flow; completing setup")
@@ -570,8 +550,12 @@ public class GarminSession(
         if (finishedDownload.entry.type == GarminFileType.DIRECTORY) {
             directoryFetched = true
             val listing = GarminDirectory.parseWithDiagnostics(bytes)
-            hasValidDirectoryListing = listing.isStructurallyValid
-            directoryRecordCount = listing.totalRecords
+            if (!passes.listingAll) {
+                // The whole directory proves nothing about what the watch offers as new.
+                hasValidDirectoryListing = listing.isStructurallyValid
+                directoryRecordCount = listing.totalRecords
+                fileSync.listed(listing.entries)
+            }
             val owner = heldSyncOwner
             if (handoffAfterDirectory && owner != null) {
                 GarminLog.log(
@@ -594,8 +578,7 @@ public class GarminSession(
                 return
             }
             // Without what an earlier pass of this sync queued: a second listing fetches nothing twice.
-            val fresh = passes.fresh(listing.entries, alreadySynced)
-            note(GarminSyncTrace.listing(listing, fresh))
+            val fresh = passes.take(listing, alreadySynced, ::note)
             queue.clear()
             queue.addAll(fresh)
             filesTotal = downloaded.size + fresh.size
@@ -732,6 +715,12 @@ public class GarminSession(
                 startListing()
                 return
             }
+            if (passes.takeWholePass()) {
+                // For a workout the watch marks synced that the phone never got. Not seen to list one yet (#144).
+                note("listing all")
+                startListing(all = true)
+                return
+            }
             complete()
             return
         }
@@ -766,6 +755,13 @@ public class GarminSession(
             requestDirectory()
             return
         }
+        if (syncFiles && passes.listingAll && active?.entry?.type == GarminFileType.DIRECTORY) {
+            // The whole directory did not come. What the watch offered as new is the sync.
+            active = null
+            note("listing all unanswered")
+            complete()
+            return
+        }
         if (syncFiles && awaitingFilterAck && directoryFetched) {
             // The watch did not answer the FILTER of a second listing. The first one stands.
             awaitingFilterAck = false
@@ -779,11 +775,12 @@ public class GarminSession(
         if (syncFiles) abort(reason) else cancelTransfer(reason)
     }
 
-    /** Sends FILTER; its answer starts a listing. */
-    private suspend fun startListing() {
+    /** Sends FILTER; its answer starts a listing, of the files the watch counts as new or of [all] it holds. */
+    private suspend fun startListing(all: Boolean = false) {
+        passes.listingAll = all
         awaitingFilterAck = true
         armStageTimeout(responseTimeout, GarminSyncTimeout.filter(responseTimeout))
-        send(buildFilterMessage())
+        send(buildFilterMessage(all))
     }
 
     /**
@@ -815,8 +812,9 @@ public class GarminSession(
     }
 
     /** A FileSyncService "new files" or "start sync" notice, the newer firmware's announcement. */
-    private suspend fun onFileSyncAnnouncement() {
-        note("announced new-files while=$traceState")
+    private suspend fun onFileSyncAnnouncement(notice: GarminFileSyncProtocol.Notice) {
+        note(GarminSyncTrace.notice(notice, traceState))
+        GarminLog.log("[GARMIN-SYNC] FileSync notice: $notice")
         if (finished || abortReason != null) return
         if (syncFiles) {
             // A running sync lists the directory itself.

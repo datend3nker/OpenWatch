@@ -8,6 +8,10 @@ import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import org.json.JSONObject
 
 /**
@@ -19,6 +23,14 @@ class WeatherStore(private val prefs: SharedPreferences) {
 
     @Inject
     constructor(@ApplicationContext context: Context) : this(context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE))
+
+    private val _saves = MutableStateFlow(0)
+
+    /**
+     * How many reports were kept since the app started: a watch that is sent the weather (rather
+     * than asking for it) collects this, and sends the [freshSnapshot] at once and after each save.
+     */
+    val saves: StateFlow<Int> = _saves.asStateFlow()
 
     /**
      * Keeps [snapshot]; false when one was kept less than [MIN_INTERVAL] before. Any app may
@@ -32,6 +44,7 @@ class WeatherStore(private val prefs: SharedPreferences) {
             putString(KEY_SNAPSHOT, snapshot.toJson().toString())
             putLong(KEY_RECEIVED_AT, receivedAt.toEpochMilli())
         }
+        _saves.update { it + 1 }
         return true
     }
 

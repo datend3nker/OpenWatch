@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Opaska nie rozpoznaje już tego telefonu, jak po sparowaniu z inną aplikacją lub po resecie. Sparuj ją ponownie z jej ekranu w OpenWatch; nic z tego, co jest dla niej zapisane, nie przepadnie.</string>
+    <string name="huawei_gps_channel">GPS do treningów opaski</string>
+    <string name="huawei_gps_notification">Wysyłanie lokalizacji telefonu do treningu na opasce</string>
+    <string name="huawei_quick_replies_default">OK\nTak\nNie\nDzięki\nJuż jadę\nOddzwonię</string>
+</resources>

@@ -78,21 +78,33 @@ class BleSensorCoordinator @Inject constructor(
 
     private var scanCallback: ScanCallback? = null
     private var sdpReceiver: BroadcastReceiver? = null
+    private var inquiryReceiver: BroadcastReceiver? = null
     private val scanResults = ConcurrentHashMap<String, BleDiscoveredDevice>()
+
+    /** In a scan that lists what a family claims: the services that list an advertisement by themselves. Null in any other scan. */
+    @Volatile
+    private var claimedScanServices: Set<UUID>? = null
 
     /**
      * Scans for the devices that advertise one of [serviceUuids] (the watches' and the live
      * sensors' by default), or every device with [showAllDevices], and lists the bonded ones.
+     *
+     * With [claimed], the scan of the Pair a watch sheet, every advertisement is heard and one is
+     * listed when it carries one of [serviceUuids] or a family claims it as more than a plain
+     * sensor. A family may know its watches by name alone: a Huawei band on BLE (a Band 9) names
+     * itself and advertises no service of its own, so a scan the chip filters by service never
+     * hears it.
      */
     @SuppressLint("MissingPermission")
-    fun startScan(showAllDevices: Boolean = false, serviceUuids: Collection<UUID> = BleUuids.SCAN_SERVICE_UUIDS) {
+    fun startScan(showAllDevices: Boolean = false, serviceUuids: Collection<UUID> = BleUuids.SCAN_SERVICE_UUIDS, claimed: Boolean = false) {
         stopScan()
         scanResults.clear()
         publishScanResults()
         val adapter = bluetoothAdapter ?: return
         if (!adapter.isEnabled) return
 
-        val filters = if (showAllDevices) {
+        claimedScanServices = serviceUuids.toSet().takeIf { claimed && !showAllDevices }
+        val filters = if (showAllDevices || claimed) {
             emptyList()
         } else {
             serviceUuids.map { serviceUuid ->
@@ -131,6 +143,42 @@ class BleSensorCoordinator @Inject constructor(
         }
         publishScanResults()
         refreshBondedServices(bonded)
+        if (!showAllDevices) startInquiry(adapter)
+    }
+
+    /**
+     * A Classic inquiry beside the BLE scan, for the watches a family reaches over Classic
+     * Bluetooth that advertise nothing over BLE until they are bonded (a Huawei band in pairing
+     * mode). Only a device some family claims as a watch is listed: an inquiry also finds every
+     * headset and speaker in reach.
+     */
+    @SuppressLint("MissingPermission")
+    private fun startInquiry(adapter: BluetoothAdapter) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val device = intent.parcelable<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE) ?: return
+                val name = intent.getStringExtra(BluetoothDevice.EXTRA_NAME) ?: runCatching { device.name }.getOrNull()
+                val rssi = intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt().takeIf { it != Short.MIN_VALUE.toInt() }
+                addInquiryResult(device.address.uppercase(), name, rssi)
+            }
+        }
+        inquiryReceiver = receiver
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(BluetoothDevice.ACTION_FOUND), ContextCompat.RECEIVER_EXPORTED)
+        try {
+            adapter.startDiscovery()
+        } catch (error: SecurityException) {
+            Log.w(TAG, "Classic inquiry refused", error)
+        }
+    }
+
+    private fun addInquiryResult(address: String, name: String?, rssi: Int?) {
+        val found = BleDiscoveredDevice(address = address, name = name, rssi = rssi, suggestedCapabilities = emptySet(), foundOverClassic = true)
+        if (classifyDiscoveredDevice(found) == DeviceClassification.SENSOR) return
+        // A bond or an advertisement already listed keeps what it said; the inquiry adds that Classic reaches it.
+        scanResults.merge(address, found) { existing, _ ->
+            existing.copy(name = existing.name ?: name, rssi = existing.rssi ?: rssi, foundOverClassic = true)
+        }
+        publishScanResults()
     }
 
     /**
@@ -186,6 +234,11 @@ class BleSensorCoordinator @Inject constructor(
     fun stopScan() {
         scanCallback?.let(scanner::stopDiscovery)
         scanCallback = null
+        inquiryReceiver?.let { receiver ->
+            runCatching { context.unregisterReceiver(receiver) }
+            runCatching { bluetoothAdapter?.cancelDiscovery() }
+        }
+        inquiryReceiver = null
         sdpReceiver?.let { receiver -> runCatching { context.unregisterReceiver(receiver) } }
         sdpReceiver = null
     }
@@ -274,12 +327,18 @@ class BleSensorCoordinator @Inject constructor(
             }
         }
 
+    /**
+     * Every bond Android knows the radio of, Classic ones too: earbuds bonded for audio are often
+     * Classic only, and a family reads them by the services their bond lists. Listing one offers
+     * nothing by itself: a screen shows only what classifies as a watch or what a family claims.
+     */
     @SuppressLint("MissingPermission")
     private fun bondedDevices(): List<BluetoothDevice> =
         try {
             bluetoothAdapter?.bondedDevices?.filter {
                 it.type == BluetoothDevice.DEVICE_TYPE_LE ||
-                    it.type == BluetoothDevice.DEVICE_TYPE_DUAL
+                    it.type == BluetoothDevice.DEVICE_TYPE_DUAL ||
+                    it.type == BluetoothDevice.DEVICE_TYPE_CLASSIC
             }.orEmpty()
         } catch (error: SecurityException) {
             Log.w(TAG, "Bonded devices refused: ${error.message}")
@@ -299,10 +358,12 @@ class BleSensorCoordinator @Inject constructor(
         val advertisedUuidStrings = advertisedUuids.map { it.toString() }
         val advertisesSync =
             scanClassifiers.any { it.advertisesSyncService(advertisedUuidStrings) }
+        val wanted = claimedScanServices
         // Atomic per key: the SDP receiver updates the same entry on the main thread.
-        scanResults.compute(address) { _, existing -> BleDiscoveredDevice(
+        val listed = scanResults.compute(address) { _, existing -> BleDiscoveredDevice(
             address = address,
-            name = device.name ?: existing?.name,
+            // The name the system keeps for the device, or the one this advertisement carries: a device never seen has only that.
+            name = device.name ?: result.scanRecord?.deviceName ?: existing?.name,
             rssi = result.rssi,
             suggestedCapabilities = (existing?.suggestedCapabilities.orEmpty() + serviceCapabilities).toSet(),
             // Sticky across advertisements: one sighting of the member service settles it.
@@ -314,8 +375,11 @@ class BleSensorCoordinator @Inject constructor(
                 advertisedUuids.map { it.toString().lowercase() },
             // The latest of each company: a device says its state here, and the state moves.
             manufacturerData = existing?.manufacturerData.orEmpty() + manufacturerData(result),
-        ) }
-        publishScanResults()
+        ).takeIf { found ->
+            // A scan that hears everything lists what it looks for and what a family claims, as the inquiry does.
+            existing != null || wanted == null || advertisedUuids.any { it in wanted } || classifyDiscoveredDevice(found) != DeviceClassification.SENSOR
+        } }
+        if (listed != null) publishScanResults()
     }
 
     /** One advertisement's manufacturer data, by company id, as lowercase hex. */

@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Glükomeetrist: salvestatud näidud, mille see ärgates edastab. Kontrolllahusega tehtud mõõtmist ei kirjutata.</string>
     <string name="health_data_note_standard_weight">Standardse Weight Scale profiiliga kaalust: iga kaalumine, mille see ärgates edastab.</string>
     <string name="health_data_section_reads">Loetakse Health Connectist</string>
+    <string name="health_data_section_librepods">Loetakse LibrePodsist, AirPodsi või Beatsi jaoks</string>
+    <string name="health_data_librepods_heart_rate">Pulss, mille LibrePods kirjutab, kui su kõrvaklapid seda mõõdavad, loetakse tagasi, kui kõrvaklappide ekraan on avatud või mõni sinu lubatud rakendus nendega salvestab. Midagi ei kirjutata uuesti.</string>
+    <string name="health_data_librepods_background">Et sinu lubatud rakendus saaks salvestamise ajal kõrvaklappide pulsi ka siis, kui OpenWatch on suletud.</string>
     <string name="health_data_section_watch_app">Küsib kellarakendus kellas</string>
     <string name="health_data_note_garmin_weight">Kehakaal, mille Garmini kaal kella kaudu edastab.</string>
     <string name="health_data_note_garmin_hydration">Mida sa kella vedelikutarbimise vidinas sisestad.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">Öösel ainult Samsungi kellast, kui selle kella jaoks on „SpO2 iga tund öösel“ sisse lülitatud; ning vere hapnikusisaldus, mille kellas sisestad või mõõdad.</string>
     <string name="health_data_note_wearos_vo2">Hinnang kellas marsruudiga salvestatud kõnnist või jooksust, kui sinu kehaprofiilis on puhkeoleku pulss.</string>
     <string name="health_data_watch_spo2_spot">Ainult Samsungi kellas: kui lülitad sisse SpO2 öösel ja kui mõõdad kellas vere hapnikusisaldust.</string>
+    <string name="health_data_section_huawei">Kirjutatakse Huawei käevõrust või kellast</string>
 </resources>

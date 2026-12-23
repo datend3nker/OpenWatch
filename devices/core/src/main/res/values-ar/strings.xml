@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">رفع الأثقال</string>
     <string name="hc_exercise_type_yoga">اليوغا</string>
     <string name="hc_segment_squat">القرفصاء</string>
+    <string name="find_phone_channel">العثور على هاتفي</string>
+    <string name="find_phone_title">تبحث ساعتك عن هذا الهاتف</string>
+    <string name="find_phone_body">انقر لإيقاف الرنين.</string>
+    <string name="find_phone_stop">إيقاف</string>
 </resources>

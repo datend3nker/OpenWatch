@@ -99,11 +99,15 @@
     <string name="devices_pair_refused">Sidumine jäi lõpetamata. Lõpetamiseks nõustu Androidi sidumistaotlusega.</string>
     <string name="devices_pair_unreachable">Seadmeni ei jõutud. Ärata see, hoia seda lähedal ja proovi uuesti.</string>
     <string name="devices_pair_not_associated">Luba OpenWatch Androidi dialoogis: nii kuuleb telefon seadet, kui sellel on näit.</string>
+    <string name="devices_pair_app_missing">Neid kõrvaklappe loetakse LibrePodsi kaudu, mis pole installitud. Installi LibrePods, ühenda kõrvaklapid selles ja lülita seal pulss sisse, seejärel lisa need uuesti.</string>
     <string name="devices_pair_not_pairing_mode">Seade ei ole sidumisrežiimis. Hoia selle Bluetoothi nuppu all, kuni see näitab sidumist (Omroni mõõtjal vilgub -P-), ja seo see samal ajal.</string>
     <string name="devices_last_reading">Viimane näit %1$s</string>
     <string name="devices_no_reading">Näitu veel pole</string>
+    <string name="devices_live_only">Ava, et näha pulssi reaalajas</string>
+    <string name="devices_live_sensor_only">Ava, et näha näite reaalajas</string>
     <string name="device_live_section">Reaalajas</string>
     <string name="device_live_waiting">Näidu ootamine…</string>
+    <string name="device_live_grant">Seda pulssi loetakse Health Connectist, kuhu selle kirjutab teine rakendus. Luba OpenWatchil pulssi lugeda, ka taustal, et rakendus, millega salvestad, saaks selle ka siis, kui OpenWatch on suletud.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d näit pole veel Health Connectis</item>
         <item quantity="other">%1$d näitu pole veel Health Connectis</item>
@@ -133,4 +137,18 @@
     <string name="settings_watch_notifications_hide_sensitive">Peida tundlik sisu</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Kui Androidi teavitusseaded peidavad lukustuskuval rakenduse tundliku sisu, saab kell ainult pealkirja.</string>
     <string name="settings_watch_notifications_apps_empty">Rakendusi ei leitud.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d treening sünkroonitud</item>
+        <item quantity="other">%1$d treeningut sünkroonitud</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">Sünkroonimise üksikasjad</string>
+    <string name="settings_watch_sync_details_show">Näita</string>
+    <string name="settings_watch_sync_details_none">Veel pole midagi. Sünkrooni kell ja ava see siis uuesti. Üksikasju hoitakse ainult seni, kuni rakendus töötab.</string>
+    <string name="settings_watch_sync_details_copy">Kopeeri</string>
+    <string name="settings_watch_sync_details_share">Jaga</string>
+    <string name="settings_watch_sync_details_close">Sulge</string>
+    <string name="settings_watch_pair_details_show">Näita, mis juhtus</string>
+    <string name="settings_watch_pair_details_title">Sidumise üksikasjad</string>
+    <string name="settings_sensors_wheel_circumference">Ratta ümbermõõt (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Sisesta täisarv vahemikus %1$d kuni %2$d.</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">La pulsera ya no reconoce este teléfono, como ocurre tras emparejarla con otra app o restablecerla. Vuelve a emparejarla desde su pantalla en OpenWatch; no se pierde nada de lo guardado para ella.</string>
+    <string name="huawei_gps_channel">GPS de entrenamientos de la pulsera</string>
+    <string name="huawei_gps_notification">Enviando la ubicación del teléfono al entrenamiento de la pulsera</string>
+    <string name="huawei_quick_replies_default">OK\nSí\nNo\nGracias\nVoy de camino\nTe llamo luego</string>
+</resources>

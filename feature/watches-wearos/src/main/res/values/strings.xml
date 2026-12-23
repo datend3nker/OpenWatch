@@ -2,14 +2,14 @@
 <resources>
     <string name="settings_watch_wearos_companion_missing">Android has not linked this watch to OpenWatch. Without the link, OpenWatch cannot record workouts that another app starts on the watch.</string>
     <string name="settings_watch_wearos_companion_link">Link watch</string>
-    <string name="settings_watch_wearos_status_section">Wear OS App Status</string>
+    <string name="settings_watch_wearos_status_section">Wear OS app status</string>
     <string name="settings_watch_wearos_bt_paired">Watch paired with this phone</string>
     <string name="settings_watch_wearos_bt_permission">OpenWatch needs the Nearby devices permission to reach the watch.</string>
     <string name="settings_watch_wearos_status_bond_lost">The watch is not paired with this phone. Open Bluetooth settings and pair it; make the watch discoverable from its own Bluetooth settings first.</string>
     <string name="settings_watch_wearos_linked_to">Linked to %1$s</string>
-    <string name="settings_watch_wearos_check_app">Validate Wear OS App</string>
+    <string name="settings_watch_wearos_check_app">Validate Wear OS app</string>
     <string name="settings_watch_wearos_checking">Checking Wear OS app…</string>
-    <string name="settings_watch_wearos_sync_section">Watch Sync</string>
+    <string name="settings_watch_wearos_sync_section">Watch sync</string>
     <string name="settings_watch_wearos_sync_body">The OpenWatch app on the watch records your heart rate and what a sleep estimate needs, and keeps a week of it. Sync copies the new heart rate into Health Connect and writes one estimated sleep session per night.</string>
     <string name="settings_watch_wearos_sync_now">Sync watch</string>
     <string name="settings_watch_wearos_syncing">Syncing watch…</string>

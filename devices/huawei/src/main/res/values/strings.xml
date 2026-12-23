@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A sync of a Huawei band whose pairing is gone: it was reset, or paired with another phone. -->
+    <string name="huawei_sync_pair_again">The band no longer knows this phone, as after it is paired with another app or reset. Pair it again from its screen in OpenWatch; nothing kept for it is lost.</string>
+    <!-- The phone's GPS for a band's workout, a foreground service while the band asks. -->
+    <string name="huawei_gps_channel">Band workout GPS</string>
+    <string name="huawei_gps_notification">Sending the phone\'s location to the band\'s workout</string>
+    <!-- The replies a band offers for answering a message until the wearer sets their own: one a line, each short enough for a band's screen. -->
+    <string name="huawei_quick_replies_default">OK\nYes\nNo\nThanks\nOn my way\nI\'ll call you back</string>
+</resources>

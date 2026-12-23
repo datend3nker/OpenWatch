@@ -114,6 +114,24 @@ class OpenWatchDatabaseMigrationTest {
     }
 
     @Test
+    fun `version 6 becomes 7 with an empty Huawei table and every row kept`() {
+        helper.createDatabase(DB, 6).apply {
+            execSQL(
+                "INSERT INTO scale_weigh_ins (scale_timestamp, profile, time_millis, updated_millis, device_salt) " +
+                    "VALUES (1700000000, 1, 1700000000000, 1700000000000, 'a')",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 7, true, OpenWatchMigrations.MIGRATION_6_7)
+
+        fun count(table: String): Int = db.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); it.getInt(0) }
+        assertEquals(1, count("scale_weigh_ins"))
+        assertEquals(0, count("huawei_wellness_samples"))
+        db.close()
+    }
+
+    @Test
     fun `version 2 becomes 3 with an empty run dynamics table and every row kept`() {
         helper.createDatabase(DB, 2).apply {
             execSQL(

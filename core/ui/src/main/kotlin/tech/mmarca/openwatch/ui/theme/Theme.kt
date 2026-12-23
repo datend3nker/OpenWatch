@@ -18,7 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import tech.mmarca.openwatch.domain.preferences.AppThemeMode
 
-private val DarkColorScheme = darkColorScheme(
+/** Snackbars and tooltips use the inverse roles: this scheme's text and page, swapped. */
+internal val DarkColorScheme = darkColorScheme(
     primary = Blue80,
     onPrimary = Color(0xFF003547),
     primaryContainer = Color(0xFF004E66),
@@ -49,9 +50,15 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainer = SurfaceContainerDark,
     surfaceContainerHigh = Color(0xFF303437),
     surfaceContainerHighest = Color(0xFF3B3F42),
+    surfaceBright = Color(0xFF404447),
+    surfaceDim = SurfaceDark,
+    inverseSurface = Color(0xFFE0E3E6),
+    inverseOnSurface = SurfaceDark,
+    // A step darker than Blue40, which is 4.49:1 on this inverse surface.
+    inversePrimary = Color(0xFF00698A),
 )
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = Blue40,
     onPrimary = Color.White,
     primaryContainer = Color(0xFFC3E8FF),
@@ -81,6 +88,11 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainer = Color(0xFFEFF1F4),
     surfaceContainerHigh = Color(0xFFE9ECEF),
     surfaceContainerHighest = Color(0xFFE3E6E9),
+    surfaceBright = Color(0xFFFCFCFF),
+    surfaceDim = Color(0xFFD9DDE1),
+    inverseSurface = Color(0xFF1A1C1E),
+    inverseOnSurface = Color(0xFFFCFCFF),
+    inversePrimary = Blue80,
 )
 
 /** The shape scale, one name per [Radii] step. `medium` is the 12dp card corner. */
@@ -146,6 +158,8 @@ private fun ColorScheme.toAmoledColorScheme(): ColorScheme =
         surfaceContainerHighest = Color(0xFF181818),
         surfaceVariant = Color(0xFF242424),
         outlineVariant = Color(0xFF3A3A3A),
+        surfaceBright = Color(0xFF242424),
+        surfaceDim = Color.Black,
     )
 
 /** Whether the running scheme is the AMOLED one, told from its defining property. */

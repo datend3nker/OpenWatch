@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Браслет больше не распознаёт этот телефон, как бывает после сопряжения с другим приложением или сброса. Выполните сопряжение заново с его экрана в OpenWatch; ничего из сохранённого для него не потеряется.</string>
+    <string name="huawei_gps_channel">GPS для тренировок браслета</string>
+    <string name="huawei_gps_notification">Передача местоположения телефона для тренировки на браслете</string>
+    <string name="huawei_quick_replies_default">OK\nДа\nНет\nСпасибо\nУже еду\nПерезвоню</string>
+</resources>

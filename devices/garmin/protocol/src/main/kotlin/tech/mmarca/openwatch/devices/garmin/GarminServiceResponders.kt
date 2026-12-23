@@ -5,20 +5,25 @@ import kotlin.random.Random
 
 /**
  * Small watch-initiated conversations that must be answered, or the watch
- * retries every half minute and queues its errands. Keeps the auth exchange.
+ * retries every half minute and queues its errands. Keeps the auth exchange
+ * and the FileSync transfer status.
  */
 public object GarminServiceResponders {
 
     private const val OAUTH_REQUEST = 1
     private const val OAUTH_RESPONSE = 2
 
-    /** Handles the auth ask; null when the message is something else. */
+    /** The answer to the auth ask or to a transfer status ask; null when the message is something else. */
     public fun handle(payload: ByteArray): ByteArray? {
         val fields = readProtobuf(payload)
         protobufField(fields, GarminSmartService.AUTHENTICATION)?.bytes?.let { service ->
             if (protobufField(readProtobuf(service), OAUTH_REQUEST) != null) {
                 return oauthResponse()
             }
+        }
+        // A watch that hands files over the FileSync service asks how the transfer stands.
+        if (GarminFileSyncProtocol.isTransferStatusRequest(payload)) {
+            return GarminFileSyncProtocol.transferStatusResponse()
         }
         return null
     }

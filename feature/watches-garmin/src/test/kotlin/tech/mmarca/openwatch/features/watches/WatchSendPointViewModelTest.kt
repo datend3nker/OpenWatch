@@ -141,7 +141,7 @@ class WatchSendPointViewModelTest {
         val explore = addGarmin("Instinct", "E0:48:24:D5:F7:13")
         stateStore.recordCapabilities(unable.id, setOf(GarminCapability.SYNC))
         stateStore.recordCapabilities(able.id, setOf(GarminCapability.SYNC, GarminCapability.WAYPOINT_TRANSFER))
-        // EXPLORE_SYNC alone is enough, as in Gadgetbridge.
+        // EXPLORE_SYNC alone is enough.
         stateStore.recordCapabilities(explore.id, setOf(GarminCapability.SYNC, GarminCapability.EXPLORE_SYNC))
         repo.addDevice(
             displayName = "Galaxy Watch",

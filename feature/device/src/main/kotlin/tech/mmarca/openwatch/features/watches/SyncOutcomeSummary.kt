@@ -142,4 +142,5 @@ private val SyncTally.plural: Int
         SyncTally.STEP_MINUTES -> R.plurals.settings_watch_wearos_synced_step_minutes
         SyncTally.SLEEP_NIGHTS -> R.plurals.settings_watch_wearos_synced_nights
         SyncTally.READINGS -> R.plurals.sync_written_readings
+        SyncTally.WORKOUTS -> R.plurals.sync_written_workouts
     }

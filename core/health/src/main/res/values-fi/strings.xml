@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Verensokerimittarista sen tallentamat lukemat, jotka se luovuttaa herätessään. Kontrolliliuoksella tehtyä mittausta ei kirjoiteta.</string>
     <string name="health_data_note_standard_weight">Vakiomuotoista Weight Scale -profiilia käyttävästä vaa\'asta jokainen punnitus, jonka se luovuttaa herätessään.</string>
     <string name="health_data_section_reads">Luetaan Health Connectista</string>
+    <string name="health_data_section_librepods">Luetaan LibrePodsista, AirPodseille tai Beatsille</string>
+    <string name="health_data_librepods_heart_rate">Syke, jonka LibrePods kirjoittaa kuulokkeidesi mitatessa sitä, luetaan takaisin, kun kuulokkeiden näkymä on auki tai sallimasi sovellus tallentaa niillä. Mitään ei kirjoiteta uudelleen.</string>
+    <string name="health_data_librepods_background">Jotta sallimasi sovellus saa kuulokkeiden sykkeen tallentaessaan myös silloin, kun OpenWatch on suljettu.</string>
     <string name="health_data_section_watch_app">Kellosovellus pyytää kellossa</string>
     <string name="health_data_note_garmin_weight">Paino, jonka Garmin-vaaka välittää kellon kautta.</string>
     <string name="health_data_note_garmin_hydration">Mitä kirjaat kellon nesteytyswidgetissä.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">Yöllä vain Samsung-kellosta, kun ”SpO2 tunnin välein yöllä” on kytketty päälle kyseiselle kellolle; sekä veren happipitoisuus, jonka kirjaat tai mittaat kellossa.</string>
     <string name="health_data_note_wearos_vo2">Arvio kellolla reitin kanssa tallentamastasi kävelystä tai juoksusta, kun kehoprofiilissasi on leposyke.</string>
     <string name="health_data_watch_spo2_spot">Vain Samsung-kellossa: kun kytket SpO2-mittauksen päälle yöksi ja kun mittaat veren happipitoisuuden kellossa.</string>
+    <string name="health_data_section_huawei">Kirjoitetaan Huawei-rannekkeesta tai -kellosta</string>
 </resources>

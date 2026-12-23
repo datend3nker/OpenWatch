@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Ranneke ei enää tunnista tätä puhelinta, kuten käy, kun se on yhdistetty toiseen sovellukseen tai nollattu. Muodosta pariliitos uudelleen sen näytöltä OpenWatchissa; mitään sille tallennettua ei katoa.</string>
+    <string name="huawei_gps_channel">Rannekkeen treenin GPS</string>
+    <string name="huawei_gps_notification">Lähetetään puhelimen sijaintia rannekkeen treenille</string>
+    <string name="huawei_quick_replies_default">OK\nKyllä\nEi\nKiitos\nOlen tulossa\nSoitan myöhemmin</string>
+</resources>

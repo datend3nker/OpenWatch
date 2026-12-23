@@ -37,6 +37,15 @@ public object GarminFileSyncProtocol {
 
     public data class FileResponse(val status: Int, val handle: Int?)
 
+    /** What a watch says unasked. */
+    public sealed interface Notice {
+        /** The files the watch added. One whose type it did not name has an empty [RemoteFile.typeName]. */
+        public data class Added(val files: List<RemoteFile>) : Notice
+
+        /** The wearer asked the watch to sync. */
+        public data object SyncButton : Notice
+    }
+
     public fun listRequest(cursorId: Long? = null, startPageId: Long? = null): ByteArray {
         val flags = fileId(FileId(ALREADY_SYNCED, ALREADY_SYNCED))
         val request = ProtobufWriter().apply {
@@ -83,25 +92,9 @@ public object GarminFileSyncProtocol {
         val response = protobufField(readProtobuf(service), 10)?.bytes ?: return null
         val fields = readProtobuf(response)
         val namesByCode = mutableMapOf<Int, String>()
-        val files = mutableListOf<RemoteFile>()
-        for (field in fields.filter { it.field == 4 }) {
-            val fileBytes = field.bytes ?: continue
-            val fileFields = readProtobuf(fileBytes)
-            val id = parseId(protobufField(fileFields, 1)?.bytes) ?: continue
-            val typeFields = protobufField(fileFields, 2)?.bytes?.let(::readProtobuf) ?: continue
-            val code = protobufField(typeFields, 3)?.varint?.toInt() ?: continue
-            protobufField(typeFields, 2)?.bytes?.toString(Charsets.ISO_8859_1)?.let {
-                namesByCode[code] = it
-            }
-            val name = namesByCode[code] ?: continue
-            files += RemoteFile(
-                id = id,
-                typeName = name,
-                typeCode = code,
-                size = protobufField(fileFields, 3)?.varint ?: 0,
-                pageId = protobufField(fileFields, 5)?.varint,
-            )
-        }
+        val files = fields.filter { it.field == 4 }
+            .mapNotNull { parseFile(it.bytes, namesByCode) }
+            .filter { it.typeName.isNotEmpty() }
         return FileListPage(
             files = files,
             cursorId = protobufField(fields, 2)?.varint,
@@ -122,16 +115,58 @@ public object GarminFileSyncProtocol {
     public fun isFileSyncMessage(payload: ByteArray): Boolean = service(payload) != null
 
     /**
-     * True for the watch's own "new files" or "start sync" notice. Newer
-     * firmware announces this way instead of the legacy SYNCHRONIZATION.
+     * The watch's own notice, or null when the message is something else. Newer firmware
+     * announces this way instead of the legacy SYNCHRONIZATION: the files it added, each
+     * with its id, type and size, or that the wearer asked it to sync.
      */
-    public fun isSyncAnnouncement(payload: ByteArray): Boolean {
-        val fields = service(payload)?.let(::readProtobuf) ?: return false
-        return protobufField(fields, NEW_FILE_NOTIFICATION) != null ||
-            protobufField(fields, START_SYNC_NOTIFICATION) != null
+    public fun parseNotice(payload: ByteArray): Notice? {
+        val fields = service(payload)?.let(::readProtobuf) ?: return null
+        protobufField(fields, NEW_FILE_NOTIFICATION)?.let { added ->
+            val namesByCode = mutableMapOf<Int, String>()
+            val items = added.bytes?.let(::readProtobuf).orEmpty().filter { it.field == 1 }
+            return Notice.Added(items.mapNotNull { parseFile(it.bytes, namesByCode) })
+        }
+        return if (protobufField(fields, START_SYNC_NOTIFICATION) != null) Notice.SyncButton else null
     }
 
+    /** True for the watch asking how a transfer stands. Unanswered, it asks again. */
+    public fun isTransferStatusRequest(payload: ByteArray): Boolean {
+        val fields = service(payload)?.let(::readProtobuf) ?: return false
+        return protobufField(fields, TRANSFER_STATUS_REQUEST) != null
+    }
+
+    /** The answer a companion gives to [isTransferStatusRequest]: the next transfer's priority, 1. */
+    public fun transferStatusResponse(): ByteArray = smart(
+        ProtobufWriter()
+            .nested(TRANSFER_STATUS_RESPONSE, ProtobufWriter().varint(1, 1).toBytes())
+            .toBytes(),
+    )
+
+    /**
+     * One listed or announced file. Only a type's first entry carries its name, so
+     * [namesByCode] carries it to the rest; a file whose type has no name yet keeps an
+     * empty one. Null without an id or a type code.
+     */
+    private fun parseFile(bytes: ByteArray?, namesByCode: MutableMap<Int, String>): RemoteFile? {
+        val fileFields = bytes?.let(::readProtobuf) ?: return null
+        val id = parseId(protobufField(fileFields, 1)?.bytes) ?: return null
+        val typeFields = protobufField(fileFields, 2)?.bytes?.let(::readProtobuf) ?: return null
+        val code = protobufField(typeFields, 3)?.varint?.toInt() ?: return null
+        protobufField(typeFields, 2)?.bytes?.toString(Charsets.ISO_8859_1)?.let {
+            namesByCode[code] = it
+        }
+        return RemoteFile(
+            id = id,
+            typeName = namesByCode[code].orEmpty(),
+            typeCode = code,
+            size = protobufField(fileFields, 3)?.varint ?: 0,
+            pageId = protobufField(fileFields, 5)?.varint,
+        )
+    }
+
+    private const val TRANSFER_STATUS_REQUEST = 5
     private const val NEW_FILE_NOTIFICATION = 12
+    private const val TRANSFER_STATUS_RESPONSE = 21
     private const val START_SYNC_NOTIFICATION = 22
 
     public fun inflateFilePayload(bytes: ByteArray): ByteArray? {

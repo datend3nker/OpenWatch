@@ -4,6 +4,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <application>
+        <!-- The find-my-phone notification's stop action (FindPhoneRinger), for every family's watch. -->
+        <receiver
+            android:name="tech.mmarca.openwatch.devices.core.findphone.FindPhoneStopReceiver"
+            android:exported="false" />
         <!-- Bound by the OS while an associated device is in range. For a watch the
              binding elevates this process's priority so a multi-minute BLE file sync
              is not killed. The primary companion service: the only one Android tells

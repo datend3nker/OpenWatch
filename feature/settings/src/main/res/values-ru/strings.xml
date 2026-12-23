@@ -14,7 +14,7 @@
     <string name="settings_about_body">Открытый исходный код по лицензии AGPL-3.0-or-later. Код для часов, весов и синхронизации взят из OpenVitals.</string>
     <string name="body_profile_title">Профиль тела</string>
     <string name="body_profile_settings_body">Год рождения, пол, рост и вес для оценок</string>
-    <string name="body_profile_intro">Для состава тела по весам нужны ваш пол и рост; для оценки энергии ходьбы нужен ваш вес. Вес или рост из Health Connect используется вместо введённого здесь.</string>
+    <string name="body_profile_intro">Для оценки энергии ходьбы нужен ваш вес. Вес или рост из Health Connect используется вместо введённого здесь.</string>
     <string name="body_profile_birth_year">Год рождения</string>
     <string name="body_profile_sex">Пол</string>
     <string name="body_profile_sex_female">Женский</string>

@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Halterofilia</string>
     <string name="hc_exercise_type_yoga">Ioga</string>
     <string name="hc_segment_squat">Sentadilla</string>
+    <string name="find_phone_channel">Atopar o meu teléfono</string>
+    <string name="find_phone_title">O teu reloxo está buscando este teléfono</string>
+    <string name="find_phone_body">Toca para deixar de soar.</string>
+    <string name="find_phone_stop">Deter</string>
 </resources>

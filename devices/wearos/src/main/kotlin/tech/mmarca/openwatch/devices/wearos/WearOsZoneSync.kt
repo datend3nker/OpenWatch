@@ -1,14 +1,12 @@
 package tech.mmarca.openwatch.devices.wearos
 
-import androidx.health.connect.client.records.RestingHeartRateRecord
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import tech.mmarca.healthcalculations.insights.HeartRateZoneBasis
-import tech.mmarca.healthcalculations.insights.observedMaxHeartRateLookbackDays
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
 import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.devices.core.heartRateZoneBasis
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
@@ -43,9 +41,7 @@ internal class WearOsZoneSync(
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
         val zones = read("zones") {
-            val now = clock()
-            val observed = healthConnect.readMaxHeartRate(now.minus(Duration.ofDays(observedMaxHeartRateLookbackDays)), now)?.toInt()
-            val basis = HeartRateZoneBasis.of(profile(), now.atZone(zone()).toLocalDate(), observed, healthConnect.latestNightRestingBpm(now))
+            val basis = healthConnect.heartRateZoneBasis(profile(), clock(), zone())
             listOf(
                 Preferences.HEART_RATE_MAX to (basis?.maxBpm ?: 0).toString(),
                 Preferences.HEART_RATE_REST to (basis?.restingBpm ?: 0).toString(),
@@ -96,17 +92,3 @@ internal class WearOsZoneSync(
         private val BIRTH_YEARS = 1900..2100
     }
 }
-
-/**
- * The latest night's resting heart rate of the week before [before], from any app: what
- * [HeartRateZoneBasis] judges an observed maximum by, for the zones and a workout's figures.
- */
-internal suspend fun HealthConnectReads.latestNightRestingBpm(before: Instant): Int? {
-    var latest: RestingHeartRateRecord? = null
-    forEachSyncRecordPage(RestingHeartRateRecord::class, before.minus(RESTING_LOOKBACK), before) { page ->
-        for (record in page.filterIsInstance<RestingHeartRateRecord>()) if (latest == null || record.time > latest!!.time) latest = record
-    }
-    return latest?.beatsPerMinute?.toInt()
-}
-
-private val RESTING_LOOKBACK: Duration = Duration.ofDays(7)
