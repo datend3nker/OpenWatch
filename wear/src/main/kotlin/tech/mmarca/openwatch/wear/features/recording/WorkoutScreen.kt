@@ -241,15 +241,14 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
     val measures = if (mode?.usesGps == false) allMeasures.copy(route = false) else allMeasures
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    var chosen by rememberSaveable { mutableStateOf(false) }
     var planIndex by rememberSaveable { mutableStateOf(0) }
     val edited = rememberSaveable(saver = EditedGoalsSaver) { mutableStateMapOf() }
     val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.isFor(sport) && it.goal.isOfferedFor(sport, measures) } }
     // Read off the main thread: the first read of the file waits on the disk.
     val last by produceState(emptyMap<GoalKind, WorkoutGoal>(), kinds) { value = withContext(Dispatchers.IO) { GoalTemplates.read(context, kinds) } }
     val options = listOf<String?>(null) + listOfNotNull(PLAN.takeIf { plans.isNotEmpty() }) + kinds.map { it.key }
-    // A goal the stage just chosen cannot follow is dropped, and the button shows "no goal".
-    val current = selected?.takeIf { it in options } ?: PLAN.takeIf { plans.isNotEmpty() && !chosen && selected == null }
+    // The screen opens on "no goal"; a goal the stage just chosen cannot follow is dropped back to it.
+    val current = selected?.takeIf { it in options }
     val kind = kinds.firstOrNull { it.key == current }
     val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
     val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
@@ -261,7 +260,6 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
         planIndex = planIndex,
         onPickPlan = { planIndex = it },
         onCycle = {
-            chosen = true
             selected = options[(options.indexOf(current) + 1) % options.size]
         },
         gpsMode = mode,
