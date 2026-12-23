@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -166,9 +167,11 @@ private fun Ring(view: FastingView, now: Long) {
         else -> 0f
     }
     val color = if (view is FastingView.Fasting) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
+    // The indicator watches its lambda's reads: a plain value would leave the arc as first drawn.
+    val shown by rememberUpdatedState(progress.coerceIn(0f, 1f))
     // A gap at the top, where the scaffold draws the time.
     CircularProgressIndicator(
-        progress = { progress.coerceIn(0f, 1f) },
+        progress = { shown },
         modifier = Modifier.fillMaxSize().padding(3.dp),
         startAngle = 295f,
         endAngle = 245f,
