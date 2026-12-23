@@ -86,7 +86,7 @@ class BluetoothWearOsNodePort internal constructor(
             return@onIo WearOsCompanionStatus(appStatus = failure.toAppStatus(), lastCheckedAt = Instant.now())
         }
         val status = try {
-            exchange(owner, match, targetAddress, PING_TIMEOUT_MS) { it.ping() }?.let { unwrap(it) }
+            exchange(owner, match, targetAddress, PING_TIMEOUT_MS, turnTimeoutMs = SCREEN_TURN_TIMEOUT_MS) { it.ping() }?.let { unwrap(it) }
             WearOsAppStatus.APP_RUNNING
         } catch (failure: WearOsLinkFailure) {
             failure.toAppStatus()
@@ -122,24 +122,24 @@ class BluetoothWearOsNodePort internal constructor(
 
     override suspend fun pullWatchSettings(targetAddress: String?, targetName: String?): Map<String, String>? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
-        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES) { it.pullPreferences() }?.let { unwrap(it) }
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES, turnTimeoutMs = SCREEN_TURN_TIMEOUT_MS) { it.pullPreferences() }?.let { unwrap(it) }
     }
 
     override fun announcedCapabilities(targetAddress: String?): Set<String> = targetAddress?.let { announced[it] }.orEmpty()
 
     override suspend fun pullHardwareReport(targetAddress: String?, targetName: String?): WearLinkHardware.Report? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
-        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_HARDWARE) { it.pullHardware() }?.let { unwrap(it) }
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_HARDWARE, turnTimeoutMs = SCREEN_TURN_TIMEOUT_MS) { it.pullHardware() }?.let { unwrap(it) }
     }
 
     override suspend fun pullDescribedSettings(targetAddress: String?, targetName: String?): List<WearLinkSettings.Setting>? = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo null
-        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkSettings.CAPABILITY) { it.pullSettings() }?.let { unwrap(it) }
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkSettings.CAPABILITY, turnTimeoutMs = SCREEN_TURN_TIMEOUT_MS) { it.pullSettings() }?.let { unwrap(it) }
     }
 
     override suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean = onIo { owner ->
         val match = bondedWatchOrNull(targetAddress, targetName) ?: return@onIo false
-        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES) { it.setPreference(key, value) } is WearLinkOutcome.Ok
+        exchange(owner, match, targetAddress, PING_TIMEOUT_MS, WearLinkProtocol.CAP_PREFERENCES, turnTimeoutMs = SCREEN_TURN_TIMEOUT_MS) { it.setPreference(key, value) } is WearLinkOutcome.Ok
     }
 
     override suspend fun controlWorkout(
@@ -316,12 +316,13 @@ class BluetoothWearOsNodePort internal constructor(
         timeoutMs: Long,
         capability: String? = null,
         background: Boolean = false,
+        turnTimeoutMs: Long = timeoutMs,
         ask: (WearLinkSession) -> WearLinkOutcome<T>,
     ): WearLinkOutcome<T>? {
         // One link per bonded watch; the token follows the address the watch was added under, so a session is kept per both.
         val watch = match.address.uppercase()
         val key = "$watch ${registeredAddress.orEmpty().uppercase()}"
-        return sessions.request(watch, key, owner, timeoutMs, capability, background, open = { guard -> open(match, registeredAddress, guard) }, ask)
+        return sessions.request(watch, key, owner, timeoutMs, capability, background, turnTimeoutMs, open = { guard -> open(match, registeredAddress, guard) }, ask)
     }
 
     /** The bonded entry for the registered watch. Throws [WearOsLinkFailure.BluetoothOff] or [WearOsLinkFailure.NotBonded]. */
@@ -390,9 +391,12 @@ class BluetoothWearOsNodePort internal constructor(
     private companion object {
         /**
          * Connect (paging plus service lookup), the hello and the ping together, once the call has
-         * the link; it waits up to as long again for its turn.
+         * the link. Other callers wait up to as long again for their turn.
          */
         const val PING_TIMEOUT_MS = 10_000L
+
+        /** How long a screen's request waits for its turn: a running sync holds the link well past [PING_TIMEOUT_MS]. */
+        const val SCREEN_TURN_TIMEOUT_MS = 90_000L
 
         /** The most one pull waits for the link and its page. */
         const val PULL_TIMEOUT_MS = 30_000L

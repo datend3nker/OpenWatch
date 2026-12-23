@@ -36,6 +36,7 @@ import tech.mmarca.openwatch.wearlink.Page
 import tech.mmarca.openwatch.wearlink.RelayedNotification
 import tech.mmarca.openwatch.wearlink.WearLinkConnection
 import tech.mmarca.openwatch.wearlink.WearLinkNotifications
+import tech.mmarca.openwatch.wearlink.WearLinkOutcome
 import tech.mmarca.openwatch.wearlink.WearLinkPreferences
 import tech.mmarca.openwatch.wearlink.WearLinkPlans
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
@@ -443,6 +444,28 @@ class BluetoothWearOsNodePortTest {
 
         assertEquals(1, watch.connects.get())
         assertEquals(listOf("PREF"), watch.data.asked)
+    }
+
+    @Test
+    fun `a screen's request outwaits a sync that holds the link longer than the request itself may take`() = runTest {
+        port.pullWatchSettings(REGISTERED, NAME)
+
+        withContext(Dispatchers.IO) {
+            val held = CountDownLatch(1)
+            val sync = async {
+                sessions.request(BOND, "$BOND $REGISTERED", owner = null, timeoutMillis = 30_000, capability = null, open = { error("a second connection") }) {
+                    held.countDown()
+                    Thread.sleep(11_000)
+                    WearLinkOutcome.Ok(Unit)
+                }
+            }
+            held.await()
+
+            assertNotNull(port.pullWatchSettings(REGISTERED, NAME))
+            sync.await()
+        }
+
+        assertEquals(1, watch.connects.get())
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
