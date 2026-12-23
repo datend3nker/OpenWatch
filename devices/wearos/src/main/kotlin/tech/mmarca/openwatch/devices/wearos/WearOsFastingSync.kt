@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
@@ -33,6 +35,9 @@ class WearOsFastingSync @Inject constructor(
     @param:ApplicationScope private val appScope: CoroutineScope,
     private val dispatchers: DispatcherProvider,
 ) {
+    /** One exchange at a time, so a retry cannot put an older plan over a newer one. */
+    private val exchanging = Mutex()
+
     /** Sends a changed plan to the watches at once; called once, when the app starts. */
     fun start() {
         (appScope + dispatchers.io).launch {
@@ -46,7 +51,9 @@ class WearOsFastingSync @Inject constructor(
         for (watch in devices.devices.filter { it.isWearOs && it.enabled }) sync(watch, DIRECT)
     }
 
-    internal suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
+    internal suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) = exchanging.withLock { exchange(device, retry) }
+
+    private suspend fun exchange(device: BleSensorDevice, retry: WearOsLinkRetry) {
         try {
             val events = retry.run { nodePort.pullFastingEvents(device.address, device.bluetoothName) }
             if (!events.isNullOrEmpty()) {

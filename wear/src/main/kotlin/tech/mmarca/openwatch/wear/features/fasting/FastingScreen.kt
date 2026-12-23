@@ -115,16 +115,17 @@ internal fun FastingButton(
     )
 }
 
-private enum class Confirm { NONE, END, OFF }
-
 /**
  * The fasting timer: a ring of how far the fast, or the time to the next one, has run, the time
  * left, and the taps that change it. Ending a fast and turning the timer off ask first.
  */
 @Composable
 internal fun FastingScreen(state: FastingState, act: (WearLinkFasting.Action) -> Unit, now: Long = rememberNow()) {
-    var confirm by rememberSaveable { mutableStateOf(Confirm.NONE) }
+    // The fast the end question was asked about, by its start: a plan arriving meanwhile must not end another.
+    var endAsked by rememberSaveable { mutableStateOf<Long?>(null) }
+    var offAsked by rememberSaveable { mutableStateOf(false) }
     val view = FastingTimer.view(state, now)
+    val running = (view as? FastingView.Fasting)?.window?.startMillis
     ScreenScaffold {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Ring(view, now)
@@ -134,21 +135,21 @@ internal fun FastingScreen(state: FastingState, act: (WearLinkFasting.Action) ->
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Figures(view, state.plan.label, now)
-                Taps(view, onStart = { act(WearLinkFasting.Action.START) }, onEnd = { confirm = Confirm.END }, onOff = { confirm = Confirm.OFF })
+                Taps(view, onStart = { act(WearLinkFasting.Action.START) }, onEnd = { endAsked = running }, onOff = { offAsked = true })
             }
         }
     }
     ConfirmDialog(
-        visible = confirm == Confirm.END,
+        visible = endAsked != null && endAsked == running,
         title = R.string.fasting_end_question,
-        onDismiss = { confirm = Confirm.NONE },
+        onDismiss = { endAsked = null },
         onConfirm = { act(WearLinkFasting.Action.BREAK) },
     )
     ConfirmDialog(
-        visible = confirm == Confirm.OFF,
+        visible = offAsked,
         title = R.string.fasting_off_question,
         text = R.string.fasting_off_hint,
-        onDismiss = { confirm = Confirm.NONE },
+        onDismiss = { offAsked = false },
         onConfirm = { act(WearLinkFasting.Action.STOP) },
     )
 }

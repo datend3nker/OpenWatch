@@ -24,12 +24,13 @@ class LinkFastingStoreTest {
     private val vitals = "tech.mmarca.openvitals"
     private val published = mutableListOf<OpenLinkFastingEvent>()
     private val restored = mutableListOf<OpenLinkFastingEvent>()
+    private var now = 500L
 
     private fun record(capabilities: Set<String> = setOf(OpenLink.CAPABILITY_FASTING)) =
         OpenLinkClientRecord(vitals, "sig", OpenLinkTrust.TRUSTED, capabilities)
 
     private fun store(vararg records: OpenLinkClientRecord = arrayOf(record())) =
-        LinkFastingStore(prefs, MutableStateFlow(records.toList()), { published += it }, { restored += it })
+        LinkFastingStore(prefs, MutableStateFlow(records.toList()), { published += it }, { restored += it }, { now })
 
     private val plan = OpenLinkFastingPlan(listOf(OpenLinkFastingWindow(1_000, 5_000)), "16:8", listOf(6_000), listOf(2_000))
     private val shared = SharedFastingPlan(listOf(SharedFastingWindow(1_000, 5_000)), "16:8", listOf(6_000), listOf(2_000))
@@ -82,6 +83,32 @@ class LinkFastingStoreTest {
         store.accept(vitals, plan)
         store.take(listOf(event("x", SharedFastingAction.STOP, 3_000)))
         assertEquals(SharedFastingPlan(), store().plan())
+    }
+
+    @Test
+    fun `a stop from before the plan leaves the plan`() {
+        val store = store()
+        now = 4_000
+        store.accept(vitals, plan)
+        store.take(listOf(event("x", SharedFastingAction.STOP, 3_000)))
+        // The plan stays, and says its author did not know of the stop.
+        assertEquals(shared, store().plan())
+        assertEquals(0L, store().plan()?.absorbedThroughMillis)
+    }
+
+    @Test
+    fun `an action not yet acknowledged, from this watch or another, is never counted as known`() {
+        val store = store()
+        store.take(listOf(event("a", SharedFastingAction.START, 1_000), event("b", SharedFastingAction.BREAK, 2_000)))
+        store.acknowledged(listOf("b"))
+        store.accept(vitals, plan)
+        assertEquals(999L, store.plan()?.absorbedThroughMillis)
+
+        store.acknowledged(listOf("a"))
+        store.accept(vitals, plan)
+        assertEquals(2_000L, store.plan()?.absorbedThroughMillis)
+        store.take(listOf(event("late", SharedFastingAction.BREAK, 1_500)))
+        assertEquals(1_499L, store().plan()?.absorbedThroughMillis)
     }
 
     @Test

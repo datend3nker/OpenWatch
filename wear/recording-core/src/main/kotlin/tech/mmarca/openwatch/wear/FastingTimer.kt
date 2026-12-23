@@ -46,8 +46,9 @@ object FastingTimer {
         var windows = state.plan.windows
         var stopped = false
         var silenced = false
-        state.actions.map { it.event }
-            .filter { it.atMillis > state.plan.absorbedMillis }
+        // An action no phone has yet is one no plan's author can have known, whatever another watch's time says.
+        state.actions.filter { !it.sent || it.event.atMillis > state.plan.absorbedMillis }
+            .map { it.event }
             .sortedBy { it.atMillis }
             .forEach { event ->
                 val at = event.atMillis
@@ -59,7 +60,8 @@ object FastingTimer {
                     }
                     WearLinkFasting.Action.START -> {
                         stopped = false
-                        if (state.lengthMillis > 0 && windows.none { at >= it.startMillis && at < it.endMillis }) {
+                        // Over a plan that did not know of it, the fast the wearer started is the one that runs.
+                        if (state.lengthMillis > 0) {
                             val own = WearLinkFasting.Window(at, at + state.lengthMillis)
                             windows = windows.filterNot { it.startMillis < own.endMillis && it.endMillis > own.startMillis } + own
                         }
@@ -100,7 +102,7 @@ object FastingTimer {
         )
     }
 
-    /** [state] after the wearer did [action] at [now], or null where it makes no sense then (a second tap). */
+    /** [state] after the wearer did [action] at [now], or null where it makes no sense then (a second tap) or no room is left. */
     fun act(state: FastingState, action: WearLinkFasting.Action, id: String, now: Long): FastingState? {
         val view = view(state, now)
         val possible = when (action) {
@@ -109,8 +111,13 @@ object FastingTimer {
             WearLinkFasting.Action.STOP -> view is FastingView.Fasting || view is FastingView.Eating
         }
         if (!possible) return null
-        val actions = (state.actions + FastingAction(WearLinkFasting.Event(id, action, now))).takeLast(WearLinkFasting.MAX_EVENTS)
-        return state.copy(actions = actions)
+        // Room is made of what a phone already has; an action no phone has yet is never given up.
+        var actions = state.actions
+        while (actions.size >= WearLinkFasting.MAX_EVENTS) {
+            val oldest = actions.firstOrNull { it.sent } ?: return null
+            actions = actions - oldest
+        }
+        return state.copy(actions = actions + FastingAction(WearLinkFasting.Event(id, action, now)))
     }
 
     /** The phone has stored the events [ids]. */

@@ -58,6 +58,33 @@ class FastingTimerTest {
     }
 
     @Test
+    fun `a new plan that does not know of an early start does not move it`() {
+        val at = start + 20 * hour
+        val moved = plan.copy(windows = listOf(window(at - hour)))
+        val after = FastingTimer.withPlan(state.act(Action.START, at), moved, at + hour)
+        assertEquals(FastingView.Fasting(window(at)), FastingTimer.view(after, at + hour))
+    }
+
+    @Test
+    fun `an action no phone has is never dropped for a newer one`() {
+        var full = state
+        repeat(WearLinkFasting.MAX_EVENTS) {
+            val at = start + hour + it * 2
+            full = full.act(if (it % 2 == 0) Action.BREAK else Action.START, if (it % 2 == 0) at else at + 1, "e$it")
+        }
+        assertNull(FastingTimer.act(full, Action.BREAK, "more", start + 2 * hour))
+        val room = FastingTimer.act(FastingTimer.sent(full, listOf("e0")), Action.BREAK, "more", start + 2 * hour)!!
+        assertEquals("e1", room.actions.first().event.id)
+    }
+
+    @Test
+    fun `an action no phone has holds over a plan that claims a later time`() {
+        val broken = state.act(Action.BREAK, start + 5 * hour)
+        val after = FastingTimer.withPlan(broken, plan.copy(absorbedMillis = start + 6 * hour), start + 7 * hour)
+        assertEquals(FastingView.Eating(start + 5 * hour, start + day, true), FastingTimer.view(after, start + 7 * hour))
+    }
+
+    @Test
     fun `stop turns the timer and its reminders off until a plan made after it`() {
         val stopped = state.act(Action.STOP, start + hour, "x")
         assertEquals(FastingView.Stopped(true), FastingTimer.view(stopped, start + day + hour))

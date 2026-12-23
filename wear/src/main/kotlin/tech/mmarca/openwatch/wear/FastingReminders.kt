@@ -40,7 +40,7 @@ internal class FastingReminders(
     fun fire() {
         val now = clock()
         val current = state()
-        val due = FastingTimer.reminders(current, after()).takeWhile { it.first <= now + EARLY_MILLIS }
+        val due = FastingTimer.reminders(current, after()).takeWhile { it.first <= now }
         if (due.isNotEmpty()) {
             prefs.edit { putLong(KEY_THROUGH, due.last().first) }
             // One of each kind: of several missed ones only the newest is worth a buzz.
@@ -98,7 +98,6 @@ internal class FastingReminders(
         const val MEAL_NOTIFICATION_ID = 12
         const val DRINK_NOTIFICATION_ID = 13
 
-        private const val EARLY_MILLIS = 60_000L
         private const val LATE_MILLIS = 30 * 60_000L
         private const val TIMEOUT_MILLIS = 2 * 60 * 60_000L
     }
