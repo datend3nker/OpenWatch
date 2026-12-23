@@ -92,7 +92,7 @@ internal class WearOsSessionCache(
 
     /**
      * [ask] over [watch]'s session for [key] (the session's token), in a turn of the watch's link:
-     * waits for the turn up to [timeoutMillis], then runs under a watchdog of [timeoutMillis]. Null,
+     * waits for the turn up to [turnTimeoutMillis], then runs under a watchdog of [timeoutMillis]. Null,
      * and nothing sent, when the session's hello did not announce [capability]. [open] connects and
      * says hello when no session can be reused; a session it opens belongs to [owner]. A
      * [background] request lets the others go first. Throws what [open] throws, and
@@ -105,12 +105,13 @@ internal class WearOsSessionCache(
         timeoutMillis: Long,
         capability: String?,
         background: Boolean = false,
+        turnTimeoutMillis: Long = timeoutMillis,
         open: (WearOsLinkGuard) -> WearLinkSession,
         ask: (WearLinkSession) -> WearLinkOutcome<T>,
     ): WearLinkOutcome<T>? {
         val link = synchronized(lock) { links.getOrPut(watch) { Link() } }
         val turn = Turn(owner, background)
-        if (!awaitTurn(link, turn, timeoutMillis)) {
+        if (!awaitTurn(link, turn, turnTimeoutMillis)) {
             WearOsLog.log("link busy for the whole timeout; nothing asked")
             throw WearOsLinkFailure.NoAnswer()
         }
