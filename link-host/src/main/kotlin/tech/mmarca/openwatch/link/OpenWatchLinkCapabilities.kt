@@ -9,6 +9,7 @@ import tech.mmarca.openlink.OpenLinkLiveSubscription
 import tech.mmarca.openlink.OpenLinkObservation
 import tech.mmarca.openlink.OpenLinkObservationKey
 import tech.mmarca.openlink.OpenLinkPlans
+import tech.mmarca.openlink.OpenLinkSleepNights
 import tech.mmarca.openlink.OpenLinkProfile
 import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingRequest
@@ -33,6 +34,7 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val ecgRecordings: LinkEcgRecordings,
     private val plans: LinkPlansStore,
     private val observations: LinkObservations,
+    private val sleepNights: LinkSleepNightsStore,
 ) : OpenLinkHostCapabilities {
 
     override fun profile(): OpenLinkProfile = profileSync.current()
@@ -91,6 +93,8 @@ class OpenWatchLinkCapabilities @Inject constructor(
 
     /** The store keeps the caller's list; the next sync of a watch hands it on. */
     override fun setPlans(caller: OpenLinkCaller, plans: OpenLinkPlans) = this.plans.accept(caller.packageName, plans)
+
+    override fun setSleepNights(caller: OpenLinkCaller, nights: OpenLinkSleepNights) = sleepNights.accept(caller.packageName, nights)
 
     override fun ecgRecordings(sinceMillis: Long): List<OpenLinkEcgRecording> = ecgRecordings.current()
 

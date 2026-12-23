@@ -46,6 +46,8 @@ import tech.mmarca.openwatch.devices.alarm.mergeAlarmSamples
 import tech.mmarca.openwatch.devices.core.woke.WokeQuestionStore
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
+import tech.mmarca.openwatch.devices.core.SharedSleepNight
+import tech.mmarca.openwatch.devices.core.SharedSleepNights
 import tech.mmarca.openwatch.devices.core.SharedPlan
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPhase
 import tech.mmarca.openwatch.devices.core.sync.DeviceSyncPort
@@ -139,6 +141,7 @@ class WearOsWatchSyncService(
     private val goals: suspend () -> List<Pair<String, String>> = { emptyList() },
     /** The workout plans the connected apps share, which the watch runs without the phone. */
     private val plans: () -> List<SharedPlan> = { emptyList() },
+    private val sleepNights: () -> Map<Long, SharedSleepNight> = { emptyMap() },
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
     runDynamicsRepository: WearOsRunDynamicsRepository = WearOsRunDynamicsRepository { _, _ -> },
     /** Where the watch's ECGs and pulse-wave windows are kept; no Health Connect type holds them either. */
@@ -162,6 +165,7 @@ class WearOsWatchSyncService(
         preferences: WearOsSyncPreferences,
         sharedGoals: SharedGoals,
         sharedPlans: SharedPlans,
+        sharedSleepNights: SharedSleepNights,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
@@ -179,6 +183,7 @@ class WearOsWatchSyncService(
         { bodyProfile.declared() },
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
+        sharedSleepNights::current,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add, watchAlarms::add, skiMinutes,
         napStore, { preferences.autoConfirmUnambiguousNaps }, wokeStore, { mergeAlarmSamples(alarmClock.samples(), watchAlarms.samplesFlow.value) },
@@ -234,18 +239,14 @@ class WearOsWatchSyncService(
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
     private val napQuestions = WearOsNapQuestionSync(nodePort, napStore, clock)
-    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone) { cursors.skinNightMedians(it) }
+    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() })
 
-    private val linkRetry = object : WearOsLinkRetry {
-        override suspend fun <T> run(pull: suspend () -> T): T = retryOnce(pull)
-    }
+    private val linkRetry = object : WearOsLinkRetry { override suspend fun <T> run(pull: suspend () -> T): T = retryOnce(pull) }
 
     private val reader = WearOsSeriesReader(nodePort, linkRetry)
     private val skiMinutes = WearOsSkiMinutes(skiMinutes, reader)
 
-    init {
-        WearOsLog.installLogcatSink()
-    }
+    init { WearOsLog.installLogcatSink() }
 
     override fun canSync(device: BleSensorDevice): Boolean = device.isWearOs
 

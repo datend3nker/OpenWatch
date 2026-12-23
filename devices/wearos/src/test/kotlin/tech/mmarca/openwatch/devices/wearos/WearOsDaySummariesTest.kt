@@ -9,6 +9,7 @@ import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import tech.mmarca.openwatch.devices.core.SharedSleepNight
 import tech.mmarca.openwatch.healthconnect.DayTotals
 
 class WearOsDaySummariesTest {
@@ -115,5 +116,66 @@ class WearOsDaySummariesTest {
             listOf(LocalDate.of(2026, 11, 7), LocalDate.of(2026, 11, 8), day),
             WearOsDaySummaries.lastDays(at("2026-11-09T12:00:00Z"), zone, 3),
         )
+    }
+
+    private val rawNight = session(
+        "2026-11-08T23:00:00Z", "2026-11-09T06:00:00Z",
+        listOf(stage("2026-11-08T23:00:00Z", "2026-11-09T06:00:00Z", SleepSessionRecord.STAGE_TYPE_LIGHT)),
+    )
+
+    @Test
+    fun `a night the connected app resolved replaces the Health Connect pick of its day`() {
+        val merged = SharedSleepNight(
+            epochDay = day.toEpochDay(), asleepMinutes = 455, awakeMinutes = 30, remMinutes = 100, lightMinutes = 250,
+            deepMinutes = 75, inBedMinutes = 490, bedStartMinute = 22 * 60 + 10, bedEndMinute = 6 * 60 + 20,
+        )
+        val summary = WearOsDaySummaries.summaries(
+            listOf(day), zone, listOf(rawNight), emptyList(), emptyMap(), sharedNights = mapOf(day.toEpochDay() to merged),
+        ).single()
+        assertEquals(455, summary.sleepMinutes)
+        assertEquals(30, summary.awakeMinutes)
+        assertEquals(100, summary.remMinutes)
+        assertEquals(250, summary.lightMinutes)
+        assertEquals(75, summary.deepMinutes)
+        assertEquals(490, summary.bedMinutes)
+        assertEquals(22 * 60 + 10, summary.bedStartMinute)
+        assertEquals(6 * 60 + 20, summary.bedEndMinute)
+    }
+
+    @Test
+    fun `a figure the connected app does not know stays unknown, it is not filled from Health Connect`() {
+        val summary = WearOsDaySummaries.summaries(
+            listOf(day), zone, listOf(rawNight), emptyList(), emptyMap(),
+            sharedNights = mapOf(day.toEpochDay() to SharedSleepNight(day.toEpochDay(), asleepMinutes = 400)),
+        ).single()
+        assertEquals(400, summary.sleepMinutes)
+        assertNull(summary.lightMinutes)
+        assertNull(summary.bedMinutes)
+        assertNull(summary.bedStartMinute)
+    }
+
+    @Test
+    fun `without a shared night Health Connect's pick is used`() {
+        val summary = WearOsDaySummaries.summaries(listOf(day), zone, listOf(rawNight), emptyList(), emptyMap()).single()
+        assertEquals(420, summary.sleepMinutes)
+        assertEquals(420, summary.lightMinutes)
+    }
+
+    @Test
+    fun `a shared night of another date does not touch the day`() {
+        val other = SharedSleepNight(day.minusDays(1).toEpochDay(), asleepMinutes = 300, lightMinutes = 300)
+        val summary = WearOsDaySummaries.summaries(
+            listOf(day), zone, listOf(rawNight), emptyList(), emptyMap(), sharedNights = mapOf(other.epochDay to other),
+        ).single()
+        assertEquals(420, summary.sleepMinutes)
+    }
+
+    @Test
+    fun `a day with a shared night shows it although Health Connect has none`() {
+        val summary = WearOsDaySummaries.summaries(
+            listOf(day), zone, emptyList(), emptyList(), emptyMap(),
+            sharedNights = mapOf(day.toEpochDay() to SharedSleepNight(day.toEpochDay(), asleepMinutes = 380)),
+        ).single()
+        assertEquals(380, summary.sleepMinutes)
     }
 }

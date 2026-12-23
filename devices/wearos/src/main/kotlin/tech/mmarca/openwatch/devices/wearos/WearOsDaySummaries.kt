@@ -6,6 +6,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import tech.mmarca.openwatch.devices.core.SharedSleepNight
 import tech.mmarca.openwatch.healthconnect.DayTotals
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.WearLinkDaily
@@ -30,7 +31,10 @@ internal object WearOsDaySummaries {
         resting: List<RestingHeartRateRecord>,
         totals: Map<LocalDate, DayTotals>,
         skinNights: List<WearOsSkinTemperatureImport.NightMedian> = emptyList(),
+        sharedNights: Map<Long, SharedSleepNight> = emptyMap(),
     ): List<DaySummary> = days.map { date ->
+        // The night a connected app resolved (its source, merging and window) wins over the pick from Health Connect.
+        val shared = sharedNights[date.toEpochDay()]
         val night = sleep.filter { it.endTime.atZone(zone).toLocalDate() == date }
             .maxByOrNull { Duration.between(it.startTime, it.endTime) }
         val restingBpm = resting.filter { it.time.atZone(zone).toLocalDate() == date }.maxByOrNull { it.time }?.beatsPerMinute
@@ -42,14 +46,14 @@ internal object WearOsDaySummaries {
         val skinBaseline = skinMedian?.let { WearOsSkinTemperatureImport.baseline(skinNight, skinNights) }
         DaySummary(
             epochDay = date.toEpochDay(),
-            sleepMinutes = night?.let { asleepMinutes(it, stages) },
-            awakeMinutes = stages?.get(Stage.AWAKE),
-            remMinutes = stages?.get(Stage.REM),
-            lightMinutes = stages?.get(Stage.LIGHT),
-            deepMinutes = stages?.get(Stage.DEEP),
-            bedMinutes = night?.let { Duration.between(it.startTime, it.endTime).toMinutes().toInt().coerceIn(0, WearLinkDaily.MAX_MINUTES) },
-            bedStartMinute = night?.let { minuteOfDay(it.startTime, zone) },
-            bedEndMinute = night?.let { minuteOfDay(it.endTime, zone) },
+            sleepMinutes = if (shared != null) shared.asleepMinutes.clamped() else night?.let { asleepMinutes(it, stages) },
+            awakeMinutes = if (shared != null) shared.awakeMinutes.clamped() else stages?.get(Stage.AWAKE),
+            remMinutes = if (shared != null) shared.remMinutes.clamped() else stages?.get(Stage.REM),
+            lightMinutes = if (shared != null) shared.lightMinutes.clamped() else stages?.get(Stage.LIGHT),
+            deepMinutes = if (shared != null) shared.deepMinutes.clamped() else stages?.get(Stage.DEEP),
+            bedMinutes = if (shared != null) shared.inBedMinutes.clamped() else night?.let { Duration.between(it.startTime, it.endTime).toMinutes().toInt().coerceIn(0, WearLinkDaily.MAX_MINUTES) },
+            bedStartMinute = if (shared != null) shared.bedStartMinute else night?.let { minuteOfDay(it.startTime, zone) },
+            bedEndMinute = if (shared != null) shared.bedEndMinute else night?.let { minuteOfDay(it.endTime, zone) },
             restingBpm = restingBpm?.toInt()?.coerceIn(0, WearLinkProtocol.MAX_BPM),
             // Clamped to what `PUT_DAY` takes: a value past it would make the watch refuse the whole day.
             activeKcal = dayTotals?.activeKcal?.let { Math.round(it).toInt().coerceIn(0, WearLinkDaily.MAX_KCAL) },
@@ -64,6 +68,8 @@ internal object WearOsDaySummaries {
             },
         )
     }
+
+    private fun Int?.clamped(): Int? = this?.coerceIn(0, WearLinkDaily.MAX_MINUTES)
 
     private fun minuteOfDay(at: Instant, zone: ZoneId): Int = at.atZone(zone).toLocalTime().toSecondOfDay() / 60
 

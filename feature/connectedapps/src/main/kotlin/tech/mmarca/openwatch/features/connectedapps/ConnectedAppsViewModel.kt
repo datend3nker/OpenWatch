@@ -118,6 +118,7 @@ class ConnectedAppsViewModel @Inject constructor(
             OpenLink.CAPABILITY_ECG,
             OpenLink.CAPABILITY_PLANS,
             OpenLink.CAPABILITY_OBSERVATIONS,
+            OpenLink.CAPABILITY_SLEEP,
         )
     }
 }

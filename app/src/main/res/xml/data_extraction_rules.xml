@@ -22,5 +22,6 @@
         <exclude domain="sharedpref" path="wearos_link.xml" />
         <exclude domain="sharedpref" path="openlink_trust.xml" />
         <exclude domain="sharedpref" path="openlink_profile.xml" />
+        <exclude domain="sharedpref" path="link_sleep_nights.xml" />
     </device-transfer>
 </data-extraction-rules>
