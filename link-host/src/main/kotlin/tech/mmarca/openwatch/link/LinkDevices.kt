@@ -20,6 +20,7 @@ import tech.mmarca.openlink.OpenLinkSampleType
 import tech.mmarca.openlink.OpenLinkSyncResult
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
+import tech.mmarca.openwatch.data.repository.OpenWatchPreferences
 import tech.mmarca.openwatch.devices.core.DeviceFamilies
 import tech.mmarca.openwatch.devices.core.DeviceFeature
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPort
@@ -42,6 +43,7 @@ class LinkDevices @Inject constructor(
     syncController: DeviceSyncController,
     families: DeviceFamilies,
     recordedWorkouts: Set<@JvmSuppressWildcards RecordedWorkoutPort>,
+    preferences: OpenWatchPreferences,
     @ApplicationScope appScope: CoroutineScope,
 ) {
     private val scope = appScope
@@ -52,13 +54,15 @@ class LinkDevices @Inject constructor(
         families.connections,
         // What a device announced last (its GPS receiver) is read inside; it is read again when that changes.
         recordedWorkouts.map { it.routeChanges }.merge().onStart { emit(Unit) },
-    ) { registered, sync, connections, _ ->
+        preferences.phoneGpsForWatchFlow,
+    ) { registered, sync, connections, _, phoneGps ->
         linkDevices(
             registered, sync.syncingDeviceIds, families, connections, sync.attempts,
             recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes.orEmpty() },
             recordsRoute = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.recordsRoute(device) == true },
             reportsLive = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true },
             takesLap = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesLap(device) == true },
+            takesPhoneGps = { device -> phoneGps && recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesPhoneFixes(device) == true },
         )
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyList())
 }
@@ -78,6 +82,8 @@ internal fun linkDevices(
     reportsLive: (BleSensorDevice) -> Boolean = { false },
     /** Whether [device] takes a lap or a next step (OpenLink's `LAP`). */
     takesLap: (BleSensorDevice) -> Boolean = { false },
+    /** Whether [device] takes the phone's positions and the user switched that on (OpenLink's `PHONE_GPS`). */
+    takesPhoneGps: (BleSensorDevice) -> Boolean = { false },
 ): List<OpenLinkDevice> =
     registered.mapNotNull { device ->
         val family = families.of(device) ?: return@mapNotNull null
@@ -113,7 +119,12 @@ internal fun linkDevices(
                 buildSet {
                     addAll(RECORDED_WORKOUT_FEATURES)
                     if (recordsRoute(device)) add(OpenLinkRecordingFeature.GPS)
-                    if (reportsLive(device)) add(OpenLinkRecordingFeature.LIVE_METRICS)
+                    if (reportsLive(device)) {
+                        add(OpenLinkRecordingFeature.LIVE_METRICS)
+                        // The phone takes over only from a watch that reports live figures (the fallback).
+                        add(OpenLinkRecordingFeature.PHONE_SEGMENTS)
+                    }
+                    if (takesPhoneGps(device)) add(OpenLinkRecordingFeature.PHONE_GPS)
                     if (takesLap(device)) add(OpenLinkRecordingFeature.LAP)
                 }
             },

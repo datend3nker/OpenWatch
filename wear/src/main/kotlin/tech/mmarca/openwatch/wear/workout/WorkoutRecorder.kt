@@ -9,6 +9,7 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
@@ -94,6 +95,9 @@ class WorkoutRecorder internal constructor(
 
     /** The running workout records in the GPS saving mode ([GpsSaver]). */
     private var gpsSaver = false
+
+    /** Whether the watch's own GPS is read while the phone may give its positions; recorder thread. */
+    private var phoneGps = PhoneGpsSwitch(0)
     private var lowBattery = LowBatteryWarning()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockRenewedAt = 0L
@@ -185,6 +189,7 @@ class WorkoutRecorder internal constructor(
         lowBattery = LowBatteryWarning()
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = this.gpsSaver)
         tracker = t
+        phoneGps = PhoneGpsSwitch(now)
         zoneGuard = (goal as? WorkoutGoal.Zone)?.let { zoneGuardFor(it, prefs) }
         // A goal this watch cannot measure (a distance without GPS, energy without a weight, a zone without a
         // maximum) is dropped: it would only be saved as missed. A start from the phone can carry any.
@@ -418,7 +423,7 @@ class WorkoutRecorder internal constructor(
      * app was opened, the updates asked for while Android withheld the location are asked for again.
      */
     private fun checkGps(now: Long) {
-        if (!usesGps || now - gpsCheckedAt < GPS_CHECK_MILLIS) return
+        if (!usesGps || !phoneGps.ownGpsOn || now - gpsCheckedAt < GPS_CHECK_MILLIS) return
         gpsCheckedAt = now
         val before = gpsProblem
         val problem = gpsAccess.problem()
@@ -439,6 +444,7 @@ class WorkoutRecorder internal constructor(
                 finish()
                 return
             }
+            switchGps(now)
             checkGps(now)
             warnLowBattery()
             if (t.autoPauseStep(now)) {
@@ -538,7 +544,38 @@ class WorkoutRecorder internal constructor(
             accuracyMetres = if (location.hasAccuracy()) location.accuracy.toDouble() else null,
             speedMetresPerSecond = if (location.hasSpeed()) location.speed.toDouble() else null,
         )
+        phoneGps.onOwnFix(System.currentTimeMillis())
         t.onFix(fix)?.let(store::savePoint)
+    }
+
+    /**
+     * Positions of the phone for the running workout, oldest first ([PhoneGpsSwitch] says whether they are taken and
+     * whether the watch's GPS stays off). Ignored without a route of its own to fall back on. Any thread.
+     */
+    fun phoneFixes(fixes: List<WearLinkWorkoutControl.PhoneFix>) {
+        val heardAt = System.currentTimeMillis()
+        post { t ->
+            if (!usesGps) return@post
+            for (phone in fixes) {
+                if ((phone.accuracyMetres ?: 0.0) > WorkoutTracker.MAX_ACCURACY_METRES) continue
+                val at = heardAt - phone.ageMillis
+                if (!phoneGps.onPhoneFix(at, phone.latitude, phone.longitude, (t.snapshot(at).steps ?: 0).toLong())) continue
+                val fix = WorkoutFix(at, phone.latitude, phone.longitude, phone.altitudeMetres, phone.accuracyMetres, phone.speedMetresPerSecond)
+                t.onFix(fix)?.let(store::savePoint)
+            }
+            switchGps(heardAt)
+        }
+    }
+
+    private fun switchGps(now: Long) {
+        if (!usesGps || !phoneGps.update(now)) return
+        debug.event("Workout", "own_gps", "on" to phoneGps.ownGpsOn)
+        if (phoneGps.ownGpsOn) {
+            handler?.let { h -> runCatching { requestLocation(h) }.onFailure { Log.w(TAG, "Location refused", it) } }
+        } else {
+            runCatching { locations.removeUpdates(this) }
+            gpsProblem = null
+        }
     }
 
     private fun finish(atStop: RecoveryAtStop = RecoveryAtStop.NONE, endMillis: Long? = null) {

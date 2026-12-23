@@ -18,6 +18,11 @@ import java.util.Base64
  *   A `start` may end with the wearer's profile for that one workout ([WearLinkStartProfile], `p<maxHr>:<bounds>:<m|i>`,
  *   after the goal if there is one), only to a watch that announced [CAPABILITY_PROFILE]; the watch uses it for the
  *   workout's zones and units and neither keeps it nor changes its own settings.
+ *   And `fix` ([CAPABILITY_PHONE_GPS]): positions of the phone for a workout that runs, so the watch can leave its own
+ *   GPS off ([PhoneFix]; `WO_CTL fix <session> <ageMs>,<latE6>,<lonE6>,<accuracyDm|->,<altitudeDm|->,<speedCmS|->[;…]`,
+ *   at most [MAX_FIXES], oldest first), answered with a `WS` line. The age is how long before sending the phone heard the
+ *   position, so the two clocks need not agree. A watch that hears none for a while goes back to its own GPS.
+ *   Positions are never logged.
  * - `WL <session> <elapsedS> <hr|-> <zone|-> <distM|-> <speedDmS|-> <altM|-> <stepIdx|-> <stepRemain|-> <lapCount|->`:
  *   the figures of a running workout now ([Live]): the seconds without pauses, the heart rate, its zone (1 is the
  *   lowest), the distance in metres, the speed in decimetres a second, the altitude in metres, the plan's step from 0
@@ -65,10 +70,20 @@ object WearLinkWorkoutControl {
      */
     const val CAPABILITY_PROFILE: String = "sp"
 
-    /** Whether a watch announcing [capabilities] serves [command]: `live` and `lap` have a capability of their own. */
+    /** Announced by a watch with a GPS receiver that takes the phone's positions (`fix`) and leaves its own GPS off meanwhile. */
+    const val CAPABILITY_PHONE_GPS: String = "pg"
+
+    /** The most positions of one `fix`: the line with the longest session stays under [WearLinkProtocol.MAX_LINE_LENGTH]. */
+    const val MAX_FIXES: Int = 6
+
+    /** A position heard longer ago than this is not sent, or taken: the watch has gone on without it. */
+    const val MAX_FIX_AGE_MILLIS: Long = 30_000
+
+    /** Whether a watch announcing [capabilities] serves [command]: `live`, `lap` and `fix` have a capability of their own. */
     fun announced(command: Command, capabilities: Set<String>): Boolean = when (command) {
         Command.LIVE -> CAPABILITY_LIVE in capabilities
         Command.LAP -> CAPABILITY_NEXT in capabilities
+        Command.FIX -> CAPABILITY_PHONE_GPS in capabilities
         else -> true
     }
 
@@ -120,7 +135,10 @@ object WearLinkWorkoutControl {
         LIVE("live"),
 
         /** The next step of a running plan, or a lap marker when no plan runs; answered with the state. */
-        LAP("lap");
+        LAP("lap"),
+
+        /** Positions of the phone for the running workout ([PhoneFix]); answered with the state. */
+        FIX("fix");
 
         companion object {
             fun fromWord(word: String): Command? = entries.firstOrNull { it.word == word }
@@ -138,7 +156,7 @@ object WearLinkWorkoutControl {
     }
 
     /** [exerciseType] is read for [Command.START] only, [known] (the phase the phone was last told) for [Command.WATCH] only. */
-    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null, val profile: WearLinkStartProfile? = null)
+    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null, val profile: WearLinkStartProfile? = null, val fixes: List<PhoneFix> = emptyList())
 
     data class State(val sessionId: String?, val phase: Phase, val atMillis: Long, val reason: String? = null, val summary: Summary? = null)
 
@@ -178,6 +196,22 @@ object WearLinkWorkoutControl {
     private val STEP_REMAINING_RANGE = 0..1_000_000
     private val LAP_RANGE = 0..9_999
 
+    /** One position of the phone, as `fix` carries it. [ageMillis] counts back from the moment it was sent. */
+    data class PhoneFix(
+        val ageMillis: Long,
+        val latitude: Double,
+        val longitude: Double,
+        val accuracyMetres: Double? = null,
+        val altitudeMetres: Double? = null,
+        val speedMetresPerSecond: Double? = null,
+    ) {
+        val isValid: Boolean
+            get() = ageMillis in 0..MAX_FIX_AGE_MILLIS && latitude in -90.0..90.0 && longitude in -180.0..180.0
+
+        /** Without the position: it must not reach a log through a stray `toString`. */
+        override fun toString(): String = "PhoneFix(ageMillis=$ageMillis)"
+    }
+
     /** What a stopped workout gives beyond its Health Connect session, as OpenLink's workout summary takes it. Every part optional. */
     data class Summary(
         val zoneSeconds: List<Int> = emptyList(),
@@ -193,6 +227,7 @@ object WearLinkWorkoutControl {
             Command.START -> "$head ${control.exerciseType}" + (control.goal?.let { " $it" } ?: "") +
                 (control.profile?.takeUnless { it.isEmpty }?.let { " ${it.format()}" } ?: "")
             Command.WATCH -> "$head ${(control.known ?: Phase.NONE).word}"
+            Command.FIX -> "$head ${control.fixes.filter { it.isValid }.takeLast(MAX_FIXES).joinToString(";", transform = ::formatFix)}"
             else -> head
         }
     }
@@ -219,7 +254,34 @@ object WearLinkWorkoutControl {
             val known = fields.getOrNull(3)?.let(Phase::fromWord) ?: return null
             return Control(command, session, known = known)
         }
+        if (command == Command.FIX) {
+            val parts = fields.getOrNull(3)?.takeIf { fields.size == 4 }?.split(';') ?: return null
+            if (parts.size > MAX_FIXES) return null
+            return Control(command, session, fixes = parts.map { parseFix(it) ?: return null })
+        }
         return if (fields.size == 3) Control(command, session) else null
+    }
+
+    private fun formatFix(fix: PhoneFix): String {
+        // A figure out of bounds is left out, so the line's length stays bounded.
+        fun scaled(value: Double?, factor: Double): String =
+            value?.takeIf { it.isFinite() && it > -MAX_FIGURE && it < MAX_FIGURE }?.let { Math.round(it * factor).toString() } ?: NONE
+        return "${fix.ageMillis},${Math.round(fix.latitude * MICRO)},${Math.round(fix.longitude * MICRO)}," +
+            "${scaled(fix.accuracyMetres, DECI)},${scaled(fix.altitudeMetres, DECI)},${scaled(fix.speedMetresPerSecond, CENTI)}"
+    }
+
+    private fun parseFix(text: String): PhoneFix? {
+        val fields = text.split(',')
+        if (fields.size != 6) return null
+        fun scaled(field: String, factor: Double): Optional<Double>? = optional(field) { it.toLongOrNull()?.let { v -> v / factor } }
+        return PhoneFix(
+            ageMillis = fields[0].toLongOrNull() ?: return null,
+            latitude = (fields[1].toLongOrNull() ?: return null) / MICRO,
+            longitude = (fields[2].toLongOrNull() ?: return null) / MICRO,
+            accuracyMetres = (scaled(fields[3], DECI) ?: return null).value?.takeIf { it >= 0 },
+            altitudeMetres = (scaled(fields[4], DECI) ?: return null).value,
+            speedMetresPerSecond = (scaled(fields[5], CENTI) ?: return null).value?.takeIf { it >= 0 },
+        ).takeIf { it.isValid }
     }
 
     fun formatState(state: State): String {
@@ -302,6 +364,10 @@ object WearLinkWorkoutControl {
     private const val LIVE_FIELDS = 11
     private const val NONE = "-"
     private const val THOUSAND = 1000.0
+    private const val MICRO = 1_000_000.0
+    private const val DECI = 10.0
+    private const val CENTI = 100.0
+    private const val MAX_FIGURE = 100_000.0
 
     private fun encode(session: String): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(session.toByteArray(Charsets.UTF_8))

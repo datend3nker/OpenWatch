@@ -46,6 +46,8 @@ internal class RemoteWorkout(
     /** What starts and steers the watch's workout; each hands its command to the service and returns. */
     interface Controls {
         fun start(sport: WorkoutSport, goal: WorkoutGoal = WorkoutGoal.Open)
+        /** The phone's positions for the running workout. */
+        fun phoneFixes(fixes: List<WearLinkWorkoutControl.PhoneFix>) = Unit
         fun pause()
         fun resume()
         fun stop()
@@ -138,6 +140,10 @@ internal class RemoteWorkout(
             Command.STATE -> mine?.state() ?: State(control.sessionId, Phase.NONE, clock())
             Command.WATCH -> watch(control) { false }
             Command.LAP -> steerLap(mine, control)
+            Command.FIX -> {
+                if (mine != null && !mine.phase.isOver) controls.phoneFixes(control.fixes)
+                mine?.state() ?: State(control.sessionId, Phase.NONE, clock())
+            }
             Command.LIVE -> mine?.state() ?: State(control.sessionId, Phase.NONE, clock())
         }
     }

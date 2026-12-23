@@ -8,7 +8,7 @@
     <string name="link_streaming_waiting">Waiting for your watch, for %1$s</string>
     <string name="link_streaming_from">From %1$s</string>
     <string name="link_streaming_waiting_for">Waiting for a reading from %1$s</string>
-    <string name="phone_recording_channel">Phone recording of a training</string>
-    <string name="phone_recording_title">Recording your training on the phone</string>
-    <string name="phone_recording_text">The watch is out of reach. Distance and speed come from the phone\'s GPS.</string>
+    <string name="phone_recording_channel">Phone GPS during a training</string>
+    <string name="phone_recording_title">Phone GPS for your training</string>
+    <string name="phone_recording_text">Positions come from this phone\'s GPS while your training runs.</string>
 </resources>

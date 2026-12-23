@@ -76,9 +76,13 @@ fun SettingsRoute(
     val snackbar = LocalSnackbarHostState.current
     val scope = rememberCoroutineScope()
     var locationGranted by remember { mutableStateOf(hasLocationGrant(context)) }
+    // Which switch asked for the location grant, to set it once granted.
+    var locationForGps by rememberSaveable { mutableStateOf(false) }
     val locationRequester = rememberRuntimePermissionRequester { granted ->
         locationGranted = hasLocationGrant(context)
-        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) viewModel.setPhoneFallbackRecording(true)
+        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+            if (locationForGps) viewModel.setPhoneGpsForWatch(true) else viewModel.setPhoneFallbackRecording(true)
+        }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         locationGranted = hasLocationGrant(context)
@@ -102,7 +106,20 @@ fun SettingsRoute(
                 !enabled -> viewModel.setPhoneFallbackRecording(false)
                 locationGranted -> viewModel.setPhoneFallbackRecording(true)
                 // The notification grant is asked with it: the training's ongoing notice shows only with it.
-                else -> locationRequester.request(phoneFallbackPermissions())
+                else -> {
+                    locationForGps = false
+                    locationRequester.request(phoneFallbackPermissions())
+                }
+            }
+        },
+        onPhoneGpsForWatchChange = { enabled ->
+            when {
+                !enabled -> viewModel.setPhoneGpsForWatch(false)
+                locationGranted -> viewModel.setPhoneGpsForWatch(true)
+                else -> {
+                    locationForGps = true
+                    locationRequester.request(phoneFallbackPermissions())
+                }
             }
         },
         onOpenNotificationAccess = {
@@ -155,6 +172,7 @@ fun SettingsScreen(
     onRecordNapCandidatesChange: (Boolean) -> Unit = {},
     phoneLocationGranted: Boolean = true,
     onPhoneFallbackRecordingChange: (Boolean) -> Unit = {},
+    onPhoneGpsForWatchChange: (Boolean) -> Unit = {},
 ) {
     ScreenColumn(
         modifier = modifier,
@@ -228,19 +246,7 @@ fun SettingsScreen(
             onSelect = onUnitSystemChange,
         )
         SectionHeader(stringResource(R.string.settings_section_access))
-        SwitchCard(
-            title = stringResource(R.string.settings_phone_fallback_title),
-            info = stringResource(
-                if (state.phoneFallbackRecording && !phoneLocationGranted) {
-                    R.string.settings_phone_fallback_no_location
-                } else {
-                    R.string.settings_phone_fallback_body
-                },
-            ),
-            checked = state.phoneFallbackRecording,
-            onCheckedChange = onPhoneFallbackRecordingChange,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        PhoneLocationSwitches(state, phoneLocationGranted, onPhoneFallbackRecordingChange, onPhoneGpsForWatchChange)
         SettingsRow(
             title = stringResource(R.string.connected_apps_title),
             info = stringResource(R.string.connected_apps_settings_body),
@@ -387,6 +393,34 @@ private fun SettingsRow(title: String, onClick: (() -> Unit)?, body: String? = n
             info?.let { InfoButton(title = title, info = it) }
         }
     }
+}
+
+/** The two uses of the phone's GPS for a training another app started: taking it over, and giving the watch positions. */
+@Composable
+private fun PhoneLocationSwitches(
+    state: SettingsUiState,
+    granted: Boolean,
+    onFallbackChange: (Boolean) -> Unit,
+    onPhoneGpsChange: (Boolean) -> Unit,
+) {
+    SwitchCard(
+        title = stringResource(R.string.settings_phone_fallback_title),
+        info = stringResource(
+            if (state.phoneFallbackRecording && !granted) R.string.settings_phone_fallback_no_location else R.string.settings_phone_fallback_body,
+        ),
+        checked = state.phoneFallbackRecording,
+        onCheckedChange = onFallbackChange,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    SwitchCard(
+        title = stringResource(R.string.settings_phone_gps_title),
+        info = stringResource(
+            if (state.phoneGpsForWatch && !granted) R.string.settings_phone_gps_no_location else R.string.settings_phone_gps_body,
+        ),
+        checked = state.phoneGpsForWatch,
+        onCheckedChange = onPhoneGpsChange,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 private fun hasLocationGrant(context: Context): Boolean =
