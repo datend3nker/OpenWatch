@@ -527,6 +527,7 @@ internal class WearGraph(private val app: Application) {
             notifications = phoneNotifications,
             workoutControl = remoteWorkout::control,
             workoutLive = remoteWorkout::live,
+            workoutShadow = remoteWorkout::takeShadow,
             hasGps = { sensors.gps },
             localName = ::localName,
             state = linkState,

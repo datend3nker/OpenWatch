@@ -20,9 +20,11 @@ import kotlinx.coroutines.sync.withLock
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
+import tech.mmarca.openlink.OpenLinkShadow
 import tech.mmarca.openlink.OpenLinkUnits
 import tech.mmarca.openlink.OpenLinkWorkoutSummary
 import tech.mmarca.openlink.OpenLinkLiveMetrics
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import tech.mmarca.openlink.host.OpenLinkHost
 import tech.mmarca.openwatch.core.performance.ApplicationScope
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
@@ -91,7 +93,8 @@ class LinkRecordedWorkouts internal constructor(
                 known: RecordedWorkoutPhase?,
                 goal: String?,
                 profile: RecordedWorkoutProfile?,
-            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal, profile)
+                shadow: ShadowReference?,
+            ): RecordedWorkoutState? = ports.firstOrNull { it.canRecord(device) }?.control(device, command, sessionId, exerciseType, background, known, goal, profile, shadow)
 
             override fun reportsLive(device: BleSensorDevice): Boolean = ports.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true
             override fun takesLap(device: BleSensorDevice): Boolean = ports.firstOrNull { it.canRecord(device) }?.takesLap(device) == true
@@ -178,6 +181,7 @@ class LinkRecordedWorkouts internal constructor(
             known: RecordedWorkoutPhase? = null,
             goal: String? = null,
             profile: RecordedWorkoutProfile? = null,
+            shadow: ShadowReference? = null,
         ): RecordedWorkoutState?
 
         /** Whether the device answers [live]; false for a device from before the live figures. */
@@ -197,6 +201,10 @@ class LinkRecordedWorkouts internal constructor(
          */
         @Volatile
         var profile: RecordedWorkoutProfile? = null
+
+        /** A shadow training's reference, handed to the device with the start only. Memory only, as [profile] is. */
+        @Volatile
+        var shadow: ShadowReference? = null
 
         val lock = Mutex()
         var poll: Job? = null
@@ -306,6 +314,8 @@ class LinkRecordedWorkouts internal constructor(
         }
         // A repeat of the start brings the profile again, which a restart of this process left behind.
         workout.profile = profileOf(request)
+        // A repeat without one does not take the first start's away.
+        request.shadow?.let { workout.shadow = it.toReference() }
         showActive(sessionId, workout.device)
         command(sessionId, workout, RecordedWorkoutCommand.START)
     }
@@ -357,6 +367,7 @@ class LinkRecordedWorkouts internal constructor(
         known = known,
         goal = workout.goal.takeIf { command == RecordedWorkoutCommand.START },
         profile = workout.profile.takeIf { command == RecordedWorkoutCommand.START },
+        shadow = workout.shadow.takeIf { command == RecordedWorkoutCommand.START },
     )
 
     /** The request's wearer figures as the device takes them; null when it gave none. */
@@ -365,6 +376,20 @@ class LinkRecordedWorkouts internal constructor(
         zoneBoundsBpm = request.zoneBounds,
         imperial = request.units?.let { it == OpenLinkUnits.IMPERIAL },
     ).takeUnless { it.isEmpty }
+
+    private fun OpenLinkShadow.toReference() = ShadowReference(
+        distanceMeters = distanceMeters,
+        durationSeconds = durationSeconds,
+        pointDistanceMeters = pointDistanceMeters,
+        pointElapsedSeconds = pointElapsedSeconds,
+        pointHeartRateBpm = pointHeartRateBpm,
+        pointPowerWatts = pointPowerWatts,
+        routeLatMicro = routeLatMicro,
+        routeLonMicro = routeLonMicro,
+        targetImprovementPercent = targetImprovementPercent ?: 0,
+        targetImprovementSeconds = targetImprovementSeconds ?: 0,
+        label = label,
+    )
 
     /** Tells the owner what the watch said; a workout that is over is let go and synced. */
     private fun report(sessionId: String, workout: Workout, state: RecordedWorkoutState?, asked: RecordedWorkoutCommand?) {

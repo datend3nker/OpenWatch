@@ -2,7 +2,10 @@ package tech.mmarca.openwatch.wear.workout
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.ShadowReference
+import tech.mmarca.openwatch.wearlink.WearLinkShadow
 import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl.Command
@@ -50,6 +53,24 @@ class RemoteWorkoutTest {
         remote.control(Control(Command.START, "ride-1", exerciseType = 8, goal = "time:1800"))
 
         assertEquals(listOf(WorkoutGoal.Time(1800)), goals)
+    }
+
+    @Test
+    fun `a shadow handed over before a start is its goal, though the start names none`() {
+        val reference = ShadowReference(1000, 300, listOf(0, 1000), listOf(0, 300))
+        WearLinkShadow.parts("ride-1", reference).forEach { assertTrue(remote.takeShadow(it)) }
+
+        send(Command.START)
+
+        assertEquals(listOf<WorkoutGoal>(WorkoutGoal.Shadow(reference)), goals)
+    }
+
+    @Test
+    fun `a second session's start before the first one runs is busy`() {
+        send(Command.START)
+
+        assertEquals(Phase.FAILED, send(Command.START, "ride-2").phase)
+        assertEquals("ride-1", store.held?.sessionId)
     }
 
     // The profile of a start: its bounds replace the watch's for that session, and only that session.

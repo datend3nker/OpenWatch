@@ -105,6 +105,11 @@ internal class RecordedLivePoller(
         stepIndex = stepIndex,
         stepRemainingSeconds = stepRemainingSeconds,
         lapCount = lapCount,
+        shadowLeadSeconds = shadow?.leadSeconds,
+        shadowLeadMeters = shadow?.leadMeters,
+        shadowPaceDeltaSecPerKm = shadow?.paceDeltaSecPerKm,
+        shadowHeartRateDeltaBpm = shadow?.heartRateDeltaBpm,
+        shadowPowerDeltaWatts = shadow?.powerDeltaWatts,
         atMillis = atMillis,
     )
 

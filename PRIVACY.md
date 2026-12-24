@@ -255,7 +255,9 @@ works only inside the phone. OpenVitals is the first. Nothing travels over a net
   foot pod you added; and, once a workout the watch recorded for the app
   ends, its summary: the time in each heart rate zone with the zones' bounds, its training load
   (TRIMP) and how far your heart rate fell one and two minutes after the stop. The route itself
-  goes to Health Connect only, never to the app. And your runs' dynamics, the figures above a
+  goes to Health Connect only, never to the app. For a workout against an earlier one, the app
+  hands that workout's route, times, heart rate and estimated power to OpenWatch, which passes
+  them to the watch and keeps them in memory only, as the watch does. And your runs' dynamics, the figures above a
   minute each, which the app may read for the last 90 days. And, as a permission of its own, the ECGs you recorded on your Wear OS or Huawei watch with their traces, heart rate and rhythm description, for the last 90 days.
 - A connected app can also be allowed (`sleep`) to hand OpenWatch the last 14 nights it shows: minutes asleep, awake, per stage and in bed, and the clock minutes of going to bed and getting up, per date. OpenWatch keeps them in its own private storage, shows them on your Wear OS watch instead of the night it would pick from Health Connect, and forgets them when you switch the permission off (they are not carried to a new phone).
 - A connected app can also be allowed (`fasting`) to hand OpenWatch a fasting plan: the start and end times of fasts, the plan's short name, and times to remind you of a meal or of water. No food, weight, calorie or health figure is part of it. OpenWatch keeps it in its own private storage, shows it on your Wear OS watch, and hears from the watch when you start or break off a fast or stop the timer, which it passes to the connected app. The plan is forgotten when you switch the permission off (neither it nor those events are carried to a new phone).

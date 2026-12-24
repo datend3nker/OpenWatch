@@ -20,6 +20,7 @@ import tech.mmarca.openwatch.wearlink.WearLinkBpCalibration
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WearLinkRequestHandler
+import tech.mmarca.openwatch.wearlink.WearLinkShadow
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
 import tech.mmarca.openwatch.wearlink.WearLinkServer
 import tech.mmarca.openwatch.wearlink.WearLinkSettings
@@ -60,6 +61,8 @@ class WearLinkServerHost(
     notifications: PhoneNotifications,
     /** A workout recorded for an app on the phone ([WearLinkWorkoutControl]). Called on the link's thread. */
     workoutControl: (WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean) -> WearLinkWorkoutControl.State,
+    /** A part of a shadow training's reference ([WearLinkShadow]); false when it does not fit. Called on the link's thread. */
+    workoutShadow: (WearLinkShadow.Part) -> Boolean = { false },
     /** The figures of the running workout for `live`, from memory. Called on the link's thread. */
     workoutLive: (WearLinkWorkoutControl.Control) -> WearLinkWorkoutControl.LiveAnswer,
     /** The watch has a GPS receiver, for a recorded workout's route. */
@@ -75,7 +78,7 @@ class WearLinkServerHost(
 ) {
     private val server = WearLinkServer(
         trust,
-        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, workoutLive, hasGps, localName, hardwareReport, describedSettings, fasting),
+        Handler(store, live, hrvAvailable, skinAvailable, spo2Available, ecgAvailable, onPhoneActive, heldPreferences, setPreference, workouts, putDay, putPlan, notifications, workoutControl, workoutLive, hasGps, localName, hardwareReport, describedSettings, fasting, workoutShadow),
     )
 
     @Volatile
@@ -176,6 +179,7 @@ class WearLinkServerHost(
         private val hardwareReport: () -> WearLinkHardware.Report?,
         private val describedSettings: () -> List<WearLinkSettings.Setting>,
         private val fasting: (String, WearLinkFasting.Request) -> List<String>?,
+        private val workoutShadow: (WearLinkShadow.Part) -> Boolean,
     ) : WearLinkRequestHandler {
         override fun localName(): String = localName.invoke()
 
@@ -236,6 +240,8 @@ class WearLinkServerHost(
         override fun workoutControl(control: WearLinkWorkoutControl.Control, requestWaiting: () -> Boolean): WearLinkWorkoutControl.State =
             workoutControl.invoke(control, requestWaiting)
 
+        override fun workoutShadow(part: WearLinkShadow.Part): Boolean = workoutShadow.invoke(part)
+
         override fun workoutLive(control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.LiveAnswer = workoutLive.invoke(control)
 
         override fun liveHeartRate(seconds: Int, emit: (WearLinkProtocol.HeartRateSample) -> Unit): Int =
@@ -290,6 +296,7 @@ class WearLinkServerHost(
                 add(WearLinkSettings.CAPABILITY)
                 add(WearLinkWorkoutControl.CAPABILITY)
                 if (hasGps) add(WearLinkWorkoutControl.CAPABILITY_GPS)
+                if (hasGps) add(WearLinkShadow.CAPABILITY)
                 add(WearLinkWorkoutControl.CAPABILITY_GOAL)
                 add(WearLinkWorkoutControl.CAPABILITY_STEPS)
                 add(WearLinkWorkoutControl.CAPABILITY_LIVE)

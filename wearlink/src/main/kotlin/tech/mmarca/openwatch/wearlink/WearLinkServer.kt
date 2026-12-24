@@ -191,6 +191,10 @@ class WearLinkServer(
                 handler.phoneActive(request.epochMillis)
                 writer.line(WearLinkProtocol.formatEnd(0, false))
             }
+            is WearLinkProtocol.Request.Shadow -> {
+                val taken = WearLinkShadow.CAPABILITY in handler.capabilities() && handler.workoutShadow(request.part)
+                writer.line(if (taken) WearLinkShadow.OK else WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))
+            }
             is WearLinkProtocol.Request.Fasting -> {
                 val replies = handler.fasting(peerAddress, request.request)
                     ?: listOf(WearLinkProtocol.formatError(WearLinkProtocol.ErrorCode.BAD_REQUEST))

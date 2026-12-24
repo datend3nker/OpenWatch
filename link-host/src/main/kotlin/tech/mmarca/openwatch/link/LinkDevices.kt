@@ -61,6 +61,7 @@ class LinkDevices @Inject constructor(
             recordsRoute = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.recordsRoute(device) == true },
             reportsLive = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true },
             takesLap = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesLap(device) == true },
+            takesShadow = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesShadow(device) == true },
         )
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyList())
 }
@@ -80,6 +81,8 @@ internal fun linkDevices(
     reportsLive: (BleSensorDevice) -> Boolean = { false },
     /** Whether [device] takes a lap or a next step (OpenLink's `LAP`). */
     takesLap: (BleSensorDevice) -> Boolean = { false },
+    /** Whether [device] runs a shadow training (OpenLink's `SHADOW`). */
+    takesShadow: (BleSensorDevice) -> Boolean = { false },
 ): List<OpenLinkDevice> =
     registered.mapNotNull { device ->
         val family = families.of(device) ?: return@mapNotNull null
@@ -117,6 +120,8 @@ internal fun linkDevices(
                     if (recordsRoute(device)) add(OpenLinkRecordingFeature.GPS)
                     if (reportsLive(device)) add(OpenLinkRecordingFeature.LIVE_METRICS)
                     if (takesLap(device)) add(OpenLinkRecordingFeature.LAP)
+                    // A shadow is placed by the route, so only a watch that records one takes it.
+                    if (takesShadow(device) && recordsRoute(device)) add(OpenLinkRecordingFeature.SHADOW)
                 }
             },
             exerciseTypes = recordedExerciseTypes(device),
