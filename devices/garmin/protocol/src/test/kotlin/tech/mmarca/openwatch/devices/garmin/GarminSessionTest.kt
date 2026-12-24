@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.devices.garmin
 
 import java.io.IOException
+import java.time.Instant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -78,12 +79,15 @@ class GarminSessionTest {
                 GarminByteWriter().writeShort(originalType).writeByte(status.code).toBytes(),
             )
 
+        /** What the watch holds under [index] right now. */
+        protected open fun content(index: Int): ByteArray? = files[index]
+
         protected open fun startServing(index: Int) {
             if (index in refuseIndexes) {
                 outbox.add(downloadStatus(ok = false, size = 0))
                 return
             }
-            val content = files[index]
+            val content = content(index)
             if (content == null) {
                 outbox.add(downloadStatus(ok = false, size = 0))
                 return
@@ -388,6 +392,7 @@ class GarminSessionTest {
         send: (suspend (ByteArray) -> Unit)? = null,
         keepAnsweringAfterSync: Boolean = false,
         trace: GarminSyncTrace? = null,
+        wholeDirectorySince: Instant? = null,
     ): GarminSession = GarminSession(
         scope = scope,
         send = send ?: { frame -> watch.onFrame(GarminGfdiFrame.parse(frame)) },
@@ -403,6 +408,7 @@ class GarminSessionTest {
         transferInactivityTimeout = transferInactivityTimeout,
         keepAnsweringAfterSync = keepAnsweringAfterSync,
         trace = trace,
+        wholeDirectorySince = wholeDirectorySince,
     ).also { it.start() }
 
     /** Runs a session against [watch] until it settles, pumping the pipe both ways. */
@@ -1567,6 +1573,113 @@ class GarminSessionTest {
         )
     }
 
+    /**
+     * A watch whose listing of new files and whole directory differ: the FILTER it was last
+     * sent decides which one index 0 is. A null [allFiles] never sends the whole directory.
+     */
+    private class TwoListWatch(
+        private val newFiles: ByteArray,
+        private val allFiles: ByteArray?,
+        files: Map<Int, ByteArray>,
+    ) : FakeWatch(files) {
+        val filters = mutableListOf<Int>()
+
+        override fun onFrame(frame: GarminGfdiFrame) {
+            if (frame.messageType == GarminMessageId.FILTER) filters += frame.payload[0].toInt()
+            super.onFrame(frame)
+        }
+
+        override fun content(index: Int): ByteArray? = when {
+            index != 0 -> super.content(index)
+            filters.lastOrNull() == 0 -> allFiles
+            else -> newFiles
+        }
+
+        override fun startServing(index: Int) {
+            if (index == 0 && filters.lastOrNull() == 0 && allFiles == null) return
+            super.startServing(index)
+        }
+    }
+
+    /** One directory record of a FIT file of 64 bytes, with the watch's flags and the day it was recorded. */
+    private fun record(index: Int, subType: Int, number: Int, flags: Int, recorded: Instant): ByteArray =
+        GarminByteWriter()
+            .writeShort(index)
+            .writeByte(128)
+            .writeByte(subType)
+            .writeShort(number)
+            .writeByte(0)
+            .writeByte(flags)
+            .writeInt(64)
+            .writeInt(recorded.epochSecond - GarminTime.GARMIN_EPOCH_SECONDS)
+            .toBytes()
+
+    @Test
+    fun `a sync reads the whole directory once and takes the workouts the watch never handed over`() = runTest {
+        val added = Instant.parse("2026-12-07T08:00:00Z")
+        val before = Instant.parse("2026-11-20T10:00:00Z")
+        val connected = Instant.parse("2026-12-14T10:00:00Z")
+        val offline = Instant.parse("2026-12-18T10:00:00Z")
+        val synced = 0x10
+        val monitor = record(217, 32, 7, 0, offline)
+        val all = monitor +
+            record(100, 4, 1, synced, before) + // another app's time with the watch
+            record(212, 4, 2, synced, connected) + // came while connected: held
+            record(214, 4, 3, synced, offline) + // marked synced, never handed over
+            record(215, 4, 0xFFFF, synced, offline) + // no key: it would come every sync
+            record(50, 49, 9, synced, offline) // not a workout
+        val watch = TwoListWatch(
+            newFiles = monitor,
+            allFiles = all,
+            files = mapOf(217 to b(1, 2, 3), 214 to b(4, 5, 6)),
+        )
+        val trace = GarminSyncTrace()
+        val heldKey = "128/4/2/${connected.epochSecond}/64"
+        val session = session(this, watch, alreadySynced = setOf(heldKey), trace = trace, wholeDirectorySince = added)
+        pump(watch, session)
+
+        val files = session.done.await()
+
+        // New files first, then every file once; only the missed workout is fetched from the second.
+        assertEquals(listOf(3, 0), watch.filters)
+        assertEquals(listOf(0, 217, 0, 214), downloadRequests(watch))
+        assertEquals(listOf(GarminFileType.MONITOR, GarminFileType.ACTIVITY), files.map { it.entry.type })
+        assertEquals(null, session.abortReason)
+        // What the watch offers as new is still what the listing proved.
+        assertEquals(1, session.directoryRecordCount)
+        val steps = trace.lines().map { it.substringAfter(' ').substringAfter(' ') }
+        assertEquals(
+            listOf(
+                "sync listing all",
+                "sync filter accepted",
+                "sync listing all records=6 take=1 [128/4#214] workouts held=1 older=1 " +
+                    "types=[128/32 n=1 synced=0, 128/4 n=4 synced=4, 128/49 n=1 synced=1] notPulled=[]",
+                "sync got 128/4#214",
+            ),
+            steps.dropWhile { it != "sync listing all" }.take(4),
+        )
+    }
+
+    @Test
+    fun `a watch that never sends its whole directory still ends the sync with what was new`() = runTest {
+        val recorded = Instant.parse("2026-12-18T10:00:00Z")
+        val watch = TwoListWatch(
+            newFiles = record(217, 32, 7, 0, recorded),
+            allFiles = null,
+            files = mapOf(217 to b(1, 2, 3)),
+        )
+        val trace = GarminSyncTrace()
+        val session = session(this, watch, trace = trace, wholeDirectorySince = recorded)
+        pump(watch, session)
+
+        val files = session.done.await()
+
+        // Not an interrupted sync: the listing of new files was worked through.
+        assertEquals(1, files.size)
+        assertEquals(null, session.abortReason)
+        assertTrue(trace.lines().any { it.endsWith("sync listing all unanswered") })
+    }
+
     @Test
     fun `a link that dies during the empty grace still settles the sync`() = runTest {
         // The grace timer fires as the watch walks out of range.
@@ -1754,6 +1867,45 @@ class GarminSessionTest {
         assertEquals(1, watch.received.count { it.messageType == GarminMessageId.FILTER })
         assertEquals(listOf(listOf(file.toList())), owner.batches.map { batch -> batch.map { it.bytes.toList() } })
         assertEquals(1, watch.received.count { it.messageType == GarminMessageId.SET_FILE_FLAGS })
+    }
+
+    @Test
+    fun `a link remembers a FileSync notice and what its directory listed, for the pull that follows`() = runTest {
+        val watch = FakeWatch(
+            files = mapOf(0 to directory(intArrayOf(9, 128, 32, 5)), 9 to b(1, 2, 3)),
+        )
+        val trace = GarminSyncTrace()
+        val notices = GarminFileSyncNotices()
+        val session = GarminSession(
+            scope = this,
+            send = { frame -> watch.onFrame(GarminGfdiFrame.parse(frame)) },
+            bluetoothName = "Pixel 6 Pro",
+            manufacturer = "Google",
+            model = "raven",
+            syncFiles = false,
+            heldSyncOwner = FakeHeldSyncOwner(),
+            trace = trace,
+            fileSync = notices,
+        ).also { it.start() }
+        pump(watch, session)
+        assertFalse(notices.heard)
+
+        val activity = ProtobufWriter()
+            .nested(1, ProtobufWriter().fixed64(1, 11).fixed64(2, 22).toBytes())
+            .nested(2, ProtobufWriter().string(2, "FIT_TYPE_4").varint(3, 7).toBytes())
+            .varint(3, 5_000)
+            .toBytes()
+        watch.outbox.add(protobufRequest(requestId = 9, payload = smartFileSync(12, ProtobufWriter().nested(1, activity).toBytes())))
+        drain(watch, session)
+        runCurrent()
+        drain(watch, session)
+
+        assertTrue(notices.heard)
+        assertEquals(setOf(GarminFileType.MONITOR to 64L), notices.legacyListed())
+        assertTrue("once", notices.takePending())
+        assertFalse(notices.takePending())
+        // The types the watch named, and nothing else of the files.
+        assertTrue(trace.lines().any { it.endsWith("held announced new-files items=1 [4] while=idle") })
     }
 
     @Test

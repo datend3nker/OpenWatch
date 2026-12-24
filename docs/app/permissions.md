@@ -25,6 +25,10 @@ Skin temperature is one record per night, the difference from the wearer's own u
 taken over the time asleep, not the whole bedtime schedule.
 A Garmin watch's oxygen saturation and respiratory rate come with its files.
 
+A Huawei watch with a cuff (a WATCH D2 or D3) also writes `WRITE_BLOOD_PRESSURE` for each reading,
+with the pulse as `WRITE_HEART_RATE`. Without the blood pressure grant the watch is not asked for
+its readings, so they wait on it, and the sync names the missing grant.
+
 What the entries made on a Wear OS watch write, each when the phone pulls it: `WRITE_HYDRATION`,
 `WRITE_WEIGHT`, `WRITE_BLOOD_PRESSURE`, `WRITE_BODY_FAT`, `WRITE_OXYGEN_SATURATION`,
 `WRITE_RESPIRATORY_RATE`, `WRITE_BODY_TEMPERATURE`, `WRITE_BLOOD_GLUCOSE`, `WRITE_HEIGHT`,
@@ -44,7 +48,10 @@ What a scale weigh-in writes: `WRITE_WEIGHT`, `WRITE_BODY_FAT`, `WRITE_LEAN_BODY
 
 What a heart rate strap on Bluetooth's standard Heart Rate profile writes: `WRITE_HEART_RATE`, one
 record per minute of what it streamed while its screen was open or an app you allowed recorded
-with it. What a device on the standard Blood Pressure, Glucose or Weight Scale profile hands over
+with it. A bike's speed, cadence or power sensor and a running foot pod on the standard Cycling
+Speed and Cadence, Cycling Power or Running Speed and Cadence profiles write nothing: what they
+stream goes to their screen and to the app that records with them, which writes it with the
+workout. What a device on the standard Blood Pressure, Glucose or Weight Scale profile hands over
 when it wakes: `WRITE_BLOOD_PRESSURE` (with the pulse as `WRITE_HEART_RATE`),
 `WRITE_BLOOD_GLUCOSE` and `WRITE_WEIGHT`. What a device of the standard profiles hands over waits on the phone until its grant is
 in, and its device screen asks for it. What a sync of an Omron blood pressure monitor writes:
@@ -73,6 +80,14 @@ data sends none.
 `READ_HEALTH_DATA_IN_BACKGROUND`: a scheduled sync with the app closed can only see other
 apps' weights, workouts and sleep with this grant. Without it the sync still writes the
 samples, but no estimate that depends on another app's data.
+
+What earbuds through LibrePods read: `READ_HEART_RATE`, for LibrePods' own heart rate records
+(`devices/librepods/LibrePodsHeartRate`), read back about every ten seconds while the earbuds'
+screen is open or an app records with them over OpenLink, and handed to that app as their live
+heart rate, never kept or written again. `READ_HEALTH_DATA_IN_BACKGROUND` lets that go on while
+OpenWatch is closed, which it is while another app records. The earbuds' screen asks for both.
+The heart rate goes over OpenLink only to an app that holds `READ_HEART_RATE` itself
+(`link/LinkHealthReads`).
 
 ## Every Health Permission, By Source
 
@@ -162,6 +177,13 @@ and the one in `PRIVACY.md`, in the commit that changes the catalog.
 | `WRITE_BLOOD_PRESSURE` | Each reading taken since the monitor was added, when you sync it. |
 | `WRITE_HEART_RATE` | The pulse the monitor measured with each reading. |
 
+**Read from LibrePods, for AirPods or Beats**
+
+| Permission | When, or what for |
+| --- | --- |
+| `READ_HEART_RATE` | The heart rate LibrePods writes as your earbuds measure it, read back while the earbuds' screen is open or an app you allowed records with them. Nothing is written again. |
+| `READ_HEALTH_DATA_IN_BACKGROUND` | So an app you allowed gets the earbuds' heart rate while it records and OpenWatch is closed. |
+
 **Read from Health Connect**
 
 | Permission | When, or what for |
@@ -236,6 +258,23 @@ heart rate. The positions are added up to those figures in memory and returned o
 that started the training; the track is never written to disk and no position is logged. Without
 the grant nothing is recorded and the app is told `no_gps`.
 
+## Location
+
+`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` and
+`FOREGROUND_SERVICE_LOCATION`, on every release, for a Huawei band's workout: an outdoor
+workout started on the band may ask for the phone's GPS. Only for a band whose "Phone GPS for
+workouts" switch is on, which is off by default. Switched on, it first shows what the location is
+used for (`HuaweiGpsDisclosure`: collected even when the app is closed or not in use, only while
+a band's workout asks for it and when the band connects, sent only to the band), as Google Play asks of an app that uses the
+location in the background; then it asks for the location, then for "Allow all the time", which
+a workout started with the phone locked needs. The location is
+read while the band's workout asks for it, by `HuaweiGpsService`, a location foreground
+service with its own notification, and each fix goes to the band over Bluetooth and nowhere
+else; none is kept. As the band connects it asks for the phone's position once: with the switch
+on, `AndroidHuaweiPhonePosition` gives it the position Android last knew, or a current one found
+within five seconds, as found where it is within 100 metres and otherwise rounded to about a
+kilometre; nothing is kept. Below Android 12, the same location grant also serves the Bluetooth scan.
+
 ## Companion Device Permissions
 
 `REQUEST_COMPANION_RUN_IN_BACKGROUND`, `REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND`
@@ -262,7 +301,7 @@ screen.
 ## Notification Access
 
 `OpenWatchNotificationListenerService` reads the phone's notifications so they can be shown
-on your paired watches: a Garmin watch, and a Wear OS watch whose own switch is on. The user
+on your paired watches: a Garmin watch, and a Wear OS watch or a Huawei band whose own switch is on. The user
 grants it from a system settings screen, after a disclosure in the app. What it reads is held
 in memory and sent to the watches only. A Wear OS watch's dismissals, buttons and replies come
 back over a Bluetooth service the phone opens while a watch is switched on for notifications,
@@ -272,8 +311,16 @@ notification twice while one of them relays it too.
 
 ## Calendar
 
-`READ_CALENDAR`, for the Garmin calendar glance: read only while answering a watch that asked,
-behind a per-watch toggle that is off by default.
+`READ_CALENDAR`, for the Garmin calendar glance and a Huawei band's calendar, behind a per-watch
+toggle that is off by default: read only while answering a Garmin watch that asked, and for a
+Huawei band the coming days of the calendar while its link is held, after each change and every
+six hours. Cancelled and declined events are left out for both.
+
+## Camera
+
+`CAMERA`, for a Huawei band's remote shutter: asked for when the band's camera screen first
+opens, from the band's panel or by the band. The camera runs only while that screen is open, and
+a picture goes to the phone's gallery (Pictures/OpenWatch), nowhere else.
 
 ## OpenLink Observations
 
@@ -320,10 +367,11 @@ grant it already asks for. No phone or Health Connect permission is added.
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second
 listening service, and `FOREGROUND_SERVICE_LOCATION`, for the phone's recording of a
-user-started training whose watch went out of reach (above): that service runs only while the
+user-started training whose watch went out of reach (above) and for a Huawei band's workout GPS
+while the band asks for it (see Location). The training's service runs only while the
 phone has taken such a training over, with an ongoing notification, and stops with the training.
 Android 14 and later may refuse to start a location service from the background; the phone then
-records nothing and tells the app `no_gps`. `POST_NOTIFICATIONS` goes with both. `WAKE_LOCK` keeps the phone awake for a
+records nothing and tells the app `no_gps`. `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
 watch sync no scheduled job holds awake (one you tap, one another app asks for over OpenLink, one
 the watch starts by announcing a recording), never for more than 30 minutes.
 

@@ -14,7 +14,7 @@
     <string name="settings_about_body">Código abierto bajo la licencia AGPL-3.0-or-later. El código del reloj, la báscula y la sincronización procede de OpenVitals.</string>
     <string name="body_profile_title">Perfil corporal</string>
     <string name="body_profile_settings_body">Año de nacimiento, sexo, altura y peso para las estimaciones</string>
-    <string name="body_profile_intro">La composición corporal de la báscula necesita tu sexo y tu altura; la estimación de energía al caminar necesita tu peso. Un peso o una altura que tenga Health Connect se usa en lugar del escrito aquí.</string>
+    <string name="body_profile_intro">La estimación de energía al caminar necesita tu peso. Un peso o una altura que tenga Health Connect se usa en lugar del escrito aquí.</string>
     <string name="body_profile_birth_year">Año de nacimiento</string>
     <string name="body_profile_sex">Sexo</string>
     <string name="body_profile_sex_female">Femenino</string>

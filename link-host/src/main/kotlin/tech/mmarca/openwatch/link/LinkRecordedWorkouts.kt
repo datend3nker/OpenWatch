@@ -314,7 +314,8 @@ class LinkRecordedWorkouts internal constructor(
         }
         // A repeat of the start brings the profile again, which a restart of this process left behind.
         workout.profile = profileOf(request)
-        workout.shadow = request.shadow?.toReference()
+        // A repeat without one does not take the first start's away.
+        request.shadow?.let { workout.shadow = it.toReference() }
         showActive(sessionId, workout.device)
         command(sessionId, workout, RecordedWorkoutCommand.START)
     }

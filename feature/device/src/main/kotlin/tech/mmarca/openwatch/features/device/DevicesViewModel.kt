@@ -18,6 +18,7 @@ import tech.mmarca.openwatch.core.presentation.ScreenError
 import tech.mmarca.openwatch.data.repository.BleDeviceRepository
 import tech.mmarca.openwatch.devices.core.DeviceClassification
 import tech.mmarca.openwatch.devices.core.DeviceFamilies
+import tech.mmarca.openwatch.devices.core.DeviceFeature
 import tech.mmarca.openwatch.devices.core.DevicePairingResult
 import tech.mmarca.openwatch.devices.core.PairingFailure
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
@@ -36,6 +37,16 @@ data class DevicesUiState(
     val available: Boolean = false,
     /** The paired devices of those families. */
     val devices: List<BleSensorDevice> = emptyList(),
+    /**
+     * The ids of those that only stream heart rate as it is measured, nothing synced (a strap,
+     * earbuds through LibrePods): no reading is kept for them, so their row says where to see one.
+     */
+    val liveOnly: Set<String> = emptySet(),
+    /**
+     * The ids of those that only stream a bike's or a run's figures (a speed, cadence or power
+     * sensor, a foot pod): no reading is kept for them either, and a recording takes what they stream.
+     */
+    val liveSensorOnly: Set<String> = emptySet(),
     /** What the scan found that one of those families claims and no watch family does. */
     val candidates: List<DeviceCandidate> = emptyList(),
     val isScanning: Boolean = false,
@@ -82,9 +93,12 @@ class DevicesViewModel @Inject constructor(
         sensorCoordinator.discoveredDevices,
         local,
     ) { devices, discovered, state ->
+        val paired = devices.filter { families.of(it)?.pairing != null }
         DevicesUiState(
             available = families.pairing.isNotEmpty(),
-            devices = devices.filter { families.of(it)?.pairing != null },
+            devices = paired,
+            liveOnly = paired.filter(::isLiveOnly).mapTo(mutableSetOf()) { it.id },
+            liveSensorOnly = paired.filter(::isLiveSensorOnly).mapTo(mutableSetOf()) { it.id },
             candidates = if (state.showAddFlow) candidates(discovered) else emptyList(),
             isScanning = state.isScanning,
             showAddFlow = state.showAddFlow,
@@ -96,6 +110,16 @@ class DevicesViewModel @Inject constructor(
             showPermissionsGate = state.showPermissionsGate,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DevicesUiState(available = families.pairing.isNotEmpty()))
+
+    private fun isLiveOnly(device: BleSensorDevice): Boolean {
+        val features = families.of(device)?.features(device).orEmpty()
+        return DeviceFeature.LIVE_HEART_RATE in features && DeviceFeature.SYNC !in features
+    }
+
+    private fun isLiveSensorOnly(device: BleSensorDevice): Boolean {
+        val features = families.of(device)?.features(device).orEmpty()
+        return features.any { it in SENSOR_FEATURES } && DeviceFeature.LIVE_HEART_RATE !in features && DeviceFeature.SYNC !in features
+    }
 
     fun refreshOsPermissions() {
         local.update { it.copy(osPermissions = osPermissionsService.deviceSetupCatalog()) }
@@ -188,4 +212,13 @@ private fun PairingFailure.message(): Int = when (this) {
     PairingFailure.UNREACHABLE -> R.string.devices_pair_unreachable
     PairingFailure.NOT_ASSOCIATED -> R.string.devices_pair_not_associated
     PairingFailure.NOT_IN_PAIRING_MODE -> R.string.devices_pair_not_pairing_mode
+    PairingFailure.APP_MISSING -> R.string.devices_pair_app_missing
 }
+
+/** What a bike's sensor or a foot pod streams. */
+private val SENSOR_FEATURES = setOf(
+    DeviceFeature.LIVE_POWER,
+    DeviceFeature.LIVE_CYCLING_CADENCE,
+    DeviceFeature.LIVE_CYCLING_SPEED,
+    DeviceFeature.LIVE_RUNNING_SPEED,
+)

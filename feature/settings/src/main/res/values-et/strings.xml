@@ -14,7 +14,7 @@
     <string name="settings_about_body">Avatud lähtekood litsentsi AGPL-3.0-or-later all. Kella, kaalu ja sünkroonimise kood pärineb OpenVitalsist.</string>
     <string name="body_profile_title">Kehaprofiil</string>
     <string name="body_profile_settings_body">Sünniaasta, sugu, pikkus ja kehakaal hinnangute jaoks</string>
-    <string name="body_profile_intro">Kaalu kehakoostis vajab sinu sugu ja pikkust; kõndimise energia hinnang vajab sinu kehakaalu. Health Connectis olevat kehakaalu või pikkust kasutatakse siia sisestatu asemel.</string>
+    <string name="body_profile_intro">Kõndimise energia hinnang vajab sinu kehakaalu. Health Connectis olevat kehakaalu või pikkust kasutatakse siia sisestatu asemel.</string>
     <string name="body_profile_birth_year">Sünniaasta</string>
     <string name="body_profile_sex">Sugu</string>
     <string name="body_profile_sex_female">Naine</string>

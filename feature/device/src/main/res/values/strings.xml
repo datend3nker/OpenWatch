@@ -57,6 +57,10 @@
         <item quantity="one">%1$d reading synced</item>
         <item quantity="other">%1$d readings synced</item>
     </plurals>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d workout synced</item>
+        <item quantity="other">%1$d workouts synced</item>
+    </plurals>
     <plurals name="sync_written_files">
         <item quantity="one">%1$d file synced</item>
         <item quantity="other">%1$d files synced</item>
@@ -100,11 +104,14 @@
     <string name="devices_pair_refused">Pairing was not completed. Accept Android\'s pairing request to finish.</string>
     <string name="devices_pair_unreachable">Could not reach the device. Wake it up and keep it close, then try again.</string>
     <string name="devices_pair_not_associated">Allow OpenWatch in Android\'s dialog: it is how the phone hears the device when it has a reading.</string>
+    <string name="devices_pair_app_missing">These earbuds are read through LibrePods, which is not installed. Install LibrePods, connect the earbuds in it and turn on its heart rate, then add them again.</string>
     <string name="devices_pair_not_pairing_mode">The device is not in pairing mode. Hold its Bluetooth button until it shows that it is pairing (an Omron monitor blinks -P-), then pair while it does.</string>
     <string name="devices_last_reading">Last reading %1$s</string>
     <string name="devices_no_reading">No reading yet</string>
+    <string name="devices_live_only">Open to see the heart rate live</string>
     <string name="device_live_section">Live</string>
     <string name="device_live_waiting">Waiting for a reading…</string>
+    <string name="device_live_grant">This heart rate is read from Health Connect, where another app writes it. Allow OpenWatch to read heart rate, also in the background, so an app you record with gets it while OpenWatch is closed.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d reading not yet in Health Connect</item>
         <item quantity="other">%1$d readings not yet in Health Connect</item>
@@ -133,4 +140,15 @@
     <string name="settings_watch_notifications_hide_sensitive">Hide sensitive content</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Where Android\'s notification settings hide an app\'s sensitive content on the lock screen, the watch gets the title only.</string>
     <string name="settings_watch_notifications_apps_empty">No apps found.</string>
+    <string name="settings_watch_sync_details_title">Sync details</string>
+    <string name="settings_watch_sync_details_show">Show</string>
+    <string name="settings_watch_sync_details_none">Nothing yet. Sync the watch, then open this again. The details are kept only while the app is running.</string>
+    <string name="settings_watch_sync_details_copy">Copy</string>
+    <string name="settings_watch_sync_details_share">Share</string>
+    <string name="settings_watch_sync_details_close">Close</string>
+    <string name="settings_watch_pair_details_show">Show what happened</string>
+    <string name="settings_watch_pair_details_title">Pairing details</string>
+    <string name="settings_sensors_wheel_circumference">Wheel circumference (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Enter a whole number from %1$d to %2$d.</string>
+    <string name="devices_live_sensor_only">Open to see its readings live</string>
 </resources>

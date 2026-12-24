@@ -14,7 +14,7 @@
     <string name="settings_about_body">Otevřený software pod licencí AGPL-3.0-or-later. Kód pro hodinky, váhu a synchronizaci pochází z OpenVitals.</string>
     <string name="body_profile_title">Tělesný profil</string>
     <string name="body_profile_settings_body">Rok narození, pohlaví, výška a váha pro odhady</string>
-    <string name="body_profile_intro">Složení těla z váhy potřebuje vaše pohlaví a výšku; odhad energie při chůzi potřebuje vaši váhu. Váha nebo výška uložená v Health Connect se použije místo té, kterou zadáte zde.</string>
+    <string name="body_profile_intro">Odhad energie při chůzi potřebuje vaši váhu. Váha nebo výška uložená v Health Connect se použije místo té, kterou zadáte zde.</string>
     <string name="body_profile_birth_year">Rok narození</string>
     <string name="body_profile_sex">Pohlaví</string>
     <string name="body_profile_sex_female">Žena</string>

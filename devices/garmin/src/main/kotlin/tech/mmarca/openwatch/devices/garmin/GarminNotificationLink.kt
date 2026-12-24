@@ -111,6 +111,8 @@ class GarminBleNotificationLink private constructor(
     override val handler: GarminGncsHandler,
     private val dropJob: Job,
     private val gone: MutableSharedFlow<Unit>,
+    /** The owner's FileSync pulls on this link, or null on a link that only forwards. */
+    private val heldFileSync: GarminHeldFileSync? = null,
 ) : GarminNotificationLink {
 
     @Volatile
@@ -119,7 +121,7 @@ class GarminBleNotificationLink private constructor(
     override val isOpen: Boolean get() = !closed
 
     override val isSynchronizing: Boolean
-        get() = session.isSynchronizationTransferActive
+        get() = session.isSynchronizationTransferActive || heldFileSync?.running == true
 
     override val subscribed: Boolean get() = handler.enabled
 
@@ -167,6 +169,7 @@ class GarminBleNotificationLink private constructor(
         closed = true
         dropJob.cancel()
         handler.reset()
+        heldFileSync?.close()
         session.abort("link closed")
         gatt.close()
     }
@@ -204,6 +207,18 @@ class GarminBleNotificationLink private constructor(
                 onAction = request.onAction,
                 appLabel = request.appLabel,
             )
+            val notices = GarminFileSyncNotices()
+            // Built before the session it reads from: the pull looks both up when it runs.
+            var fileSyncPull: (suspend (Set<String>, Set<Pair<GarminFileType, Long>>) -> List<GarminDownloadedFile>)? = null
+            val heldFileSync = request.heldSyncOwner?.let { owner ->
+                GarminHeldFileSync(
+                    scope = scope,
+                    owner = owner,
+                    notices = notices,
+                    pull = { fileSyncPull },
+                    note = { line -> request.trace?.add(GarminSyncTrace.HELD, line) },
+                )
+            }
             val session = GarminSession(
                 scope = scope,
                 send = sendFrame,
@@ -213,7 +228,8 @@ class GarminBleNotificationLink private constructor(
                 // Mandatory: a file transfer on a held link dies when the radio is yielded.
                 syncFiles = false,
                 notifications = handler,
-                heldSyncOwner = request.heldSyncOwner,
+                heldSyncOwner = heldFileSync,
+                fileSync = notices,
                 hooks = GarminSessionHooks(
                     onFindPhone = request.onFindPhone,
                     onFindPhoneCancel = request.onFindPhoneCancel,
@@ -244,7 +260,19 @@ class GarminBleNotificationLink private constructor(
                 // After the handshake: the watch ignores control traffic before it.
                 // Live services exist on V2 only; a V1 link forwards notifications alone.
                 val ml = opened as? GarminMlTransport
+                request.trace?.add(GarminSyncTrace.HELD, "transport ${if (ml != null) "v2" else "v1"}")
                 if (ml != null) {
+                    val owner = request.heldSyncOwner
+                    if (owner != null) {
+                        fileSyncPull = { held, legacyListed ->
+                            GarminFileSyncTransfer(
+                                protobuf = session.protobuf,
+                                transport = ml,
+                                keep = owner::keep,
+                                note = { line -> request.trace?.add(GarminSyncTrace.HELD, line) },
+                            ).pull(held, legacyListed, maxFiles = GarminHeldFileSync.MAX_FILES)
+                        }
+                    }
                     for (service in request.realtimeServices) {
                         ml.openService(service.code)
                     }
@@ -263,11 +291,12 @@ class GarminBleNotificationLink private constructor(
             val dropJob = scope.launch {
                 val reason = gatt.onDisconnected.first()
                 GarminLog.log("[GARMIN-NOTIFY] link dropped: $reason")
+                heldFileSync?.close()
                 session.abort(reason)
                 link.markClosed()
                 gone.tryEmit(Unit)
             }
-            link = GarminBleNotificationLink(gatt, session, opened, handler, dropJob, gone)
+            link = GarminBleNotificationLink(gatt, session, opened, handler, dropJob, gone, heldFileSync)
             return link
         }
     }

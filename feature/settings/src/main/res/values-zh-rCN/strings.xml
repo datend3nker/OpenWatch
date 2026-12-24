@@ -14,7 +14,7 @@
     <string name="settings_about_body">基于 AGPL-3.0-or-later 许可的开源软件。手表、体重秤和同步的代码来自 OpenVitals。</string>
     <string name="body_profile_title">身体档案</string>
     <string name="body_profile_settings_body">用于估算的出生年份、性别、身高和体重</string>
-    <string name="body_profile_intro">体重秤的身体成分需要你的性别和身高；步行能量估算需要你的体重。Health Connect 中已有的体重或身高会取代这里输入的数值。</string>
+    <string name="body_profile_intro">步行能量估算需要你的体重。Health Connect 中已有的体重或身高会取代这里输入的数值。</string>
     <string name="body_profile_birth_year">出生年份</string>
     <string name="body_profile_sex">性别</string>
     <string name="body_profile_sex_female">女</string>

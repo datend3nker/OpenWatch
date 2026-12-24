@@ -217,6 +217,9 @@ class WorkoutTracker(
         return keep(fix)
     }
 
+    /** Whether [onFix] counted [fix] towards the distance, whether or not it left a route point. */
+    fun accepted(fix: WorkoutFix): Boolean = anchor === fix
+
     /** The highest speed so far: the fix's own speed where it has a usable one, else the one between two fixes. Never smoothed. */
     private fun noteTop(fix: WorkoutFix, derived: Double?) {
         val seen = fix.speedMetresPerSecond?.takeIf { it >= 0.0 && it <= maxSpeed() } ?: derived ?: return

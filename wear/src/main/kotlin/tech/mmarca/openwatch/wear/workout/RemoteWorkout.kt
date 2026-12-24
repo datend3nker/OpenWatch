@@ -120,16 +120,21 @@ internal class RemoteWorkout(
         val held = session.read()?.let(::observe)
         val mine = held?.takeIf { it.sessionId == control.sessionId }
         return when (control.command) {
-            Command.START -> when {
-                mine != null && !mine.phase.isOver -> mine.state()
-                workout.value.running -> State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_BUSY)
-                else -> {
-                    val sport = WorkoutSport.fromExerciseType(control.exerciseType)
-                        ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)
-                    controls.start(sport, goal = WorkoutGoal.fromId(control.goal, shadow?.takeIf { it.first == control.sessionId }?.second))
-                    // This session's own, or none: a profile of an earlier session is dropped with the start of the next.
-                    profile = control.profile?.let { control.sessionId to it }
-                    keep(Held(control.sessionId, Phase.RECORDING, clock())).state()
+            Command.START -> {
+                // One transfer serves one start, whatever becomes of it.
+                val reference = shadow?.takeIf { it.first == control.sessionId }?.second
+                shadow = null
+                when {
+                    mine != null && !mine.phase.isOver -> mine.state()
+                    workout.value.running -> State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_BUSY)
+                    else -> {
+                        val sport = WorkoutSport.fromExerciseType(control.exerciseType)
+                            ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)
+                        controls.start(sport, goal = WorkoutGoal.fromId(control.goal, reference))
+                        // This session's own, or none: a profile of an earlier session is dropped with the start of the next.
+                        profile = control.profile?.let { control.sessionId to it }
+                        keep(Held(control.sessionId, Phase.RECORDING, clock())).state()
+                    }
                 }
             }
             Command.PAUSE -> steer(mine, control, Phase.RECORDING, Phase.PAUSED, controls::pause)

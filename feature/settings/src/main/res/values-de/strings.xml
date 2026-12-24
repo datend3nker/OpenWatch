@@ -14,7 +14,7 @@
     <string name="settings_about_body">Open Source unter der AGPL-3.0-or-later. Der Code für Uhr, Waage und Synchronisierung stammt aus OpenVitals.</string>
     <string name="body_profile_title">Körperprofil</string>
     <string name="body_profile_settings_body">Geburtsjahr, Geschlecht, Größe und Gewicht für die Schätzungen</string>
-    <string name="body_profile_intro">Die Körperzusammensetzung der Waage braucht dein Geschlecht und deine Größe; die Schätzung der Gehenergie braucht dein Gewicht. Ein Gewicht oder eine Größe aus Health Connect wird anstelle des hier eingegebenen Werts verwendet.</string>
+    <string name="body_profile_intro">Die Schätzung der Gehenergie braucht dein Gewicht. Ein Gewicht oder eine Größe aus Health Connect wird anstelle des hier eingegebenen Werts verwendet.</string>
     <string name="body_profile_birth_year">Geburtsjahr</string>
     <string name="body_profile_sex">Geschlecht</string>
     <string name="body_profile_sex_female">Weiblich</string>

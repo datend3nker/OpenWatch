@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -158,7 +160,7 @@ class WearAppService : Service(), WearGraph.Host {
                 val gps = intent.getBooleanExtra(EXTRA_GPS, false) && WearPermissions.hasLocation(this)
                 graph.workout.start(
                     sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L },
-                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL), pendingShadow),
+                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL), pendingShadows.remove(intent.getStringExtra(EXTRA_SHADOW))),
                     gpsSaver = if (intent.hasExtra(EXTRA_GPS_SAVER)) intent.getBooleanExtra(EXTRA_GPS_SAVER, false) else null,
                 )
                 return START_STICKY
@@ -473,9 +475,9 @@ class WearAppService : Service(), WearGraph.Host {
         private const val EXTRA_GPS = "gps"
         private const val EXTRA_START = "start"
 
-        /** A shadow's reference does not fit in the intent's goal id; it is left here for the start that follows. */
-        @Volatile
-        private var pendingShadow: ShadowReference? = null
+        /** A shadow's reference does not fit in an intent; it waits here under the token its own start intent carries. */
+        private val pendingShadows = ConcurrentHashMap<String, ShadowReference>()
+        private const val EXTRA_SHADOW = "shadow"
         private const val EXTRA_GOAL = "goal"
         private const val EXTRA_GPS_SAVER = "gps_saver"
         private const val EXTRA_RECOVERY = "recovery"
@@ -487,11 +489,12 @@ class WearAppService : Service(), WearGraph.Host {
          * [startMillis], in the past, and credits it with what the watch kept since.
          */
         fun startWorkout(context: Context, sport: WorkoutSport, gps: Boolean, startMillis: Long? = null, goal: WorkoutGoal = WorkoutGoal.Open, gpsSaver: Boolean? = null) = sendWorkout(
-            context.also { pendingShadow = (goal as? WorkoutGoal.Shadow)?.reference },
+            context,
             Intent(context, WearAppService::class.java).setAction(ACTION_WORKOUT_START)
                 .putExtra(EXTRA_SPORT, sport.id)
                 .putExtra(EXTRA_GPS, gps)
                 .putExtra(EXTRA_GOAL, goal.id)
+                .apply { if (goal is WorkoutGoal.Shadow) putExtra(EXTRA_SHADOW, UUID.randomUUID().toString().also { pendingShadows[it] = goal.reference }) }
                 .apply {
                     startMillis?.let { putExtra(EXTRA_START, it) }
                     gpsSaver?.let { putExtra(EXTRA_GPS_SAVER, it) }

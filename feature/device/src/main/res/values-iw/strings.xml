@@ -84,11 +84,15 @@
     <string name="devices_pair_refused">ההתאמה לא הושלמה. כדי לסיים, יש לאשר את בקשת ההתאמה של Android.</string>
     <string name="devices_pair_unreachable">לא ניתן היה להגיע למכשיר. יש להעיר אותו ולהשאיר אותו קרוב, ואז לנסות שוב.</string>
     <string name="devices_pair_not_associated">יש לאשר את OpenWatch בחלון של Android: כך הטלפון שומע את המכשיר כשיש לו קריאה.</string>
+    <string name="devices_pair_app_missing">האוזניות האלה נקראות דרך LibrePods, שאינה מותקנת. יש להתקין את LibrePods, לחבר בה את האוזניות ולהפעיל בה את הדופק, ואז להוסיף אותן שוב.</string>
     <string name="devices_pair_not_pairing_mode">המכשיר אינו במצב התאמה. יש ללחוץ לחיצה ארוכה על לחצן ה-Bluetooth שלו עד שהוא מראה שהוא בהתאמה (במד של Omron מהבהב -P-), ואז להתאים אותו בזמן הזה.</string>
     <string name="devices_last_reading">קריאה אחרונה %1$s</string>
     <string name="devices_no_reading">אין עדיין קריאה</string>
+    <string name="devices_live_only">יש לפתוח כדי לראות את הדופק בזמן אמת</string>
+    <string name="devices_live_sensor_only">יש לפתוח כדי לראות את הקריאות בזמן אמת</string>
     <string name="device_live_section">בזמן אמת</string>
     <string name="device_live_waiting">ממתין לקריאה…</string>
+    <string name="device_live_grant">הדופק הזה נקרא מ-Health Connect, שבו אפליקציה אחרת כותבת אותו. יש לאשר ל-OpenWatch לקרוא דופק, גם ברקע, כדי שאפליקציה שאיתה מקליטים תקבל אותו כש-OpenWatch סגורה.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d קריאה עדיין לא ב-Health Connect</item>
         <item quantity="two">%1$d קריאות עדיין לא ב-Health Connect</item>
@@ -141,4 +145,19 @@
     <string name="settings_watch_notifications_hide_sensitive">הסתרת תוכן רגיש</string>
     <string name="settings_watch_notifications_hide_sensitive_body">כשהגדרות ההתראות של Android מסתירות תוכן רגיש של אפליקציה במסך הנעילה, השעון מקבל רק את הכותרת.</string>
     <string name="settings_watch_notifications_apps_empty">לא נמצאו אפליקציות.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">%1$d אימון סונכרן</item>
+        <item quantity="two">%1$d אימונים סונכרנו</item>
+        <item quantity="other">%1$d אימונים סונכרנו</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">פרטי הסנכרון</string>
+    <string name="settings_watch_sync_details_show">הצגה</string>
+    <string name="settings_watch_sync_details_none">עדיין אין כלום. יש לסנכרן את השעון ואז לפתוח את זה שוב. הפרטים נשמרים רק כל עוד האפליקציה פועלת.</string>
+    <string name="settings_watch_sync_details_copy">העתקה</string>
+    <string name="settings_watch_sync_details_share">שיתוף</string>
+    <string name="settings_watch_sync_details_close">סגירה</string>
+    <string name="settings_watch_pair_details_show">הצגת מה שקרה</string>
+    <string name="settings_watch_pair_details_title">פרטי הצימוד</string>
+    <string name="settings_sensors_wheel_circumference">היקף הגלגל (מ״מ)</string>
+    <string name="settings_sensors_wheel_circumference_hint">יש להזין מספר שלם מ-%1$d עד %2$d.</string>
 </resources>

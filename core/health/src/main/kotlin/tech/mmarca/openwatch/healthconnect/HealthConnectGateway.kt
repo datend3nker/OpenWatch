@@ -22,6 +22,7 @@ import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.Period
@@ -177,7 +178,7 @@ class HealthConnectGateway(
     }
 
     /** True when this Health Connect offers the background-read grant at all. */
-    fun isBackgroundReadAvailable(): Boolean {
+    override fun isBackgroundReadAvailable(): Boolean {
         if (availability() != HealthConnectAvailability.AVAILABLE) return false
         return runCatching {
             clientProvider().features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)
@@ -276,6 +277,35 @@ class HealthConnectGateway(
         return ranges
     }
 
+    /**
+     * One page of [packageName]'s heart rate records, newest first, for a live source: the samples
+     * in `(after, until]`. A record may start before its samples (LibrePods starts each one an
+     * interval before its one sample), so the range reaches [RecordLeadIn] further back.
+     */
+    override suspend fun readHeartRateSamples(
+        packageName: String,
+        after: Instant,
+        until: Instant,
+        limit: Int,
+    ): List<HeartRateRecord.Sample> {
+        if (!until.isAfter(after)) return emptyList()
+        return withContext(dispatchers.io) {
+            clientProvider().readRecords(
+                ReadRecordsRequest(
+                    recordType = HeartRateRecord::class,
+                    timeRangeFilter = inclusiveRange(after.minus(RecordLeadIn), until),
+                    dataOriginFilter = setOf(DataOrigin(packageName)),
+                    ascendingOrder = false,
+                    pageSize = limit,
+                ),
+            ).records
+                .flatMap { it.samples }
+                .filter { it.time.isAfter(after) && !it.time.isAfter(until) }
+                .sortedBy { it.time }
+                .takeLast(limit)
+        }
+    }
+
     /** The newest weight Health Connect holds, from any app, or null when none. */
     suspend fun readLatestWeightKg(): Double? =
         latest(WeightRecord::class)?.weight?.inKilograms
@@ -321,6 +351,7 @@ class HealthConnectGateway(
         const val TAG = "HealthConnectGateway"
         const val GrantedPermissionsCacheMillis = 30_000L
         const val OwnRecordsPageSize = 1000
+        val RecordLeadIn: Duration = Duration.ofSeconds(5)
     }
 }
 

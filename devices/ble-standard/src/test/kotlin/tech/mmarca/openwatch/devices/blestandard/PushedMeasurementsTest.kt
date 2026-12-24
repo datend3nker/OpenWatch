@@ -60,8 +60,8 @@ class PushedMeasurementsTest {
             registry, state, store, reads, mapOf(StandardProfiles.FAMILY_ID to StandardMeasurementRecords()),
         ) { clock }
         val collector = MeasurementCollector(radio, sink, registry, state, backgroundScope, { clock }, { zone })
-        val stream = HeartRateStream(radio, sink, registry, backgroundScope, { clock }, { zone })
-        return StandardDeviceFamily(registry, state, stream, pairing, collector) to collector
+        val stream = LiveSensorStream(radio, sink, registry, backgroundScope, { clock }, { zone })
+        return StandardDeviceFamily(registry, state, stream, pairing, collector, radio) to collector
     }
 
     private fun scanned(vararg services: Int) = BleDiscoveredDevice(
@@ -80,9 +80,10 @@ class PushedMeasurementsTest {
         assertEquals(StandardProfiles.GLUCOSE_METER, family.claim(scanned(0x1808)))
         assertEquals(BleDeviceKind.SCALE, family.claim(scanned(0x181D)))
         assertEquals(BleDeviceKind.SENSOR, family.claim(scanned(0x180D)))
-        assertNull(family.claim(scanned(0x1816)))
+        assertEquals(BleDeviceKind.SENSOR, family.claim(scanned(0x1816)))
+        assertNull(family.claim(scanned(0x110B)))
         assertEquals(
-            listOf(0x180D, 0x1810, 0x181D, 0x1808).map { StandardProfiles.sigUuid(it).toString() }.toSet(),
+            listOf(0x180D, 0x1816, 0x1818, 0x1814, 0x1810, 0x181D, 0x1808).map { StandardProfiles.sigUuid(it).toString() }.toSet(),
             family.scanServiceUuids,
         )
     }

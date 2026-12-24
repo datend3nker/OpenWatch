@@ -3,26 +3,27 @@ package tech.mmarca.openwatch.wear.ui.theme
 import androidx.compose.ui.graphics.Color
 import tech.mmarca.openwatch.wear.SleepStage
 
-// Copied from the phone app's ui/theme/Color.kt. The two modules share no
-// code yet, so a colour changed there has to be changed here too.
+// The same values as OpenVitals' ui/theme/Color.kt, so a metric and a sleep stage
+// have one colour on the phone and on the wrist. A colour changed there has to be
+// changed here too.
 
 // Primary brand
 val Blue80 = Color(0xFF82D2F2)
 val BlueGrey80 = Color(0xFFC6C7D0)
 val Teal80 = Color(0xFF80D7BE)
 
-/** Metric accent colours. Data only, never interactive chrome. */
+/** Metric accent colours, each at 3:1 or more on black and on a card. Data only, never interactive chrome. */
 val StepsColor = Color(0xFF3F9A63)
 val DistanceColor = Color(0xFF3B7DD8)
 val HeartColor = Color(0xFFD2497B)
-val VitalsColor = Color(0xFFC4453E)
-val WorkoutColor = Color(0xFF2AA0A0)
-val FloorsColor = Color(0xFFA8881F)
-val ActiveCaloriesColor = Color(0xFFDE6C39)
+val VitalsColor = Color(0xFFCB4B43)
+val WorkoutColor = Color(0xFF1F999A)
+val FloorsColor = Color(0xFFA6861D)
+val ActiveCaloriesColor = Color(0xFFDB6936)
 val ElevationColor = Color(0xFF6E9440)
-val SleepColor = Color(0xFF6C5CD6)
+val SleepColor = Color(0xFF7364DF)
 val WeightColor = Color(0xFFBE7A2C)
-val HydrationColor = Color(0xFF2E97C9)
+val HydrationColor = Color(0xFF2993C5)
 val MindfulnessColor = Color(0xFF8A6E9C)
 val SkinTemperatureColor = Color(0xFFD98A4E)
 
@@ -32,14 +33,14 @@ val HeartZoneColors = listOf(
     Color(0xFF3F9A63),
     Color(0xFFD9B23A),
     Color(0xFFDE6C39),
-    Color(0xFFC4453E),
+    VitalsColor,
 )
 
-/** Sleep stages, matching the phone app's sleep screen family. */
-val SleepAwakeColor = Color(0xFFE8A54B)
-val SleepRemColor = Color(0xFF8FB4F2)
-val SleepLightColor = Color(0xFF6C5CD6)
-val SleepDeepColor = Color(0xFF3B2F91)
+/** Sleep stages, as OpenVitals' sleep screen draws them. */
+val SleepAwakeColor = Color(0xFFCC6B8D)
+val SleepRemColor = Color(0xFF2F97A8)
+val SleepLightColor = Color(0xFF638BCC)
+val SleepDeepColor = Color(0xFF8E63CE)
 
 /** A sleep stage's color in the charts. */
 val SleepStage.color: Color

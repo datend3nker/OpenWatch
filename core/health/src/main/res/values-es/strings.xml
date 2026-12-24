@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">De un glucómetro, las lecturas que guardó, entregadas al despertarse. Una prueba con solución de control no se escribe.</string>
     <string name="health_data_note_standard_weight">De una báscula con el perfil estándar Weight Scale, cada pesaje que entrega al despertarse.</string>
     <string name="health_data_section_reads">Leídos de Health Connect</string>
+    <string name="health_data_section_librepods">Leídos de LibrePods, para AirPods o Beats</string>
+    <string name="health_data_librepods_heart_rate">La frecuencia cardiaca que LibrePods escribe a medida que tus auriculares la miden, leída de vuelta mientras la pantalla de los auriculares está abierta o una app a la que diste permiso graba con ellos. No se vuelve a escribir nada.</string>
+    <string name="health_data_librepods_background">Para que una app a la que diste permiso reciba la frecuencia cardiaca de los auriculares mientras graba y OpenWatch está cerrado.</string>
     <string name="health_data_section_watch_app">Pedidos por la app del reloj, en el reloj</string>
     <string name="health_data_note_garmin_weight">Un peso que una báscula Garmin transmite a través del reloj.</string>
     <string name="health_data_note_garmin_hydration">Lo que registras en el widget de hidratación del reloj.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">De noche, solo desde un reloj Samsung, con «SpO2 cada hora por la noche» activada para ese reloj; y un oxígeno en sangre que registras o mides en el reloj.</string>
     <string name="health_data_note_wearos_vo2">Una estimación a partir de una caminata o carrera que grabas en el reloj con su ruta, cuando tu perfil corporal tiene una frecuencia cardiaca en reposo.</string>
     <string name="health_data_watch_spo2_spot">Solo en un reloj Samsung: cuando activas la SpO2 por la noche y cuando mides tu oxígeno en sangre en el reloj.</string>
+    <string name="health_data_section_huawei">Escritos desde una pulsera o un reloj Huawei</string>
 </resources>

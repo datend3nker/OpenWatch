@@ -21,7 +21,6 @@ object WearLinkShadow {
     const val MAX_PARTS: Int = 64
     const val MAX_POINTS: Int = 200
     const val MAX_ROUTE_POINTS: Int = 400
-    private const val MAX_PAYLOAD = 280
     private const val HEADER = "H"
     private const val NONE = "-"
 
@@ -30,6 +29,8 @@ object WearLinkShadow {
     /** [reference] as the parts that carry it, the header first. */
     fun parts(sessionId: String, reference: ShadowReference): List<Part> {
         val label = reference.label.take(MAX_LABEL_CHARS)
+        // What a line has left beside its own words: the session id is as long as the app made it.
+        val budget = WearLinkProtocol.MAX_LINE_LENGTH - 1 - format(Part(sessionId, MAX_PARTS, MAX_PARTS, HEADER, "")).length
         val header = listOf(
             reference.distanceMeters, reference.durationSeconds, reference.targetImprovementPercent, reference.targetImprovementSeconds,
             if (label.isEmpty()) NONE else encode(label),
@@ -41,7 +42,7 @@ object WearLinkShadow {
             "P" to reference.pointPowerWatts,
             "A" to reference.routeLatMicro,
             "O" to reference.routeLonMicro,
-        ).flatMap { (kind, values) -> chunks(values).map { kind to it } }
+        ).flatMap { (kind, values) -> chunks(values, budget).map { kind to it } }
         return payloads.mapIndexed { index, (kind, payload) -> Part(sessionId, index, payloads.size, kind, payload) }
     }
 
@@ -108,14 +109,14 @@ object WearLinkShadow {
         ).takeIf { it.isUsable && it.targetSeconds > 0 }
     }
 
-    private fun chunks(values: List<Int>): List<String> {
+    private fun chunks(values: List<Int>, budget: Int): List<String> {
         val result = mutableListOf<String>()
         var line = StringBuilder()
         var previous = 0
         for ((index, value) in values.withIndex()) {
             val text = (if (index == 0) value else value - previous).toString()
             previous = value
-            if (line.isNotEmpty() && line.length + 1 + text.length > MAX_PAYLOAD) {
+            if (line.isNotEmpty() && line.length + 1 + text.length > budget) {
                 result += line.toString()
                 line = StringBuilder()
             }

@@ -321,8 +321,8 @@
     <string name="tiles_edit">Edit tiles</string>
     <string name="tiles_title">Tiles</string>
     <string name="tiles_sensor_hint">Only metrics this watch can measure are listed.</string>
-    <string name="tiles_active_header">Active Tiles</string>
-    <string name="tiles_available_header">Add Tiles</string>
+    <string name="tiles_active_header">Active tiles</string>
+    <string name="tiles_available_header">Add tiles</string>
     <string name="tiles_reset_default">Reset default</string>
     <string name="tiles_move_hint">Move a tile with its arrows. Tap it to remove it.</string>
     <!-- A screen reader's words for the arrows beside a tile: "Move Steps up". -->
@@ -386,8 +386,8 @@
     <string name="quicklog_edit">Edit entries</string>
     <string name="quicklog_none_chosen">No entries chosen</string>
     <string name="quicklog_editor_title">Entries</string>
-    <string name="quicklog_editor_active_header">Shown Entries</string>
-    <string name="quicklog_editor_available_header">Add Entries</string>
+    <string name="quicklog_editor_active_header">Shown entries</string>
+    <string name="quicklog_editor_available_header">Add entries</string>
     <string name="quicklog_editor_move_hint">Move an entry with its arrows. Tap it to remove it.</string>
     <string name="metric_height">Height</string>
     <string name="unit_cm">cm</string>

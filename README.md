@@ -1,7 +1,7 @@
 # OpenWatch
 
 The devices half of [OpenVitals](https://github.com/Hale-MTU/OpenVitals): a Wear OS
-watch app, the phone-to-watch link, and a phone app that pairs a Garmin or Wear OS watch,
+watch app, the phone-to-watch link, and a phone app that pairs a Garmin, Huawei or Wear OS watch,
 a Xiaomi S400 scale and an Omron blood pressure monitor, copies what they record into Health
 Connect, and manages them. OpenVitals stays the dashboard that shows the data; OpenWatch is
 where it comes from.
@@ -20,6 +20,20 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   Notifications go to the watch from every app or only the ones you choose, and what Android
   hides on the lock screen stays hidden. A sync says what it could not bring, and its steps
   (no readings, dates or names) can be copied from the watch's screen into a report.
+- **Huawei bands and watches**, over Huawei's own Bluetooth protocol, with no Huawei app or
+  sign-in: steps, distance, calories and heart rate by the minute, resting heart rate, blood
+  oxygen, sleep with its stages, heart rate variability, and workouts recorded on the band with
+  their route, and from a watch with a cuff (the WATCH D2 and D3, not yet tried) its blood
+  pressure readings, written to Health Connect; stress, a night's sleep score, mood, sleep apnea risk
+  and, from a band with a barometer, the altitude through the day on the band's data screen. While the band is near, the phone keeps a link to it for
+  notifications (with replies and a call's buttons), weather, music controls, find my phone and
+  find my band. The band's alarms, watch faces, settings (continuous heart rate, detailed sleep,
+  blood oxygen, alerts, the move reminder), the phone's calendar, the phone's GPS for an outdoor
+  workout and a remote shutter for the phone's camera are set from the phone. A band set up
+  with the Huawei Health app pairs with its Huawei ID and needs no reset, one paired with another
+  app is paired again in place, and a run, walk or ride OpenVitals records shows on the band as
+  it goes, with the band's heart rate and cadence sent back to the recording (not yet tried on
+  a band). Tried on a HUAWEI Band 11; the other models of the same protocol are expected to work.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart
@@ -50,15 +64,20 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   Omron's own protocol; what the monitor flags on a reading (an irregular pulse, movement, a loose
   cuff) shown with its last readings.
 - **Standard Bluetooth devices**: a heart rate strap (live heart rate, one record a minute
-  while it is collected), and a weight scale, a blood pressure monitor and a glucose meter on
+  while it is collected), a bike's speed, cadence and power sensors and a running foot pod
+  (streamed to an app that records the workout, such as OpenVitals), and a weight scale, a blood pressure monitor and a glucose meter on
   the Bluetooth standard profiles, whose readings reach Health Connect when the device wakes.
+- **AirPods and Beats through [LibrePods](https://github.com/kavishdevar/librepods)**: the heart
+  rate LibrePods writes to Health Connect from earbuds that measure it (AirPods Pro 3), read back
+  as their live heart rate while another app records an activity. OpenWatch opens no link to the
+  earbuds and writes nothing.
 - **OpenVitals and other apps on the phone**, over
   [OpenLink](https://github.com/Hale-MTU/OpenLink): the body profile kept the same in both
   apps, the paired watches and the scale with battery and last sync, when and which kinds of data
   OpenWatch wrote to Health Connect (never a value), a sync on request, and a
   watch's live heart rate while the other app records an activity, or a workout the watch
   records for it; a run's dynamics and the ECGs from a Wear OS watch; and, from OpenVitals, the elevation
-  tiles that correct a Garmin activity's altitudes. OpenVitals connects
+  tiles that correct a Garmin or Huawei workout's altitudes. OpenVitals connects
   without a prompt; any other app waits for your answer on the Connected apps screen, where
   each thing an app may do has its own switch.
 
@@ -132,7 +151,7 @@ OpenVitals and OpenWatch talk over [OpenLink](https://github.com/Hale-MTU/OpenLi
 phone: the body profile, the paired watches for OpenVitals' dashboard tile, a watch's live
 heart rate while OpenVitals records an activity, a run's dynamics from a Wear OS watch for
 OpenVitals' run detail, and the elevation tiles imported into OpenVitals, which OpenWatch
-corrects a Garmin activity's altitudes with. OpenWatch asks before it answers an app it
+corrects a Garmin or Huawei workout's altitudes with. OpenWatch asks before it answers an app it
 does not know, on its Connected apps screen.
 
 ## Privacy

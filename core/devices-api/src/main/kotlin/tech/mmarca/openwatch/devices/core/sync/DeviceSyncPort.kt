@@ -28,6 +28,9 @@ enum class SyncTally {
 
     /** Readings a device took one at a time and kept, such as a blood pressure monitor's. */
     READINGS,
+
+    /** Workouts a watch recorded on its own, written as exercise sessions. */
+    WORKOUTS,
 }
 
 /** A series a run can leave out, each with a sentence of its own on the screen. */

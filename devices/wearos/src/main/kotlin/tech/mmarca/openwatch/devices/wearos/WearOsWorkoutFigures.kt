@@ -6,6 +6,7 @@ import tech.mmarca.healthcalculations.insights.HeartRateZoneBasis
 import tech.mmarca.healthcalculations.insights.observedMaxHeartRateLookbackDays
 import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.core.performance.runSuspendCatching
+import tech.mmarca.openwatch.devices.core.latestNightRestingBpm
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
 

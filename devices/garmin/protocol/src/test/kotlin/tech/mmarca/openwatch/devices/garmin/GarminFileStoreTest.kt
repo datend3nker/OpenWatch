@@ -180,6 +180,12 @@ class GarminFileStoreTest {
         // The key decides whether the next sync fetches the file again.
         assertEquals(dated.entry.dedupKey, replayed.entry.dedupKey)
         assertEquals(dated.entry, replayed.entry)
+        // Held while it waits, for this watch alone, and no longer once the import is done with it.
+        assertEquals(setOf(dated.entry.dedupKey), store().pendingKeys(WATCH))
+        assertEquals(emptySet<String>(), store().pendingKeys("another-watch"))
+        val store = store()
+        store.markImported(store.pending(WATCH))
+        assertEquals(emptySet<String>(), store.pendingKeys(WATCH))
     }
 
     private companion object {

@@ -40,7 +40,7 @@ Skipping needs adb, and adb on a watch means Wi-Fi plus Wireless debugging, both
 | Watch | Settings reachable before onboarding | Notes |
 | --- | --- | --- |
 | Samsung Galaxy Watch8 | No | Checked 2026-10-08 after a factory reset: the welcome screen opens neither the quick panel nor Settings. Onboard once with Galaxy Wearable, then uninstall it. Other One UI Watch models are expected to behave the same. |
-| Google Pixel Watch | Reported yes | The bypass was reported for Wear OS watches in the Gadgetbridge community and pixelbridge runs on a Pixel Watch without the companion app. Not verified by this project yet. |
+| Google Pixel Watch | Reported yes | The bypass was reported for Wear OS watches by their owners and pixelbridge runs on a Pixel Watch without the companion app. Not verified by this project yet. |
 
 On a watch to try: from the welcome screen, swipe down from the top for the quick panel and its gear icon, or look for a "?" or "i" icon. If Settings opens, join Wi-Fi, turn on Developer options and Wireless debugging, and follow the steps below from the start. Please report what you find for your model.
 
@@ -117,7 +117,7 @@ Verified on 2026-10-08 on a Galaxy Watch8 (Wear OS on Android 16) that had been 
 
 1. On the phone, Bluetooth settings: pair the watch. A dual-mode watch appears twice, once per radio; either entry bonds both.
 2. In OpenWatch: on the home screen, add a watch. The scan offers the watch as a Wear OS watch once its service list names the OpenWatch watch app.
-3. On the watch's screen in OpenWatch, "Validate Wear OS App" should answer, and the Heart Rate Sync card pulls what the watch has recorded.
+3. On the watch's screen in OpenWatch, "Validate Wear OS app" should answer, and the Heart Rate Sync card pulls what the watch has recorded.
 
 ## 7. Turn off the other apps (optional)
 

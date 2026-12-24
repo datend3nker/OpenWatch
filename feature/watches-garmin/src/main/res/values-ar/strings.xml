@@ -33,13 +33,7 @@
     <string name="settings_watch_stay_connected_body">يحافظ على الاتصال بالساعة كلما كانت في النطاق. يمكن للساعة عندئذٍ جلب الطقس والعثور على هذا الهاتف وتسليم التسجيلات الجديدة فور انتهائها، على حساب جزء من بطارية الساعة والهاتف.</string>
     <string name="settings_watch_high_mtu">حزم Bluetooth كبيرة</string>
     <string name="settings_watch_high_mtu_body">يطلب من الساعة حزم Bluetooth أكبر، ما يجعل المزامنة أسرع بكثير. أوقفه إذا ظلت الساعة تفقد الاتصال أو لم تبدأ المزامنة أبدًا.</string>
-    <string name="settings_watch_sync_details_title">تفاصيل المزامنة</string>
     <string name="settings_watch_sync_details_body">ما فعلته المزامنات الأخيرة، خطوة بخطوة: ما أعلنته الساعة وما أدرجته، وأي الملفات وصلت، برمز النوع والرقم. بلا قراءات، وبلا تواريخ، ولا شيء يذكر اسمك أو اسم الساعة. أرسلها مع بلاغ عندما تُغفل المزامنة شيئًا.</string>
-    <string name="settings_watch_sync_details_show">عرض</string>
-    <string name="settings_watch_sync_details_none">لا شيء بعد. زامِن الساعة ثم افتح هذا من جديد. تُحفظ التفاصيل فقط ما دام التطبيق يعمل.</string>
-    <string name="settings_watch_sync_details_copy">نسخ</string>
-    <string name="settings_watch_sync_details_share">مشاركة</string>
-    <string name="settings_watch_sync_details_close">إغلق</string>
     <string name="dashboard_summary_today">اليوم</string>
     <string name="settings_watch_pair_title">إقران هذه الساعة</string>
     <string name="settings_watch_pair_body">سيقترن OpenWatch بالساعة، ثم ينسخ ملفات النشاط والنوم والصحة المسجّلة عليها. أكّد الرمز المعروض على الساعة عند ظهوره.</string>

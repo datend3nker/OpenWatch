@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">הצמיד כבר לא מכיר את הטלפון הזה, כמו אחרי צימוד לאפליקציה אחרת או איפוס. יש לצמד אותו שוב מהמסך שלו ב-OpenWatch; שום דבר שנשמר עבורו לא יאבד.</string>
+    <string name="huawei_gps_channel">אימון בצמיד עם GPS</string>
+    <string name="huawei_gps_notification">שולח את המיקום של הטלפון לאימון בצמיד</string>
+    <string name="huawei_quick_replies_default">בסדר\nכן\nלא\nתודה\nבדרך\nאחזור אליך</string>
+</resources>

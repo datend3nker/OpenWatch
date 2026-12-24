@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Käevõru ei tunne seda telefoni enam, nagu pärast teise rakendusega sidumist või lähtestamist. Seo see uuesti selle kuvalt OpenWatchis; midagi selle kohta talletatut ei lähe kaduma.</string>
+    <string name="huawei_gps_channel">Käevõru treeningu GPS</string>
+    <string name="huawei_gps_notification">Telefoni asukoha saatmine käevõru treeningule</string>
+    <string name="huawei_quick_replies_default">OK\nJah\nEi\nAitäh\nOlen teel\nHelistan hiljem</string>
+</resources>

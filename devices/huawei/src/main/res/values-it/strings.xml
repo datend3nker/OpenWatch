@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Il braccialetto non riconosce più questo telefono, come dopo l\'associazione con un\'altra app o un ripristino. Associalo di nuovo dalla sua schermata in OpenWatch; nulla di ciò che è conservato per lui va perso.</string>
+    <string name="huawei_gps_channel">GPS per gli allenamenti del braccialetto</string>
+    <string name="huawei_gps_notification">Invio della posizione del telefono all\'allenamento del braccialetto</string>
+    <string name="huawei_quick_replies_default">OK\nSì\nNo\nGrazie\nSto arrivando\nTi richiamo</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Le bracelet ne reconnaît plus ce téléphone, comme après un appairage avec une autre application ou une réinitialisation. Appairez-le à nouveau depuis son écran dans OpenWatch ; rien de ce qui est conservé pour lui n\'est perdu.</string>
+    <string name="huawei_gps_channel">GPS des entraînements du bracelet</string>
+    <string name="huawei_gps_notification">Envoi de la position du téléphone à l\'entraînement du bracelet</string>
+    <string name="huawei_quick_replies_default">OK\nOui\nNon\nMerci\nJ\'arrive\nJe te rappelle</string>
+</resources>

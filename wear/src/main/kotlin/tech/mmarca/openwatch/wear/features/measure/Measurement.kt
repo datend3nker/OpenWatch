@@ -5,7 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessibility
 import androidx.compose.material.icons.outlined.Bloodtype
 import androidx.compose.material.icons.outlined.Compress
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Timeline
 import androidx.compose.material.icons.outlined.MonitorHeart
@@ -49,7 +49,7 @@ enum class Measurement(
         R.string.measure_heart_rate,
         R.string.measure_heart_rate_description,
         R.string.measure_instruction_still,
-        Icons.Outlined.Favorite,
+        Icons.Outlined.FavoriteBorder,
         HeartColor,
         grant = MeasureGrant.HEART_RATE,
         liveUnit = R.string.unit_bpm,

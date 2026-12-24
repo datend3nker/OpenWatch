@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear.features.measure
 
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.wear.compose.foundation.LocalReduceMotion
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
@@ -413,13 +415,18 @@ private val EcgHeartRate.Rhythm.message: Int
 
 @Composable
 private fun PulsingIcon(measurement: Measurement) {
-    val transition = rememberInfiniteTransition(label = "pulse")
-    val scale by transition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 1.1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 500), RepeatMode.Reverse),
-        label = "pulseScale",
-    )
+    // Still when the watch is set to reduce motion or its animations are off.
+    val scale = if (LocalReduceMotion.current || !ValueAnimator.areAnimatorsEnabled()) {
+        1f
+    } else {
+        val transition = rememberInfiniteTransition(label = "pulse")
+        transition.animateFloat(
+            initialValue = 0.85f,
+            targetValue = 1.1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 500), RepeatMode.Reverse),
+            label = "pulseScale",
+        ).value
+    }
     Icon(
         measurement.icon,
         contentDescription = null,

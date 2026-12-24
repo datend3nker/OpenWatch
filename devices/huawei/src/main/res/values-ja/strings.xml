@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">バンドがこのスマートフォンを認識しなくなりました。別のアプリとペアリングした後やリセット後に起こります。OpenWatch のバンドの画面からもう一度ペアリングしてください。バンド用に保存されているものは失われません。</string>
+    <string name="huawei_gps_channel">バンドのワークアウト GPS</string>
+    <string name="huawei_gps_notification">スマートフォンの位置情報をバンドのワークアウトに送信中</string>
+    <string name="huawei_quick_replies_default">OK\nはい\nいいえ\nありがとう\n向かっています\n後で電話します</string>
+</resources>

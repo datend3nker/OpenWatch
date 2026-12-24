@@ -11,21 +11,22 @@ import kotlin.time.Duration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
+import tech.mmarca.openwatch.core.performance.ApplicationScope
+import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
+import tech.mmarca.openwatch.core.performance.DispatcherProvider
 import tech.mmarca.openwatch.data.repository.WatchNotificationPrefsStore
 import tech.mmarca.openwatch.data.repository.contract.DeviceRegistry
+import tech.mmarca.openwatch.devices.core.RadioLeaseRegistry
+import tech.mmarca.openwatch.devices.core.findphone.FindPhoneRinger
 import tech.mmarca.openwatch.devices.core.pairing.CompanionPresenceObserver
+import tech.mmarca.openwatch.devices.core.sync.DeviceSyncController
+import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
 import tech.mmarca.openwatch.devices.notifications.NotificationActions
 import tech.mmarca.openwatch.devices.notifications.NotificationMsg
 import tech.mmarca.openwatch.devices.notifications.NotificationSink
 import tech.mmarca.openwatch.devices.notifications.PendingNotifications
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
-import kotlinx.coroutines.plus
-import tech.mmarca.openwatch.core.performance.ApplicationScope
-import tech.mmarca.openwatch.devices.core.RadioLeaseRegistry
-import tech.mmarca.openwatch.devices.core.sync.DeviceSyncController
-import tech.mmarca.openwatch.devices.core.sync.SyncTrigger
-import tech.mmarca.openwatch.core.performance.DefaultDispatcherProvider
-import tech.mmarca.openwatch.core.performance.DispatcherProvider
 
 /**
  * The seam between Android's notification listener and the Garmin stack:
@@ -39,7 +40,7 @@ class GarminNotificationBridge @Inject constructor(
     private val settings: WatchNotificationPrefsStore,
     @ApplicationContext private val context: Context,
     private val deviceRepository: DeviceRegistry,
-    private val findPhoneRinger: GarminFindPhoneRinger,
+    private val findPhoneRinger: FindPhoneRinger,
     private val weatherStore: tech.mmarca.openwatch.devices.weather.WeatherStore,
     private val agpsStore: GarminAgpsStore,
     private val calendarSource: GarminCalendarSource,

@@ -1,0 +1,1 @@
+Garmin: sünkroonimine loeb nüüd lisaks ühe korra kella kogu faililoendi ja võtab need pärast kella lisamist salvestatud treeningud, mida telefonis ei ole. Fenix 6X ei loe telefonist eemal salvestatud treeningut uueks, seega ei jõudnud see kunagi kohale. Kellal veel proovimata. Sünkroonimise üksikasjad näitavad kogu loendit tüübi kaupa ega lõika pikka loendit enam ära.

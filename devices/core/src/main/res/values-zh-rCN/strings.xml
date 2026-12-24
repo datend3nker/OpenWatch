@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">举重</string>
     <string name="hc_exercise_type_yoga">瑜伽</string>
     <string name="hc_segment_squat">深蹲</string>
+    <string name="find_phone_channel">查找手机</string>
+    <string name="find_phone_title">你的手表正在寻找此手机</string>
+    <string name="find_phone_body">点击停止响铃。</string>
+    <string name="find_phone_stop">停止</string>
 </resources>

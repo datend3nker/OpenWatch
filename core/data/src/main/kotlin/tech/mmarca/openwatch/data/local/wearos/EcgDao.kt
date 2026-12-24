@@ -15,6 +15,9 @@ interface EcgDao {
     suspend fun upsertChunks(chunks: List<EcgTraceChunkEntity>)
 
     /** The ECGs recorded at [sinceMillis] or later, newest first. */
+    @Query("SELECT MAX(start_millis) FROM ecg_recordings WHERE device_id = :deviceId")
+    suspend fun latestStart(deviceId: String): Long?
+
     @Query("SELECT * FROM ecg_recordings WHERE start_millis >= :sinceMillis ORDER BY start_millis DESC, device_id")
     fun observeSince(sinceMillis: Long): Flow<List<EcgRecordingEntity>>
 

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 data class SharedFastingWindow(val startMillis: Long, val endMillis: Long)
 
 /**
- * The fasting plan an app connected over OpenLink shares (version 10, capability `fasting`), in
+ * The fasting plan an app connected over OpenLink shares (version 11, capability `fasting`), in
  * plain values so a device family needs no OpenLink type. All empty means the timer is off.
  */
 data class SharedFastingPlan(

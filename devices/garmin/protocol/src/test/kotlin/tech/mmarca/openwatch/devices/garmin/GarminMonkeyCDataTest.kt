@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
-/** Monkey C's serialised values, against bytes Gadgetbridge recorded from watches. */
+/** Monkey C's serialised values, against bytes recorded from watches. */
 class GarminMonkeyCDataTest {
 
     private fun hex(text: String): ByteArray = text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()

@@ -14,7 +14,7 @@
     <string name="settings_about_body">Logiciel libre sous licence AGPL-3.0-or-later. Le code de la montre, de la balance et de la synchronisation vient d\'OpenVitals.</string>
     <string name="body_profile_title">Profil corporel</string>
     <string name="body_profile_settings_body">Année de naissance, sexe, taille et poids pour les estimations</string>
-    <string name="body_profile_intro">La composition corporelle de la balance a besoin de votre sexe et de votre taille ; l\'estimation de l\'énergie de marche a besoin de votre poids. Un poids ou une taille présents dans Santé Connect remplacent ceux saisis ici.</string>
+    <string name="body_profile_intro">L\'estimation de l\'énergie de marche a besoin de votre poids. Un poids ou une taille présents dans Santé Connect remplacent ceux saisis ici.</string>
     <string name="body_profile_birth_year">Année de naissance</string>
     <string name="body_profile_sex">Sexe</string>
     <string name="body_profile_sex_female">Féminin</string>

@@ -50,6 +50,13 @@ object BleUuids {
     val GARMIN_MEMBER_SERVICE: UUID =
         UUID.fromString("0000fe1f-0000-1000-8000-00805f9b34fb")
 
+    /**
+     * The GATT service a Huawei band advertises (`0xFE86`), which a band on BLE is found by.
+     * A band reached over Bluetooth Classic is found in the bonded list instead.
+     */
+    val HUAWEI_SERVICE: UUID =
+        UUID.fromString("0000fe86-0000-1000-8000-00805f9b34fb")
+
     val SCAN_SERVICE_UUIDS = listOf(
         HEART_RATE.serviceUuid,
         HEART_RATE_MIBAND.serviceUuid,
@@ -57,6 +64,7 @@ object BleUuids {
         CYCLING_POWER.serviceUuid,
         RUNNING_SPEED_CADENCE.serviceUuid,
         GARMIN_MEMBER_SERVICE,
+        HUAWEI_SERVICE,
     )
 
     fun capabilitiesForService(serviceUuid: UUID): Set<tech.mmarca.openwatch.domain.model.BleSensorCapability> =

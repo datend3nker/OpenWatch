@@ -1,5 +1,187 @@
 # Changelog
 
+## 0.11.2 - 2026-12-21
+
+### English
+
+- **Garmin: missed workouts are looked for in the watch's whole file list (#144).** A Fenix 6X does not count a workout it recorded away from the phone as new, in either of Garmin's file protocols: 0.11.1 asked the newer one and found no workout there either. A sync now also reads every file the watch holds, once, and takes the workouts recorded since the watch was added that the phone does not have, whatever the watch's synced mark says. Not yet tried on a watch.
+- **Garmin: Sync details** show the whole list by type, with how many files the watch marks as synced, and count the newer service's list by type instead of cutting it at sixty entries.
+- **Fixes:** Sync details name what took the radio from a held connection instead of "another task".
+
+### Espanol
+
+- **Garmin: los entrenamientos que faltan se buscan en la lista completa de archivos del reloj (#144).** Un Fenix 6X no cuenta como nuevo un entrenamiento grabado lejos del telefono, en ninguno de los dos protocolos de archivos de Garmin: 0.11.1 pregunto al mas reciente y tampoco encontro alli ningun entrenamiento. Una sincronizacion lee ahora tambien, una vez, todos los archivos que tiene el reloj y toma los entrenamientos grabados desde que se anadio el reloj que el telefono no tiene, diga lo que diga la marca de sincronizado del reloj. Aun sin probar en un reloj.
+- **Garmin: Detalles de sincronizacion** muestra la lista completa por tipo, con cuantos archivos marca el reloj como sincronizados, y cuenta por tipo la lista del servicio nuevo en lugar de cortarla en sesenta entradas.
+- **Correcciones:** Detalles de sincronizacion nombra que quito la radio a una conexion mantenida en lugar de "another task".
+
+### Deutsch
+
+- **Garmin: fehlende Trainings werden in der ganzen Dateiliste der Uhr gesucht (#144).** Eine Fenix 6X zaehlt ein fern vom Telefon aufgezeichnetes Training in keinem der beiden Dateiprotokolle von Garmin als neu: 0.11.1 fragte das neuere und fand auch dort kein Training. Eine Synchronisierung liest jetzt zusaetzlich einmal jede Datei, die die Uhr haelt, und nimmt die seit dem Hinzufuegen der Uhr aufgezeichneten Trainings, die das Telefon nicht hat, was auch immer die Synchronisiert-Markierung der Uhr sagt. Noch nicht an einer Uhr erprobt.
+- **Garmin: Synchronisierungsdetails** zeigen die ganze Liste nach Typ, mit der Zahl der Dateien, die die Uhr als synchronisiert markiert, und zaehlen die Liste des neueren Dienstes nach Typ, statt sie nach sechzig Eintraegen abzuschneiden.
+- **Korrekturen:** Die Synchronisierungsdetails nennen, was einer gehaltenen Verbindung das Funkmodul nahm, statt "another task".
+
+### Italiano
+
+- **Garmin: gli allenamenti mancanti si cercano nell'intero elenco dei file dell'orologio (#144).** Un Fenix 6X non considera nuovo un allenamento registrato lontano dal telefono, in nessuno dei due protocolli file di Garmin: 0.11.1 ha chiesto a quello piu recente e nemmeno li ha trovato un allenamento. Una sincronizzazione ora legge anche, una volta, tutti i file che l'orologio contiene e prende gli allenamenti registrati da quando l'orologio e stato aggiunto che il telefono non ha, qualunque cosa dica il segno di sincronizzato dell'orologio. Non ancora provato su un orologio.
+- **Garmin: Dettagli della sincronizzazione** mostra l'intero elenco per tipo, con quanti file l'orologio segna come sincronizzati, e conta per tipo l'elenco del servizio nuovo invece di tagliarlo a sessanta voci.
+- **Correzioni:** Dettagli della sincronizzazione dice cosa ha tolto la radio a una connessione mantenuta invece di "another task".
+
+### Eesti
+
+- **Garmin: puuduvaid treeninguid otsitakse kella kogu faililoendist (#144).** Fenix 6X ei loe telefonist eemal salvestatud treeningut uueks kummaski Garmini failiprotokollis: 0.11.1 kusis uuemalt ega leidnud ka sealt uhtegi treeningut. Sunkroonimine loeb nuud lisaks uhe korra koik kellas olevad failid ja votab need parast kella lisamist salvestatud treeningud, mida telefonis ei ole, mida iganes kella sunkroonitud-margis utleb. Kellal veel proovimata.
+- **Garmin: Sunkroonimise uksikasjad** naitavad kogu loendit tuubi kaupa koos sellega, mitu faili on kell sunkroonituks margistanud, ning loendavad uuema teenuse loendit tuubi kaupa, selle asemel et see kuuekumne kirje jarel ara loigata.
+- **Parandused:** Sunkroonimise uksikasjad nimetavad, mis vottis hoitud uhenduselt raadio, mitte "another task".
+
+### Portugues
+
+- **Garmin: os treinos em falta sao procurados na lista completa de ficheiros do relogio (#144).** Um Fenix 6X nao conta como novo um treino gravado longe do telemovel, em nenhum dos dois protocolos de ficheiros da Garmin: a 0.11.1 perguntou ao mais recente e tambem ai nao encontrou nenhum treino. Uma sincronizacao le agora tambem, uma vez, todos os ficheiros que o relogio tem e leva os treinos gravados desde que o relogio foi adicionado que o telemovel nao tem, diga o que disser a marca de sincronizado do relogio. Ainda nao experimentado num relogio.
+- **Garmin: Detalhes da sincronizacao** mostra a lista completa por tipo, com quantos ficheiros o relogio marca como sincronizados, e conta por tipo a lista do servico novo em vez de a cortar nas sessenta entradas.
+- **Correcoes:** Detalhes da sincronizacao diz o que tirou o radio a uma ligacao mantida em vez de "another task".
+
+## 0.11.1 - 2026-12-21
+
+### English
+
+- **Garmin: a workout recorded away from the phone (#144).** A watch that announces new files through Garmin's newer file service is now asked there too, after its older file list, on a sync and on the held connection. A Fenix 6X never put such a workout in the older list. A file the older list brought is not fetched twice. Finished on 18 December and left out of the releases since; not yet tried on a watch.
+- **Garmin: Sync details say more:** the types of the files a watch announces, what the newer service lists, the transport of each connection, and what asked a held connection for the radio.
+- **Huawei: Show as a Huawei phone (experimental).** A switch beside Phone GPS for workouts answers the band as a Huawei phone, for a Band 9 that offers Outdoor cycle only to one. Off by default; not yet tried on a band.
+- **Huawei: the phone's position as the band connects.** With Phone GPS for workouts on, the band's question is answered as Huawei's own app answers it, exact only within 100 metres and with the precise permission, else rounded to about a kilometre. The privacy policy says so; its date stays.
+- **Fixes:** a Huawei band stops vibrating when a call ends (checked on a Band 11); a Garmin watch's question about a file transfer is answered.
+
+### Espanol
+
+- **Garmin: un entrenamiento grabado lejos del telefono (#144).** A un reloj que anuncia archivos nuevos por el servicio de archivos mas reciente de Garmin ahora tambien se le pregunta ahi, despues de su lista antigua, en una sincronizacion y en la conexion mantenida. Un Fenix 6X nunca ponia ese entrenamiento en la lista antigua. Un archivo que trajo la lista antigua no se descarga dos veces. Terminado el 18 de diciembre y dejado fuera de las versiones desde entonces; aun sin probar en un reloj.
+- **Garmin: Detalles de sincronizacion dice mas:** los tipos de los archivos que anuncia el reloj, lo que lista el servicio nuevo, el transporte de cada conexion y que pidio la radio a una conexion mantenida.
+- **Huawei: Mostrar como telefono Huawei (experimental).** Un interruptor junto a GPS del telefono para entrenamientos responde a la pulsera como un telefono Huawei, para una Band 9 que solo ofrece el ciclismo al aire libre a uno. Desactivado por defecto; aun sin probar en una pulsera.
+- **Huawei: la posicion del telefono al conectar la pulsera.** Con GPS del telefono para entrenamientos activado, la pregunta de la pulsera se responde como lo hace la app de Huawei, exacta solo dentro de 100 metros y con el permiso preciso, y si no redondeada a cerca de un kilometro. La politica de privacidad lo dice; su fecha no cambia.
+- **Correcciones:** una pulsera Huawei deja de vibrar cuando termina una llamada (comprobado en una Band 11); se responde la pregunta de un reloj Garmin sobre una transferencia de archivos.
+
+### Deutsch
+
+- **Garmin: ein fern vom Telefon aufgezeichnetes Training (#144).** Eine Uhr, die neue Dateien ueber Garmins neueren Dateidienst ankuendigt, wird jetzt auch dort gefragt, nach ihrer aelteren Dateiliste, bei einer Synchronisierung und auf der gehaltenen Verbindung. Eine Fenix 6X fuehrte ein solches Training nie in der aelteren Liste. Eine Datei, die die aeltere Liste brachte, wird nicht zweimal geholt. Am 18. Dezember fertig und seither in den Versionen ausgelassen; noch nicht an einer Uhr erprobt.
+- **Garmin: Synchronisierungsdetails sagen mehr:** die Typen der Dateien, die eine Uhr ankuendigt, was der neuere Dienst auflistet, den Transport jeder Verbindung und was eine gehaltene Verbindung um das Funkmodul bat.
+- **Huawei: Als Huawei-Telefon ausgeben (experimentell).** Ein Schalter neben Telefon-GPS fuer Trainings antwortet dem Armband als Huawei-Telefon, fuer ein Band 9, das Radfahren im Freien nur einem solchen anbietet. Standardmaessig aus; noch nicht an einem Armband erprobt.
+- **Huawei: die Position des Telefons beim Verbinden des Armbands.** Mit Telefon-GPS fuer Trainings wird die Frage des Armbands beantwortet, wie Huaweis eigene App es tut, genau nur innerhalb von 100 Metern und mit der genauen Berechtigung, sonst auf etwa einen Kilometer gerundet. Die Datenschutzerklaerung sagt es; ihr Datum bleibt.
+- **Korrekturen:** ein Huawei-Armband hoert auf zu vibrieren, wenn ein Anruf endet (an einem Band 11 geprueft); die Frage einer Garmin-Uhr nach einer Dateiuebertragung wird beantwortet.
+
+### Italiano
+
+- **Garmin: un allenamento registrato lontano dal telefono (#144).** A un orologio che annuncia nuovi file tramite il servizio file piu recente di Garmin ora si chiede anche li, dopo il suo elenco piu vecchio, in una sincronizzazione e sulla connessione mantenuta. Un Fenix 6X non metteva mai un allenamento simile nell'elenco piu vecchio. Un file portato dall'elenco piu vecchio non viene scaricato due volte. Finito il 18 dicembre e lasciato fuori dalle versioni da allora; non ancora provato su un orologio.
+- **Garmin: Dettagli della sincronizzazione dice di piu:** i tipi dei file che un orologio annuncia, cosa elenca il servizio nuovo, il trasporto di ogni connessione e cosa ha chiesto la radio a una connessione mantenuta.
+- **Huawei: Presentati come telefono Huawei (sperimentale).** Un interruttore accanto a GPS del telefono per gli allenamenti risponde al braccialetto come un telefono Huawei, per un Band 9 che offre il ciclismo all'aperto solo a uno. Disattivato per impostazione predefinita; non ancora provato su un braccialetto.
+- **Huawei: la posizione del telefono quando il braccialetto si connette.** Con GPS del telefono per gli allenamenti attivo, alla domanda del braccialetto si risponde come fa l'app di Huawei, esatta solo entro 100 metri e con l'autorizzazione precisa, altrimenti arrotondata a circa un chilometro. L'informativa sulla privacy lo dice; la sua data resta.
+- **Correzioni:** un braccialetto Huawei smette di vibrare quando una chiamata termina (verificato su un Band 11); si risponde alla domanda di un orologio Garmin su un trasferimento di file.
+
+### Eesti
+
+- **Garmin: telefonist eemal salvestatud treening (#144).** Kellalt, mis teatab uutest failidest Garmini uuema failiteenuse kaudu, kusitakse nuud ka sealt, parast vanemat faililoendit, nii sunkroonimisel kui ka hoitud uhenduses. Fenix 6X ei pannud sellist treeningut kunagi vanemasse loendisse. Faili, mille toi vanem loend, ei laadita kaks korda. Valmis 18. detsembril ja jai sellest ajast versioonidest valja; kellal veel proovimata.
+- **Garmin: Sunkroonimise uksikasjad utlevad rohkem:** kella teatatud failide tuubid, mida uuem teenus loetleb, iga uhenduse transport ja mis kusis hoitud uhenduselt raadiot.
+- **Huawei: Esitle end Huawei telefonina (katseline).** Luliti valiku Telefoni GPS treeningute jaoks korval vastab kaevorule Huawei telefonina, Band 9 jaoks, mis pakub valisrattasoitu ainult sellisele. Vaikimisi valjas; kaevorul veel proovimata.
+- **Huawei: telefoni asukoht kaevoru uhendumisel.** Kui Telefoni GPS treeningute jaoks on sees, vastatakse kaevoru kusimusele nii, nagu vastab Huawei oma rakendus: tapselt ainult 100 meetri piires ja tapse loaga, muidu umardatult umbes kilomeetrini. Privaatsuspoliitika utleb seda; selle kuupaev jaab samaks.
+- **Parandused:** Huawei kaevoru lopetab vibreerimise, kui kone lopeb (kontrollitud Band 11-ga); Garmini kella kusimusele failiedastuse kohta vastatakse.
+
+### Portugues
+
+- **Garmin: um treino gravado longe do telemovel (#144).** A um relogio que anuncia ficheiros novos pelo servico de ficheiros mais recente da Garmin pergunta-se agora tambem ai, depois da lista antiga, numa sincronizacao e na ligacao mantida. Um Fenix 6X nunca punha um treino desses na lista antiga. Um ficheiro trazido pela lista antiga nao e descarregado duas vezes. Terminado a 18 de dezembro e deixado de fora das versoes desde entao; ainda nao experimentado num relogio.
+- **Garmin: Detalhes da sincronizacao diz mais:** os tipos dos ficheiros que um relogio anuncia, o que o servico novo lista, o transporte de cada ligacao e o que pediu o radio a uma ligacao mantida.
+- **Huawei: Apresentar como telemovel Huawei (experimental).** Um interruptor ao lado de GPS do telemovel para treinos responde a pulseira como um telemovel Huawei, para uma Band 9 que so oferece o ciclismo ao ar livre a um. Desligado por omissao; ainda nao experimentado numa pulseira.
+- **Huawei: a posicao do telemovel quando a pulseira se liga.** Com GPS do telemovel para treinos ligado, a pergunta da pulseira e respondida como a app da Huawei responde, exata apenas dentro de 100 metros e com a permissao precisa, caso contrario arredondada a cerca de um quilometro. A politica de privacidade di-lo; a data mantem-se.
+- **Correcoes:** uma pulseira Huawei para de vibrar quando uma chamada termina (verificado numa Band 11); a pergunta de um relogio Garmin sobre uma transferencia de ficheiros e respondida.
+
+## 0.11.0 - 2026-12-20
+
+### English
+
+- **Your phone workout on a Huawei band.** With OpenVitals 2.23.0, a run, walk or ride recorded on the phone shows on a band that can display a phone's workout, with its time, distance, speed, climb and calories, and the band's heart rate and cadence go back to the recording. Not yet tried on a band.
+- **AirPods and Beats through LibrePods.** The heart rate LibrePods writes to Health Connect from AirPods Pro 3 is read back as their live heart rate while an app records with them; OpenWatch opens no link to the earbuds and writes nothing. Add them with Add a device.
+- **Huawei: pair with your Huawei ID, or pair again.** A band set up with the Huawei Health app pairs with its Huawei ID and needs no reset; the ID can be changed in Band settings. A band paired with another app shows Pair again, which keeps its settings and history.
+- **Huawei: more from the band.** A Stress switch in Band settings, with a one-minute measurement where the band asks for it; basic sleep without TruSleep; the altitude through the day on Band data, from a band with a barometer; Outdoor cycle on a Band 9 or 11 with Phone GPS for workouts on; heart rate zones and music that follows the phone; live heart rate for an app's recording; and Sync details to send in a report.
+- **Fixes:** a Huawei workout's route is now read from the band, with altitudes from the elevation tiles (0.10.0 claimed it and did not); Pair a watch lists a Band 9 that advertises only its name; a band out of reach no longer closes the app; a slow batch of a band's series is waited for and kept as it comes; Home says "Open to see the heart rate live" for a device that only streams.
+
+### Espanol
+
+- **Tu entrenamiento del telefono en una pulsera Huawei.** Con OpenVitals 2.23.0, una carrera, caminata o salida en bici grabada en el telefono aparece en una pulsera que puede mostrar el entrenamiento de un telefono, con su tiempo, distancia, velocidad, desnivel y calorias, y la frecuencia cardiaca y la cadencia de la pulsera vuelven a la grabacion. Aun no se ha probado con una pulsera.
+- **AirPods y Beats a traves de LibrePods.** La frecuencia cardiaca que LibrePods escribe en Health Connect desde unos AirPods Pro 3 se lee de vuelta como su frecuencia cardiaca en directo mientras una app graba con ellos; OpenWatch no abre ninguna conexion con los auriculares y no escribe nada. Se anaden con Anadir un dispositivo.
+- **Huawei: emparejar con tu ID de Huawei, o emparejar de nuevo.** Una pulsera configurada con la app Huawei Health se empareja con su ID de Huawei sin restablecerla; el ID se cambia en los ajustes de la pulsera. Una pulsera emparejada con otra app muestra Emparejar de nuevo, que conserva sus ajustes y su historial.
+- **Huawei: mas de la pulsera.** Un interruptor de Estres en los ajustes de la pulsera, con una medicion de un minuto cuando la pulsera la pide; sueno basico sin TruSleep; la altitud a lo largo del dia en los datos de la pulsera, de una pulsera con barometro; Ciclismo al aire libre en una Band 9 u 11 con GPS del telefono para entrenamientos activado; zonas de frecuencia cardiaca y musica que sigue al telefono; frecuencia cardiaca en directo para la grabacion de una app; y Detalles de sincronizacion para enviar en un informe.
+- **Correcciones:** la ruta de un entrenamiento Huawei se lee ahora de la pulsera, con las altitudes de las teselas de elevacion (0.10.0 lo decia y no lo hacia); Emparejar un reloj muestra una Band 9 que solo anuncia su nombre; una pulsera fuera de alcance ya no cierra la app; un lote lento de una serie de la pulsera se espera y se guarda segun llega; Inicio dice "Abre para ver la frecuencia cardiaca en directo" para un dispositivo que solo transmite.
+
+### Deutsch
+
+- **Dein Telefon-Training auf einem Huawei-Armband.** Mit OpenVitals 2.23.0 erscheint ein auf dem Telefon aufgezeichneter Lauf, Spaziergang oder eine Radfahrt auf einem Armband, das das Training eines Telefons anzeigen kann, mit Zeit, Strecke, Tempo, Anstieg und Kalorien, und Herzfrequenz und Kadenz des Armbands fliessen in die Aufzeichnung zurueck. Noch nicht mit einem Armband ausprobiert.
+- **AirPods und Beats ueber LibrePods.** Die Herzfrequenz, die LibrePods von AirPods Pro 3 nach Health Connect schreibt, wird als ihre Live-Herzfrequenz zurueckgelesen, waehrend eine App damit aufzeichnet; OpenWatch oeffnet keine Verbindung zu den Ohrhoerern und schreibt nichts. Hinzufuegen mit Geraet hinzufuegen.
+- **Huawei: mit deiner Huawei-ID koppeln, oder erneut koppeln.** Ein mit der App Huawei Health eingerichtetes Armband koppelt mit seiner Huawei-ID ohne Zuruecksetzen; die ID laesst sich in den Armbandeinstellungen aendern. Ein mit einer anderen App gekoppeltes Armband zeigt Erneut koppeln, das seine Einstellungen und seinen Verlauf behaelt.
+- **Huawei: mehr vom Armband.** Ein Stress-Schalter in den Armbandeinstellungen, mit einer einminuetigen Messung, wo das Armband sie verlangt; einfacher Schlaf ohne TruSleep; die Hoehe ueber den Tag in den Armbanddaten, von einem Armband mit Barometer; Radfahren im Freien auf einem Band 9 oder 11 mit eingeschaltetem Telefon-GPS fuer Trainings; Herzfrequenzzonen und Musik, die dem Telefon folgt; Live-Herzfrequenz fuer die Aufzeichnung einer App; und Synchronisierungsdetails fuer einen Bericht.
+- **Korrekturen:** die Route eines Huawei-Trainings wird jetzt vom Armband gelesen, mit Hoehen aus den Hoehenkacheln (0.10.0 behauptete es, ohne es zu tun); Uhr koppeln listet ein Band 9, das nur seinen Namen sendet; ein Armband ausser Reichweite schliesst die App nicht mehr; ein langsamer Stapel einer Armband-Reihe wird abgewartet und beim Eintreffen gespeichert; die Startseite sagt "Oeffnen, um die Herzfrequenz live zu sehen" fuer ein Geraet, das nur streamt.
+
+### Italiano
+
+- **Il tuo allenamento del telefono su un braccialetto Huawei.** Con OpenVitals 2.23.0, una corsa, camminata o uscita in bici registrata sul telefono compare su un braccialetto che puo mostrare l'allenamento di un telefono, con tempo, distanza, velocita, dislivello e calorie, e la frequenza cardiaca e la cadenza del braccialetto tornano nella registrazione. Non ancora provato su un braccialetto.
+- **AirPods e Beats tramite LibrePods.** La frequenza cardiaca che LibrePods scrive in Health Connect dagli AirPods Pro 3 viene riletta come la loro frequenza cardiaca in tempo reale mentre un'app registra con essi; OpenWatch non apre alcun collegamento con gli auricolari e non scrive nulla. Si aggiungono con Aggiungi un dispositivo.
+- **Huawei: associa con il tuo ID Huawei, o associa di nuovo.** Un braccialetto configurato con l'app Huawei Health si associa con il suo ID Huawei senza ripristino; l'ID si cambia nelle impostazioni del braccialetto. Un braccialetto associato a un'altra app mostra Associa di nuovo, che mantiene impostazioni e storico.
+- **Huawei: di piu dal braccialetto.** Un interruttore Stress nelle impostazioni del braccialetto, con una misurazione di un minuto dove il braccialetto la chiede; sonno di base senza TruSleep; l'altitudine durante il giorno nei dati del braccialetto, da un braccialetto con barometro; Ciclismo all'aperto su una Band 9 o 11 con GPS del telefono per gli allenamenti attivo; zone di frequenza cardiaca e musica che segue il telefono; frequenza cardiaca in tempo reale per la registrazione di un'app; e Dettagli della sincronizzazione da inviare in una segnalazione.
+- **Correzioni:** il percorso di un allenamento Huawei ora viene letto dal braccialetto, con le altitudini dalle tessere di elevazione (0.10.0 lo diceva senza farlo); Associa un orologio elenca una Band 9 che annuncia solo il suo nome; un braccialetto fuori portata non chiude piu l'app; un lotto lento di una serie del braccialetto viene atteso e salvato man mano; la Home dice "Apri per vedere la frequenza cardiaca in tempo reale" per un dispositivo che trasmette soltanto.
+
+### Eesti
+
+- **Sinu telefoni treening Huawei kaevorul.** OpenVitals 2.23.0-ga ilmub telefonis salvestatud jooks, kond voi rattasoit kaevorule, mis oskab telefoni treeningut naidata, koos aja, vahemaa, kiiruse, tousu ja kaloritega, ning kaevoru pulss ja kadents lahevad salvestusse tagasi. Kaevoruga veel proovimata.
+- **AirPods ja Beats LibrePodsi kaudu.** Pulss, mille LibrePods AirPods Pro 3-lt Health Connecti kirjutab, loetakse tagasi nende reaalajas pulsina, kui moni rakendus nendega salvestab; OpenWatch ei ava korvaklappidega uhendust ega kirjuta midagi. Lisa need nupuga Lisa seade.
+- **Huawei: seo oma Huawei ID-ga voi seo uuesti.** Rakendusega Huawei Health seadistatud kaevoru seob end oma Huawei ID-ga ilma lahtestamata; ID-d saab muuta kaevoru seadetes. Teise rakendusega seotud kaevoru naitab nuppu Seo uuesti, mis hoiab alles selle seaded ja ajaloo.
+- **Huawei: kaevorult rohkem.** Stressi luliti kaevoru seadetes, uheminutilise mootmisega, kus kaevoru seda nouab; lihtne uni ilma TruSleepita; korgus paeva jooksul kaevoru andmetes, baromeetriga kaevorult; Rattasoit valjas Band 9 voi 11 peal, kui Telefoni GPS treeningute jaoks on sees; pulsitsoonid ja telefoni jargiv muusika; reaalajas pulss rakenduse salvestusele; ja sunkroonimise uksikasjad aruandesse saatmiseks.
+- **Parandused:** Huawei treeningu marsruut loetakse nuud kaevorult, korgustega korgusandmete ruutudest (0.10.0 vaitis seda, kuid ei teinud); Seo kell naitab Band 9, mis edastab ainult oma nime; leviulatusest valjas kaevoru ei sulge enam rakendust; kaevoru andmeseeria aeglast partiid oodatakse ja see salvestatakse saabumisel; Avaleht utleb "Ava, et naha pulssi reaalajas" seadme kohta, mis ainult voogedastab.
+
+### Portugues
+
+- **O seu treino do telemovel numa pulseira Huawei.** Com o OpenVitals 2.23.0, uma corrida, caminhada ou volta de bicicleta gravada no telemovel aparece numa pulseira que consegue mostrar o treino de um telemovel, com o tempo, a distancia, a velocidade, a subida e as calorias, e a frequencia cardiaca e a cadencia da pulseira voltam para a gravacao. Ainda nao experimentado numa pulseira.
+- **AirPods e Beats atraves do LibrePods.** A frequencia cardiaca que o LibrePods escreve no Health Connect a partir de uns AirPods Pro 3 e lida de volta como a frequencia cardiaca em direto deles enquanto uma app grava com eles; o OpenWatch nao abre ligacao aos auriculares nem escreve nada. Adicione-os com Adicionar um dispositivo.
+- **Huawei: emparelhar com o seu ID Huawei, ou emparelhar de novo.** Uma pulseira configurada com a app Huawei Health emparelha com o seu ID Huawei sem reposicao; o ID muda-se nas definicoes da pulseira. Uma pulseira emparelhada com outra app mostra Emparelhar novamente, que mantem as definicoes e o historico.
+- **Huawei: mais da pulseira.** Um interruptor de Stress nas definicoes da pulseira, com uma medicao de um minuto onde a pulseira a pede; sono basico sem TruSleep; a altitude ao longo do dia nos dados da pulseira, de uma pulseira com barometro; Ciclismo ao ar livre numa Band 9 ou 11 com GPS do telemovel para treinos ligado; zonas de frequencia cardiaca e musica que segue o telemovel; frequencia cardiaca em direto para a gravacao de uma app; e Detalhes da sincronizacao para enviar num relatorio.
+- **Correcoes:** a rota de um treino Huawei e agora lida da pulseira, com as altitudes dos mosaicos de elevacao (o 0.10.0 dizia-o e nao o fazia); Emparelhar um relogio mostra uma Band 9 que so anuncia o nome; uma pulseira fora de alcance ja nao fecha a app; um lote lento de uma serie da pulseira e esperado e guardado a medida que chega; o Inicio diz "Abra para ver a frequencia cardiaca em direto" para um dispositivo que so transmite.
+
+## 0.10.0 - 2026-12-19
+
+### English
+
+- **Huawei and Honor bands and watches.** OpenWatch pairs with bands and watches of Huawei's own Bluetooth protocol, with no Huawei app or account, from Pair a watch; a band in pairing mode is found by a Classic Bluetooth search beside the usual scan. Tried on a HUAWEI Band 11; the other models of the supported devices list have not been tried. The Huawei Health app must not run beside OpenWatch.
+- **Huawei: health data to Health Connect.** Steps, distance, active calories, heart rate, resting heart rate, blood oxygen, sleep with its stages, heart rate variability, and workouts with their heart rate, speed, route and VO2 max. Stress, sleep score, mood and sleep apnea risk are on the band's data screen. The first sync reads the last 30 days.
+- **Huawei: the band beside the phone.** The phone's notifications and calls with replies, music controls, find phone, find band, the weather, the calendar, alarms, band settings, watch faces, a camera shutter and the phone's GPS for a workout started on the band.
+- **New permissions,** asked only when you switch the feature on: the camera, for the band's shutter, and the location, including all the time, for the band's workout GPS. OpenWatch says what the location is for before asking.
+
+### Espanol
+
+- **Pulseras y relojes Huawei y Honor.** OpenWatch se empareja con pulseras y relojes del protocolo Bluetooth propio de Huawei, sin app ni cuenta de Huawei, desde Emparejar un reloj; una pulsera en modo de emparejamiento se encuentra con una busqueda Bluetooth clasica junto al escaneo habitual. Probado con una HUAWEI Band 11; los demas modelos de la lista de dispositivos compatibles no se han probado. La app Huawei Health no debe funcionar junto a OpenWatch.
+- **Huawei: datos de salud a Health Connect.** Pasos, distancia, calorias activas, frecuencia cardiaca, frecuencia cardiaca en reposo, oxigeno en sangre, sueno con sus fases, variabilidad de la frecuencia cardiaca y entrenamientos con su frecuencia cardiaca, velocidad, ruta y VO2 max. El estres, la puntuacion del sueno, el estado de animo y el riesgo de apnea del sueno estan en la pantalla de datos de la pulsera. La primera sincronizacion lee los ultimos 30 dias.
+- **Huawei: la pulsera junto al telefono.** Notificaciones y llamadas del telefono con respuestas, controles de musica, buscar el telefono, buscar la pulsera, el tiempo, el calendario, alarmas, ajustes de la pulsera, esferas, un disparador de la camara y el GPS del telefono para un entrenamiento iniciado en la pulsera.
+- **Permisos nuevos,** pedidos solo al activar la funcion: la camara, para el disparador de la pulsera, y la ubicacion, tambien todo el tiempo, para el GPS de los entrenamientos de la pulsera. OpenWatch explica para que es la ubicacion antes de pedirla.
+
+### Deutsch
+
+- **Huawei- und Honor-Armbaender und -Uhren.** OpenWatch koppelt Armbaender und Uhren mit Huaweis eigenem Bluetooth-Protokoll, ohne Huawei-App oder -Konto, ueber Uhr koppeln; ein Armband im Kopplungsmodus wird neben der ueblichen Suche per klassischer Bluetooth-Suche gefunden. Getestet mit einem HUAWEI Band 11; die anderen Modelle der Liste unterstuetzter Geraete sind nicht getestet. Die App Huawei Health darf nicht neben OpenWatch laufen.
+- **Huawei: Gesundheitsdaten nach Health Connect.** Schritte, Strecke, aktive Kalorien, Herzfrequenz, Ruheherzfrequenz, Blutsauerstoff, Schlaf mit seinen Phasen, Herzfrequenzvariabilitaet und Trainings mit Herzfrequenz, Tempo, Route und VO2max. Stress, Schlafwert, Stimmung und Schlafapnoe-Risiko stehen auf dem Datenbildschirm des Armbands. Die erste Synchronisierung liest die letzten 30 Tage.
+- **Huawei: das Armband neben dem Telefon.** Benachrichtigungen und Anrufe des Telefons mit Antworten, Musiksteuerung, Telefon finden, Armband finden, das Wetter, der Kalender, Wecker, Armband-Einstellungen, Zifferblaetter, ein Kamera-Ausloeser und das GPS des Telefons fuer ein auf dem Armband gestartetes Training.
+- **Neue Berechtigungen,** erst beim Einschalten der Funktion abgefragt: die Kamera, fuer den Ausloeser des Armbands, und der Standort, auch jederzeit, fuer das GPS der Armband-Trainings. OpenWatch sagt vor der Abfrage, wofuer der Standort gebraucht wird.
+
+### Italiano
+
+- **Braccialetti e orologi Huawei e Honor.** OpenWatch si associa a braccialetti e orologi con il protocollo Bluetooth di Huawei, senza app ne account Huawei, da Associa un orologio; un braccialetto in modalita di associazione viene trovato con una ricerca Bluetooth classica accanto alla solita scansione. Provato con una HUAWEI Band 11; gli altri modelli dell'elenco dei dispositivi supportati non sono stati provati. L'app Huawei Health non deve funzionare accanto a OpenWatch.
+- **Huawei: dati di salute in Health Connect.** Passi, distanza, calorie attive, frequenza cardiaca, frequenza cardiaca a riposo, ossigeno nel sangue, sonno con le sue fasi, variabilita della frequenza cardiaca e allenamenti con frequenza cardiaca, velocita, percorso e VO2 max. Stress, punteggio del sonno, umore e rischio di apnea notturna sono nella schermata dei dati del braccialetto. La prima sincronizzazione legge gli ultimi 30 giorni.
+- **Huawei: il braccialetto accanto al telefono.** Notifiche e chiamate del telefono con risposte, controlli della musica, trova il telefono, trova il braccialetto, il meteo, il calendario, sveglie, impostazioni del braccialetto, quadranti, uno scatto remoto della fotocamera e il GPS del telefono per un allenamento avviato sul braccialetto.
+- **Nuovi permessi,** chiesti solo quando attivi la funzione: la fotocamera, per lo scatto dal braccialetto, e la posizione, anche sempre, per il GPS degli allenamenti del braccialetto. OpenWatch spiega a cosa serve la posizione prima di chiederla.
+
+### Eesti
+
+- **Huawei ja Honori kaevorud ja kellad.** OpenWatch seob Huawei enda Bluetoothi protokolliga kaevorud ja kellad ilma Huawei rakenduse ja kontota, menuust Seo kell; sidumisreziimis kaevoru leitakse tavalise otsingu korval klassikalise Bluetoothi otsinguga. Proovitud HUAWEI Band 11-ga; teisi toetatud seadmete loendi mudeleid pole proovitud. Rakendus Huawei Health ei tohi tootada OpenWatchi korval.
+- **Huawei: terviseandmed Health Connecti.** Sammud, vahemaa, aktiivsed kalorid, pulss, puhkepulss, vere hapnikusisaldus, uni koos faasidega, pulsi varieeruvus ning treeningud koos pulsi, kiiruse, marsruudi ja VO2 maxiga. Stress, une skoor, meeleolu ja uneapnoe risk on kaevoru andmete ekraanil. Esimene sunkroonimine loeb viimased 30 paeva.
+- **Huawei: kaevoru telefoni korval.** Telefoni teavitused ja koned koos vastustega, muusika juhtimine, leia telefon, leia kaevoru, ilm, kalender, aratused, kaevoru seaded, kellasihverplaadid, kaamera paastik ja telefoni GPS kaevorul alustatud treeningu jaoks.
+- **Uued load,** kusitakse alles funktsiooni sisselulitamisel: kaamera kaevoru paastiku jaoks ja asukoht, ka kogu aeg, kaevoru treeningute GPS-i jaoks. OpenWatch utleb enne kusimist, milleks asukohta vaja on.
+
+### Portugues
+
+- **Pulseiras e relogios Huawei e Honor.** O OpenWatch emparelha pulseiras e relogios do protocolo Bluetooth proprio da Huawei, sem app nem conta Huawei, a partir de Emparelhar um relogio; uma pulseira em modo de emparelhamento e encontrada por uma pesquisa Bluetooth classica ao lado da pesquisa habitual. Testado com uma HUAWEI Band 11; os outros modelos da lista de dispositivos suportados nao foram testados. A app Huawei Health nao deve funcionar ao lado do OpenWatch.
+- **Huawei: dados de saude para o Health Connect.** Passos, distancia, calorias ativas, frequencia cardiaca, frequencia cardiaca em repouso, oxigenio no sangue, sono com as suas fases, variabilidade da frequencia cardiaca e treinos com frequencia cardiaca, velocidade, rota e VO2 max. O stress, a pontuacao do sono, o estado de espirito e o risco de apneia do sono estao no ecra de dados da pulseira. A primeira sincronizacao le os ultimos 30 dias.
+- **Huawei: a pulseira ao lado do telemovel.** Notificacoes e chamadas do telemovel com respostas, controlos de musica, encontrar o telemovel, encontrar a pulseira, o tempo, o calendario, alarmes, definicoes da pulseira, mostradores, um disparador da camara e o GPS do telemovel para um treino iniciado na pulseira.
+- **Novas permissoes,** pedidas so quando ativa a funcao: a camara, para o disparador da pulseira, e a localizacao, tambem sempre, para o GPS dos treinos da pulseira. O OpenWatch explica para que serve a localizacao antes de a pedir.
+
 ## 0.9.4 - 2026-12-18
 
 ### English

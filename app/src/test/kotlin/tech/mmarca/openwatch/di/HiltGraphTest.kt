@@ -57,14 +57,14 @@ class HiltGraphTest {
 
     @Test
     fun `every integration contributes its sync port and its presence observer`() {
-        // Garmin, Wear OS and the Omron monitors sync; the scale and the Garmin bridge watch for presence.
+        // Garmin, Wear OS, the Omron monitors and the Huawei bands sync; the scale and the Garmin bridge watch for presence.
         assertThat(syncPorts.map { it::class.simpleName })
-            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService")
+            .containsExactly("GarminWatchSyncService", "WearOsWatchSyncService", "OmronSyncService", "HuaweiSyncService")
         assertThat(presenceObservers.map { it::class.simpleName })
-            .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector")
+            .containsExactly("XiaomiScaleListener", "GarminNotificationBridge", "MeasurementCollector", "HuaweiLinkHub")
         // Each family that mirrors the phone's notifications, as its own module binds it into the
         // set the listener hands every message to.
-        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay")
+        assertThat(notificationSinks.map { it::class.simpleName }).containsExactly("GarminNotificationBridge", "WearOsNotificationRelay", "HuaweiNotificationRelay")
         // Each family by its persisted name, whether the app or its own module binds it.
         assertThat(families.mapValues { it.value::class.simpleName })
             .containsExactly(
@@ -73,17 +73,19 @@ class HiltGraphTest {
                 "XIAOMI", "XiaomiScaleFamily",
                 "BLE_STANDARD", "StandardDeviceFamily",
                 "OMRON", "OmronDeviceFamily",
+                "HUAWEI", "HuaweiDeviceFamily",
+                "LIBREPODS", "LibrePodsDeviceFamily",
             )
         // Each family's screens, by its persisted name, as its feature module binds them: a family
         // that binds none gets the generic device screen and panel (the standard devices).
         assertThat(screens.mapValues { it.value::class.simpleName }).containsExactly("XIAOMI", "XiaomiScaleScreen")
         assertThat(panels.mapValues { it.value::class.simpleName })
-            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel", "OMRON", "OmronMonitorPanel")
+            .containsExactly("GARMIN", "GarminDevicePanel", "WEAROS", "WearOsDevicePanel", "OMRON", "OmronMonitorPanel", "HUAWEI", "HuaweiDevicePanel")
         assertThat(onboardings.mapValues { it.value::class.simpleName })
-            .containsExactly("GARMIN", "GarminWatchOnboarding", "WEAROS", "WearOsWatchOnboarding")
+            .containsExactly("GARMIN", "GarminWatchOnboarding", "WEAROS", "WearOsWatchOnboarding", "HUAWEI", "HuaweiWatchOnboarding")
         // Order is the rule here: the first classifier that claims a device wins.
         assertThat(deviceClassifiers.map { it::class.simpleName })
-            .containsExactly("GarminDeviceClassifier", "WearOsDeviceClassifier").inOrder()
+            .containsExactly("GarminDeviceClassifier", "HuaweiDeviceClassifier", "WearOsDeviceClassifier").inOrder()
     }
 
     @Test
@@ -97,6 +99,7 @@ class HiltGraphTest {
             "garmin navigation",
             "garmin notifications",
             "garmin pruning",
+            "huawei link",
             "omron reading watch",
             "openlink publisher",
             "pending measurements",

@@ -14,7 +14,7 @@
     <string name="settings_about_body">Avointa lähdekoodia AGPL-3.0-or-later-lisenssillä. Kellon, vaa\'an ja synkronoinnin koodi on peräisin OpenVitalsista.</string>
     <string name="body_profile_title">Kehoprofiili</string>
     <string name="body_profile_settings_body">Syntymävuosi, sukupuoli, pituus ja paino arvioita varten</string>
-    <string name="body_profile_intro">Vaa\'an kehonkoostumus tarvitsee sukupuolesi ja pituutesi; kävelyn energia-arvio tarvitsee painosi. Health Connectissa olevaa painoa tai pituutta käytetään tähän kirjoitetun sijasta.</string>
+    <string name="body_profile_intro">Kävelyn energia-arvio tarvitsee painosi. Health Connectissa olevaa painoa tai pituutta käytetään tähän kirjoitetun sijasta.</string>
     <string name="body_profile_birth_year">Syntymävuosi</string>
     <string name="body_profile_sex">Sukupuoli</string>
     <string name="body_profile_sex_female">Nainen</string>

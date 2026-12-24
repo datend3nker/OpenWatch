@@ -51,6 +51,7 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.features.watches.NavigationRow
 import tech.mmarca.openwatch.features.watches.NotificationAccessDisclosureDialog
+import tech.mmarca.openwatch.features.watches.SyncDetailsCard
 import tech.mmarca.openwatch.features.watches.SyncOutcomeSummary
 import tech.mmarca.openwatch.features.watches.WatchAction
 import tech.mmarca.openwatch.features.watches.WatchDevicePanel
@@ -276,9 +277,11 @@ private fun GarminWatchSwitches(state: GarminWatchPanelUiState, actions: GarminW
     NavigationOnWatchCard(state = state, onToggle = actions.onNavigationOnWatchChange)
     HighMtuCard(state = state, onToggle = actions.onHighMtuChange)
     EphemerisCard(state = state, onImport = actions.onImportEphemeris, onForget = actions.onForgetEphemeris)
-    GarminSyncDetailsCard(
-        details = state.syncDetails,
+    SyncDetailsCard(
+        body = stringResource(R.string.settings_watch_sync_details_body),
+        subject = "Garmin sync details",
         appVersion = state.appVersion,
+        details = state.syncDetails,
         onShow = actions.onShowSyncDetails,
         onDismiss = actions.onDismissSyncDetails,
     )

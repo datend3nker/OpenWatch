@@ -40,6 +40,14 @@ class WearLinkShadowTest {
     }
 
     @Test
+    fun `the longest session id still fits each line`() {
+        val (answers, taken) = send(WearLinkShadow.parts("ü".repeat(WearLinkWorkoutControl.MAX_SESSION_LENGTH), reference))
+
+        assertTrue(answers.all { it })
+        assertEquals(reference, taken)
+    }
+
+    @Test
     fun `a part that does not follow is refused and nothing is taken`() {
         val parts = WearLinkShadow.parts("ride-1", reference)
 

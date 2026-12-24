@@ -556,10 +556,8 @@ class WorkoutRecorder internal constructor(
             accuracyMetres = if (location.hasAccuracy()) location.accuracy.toDouble() else null,
             speedMetresPerSecond = if (location.hasSpeed()) location.speed.toDouble() else null,
         )
-        t.onFix(fix)?.let { point ->
-            store.savePoint(point)
-            shadowRun?.onFix(fix.latitude, fix.longitude, t.snapshot(System.currentTimeMillis()))
-        }
+        t.onFix(fix)?.let(store::savePoint)
+        if (t.accepted(fix)) shadowRun?.onFix(fix.latitude, fix.longitude, t.snapshot(System.currentTimeMillis()))
     }
 
     private fun finish(atStop: RecoveryAtStop = RecoveryAtStop.NONE, endMillis: Long? = null) {

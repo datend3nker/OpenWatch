@@ -69,4 +69,8 @@
     <string name="hc_exercise_type_weightlifting">Halterofilismo</string>
     <string name="hc_exercise_type_yoga">Ioga</string>
     <string name="hc_segment_squat">Agachamento</string>
+    <string name="find_phone_channel">Encontrar o meu telemóvel</string>
+    <string name="find_phone_title">O seu relógio está à procura deste telemóvel</string>
+    <string name="find_phone_body">Toque para parar de tocar.</string>
+    <string name="find_phone_stop">Parar</string>
 </resources>

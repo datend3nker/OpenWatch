@@ -12,7 +12,7 @@ import org.json.JSONObject
  * answer from: Monkey C's dictionaries, arrays, strings, numbers and booleans. A string table
  * comes first, then the values breadth first, a container's children after every value at its
  * own depth. Read into org.json values (a dictionary is a [JSONObject], an array a [JSONArray],
- * nothing [JSONObject.NULL]) and written from them. After Gadgetbridge's `GarminJson`.
+ * nothing [JSONObject.NULL]) and written from them.
  */
 internal object GarminMonkeyCData {
 
