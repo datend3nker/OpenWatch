@@ -239,8 +239,9 @@ class WorkoutRecorder internal constructor(
     private fun onShadowTick(update: ShadowRun.Update, now: Long) {
         state.update { it.copy(shadow = update.status) }
         when (update.cue) {
-            ShadowRun.Cue.LOST_LEAD -> nudge(HapticCue.ZONE_LOW, now)
-            ShadowRun.Cue.TOOK_LEAD -> nudge(HapticCue.DOUBLE_PULSE, now)
+            // Told once per change of lead, so not held back by the warnings' limiter.
+            ShadowRun.Cue.LOST_LEAD -> Haptics.play(context, HapticCue.ZONE_LOW)
+            ShadowRun.Cue.TOOK_LEAD -> Haptics.play(context, HapticCue.DOUBLE_PULSE)
             null -> Unit
         }
         if (update.status.finished && update.status.leadSeconds >= 0 && goalWatch?.reach() == true) {
@@ -696,6 +697,7 @@ class WorkoutRecorder internal constructor(
         runCatching { locations.removeUpdates(this) }
         handler?.removeCallbacksAndMessages(null)
         tracker = null
+        shadowRun = null
         ascent = null
         isActive = false
         usesGps = false

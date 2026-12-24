@@ -31,10 +31,12 @@ object WearLinkShadow {
         val label = reference.label.take(MAX_LABEL_CHARS)
         // What a line has left beside its own words: the session id is as long as the app made it.
         val budget = WearLinkProtocol.MAX_LINE_LENGTH - 1 - format(Part(sessionId, MAX_PARTS, MAX_PARTS, HEADER, "")).length
-        val header = listOf(
+        val numbers = listOf(
             reference.distanceMeters, reference.durationSeconds, reference.targetImprovementPercent, reference.targetImprovementSeconds,
-            if (label.isEmpty()) NONE else encode(label),
         ).joinToString(",")
+        // Beside a very long session id the label is left out rather than the line overrun.
+        val named = if (label.isEmpty()) NONE else encode(label).takeIf { numbers.length + 1 + it.length <= budget } ?: NONE
+        val header = "$numbers,$named"
         val payloads = listOf(HEADER to header) + listOf(
             "D" to reference.pointDistanceMeters,
             "T" to reference.pointElapsedSeconds,

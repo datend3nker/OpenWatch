@@ -93,6 +93,7 @@ class WorkoutTracker(
     private var pausedSince: Long? = null
 
     private var anchor: WorkoutFix? = null
+    private var counted: WorkoutFix? = null
     private var lastKept: WorkoutFix? = null
     private var distance = 0.0
     private var hadFix = false
@@ -196,6 +197,7 @@ class WorkoutTracker(
         val last = anchor
         if (last == null) {
             anchor = fix
+            counted = fix
             noteTop(fix, null)
             return keep(fix)
         }
@@ -212,13 +214,14 @@ class WorkoutTracker(
         if (metres < jitter) return null
         distance += metres
         anchor = fix
+        counted = fix
         noteSpeed(fix, implied)
         noteTop(fix, implied)
         return keep(fix)
     }
 
     /** Whether [onFix] counted [fix] towards the distance, whether or not it left a route point. */
-    fun accepted(fix: WorkoutFix): Boolean = anchor === fix
+    fun accepted(fix: WorkoutFix): Boolean = counted === fix
 
     /** The highest speed so far: the fix's own speed where it has a usable one, else the one between two fixes. Never smoothed. */
     private fun noteTop(fix: WorkoutFix, derived: Double?) {

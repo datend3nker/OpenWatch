@@ -160,7 +160,7 @@ class WearAppService : Service(), WearGraph.Host {
                 val gps = intent.getBooleanExtra(EXTRA_GPS, false) && WearPermissions.hasLocation(this)
                 graph.workout.start(
                     sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L },
-                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL), pendingShadows.remove(intent.getStringExtra(EXTRA_SHADOW))),
+                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL), intent.getStringExtra(EXTRA_SHADOW)?.let(pendingShadows::remove)),
                     gpsSaver = if (intent.hasExtra(EXTRA_GPS_SAVER)) intent.getBooleanExtra(EXTRA_GPS_SAVER, false) else null,
                 )
                 return START_STICKY
