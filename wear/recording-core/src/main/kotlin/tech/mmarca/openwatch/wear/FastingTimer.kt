@@ -86,10 +86,10 @@ object FastingTimer {
         return FastingView.Eating(since, next, canStart)
     }
 
-    /** Whether a fast runs or a next one is planned: only then does the dashboard offer the timer. */
+    /** Whether a fast runs, a next one is planned or a reminder is still to come, which only the timer can turn off. */
     fun planned(state: FastingState, now: Long): Boolean = when (val view = view(state, now)) {
         is FastingView.Fasting -> true
-        is FastingView.Eating -> view.nextStart != null
+        is FastingView.Eating -> view.nextStart != null || reminders(state, now).isNotEmpty()
         is FastingView.Stopped, FastingView.NoPlan -> false
     }
 

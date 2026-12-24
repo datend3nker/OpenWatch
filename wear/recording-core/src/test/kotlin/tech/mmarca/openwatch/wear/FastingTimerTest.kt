@@ -134,5 +134,10 @@ class FastingTimerTest {
         assertEquals(true, FastingTimer.planned(one, start - hour))
         assertEquals(true, FastingTimer.planned(one, start + hour))
         assertEquals(false, FastingTimer.planned(one, start + 17 * hour))
+
+        val meal = WearLinkFasting.Plan(windows = listOf(window(start)), mealMillis = listOf(start + 17 * hour))
+        val reminded = FastingTimer.withPlan(FastingState(), meal, start - hour)
+        assertEquals(true, FastingTimer.planned(reminded, start + 16 * hour + hour / 2))
+        assertEquals(false, FastingTimer.planned(reminded, start + 18 * hour))
     }
 }

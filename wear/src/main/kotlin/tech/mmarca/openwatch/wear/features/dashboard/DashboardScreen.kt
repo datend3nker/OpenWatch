@@ -1,5 +1,11 @@
 package tech.mmarca.openwatch.wear.features.dashboard
 
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -71,7 +77,7 @@ fun DashboardScreen(
     val transformationSpec = rememberTransformationSpec()
     val rings = activityRings(tiles, metrics, unitSystem)
 
-    val showFasting = FastingTimer.planned(fasting, System.currentTimeMillis())
+    val showFasting = rememberFastingPlanned(fasting)
     ScreenScaffold(
         scrollState = listState,
         edgeButton = {
@@ -222,4 +228,19 @@ private fun DashboardScreenImperialPreview() {
             DashboardScreen(MetricTile.DefaultTiles, SampleData.metrics, UnitSystem.IMPERIAL, true, {}, {}, {}, {}, {}, {})
         }
     }
+}
+
+/** [FastingTimer.planned], looked at again while the screen is shown; recomposes only when the answer changes. */
+@Composable
+private fun rememberFastingPlanned(fasting: FastingState): Boolean {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val planned by produceState(FastingTimer.planned(fasting, System.currentTimeMillis()), fasting, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                value = FastingTimer.planned(fasting, System.currentTimeMillis())
+                delay(1_000)
+            }
+        }
+    }
+    return planned
 }
