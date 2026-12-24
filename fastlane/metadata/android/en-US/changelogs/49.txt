@@ -1,0 +1,1 @@
+Garmin: a sync now also reads the watch's whole file list, once, and takes the workouts recorded since the watch was added that the phone does not have. A Fenix 6X does not count a workout recorded away from the phone as new, so it never arrived. Not yet tried on a watch. Sync details show the whole list by type and no longer cut a long list short.

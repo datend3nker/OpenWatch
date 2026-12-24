@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear.workout
 
+import tech.mmarca.healthcalculations.insights.ShadowReference
+
 /**
  * What the wearer set out to do in a workout, chosen before the start. Pure, so it is testable off the
  * watch: [WorkoutRecorder] asks it of each snapshot, and the screens show what it answers.
@@ -16,6 +18,9 @@ sealed interface WorkoutGoal {
 
     /** The id the service's intent carries; [fromId] reads it back. */
     val id: String
+
+    /** How the workout's header names the goal. */
+    val headerId: String get() = id
 
     /** No goal: the workout runs until it is stopped. */
     data object Open : WorkoutGoal {
@@ -94,6 +99,18 @@ sealed interface WorkoutGoal {
     }
 
     /**
+     * A shadow training: [reference], an earlier workout, to run against ([ShadowRun] says where the wearer stands).
+     * Met when its distance is done within the shadow's time, which only [ShadowRun] can say. The header names it as a
+     * pace goal, the sentence the phones already read.
+     */
+    data class Shadow(val reference: ShadowReference) : WorkoutGoal {
+        override fun progress(snapshot: WorkoutSnapshot): Double? = null
+        override fun isMet(snapshot: WorkoutSnapshot): Boolean = false
+        override val id get() = SHADOW_ID
+        override val headerId get() = "pace:${reference.distanceMeters}:${reference.targetSeconds}"
+    }
+
+    /**
      * A plan of [steps], one after the other, each a distance or a time, with a pace to hold where it has one: a warm-up,
      * two blocks at tempo and a cool-down. Where the wearer is in it depends on what came before, so [StepsTracker]
      * answers that; the goal itself only names the plan. Met when the last step is done ([StepsTracker.Position.done]).
@@ -131,6 +148,9 @@ sealed interface WorkoutGoal {
     }
 
     companion object {
+        /** A shadow's [id]: the reference does not fit in an id, so the caller of [fromId] brings it. */
+        const val SHADOW_ID = "shadow"
+
         /** A day: no time, pace or interval part is longer. */
         private const val MAX_SECONDS = 86_400
         private const val MAX_METRES = 1_000_000
@@ -168,7 +188,8 @@ sealed interface WorkoutGoal {
          * The goal [id] names; [Open] for anything unknown or out of bounds (a goal can come from any OpenLink app),
          * so a stale intent never fails a start.
          */
-        fun fromId(id: String?): WorkoutGoal {
+        fun fromId(id: String?, shadow: ShadowReference? = null): WorkoutGoal {
+            if (id == SHADOW_ID) return shadow?.let(::Shadow) ?: Open
             val parts = id?.split(':') ?: return Open
             if (parts[0] == "plan") return stepsFrom(parts.drop(1))
             val n = parts.drop(1).map { it.toIntOrNull()?.takeIf { v -> v > 0 } ?: return Open }
@@ -203,7 +224,7 @@ class GoalWatch(private val goal: WorkoutGoal, reached: Boolean = false) {
     }
 
     /** The goal as the workout's header names it: its id, with `!` once met; null for none. */
-    fun header(): String? = goal.takeIf { it != WorkoutGoal.Open }?.let { it.id + if (reached) "!" else "" }
+    fun header(): String? = goal.takeIf { it != WorkoutGoal.Open }?.let { it.headerId + if (reached) "!" else "" }
 }
 
 /**

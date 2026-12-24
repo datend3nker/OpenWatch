@@ -32,13 +32,7 @@
     <string name="settings_watch_stay_connected_body">Utrzymuje połączenie z zegarkiem zawsze, gdy jest w zasięgu. Zegarek może wtedy pobierać pogodę, znajdować ten telefon i przekazywać nowe nagrania zaraz po ich zakończeniu — kosztem baterii zegarka i telefonu.</string>
     <string name="settings_watch_high_mtu">Duże pakiety Bluetooth</string>
     <string name="settings_watch_high_mtu_body">Prosi zegarek o większe pakiety Bluetooth, dzięki czemu synchronizacja jest znacznie szybsza. Wyłącz, jeśli zegarek ciągle traci połączenie lub synchronizacja nigdy nie rusza.</string>
-    <string name="settings_watch_sync_details_title">Szczegóły synchronizacji</string>
     <string name="settings_watch_sync_details_body">Co zrobiły ostatnie synchronizacje, krok po kroku: co zegarek ogłosił i wymienił oraz które pliki dotarły, według kodu typu i numeru. Bez odczytów, bez dat i bez niczego, co zawiera Twoje imię lub nazwę zegarka. Wyślij je ze zgłoszeniem, gdy synchronizacja coś pominie.</string>
-    <string name="settings_watch_sync_details_show">Pokaż</string>
-    <string name="settings_watch_sync_details_none">Jeszcze nic. Zsynchronizuj zegarek, a potem otwórz to ponownie. Szczegóły są przechowywane tylko wtedy, gdy aplikacja działa.</string>
-    <string name="settings_watch_sync_details_copy">Kopiuj</string>
-    <string name="settings_watch_sync_details_share">Udostępnij</string>
-    <string name="settings_watch_sync_details_close">Zamknij</string>
     <string name="dashboard_summary_today">Dziś</string>
     <string name="settings_watch_pair_title">Sparuj ten zegarek</string>
     <string name="settings_watch_pair_body">OpenWatch sparuje się z zegarkiem, a potem skopiuje zarejestrowane pliki aktywności, snu i zdrowia. Potwierdź kod pokazany na zegarku, gdy się pojawi.</string>

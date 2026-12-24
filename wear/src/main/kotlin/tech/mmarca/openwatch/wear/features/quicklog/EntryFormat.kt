@@ -4,7 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bloodtype
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Opacity
@@ -40,7 +40,7 @@ val Type.icon: ImageVector
         Type.WEIGHT -> Icons.Outlined.MonitorWeight
         Type.BLOOD_PRESSURE -> Icons.Outlined.Speed
         Type.MINDFULNESS -> Icons.Outlined.SelfImprovement
-        Type.HEART_RATE -> Icons.Outlined.Favorite
+        Type.HEART_RATE -> Icons.Outlined.FavoriteBorder
         Type.HRV -> Icons.Outlined.Insights
         Type.BODY_FAT -> Icons.Outlined.MonitorWeight
         Type.BLOOD_OXYGEN -> Icons.Outlined.Bloodtype

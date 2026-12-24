@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -30,6 +32,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import tech.mmarca.openwatch.wear.workout.WorkoutGoal
 import tech.mmarca.openwatch.wear.workout.RecoveryAtStop
 import tech.mmarca.openwatch.wear.workout.WorkoutPillKey
@@ -157,7 +160,7 @@ class WearAppService : Service(), WearGraph.Host {
                 val gps = intent.getBooleanExtra(EXTRA_GPS, false) && WearPermissions.hasLocation(this)
                 graph.workout.start(
                     sport, gps, startMillis = intent.getLongExtra(EXTRA_START, 0L).takeIf { it > 0L },
-                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL)),
+                    goal = WorkoutGoal.fromId(intent.getStringExtra(EXTRA_GOAL), intent.getStringExtra(EXTRA_SHADOW)?.let(pendingShadows::remove)),
                     gpsSaver = if (intent.hasExtra(EXTRA_GPS_SAVER)) intent.getBooleanExtra(EXTRA_GPS_SAVER, false) else null,
                 )
                 return START_STICKY
@@ -471,6 +474,10 @@ class WearAppService : Service(), WearGraph.Host {
         private const val EXTRA_SPORT = "sport"
         private const val EXTRA_GPS = "gps"
         private const val EXTRA_START = "start"
+
+        /** A shadow's reference does not fit in an intent; it waits here under the token its own start intent carries. */
+        private val pendingShadows = ConcurrentHashMap<String, ShadowReference>()
+        private const val EXTRA_SHADOW = "shadow"
         private const val EXTRA_GOAL = "goal"
         private const val EXTRA_GPS_SAVER = "gps_saver"
         private const val EXTRA_RECOVERY = "recovery"
@@ -487,6 +494,7 @@ class WearAppService : Service(), WearGraph.Host {
                 .putExtra(EXTRA_SPORT, sport.id)
                 .putExtra(EXTRA_GPS, gps)
                 .putExtra(EXTRA_GOAL, goal.id)
+                .apply { if (goal is WorkoutGoal.Shadow) putExtra(EXTRA_SHADOW, UUID.randomUUID().toString().also { pendingShadows[it] = goal.reference }) }
                 .apply {
                     startMillis?.let { putExtra(EXTRA_START, it) }
                     gpsSaver?.let { putExtra(EXTRA_GPS_SAVER, it) }
@@ -514,7 +522,11 @@ class WearAppService : Service(), WearGraph.Host {
 
         private fun sendWorkout(context: Context, intent: Intent) {
             runCatching { context.startForegroundService(intent) }
-                .onFailure { Log.w(TAG, "Cannot reach the service for a workout", it) }
+                .onFailure {
+                    // Nothing will come for the reference held for this start.
+                    intent.getStringExtra(EXTRA_SHADOW)?.let(pendingShadows::remove)
+                    Log.w(TAG, "Cannot reach the service for a workout", it)
+                }
         }
 
         /** A setting on the status screen changed: the running service applies it. */

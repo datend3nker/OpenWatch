@@ -53,6 +53,7 @@ class WearOsWatchOnboarding @Inject constructor(
         device: BleDiscoveredDevice,
         displayName: String,
         kind: BleDeviceKind,
+        pairingInput: String,
         onStep: (Int) -> Unit,
     ): WatchOnboardResult = when (onboardWearOsWatch(device, displayName = displayName)) {
         is WearOsOnboardOutcome.Succeeded -> WatchOnboardResult.Paired(notice = null)

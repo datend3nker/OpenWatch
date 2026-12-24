@@ -10,6 +10,8 @@ import tech.mmarca.openwatch.data.local.garmin.GarminSleepMinuteDao
 import tech.mmarca.openwatch.data.local.garmin.GarminSleepMinuteEntity
 import tech.mmarca.openwatch.data.local.garmin.GarminWellnessDao
 import tech.mmarca.openwatch.data.local.garmin.GarminWellnessSampleEntity
+import tech.mmarca.openwatch.data.local.huawei.HuaweiWellnessDao
+import tech.mmarca.openwatch.data.local.huawei.HuaweiWellnessSampleEntity
 import tech.mmarca.openwatch.data.local.scale.ScaleWeighInDao
 import tech.mmarca.openwatch.data.local.scale.ScaleWeighInEntity
 import tech.mmarca.openwatch.data.local.wearos.EcgDao
@@ -26,10 +28,11 @@ import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
  * has no record type for, and the scale's weigh-ins until each is written. The three device
  * tables were named as OpenVitals' are; since version 2 each also keys its rows by the device's
  * id salt, which OpenVitals' do not. Since version 3 it also keeps a Wear OS watch's run
- * dynamics, which Health Connect has no record type for either, and since version 4 its ECGs
- * with their traces, and since version 5 the pulse-wave features of its short PPG windows.
+ * dynamics, which Health Connect has no record type for either, since version 4 its ECGs
+ * with their traces, since version 5 the pulse-wave features of its short PPG windows, and since
+ * version 7 what a Huawei band measures that Health Connect has no type for.
  *
- * Room is at version 6. A change means the next `MIGRATION_n_n+1` and a bump, never
+ * Room is at version 7. A change means the next `MIGRATION_n_n+1` and a bump, never
  * `fallbackToDestructiveMigration`; [OpenWatchMigrations] holds them.
  */
 @Database(
@@ -43,6 +46,7 @@ import tech.mmarca.openwatch.data.local.wearos.RunDynamicsMinuteEntity
         EcgRecordingEntity::class,
         EcgTraceChunkEntity::class,
         PulseWaveEntity::class,
+        HuaweiWellnessSampleEntity::class,
     ],
     version = OpenWatchDatabase.VERSION,
     exportSchema = true,
@@ -57,8 +61,10 @@ abstract class OpenWatchDatabase : RoomDatabase() {
     abstract fun ecgDao(): EcgDao
     abstract fun pulseWaveDao(): PulseWaveDao
 
+    abstract fun huaweiWellnessDao(): HuaweiWellnessDao
+
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
         const val NAME = "openwatch.db"
     }
 }

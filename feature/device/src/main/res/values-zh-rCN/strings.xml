@@ -97,11 +97,15 @@
     <string name="devices_pair_refused">配对未完成。请接受 Android 的配对请求以完成配对。</string>
     <string name="devices_pair_unreachable">无法连接到设备。请唤醒它并让它靠近手机，然后重试。</string>
     <string name="devices_pair_not_associated">请在 Android 的对话框中允许 OpenWatch：设备有读数时，手机正是借此收到它。</string>
+    <string name="devices_pair_app_missing">这副耳机通过 LibrePods 读取，但 LibrePods 尚未安装。请安装 LibrePods，在其中连接耳机并开启心率，然后重新添加。</string>
     <string name="devices_pair_not_pairing_mode">设备未处于配对模式。请按住它的蓝牙按钮，直到它显示正在配对（Omron 血压计会闪烁 -P-），然后在此期间配对。</string>
     <string name="devices_last_reading">上次读数 %1$s</string>
     <string name="devices_no_reading">暂无读数</string>
+    <string name="devices_live_only">打开即可实时查看心率</string>
+    <string name="devices_live_sensor_only">打开即可实时查看读数</string>
     <string name="device_live_section">实时</string>
     <string name="device_live_waiting">正在等待读数…</string>
+    <string name="device_live_grant">此心率读取自 Health Connect，由另一个应用写入。请允许 OpenWatch 读取心率（包括在后台），以便你用来记录的应用在 OpenWatch 关闭时也能收到。</string>
     <plurals name="device_readings_waiting">
         <item quantity="other">%1$d 个读数尚未写入 Health Connect</item>
     </plurals>
@@ -129,4 +133,17 @@
     <string name="settings_watch_notifications_hide_sensitive">隐藏敏感内容</string>
     <string name="settings_watch_notifications_hide_sensitive_body">如果 Android 的通知设置在锁屏上隐藏某应用的敏感内容，手表只会收到标题。</string>
     <string name="settings_watch_notifications_apps_empty">未找到应用。</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="other">已同步 %1$d 次锻炼</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">同步详情</string>
+    <string name="settings_watch_sync_details_show">显示</string>
+    <string name="settings_watch_sync_details_none">暂无内容。请同步手表，然后再次打开。详情仅在应用运行期间保留。</string>
+    <string name="settings_watch_sync_details_copy">复制</string>
+    <string name="settings_watch_sync_details_share">分享</string>
+    <string name="settings_watch_sync_details_close">关闭</string>
+    <string name="settings_watch_pair_details_show">显示发生了什么</string>
+    <string name="settings_watch_pair_details_title">配对详情</string>
+    <string name="settings_sensors_wheel_circumference">轮径（毫米）</string>
+    <string name="settings_sensors_wheel_circumference_hint">请输入 %1$d 到 %2$d 之间的整数。</string>
 </resources>

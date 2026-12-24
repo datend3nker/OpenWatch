@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Desde un glucómetro, as lecturas que gardou, entregadas ao espertar. Unha proba con solución de control non se escribe.</string>
     <string name="health_data_note_standard_weight">Desde unha báscula co perfil estándar Weight Scale, cada pesaxe que entrega ao espertar.</string>
     <string name="health_data_section_reads">Lido de Health Connect</string>
+    <string name="health_data_section_librepods">Lido de LibrePods, para AirPods ou Beats</string>
+    <string name="health_data_librepods_heart_rate">A frecuencia cardíaca que LibrePods escribe mentres os teus auriculares a miden, lida de volta mentres a pantalla dos auriculares está aberta ou unha app que permitiches grava con eles. Non se volve escribir nada.</string>
+    <string name="health_data_librepods_background">Para que unha app que permitiches reciba a frecuencia cardíaca dos auriculares mentres grava e OpenWatch está pechado.</string>
     <string name="health_data_section_watch_app">Solicitado pola app do reloxo, no propio reloxo</string>
     <string name="health_data_note_garmin_weight">Un peso que unha báscula Garmin envía a través do reloxo.</string>
     <string name="health_data_note_garmin_hydration">O que rexistras no widget de hidratación do reloxo.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">Pola noite só desde un reloxo Samsung, con «SpO2 cada hora pola noite» activado para ese reloxo; e un osíxeno en sangue que rexistres ou midas no reloxo.</string>
     <string name="health_data_note_wearos_vo2">Unha estimación a partir dunha camiñada ou carreira que gravas no reloxo coa súa ruta, cando o teu perfil corporal ten unha frecuencia cardíaca en repouso.</string>
     <string name="health_data_watch_spo2_spot">Só nun reloxo Samsung: cando activas a SpO2 pola noite e cando medes o osíxeno en sangue no reloxo.</string>
+    <string name="health_data_section_huawei">Escrito desde unha pulseira ou un reloxo Huawei</string>
 </resources>

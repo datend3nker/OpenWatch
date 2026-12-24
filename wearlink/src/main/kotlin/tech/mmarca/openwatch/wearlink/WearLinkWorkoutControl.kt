@@ -1,6 +1,7 @@
 package tech.mmarca.openwatch.wearlink
 
 import java.util.Base64
+import tech.mmarca.healthcalculations.insights.ShadowReference
 
 /**
  * A workout the phone has the watch record for an app (OpenLink's `RECORD` mode): the phone
@@ -33,6 +34,9 @@ import java.util.Base64
  *   the watch holds no workout for it. A `stopped` one carries its [Summary]: the seconds in each
  *   heart rate zone and each zone's lowest bpm, zone 1 first, comma-separated, Banister's TRIMP in
  *   whole thousandths, and the falls one and two minutes after the stop; `-` for what it lacks.
+ *
+ * A shadow training's reference goes before its `start` ([WearLinkShadow]); the `live` answer of such a workout ends
+ * with five more fields ([Live.shadow]): `<leadS> <leadM> <paceDeltaS/km|-> <hrDelta|-> <powerDelta|->`.
  *
  * The watch records one workout at a time: a start while another runs is `failed busy`.
  */
@@ -156,7 +160,11 @@ object WearLinkWorkoutControl {
     }
 
     /** [exerciseType] is read for [Command.START] only, [known] (the phase the phone was last told) for [Command.WATCH] only. */
-    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null, val profile: WearLinkStartProfile? = null, val fixes: List<PhoneFix> = emptyList())
+    data class Control(val command: Command, val sessionId: String, val exerciseType: Int = 0, val known: Phase? = null, val goal: String? = null, val profile: WearLinkStartProfile? = null,
+        /** A start only: the reference to run against, sent in its own lines before it ([WearLinkShadow]). */
+        val shadow: ShadowReference? = null,
+        /** A `fix` only: the phone's positions. */
+        val fixes: List<PhoneFix> = emptyList())
 
     data class State(val sessionId: String?, val phase: Phase, val atMillis: Long, val reason: String? = null, val summary: Summary? = null)
 
@@ -177,6 +185,17 @@ object WearLinkWorkoutControl {
         val stepIndex: Int? = null,
         val stepRemaining: Int? = null,
         val lapCount: Int? = null,
+        /** A shadow training only. */
+        val shadow: Shadow? = null,
+    )
+
+    /** Where the wearer stands against the shadow: each figure the wearer's minus the shadow's; seconds and metres ahead are positive. */
+    data class Shadow(
+        val leadSeconds: Int,
+        val leadMetres: Int,
+        val paceDeltaSecPerKm: Int? = null,
+        val heartRateDeltaBpm: Int? = null,
+        val powerDeltaWatts: Int? = null,
     )
 
     /** The answer to `live`: the figures, or the state (`none`) when the watch has no workout of that session. */
@@ -308,17 +327,28 @@ object WearLinkWorkoutControl {
         return "$LIVE_LINE ${encode(live.sessionId)} ${live.elapsedSeconds.coerceIn(ELAPSED_RANGE)} " +
             "${field(live.heartRateBpm, HEART_RATE_RANGE)} ${field(live.zone, ZONE_RANGE)} ${field(live.distanceMetres, DISTANCE_RANGE)} " +
             "${field(live.speedDecimetresPerSecond, SPEED_RANGE)} ${field(live.altitudeMetres, ALTITUDE_RANGE)} " +
-            "${field(live.stepIndex, STEP_INDEX_RANGE)} ${field(live.stepRemaining, STEP_REMAINING_RANGE)} ${field(live.lapCount, LAP_RANGE)}"
+            "${field(live.stepIndex, STEP_INDEX_RANGE)} ${field(live.stepRemaining, STEP_REMAINING_RANGE)} ${field(live.lapCount, LAP_RANGE)}" +
+            (live.shadow?.let { s ->
+                " ${s.leadSeconds.coerceIn(-SHADOW_LIMIT, SHADOW_LIMIT)} ${s.leadMetres.coerceIn(-SHADOW_LIMIT, SHADOW_LIMIT)} " +
+                    "${field(s.paceDeltaSecPerKm, SHADOW_RANGE)} ${field(s.heartRateDeltaBpm, SHADOW_RANGE)} ${field(s.powerDeltaWatts, SHADOW_RANGE)}"
+            } ?: "")
     }
 
-    /** Null unless [line] is a `WL` line of exactly ten single-space separated fields, each in its bound or `-`. */
+    /** Null unless [line] is a `WL` line of ten single-space separated fields, or fifteen with a shadow, each in its bound or `-`. */
     fun parseLive(line: String): Live? {
         val fields = line.trim().split(' ')
-        if (fields.size != LIVE_FIELDS || fields[0] != LIVE_LINE) return null
+        if ((fields.size != LIVE_FIELDS && fields.size != LIVE_FIELDS + SHADOW_FIELDS) || fields[0] != LIVE_LINE) return null
         val session = decode(fields[1]) ?: return null
         val elapsed = fields[2].toIntOrNull()?.takeIf { it in ELAPSED_RANGE && fields[2] == it.toString() } ?: return null
         fun bounded(index: Int, range: IntRange): Optional<Int>? =
             optional(fields[index]) { it.toIntOrNull()?.takeIf { v -> v in range && it == v.toString() } }
+        val shadow = if (fields.size == LIVE_FIELDS) null else Shadow(
+            bounded(11, SHADOW_RANGE)?.value ?: return null,
+            bounded(12, SHADOW_RANGE)?.value ?: return null,
+            (bounded(13, SHADOW_RANGE) ?: return null).value,
+            (bounded(14, SHADOW_RANGE) ?: return null).value,
+            (bounded(15, SHADOW_RANGE) ?: return null).value,
+        )
         return Live(
             session, elapsed,
             (bounded(3, HEART_RATE_RANGE) ?: return null).value,
@@ -329,6 +359,7 @@ object WearLinkWorkoutControl {
             (bounded(8, STEP_INDEX_RANGE) ?: return null).value,
             (bounded(9, STEP_REMAINING_RANGE) ?: return null).value,
             (bounded(10, LAP_RANGE) ?: return null).value,
+            shadow,
         )
     }
 
@@ -362,6 +393,9 @@ object WearLinkWorkoutControl {
     private fun list(values: List<Int>): String = if (values.isEmpty()) NONE else values.joinToString(",")
 
     private const val LIVE_FIELDS = 11
+    private const val SHADOW_FIELDS = 5
+    private const val SHADOW_LIMIT = 1_000_000
+    private val SHADOW_RANGE = -SHADOW_LIMIT..SHADOW_LIMIT
     private const val NONE = "-"
     private const val THOUSAND = 1000.0
     private const val MICRO = 1_000_000.0

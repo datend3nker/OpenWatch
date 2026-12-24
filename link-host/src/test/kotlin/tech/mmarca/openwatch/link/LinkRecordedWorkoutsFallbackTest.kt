@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import tech.mmarca.openlink.OpenLinkGpsSource
 import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.OpenLinkRecordingMode
@@ -52,7 +53,7 @@ class LinkRecordedWorkoutsFallbackTest {
         override fun reportsLive(device: BleSensorDevice) = live
         override suspend fun control(
             device: BleSensorDevice, command: RecordedWorkoutCommand, sessionId: String, exerciseType: Int, background: Boolean,
-            known: RecordedWorkoutPhase?, goal: String?, profile: RecordedWorkoutProfile?,
+            known: RecordedWorkoutPhase?, goal: String?, profile: RecordedWorkoutProfile?, shadow: ShadowReference?,
         ): RecordedWorkoutState? {
             if (!reachable) return null
             when (command) {

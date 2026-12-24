@@ -80,4 +80,8 @@
     <string name="woke_question_title">Up already?</string>
     <string name="woke_question_text">Did you wake up by yourself?</string>
     <string name="woke_question_card">Did you wake up by yourself?</string>
+    <string name="find_phone_channel">Find my phone</string>
+    <string name="find_phone_title">Your watch is looking for this phone</string>
+    <string name="find_phone_body">Tap to stop ringing.</string>
+    <string name="find_phone_stop">Stop</string>
 </resources>

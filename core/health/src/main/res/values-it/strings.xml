@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">Da un glucometro, le letture memorizzate, trasmesse quando si attiva. Un controllo con soluzione di controllo non viene scritto.</string>
     <string name="health_data_note_standard_weight">Da una bilancia con il profilo standard Weight Scale, ogni pesata che trasmette quando si attiva.</string>
     <string name="health_data_section_reads">Letti da Health Connect</string>
+    <string name="health_data_section_librepods">Letti da LibrePods, per AirPods o Beats</string>
+    <string name="health_data_librepods_heart_rate">La frequenza cardiaca che LibrePods scrive mentre i tuoi auricolari la misurano, riletta mentre la schermata degli auricolari è aperta o mentre un\'app che hai autorizzato registra con essi. Niente viene scritto di nuovo.</string>
+    <string name="health_data_librepods_background">Così un\'app che hai autorizzato riceve la frequenza cardiaca degli auricolari mentre registra e OpenWatch è chiuso.</string>
     <string name="health_data_section_watch_app">Richiesti dall\'app dell\'orologio, sull\'orologio</string>
     <string name="health_data_note_garmin_weight">Un peso che una bilancia Garmin trasmette tramite l\'orologio.</string>
     <string name="health_data_note_garmin_hydration">Ciò che registri nel widget Idratazione dell\'orologio.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">Di notte solo da un orologio Samsung, con «SpO2 ogni ora di notte» attiva per quell\'orologio; e un valore di ossigeno nel sangue che registri o misuri sull\'orologio.</string>
     <string name="health_data_note_wearos_vo2">Una stima da una camminata o una corsa che registri sull\'orologio con il suo percorso, quando il tuo profilo corporeo contiene una frequenza cardiaca a riposo.</string>
     <string name="health_data_watch_spo2_spot">Solo su un orologio Samsung: quando attivi la SpO2 di notte e quando misuri l\'ossigeno nel sangue sull\'orologio.</string>
+    <string name="health_data_section_huawei">Scritti da un braccialetto o un orologio Huawei</string>
 </resources>

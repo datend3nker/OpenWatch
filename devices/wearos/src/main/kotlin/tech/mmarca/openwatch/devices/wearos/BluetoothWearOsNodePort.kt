@@ -419,12 +419,13 @@ class BluetoothWearOsNodePort internal constructor(
     }
 
     private companion object {
+        /** How long after the phone's positions went out a `watch` is not held. */
+        private const val FIX_QUIET_NANOS = 10_000_000_000L
+
         /**
          * Connect (paging plus service lookup), the hello and the ping together, once the call has
          * the link. Other callers wait up to as long again for their turn.
          */
-        private const val FIX_QUIET_NANOS = 10_000_000_000L
-
         const val PING_TIMEOUT_MS = 10_000L
 
         /** How long a screen's request waits for its turn: a running sync holds the link well past [PING_TIMEOUT_MS]. */

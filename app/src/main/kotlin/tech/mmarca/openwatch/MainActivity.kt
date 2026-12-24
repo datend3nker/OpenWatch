@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity(), ObscuredTouchGuard {
                 )
             }
 
-            OpenWatchTheme(dynamicColor = true) {
+            OpenWatchTheme {
                 val rememberedAppBarState = remember { AppBarState() }
 
                 // Where each screen declares what it wants in the app bar.

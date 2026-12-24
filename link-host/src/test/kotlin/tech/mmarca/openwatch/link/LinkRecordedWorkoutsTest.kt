@@ -13,11 +13,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
+import tech.mmarca.openlink.OpenLinkShadow
 import tech.mmarca.openlink.OpenLinkUnits
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
@@ -72,6 +74,8 @@ class LinkRecordedWorkoutsTest {
         /** Set before a `WATCH` call, it gates that call's return at the phase it had when asked, not when answered. */
         var watchGate: CompletableDeferred<Unit>? = null
 
+        val shadows = mutableListOf<Pair<RecordedWorkoutCommand, ShadowReference?>>()
+
         override fun device(deviceId: String) = devices.firstOrNull { it.id == deviceId }
 
         override fun canRecord(device: BleSensorDevice) = device.integration == DeviceIntegration.WEAROS
@@ -85,9 +89,11 @@ class LinkRecordedWorkoutsTest {
             known: RecordedWorkoutPhase?,
             goal: String?,
             profile: RecordedWorkoutProfile?,
+            shadow: ShadowReference?,
         ): RecordedWorkoutState? {
             if (!reachable) return null
             profiles += command to profile
+            shadows += command to shadow
             if (command != RecordedWorkoutCommand.WATCH && command != RecordedWorkoutCommand.STATE) order += command.name
             if (command == RecordedWorkoutCommand.PAUSE || command == RecordedWorkoutCommand.LAP) holdControl?.await()
             commands += command
@@ -161,6 +167,23 @@ class LinkRecordedWorkoutsTest {
         other.start(request().copy(sessionId = "ride-2"), owner)
         runCurrent()
         assertEquals(RecordedWorkoutCommand.START to null, watch.profiles.first())
+    }
+
+    @Test
+    fun `a shadow goes with the start as the watch's reference, and with nothing else`() = runTest {
+        val recorded = recorded()
+        val shadow = OpenLinkShadow(
+            referenceId = "run", label = "2026-05-01", durationSeconds = 300, distanceMeters = 1000,
+            pointDistanceMeters = listOf(0, 1000), pointElapsedSeconds = listOf(0, 300), targetImprovementPercent = 5,
+        )
+        recorded.start(request().copy(shadow = shadow), owner)
+        runCurrent()
+        recorded.stop("ride-1")
+        runCurrent()
+
+        assertEquals(1000, watch.shadows.first { it.first == RecordedWorkoutCommand.START }.second?.distanceMeters)
+        assertEquals(5, watch.shadows.first().second?.targetImprovementPercent)
+        assertEquals(emptyList<ShadowReference>(), watch.shadows.filter { it.first != RecordedWorkoutCommand.START }.mapNotNull { it.second })
     }
 
     @Test

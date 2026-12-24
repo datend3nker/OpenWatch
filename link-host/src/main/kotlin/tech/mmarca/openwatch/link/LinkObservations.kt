@@ -24,7 +24,7 @@ import tech.mmarca.openwatch.devices.core.woke.WokeEntry
 import tech.mmarca.openwatch.devices.core.woke.WokeQuestionStore
 
 /**
- * What OpenWatch publishes over OpenLink's `observations` capability (version 7): the morning
+ * What OpenWatch publishes over OpenLink's `observations` capability (version 8): the morning
  * sleep rating the wearer gave on the watch, whether an alarm was set when the phone looked, whether the wearer woke
  * up by themselves (`sleep.woke_naturally`, 1 or 0, at the time it was answered, after the wake-up), and
  * the per-minute ascent and steps of the minutes inside a ski workout (`ascent.minute` in metres,

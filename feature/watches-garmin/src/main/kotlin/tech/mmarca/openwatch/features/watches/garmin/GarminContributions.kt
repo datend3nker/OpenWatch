@@ -82,6 +82,7 @@ class GarminWatchOnboarding @Inject constructor(
         device: BleDiscoveredDevice,
         displayName: String,
         kind: BleDeviceKind,
+        pairingInput: String,
         onStep: (Int) -> Unit,
     ): WatchOnboardResult = when (
         val outcome = onboardGarminWatch(device, displayName = displayName, kind = kind, onStep = { onStep(it.ordinal) })

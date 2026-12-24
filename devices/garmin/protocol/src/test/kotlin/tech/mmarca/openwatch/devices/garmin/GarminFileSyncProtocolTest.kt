@@ -46,11 +46,52 @@ class GarminFileSyncProtocolTest {
     }
 
     @Test
-    fun `new-file and start-sync notices are announcements and a listing is not`() {
-        assertTrue(GarminFileSyncProtocol.isSyncAnnouncement(smartFileSync(12)))
-        assertTrue(GarminFileSyncProtocol.isSyncAnnouncement(smartFileSync(22)))
-        assertFalse(GarminFileSyncProtocol.isSyncAnnouncement(smartFileSync(10)))
-        assertFalse(GarminFileSyncProtocol.isSyncAnnouncement(ProtobufWriter().varint(8, 1).toBytes()))
+    fun `a new-file notice names the files the watch added`() {
+        val named = ProtobufWriter()
+            .nested(1, ProtobufWriter().fixed64(1, 11).fixed64(2, 22).toBytes())
+            .nested(2, ProtobufWriter().string(2, "FIT_TYPE_4").varint(3, 7).toBytes())
+            .varint(3, 5_000)
+            .toBytes()
+        // Its type has no name in this notice: kept, with an empty one.
+        val unnamed = ProtobufWriter()
+            .nested(1, ProtobufWriter().fixed64(1, 33).fixed64(2, 44).toBytes())
+            .nested(2, ProtobufWriter().varint(3, 9).toBytes())
+            .varint(3, 300)
+            .toBytes()
+        val notice = GarminFileSyncProtocol.parseNotice(
+            smartFileSync(12, ProtobufWriter().nested(1, named).nested(1, unnamed).toBytes()),
+        )
+
+        val files = (notice as GarminFileSyncProtocol.Notice.Added).files
+        assertEquals(listOf(GarminFileType.ACTIVITY, null), files.map { it.type })
+        assertEquals(listOf(5_000L, 300L), files.map { it.size })
+        assertEquals("sync/11/22/5000", files.first().dedupKey)
+        assertEquals("", files.last().typeName)
+    }
+
+    @Test
+    fun `a sync button is a notice, and a listing or another service is none`() {
+        assertEquals(GarminFileSyncProtocol.Notice.SyncButton, GarminFileSyncProtocol.parseNotice(smartFileSync(22)))
+        assertEquals(
+            GarminFileSyncProtocol.Notice.Added(emptyList()),
+            GarminFileSyncProtocol.parseNotice(smartFileSync(12, ByteArray(0))),
+        )
+        assertNull(GarminFileSyncProtocol.parseNotice(smartFileSync(10)))
+        assertNull(GarminFileSyncProtocol.parseNotice(ProtobufWriter().varint(8, 1).toBytes()))
+    }
+
+    @Test
+    fun `a transfer status ask is answered with the next transfer's priority`() {
+        assertTrue(GarminFileSyncProtocol.isTransferStatusRequest(smartFileSync(5)))
+        assertFalse(GarminFileSyncProtocol.isTransferStatusRequest(smartFileSync(12)))
+
+        val answer = checkNotNull(GarminServiceResponders.handle(smartFileSync(5)))
+
+        // Smart{FileSync{21: TransferStatusResponse{1: 1}}}
+        val service = readProtobuf(checkNotNull(protobufField(readProtobuf(answer), GarminSmartService.FILE_SYNC)?.bytes))
+        val response = readProtobuf(checkNotNull(protobufField(service, 21)?.bytes))
+        assertEquals(1L, protobufField(response, 1)?.varint)
+        assertNull(GarminServiceResponders.handle(smartFileSync(12)))
     }
 
     @Test

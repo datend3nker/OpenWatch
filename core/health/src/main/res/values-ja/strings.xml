@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">血糖測定器から。保存された測定値を起動時に受け取ります。コントロール液による検査は書き込みません。</string>
     <string name="health_data_note_standard_weight">標準の Weight Scale プロファイルに対応した体重計から。起動時に渡される各計測値。</string>
     <string name="health_data_section_reads">Health Connect から読み取り</string>
+    <string name="health_data_section_librepods">LibrePods から読み取り（AirPods または Beats）</string>
+    <string name="health_data_librepods_heart_rate">イヤホンが測定するたびに LibrePods が書き込む心拍数を、イヤホンの画面を開いている間、または許可したアプリがイヤホンで記録している間に読み戻します。再度書き込むことはありません。</string>
+    <string name="health_data_librepods_background">OpenWatch を閉じていても、許可したアプリが記録中にイヤホンの心拍数を受け取れるようにするため。</string>
     <string name="health_data_section_watch_app">ウォッチアプリがウォッチ上で要求</string>
     <string name="health_data_note_garmin_weight">Garmin の体重計がウォッチ経由で中継する体重。</string>
     <string name="health_data_note_garmin_hydration">ウォッチの水分補給ウィジェットで記録した内容。</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">夜間は Samsung ウォッチで、そのウォッチの「夜間の SpO2（1 時間ごと）」をオンにしている場合のみ。ウォッチで記録または測定した血中酸素も含みます。</string>
     <string name="health_data_note_wearos_vo2">ウォッチでルート付きで記録したウォーキングやランニングからの推定値。体のプロフィールに安静時心拍数がある場合。</string>
     <string name="health_data_watch_spo2_spot">Samsung ウォッチのみ。夜間の SpO2 をオンにしたときと、ウォッチで血中酸素を測定するとき。</string>
+    <string name="health_data_section_huawei">Huawei のバンドまたはウォッチから書き込み</string>
 </resources>

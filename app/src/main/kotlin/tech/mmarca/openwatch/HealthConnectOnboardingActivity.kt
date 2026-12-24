@@ -17,7 +17,7 @@ class HealthConnectOnboardingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            OpenWatchTheme(dynamicColor = true) {
+            OpenWatchTheme {
                 HealthConnectSetupRoute(
                     onContinue = {
                         startActivity(

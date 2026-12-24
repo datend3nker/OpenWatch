@@ -6,7 +6,7 @@ import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bloodtype
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.MonitorHeart
@@ -89,7 +89,7 @@ enum class MetricTile(
     STEPS(R.string.metric_steps, Icons.AutoMirrored.Outlined.DirectionsWalk, StepsColor, MetricKind.CUMULATIVE),
 
     /** Beats per minute. */
-    HEART_RATE(R.string.metric_heart_rate, Icons.Outlined.Favorite, HeartColor, MetricKind.SAMPLED),
+    HEART_RATE(R.string.metric_heart_rate, Icons.Outlined.FavoriteBorder, HeartColor, MetricKind.SAMPLED),
 
     /** Metres. */
     DISTANCE(R.string.metric_distance, Icons.Outlined.Straighten, DistanceColor, MetricKind.CUMULATIVE),

@@ -137,6 +137,7 @@ class WorkoutRecorder internal constructor(
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null
     private var stepsTracker: StepsTracker? = null
+    private var shadowRun: ShadowRun? = null
     private var lastStepIndex = -1
     private var paceGuard: PaceGuard? = null
 
@@ -195,7 +196,7 @@ class WorkoutRecorder internal constructor(
         // maximum) is dropped: it would only be saved as missed. A start from the phone can carry any.
         val kept = goal.takeIf {
             when (it) {
-                is WorkoutGoal.Distance, is WorkoutGoal.Pace -> usesGps
+                is WorkoutGoal.Distance, is WorkoutGoal.Pace, is WorkoutGoal.Shadow -> usesGps
                 // A pace needs a speed, and a distance a fix: a plan with either waits on the GPS.
                 is WorkoutGoal.Steps -> usesGps || it.steps.none { step -> step.byDistance || step.hasPace }
                 is WorkoutGoal.Calories -> prefs.bodyProfile().weightKg != null
@@ -208,6 +209,7 @@ class WorkoutRecorder internal constructor(
         lastPhase = null
         intervalGoal = kept as? WorkoutGoal.Interval
         stepsTracker = (kept as? WorkoutGoal.Steps)?.let(::StepsTracker)
+        shadowRun = (kept as? WorkoutGoal.Shadow)?.let { ShadowRun(it.reference, prefs.bodyProfile().weightKg.takeIf { sport == WorkoutSport.RUNNING }) }
         nudges = NudgeLimiter()
         goalPaceGuard = (kept as? WorkoutGoal.Pace)?.let {
             val target = (it.seconds * 1000.0 / it.metres).toInt()
@@ -236,6 +238,21 @@ class WorkoutRecorder internal constructor(
         state.update { WorkoutUiState(sport = sport, running = true, snapshot = t.snapshot(now), gps = usesGps, startMillis = begin, goal = kept) }
         onActiveChange()
         return true
+    }
+
+    /** A shadow's tick: the standing goes to the screens, a lead lost or taken is felt, and beating its time meets the goal. */
+    private fun onShadowTick(update: ShadowRun.Update, now: Long) {
+        state.update { it.copy(shadow = update.status) }
+        when (update.cue) {
+            // Told once per change of lead, so not held back by the warnings' limiter.
+            ShadowRun.Cue.LOST_LEAD -> Haptics.play(context, HapticCue.ZONE_LOW)
+            ShadowRun.Cue.TOOK_LEAD -> Haptics.play(context, HapticCue.DOUBLE_PULSE)
+            null -> Unit
+        }
+        if (update.status.finished && update.status.leadSeconds >= 0 && goalWatch?.reach() == true) {
+            state.update { it.copy(goalReached = true) }
+            Haptics.play(context, HapticCue.GOAL_REACHED)
+        }
     }
 
     /** A plan's tick: the step the wearer is on goes to the screens, a new one is felt, and a pace or a heart rate off its range is nudged. */
@@ -396,10 +413,11 @@ class WorkoutRecorder internal constructor(
                 tracker = tracker?.let { WorkoutTracker(it.sport, it.startMillis, useGps = false) }
                 gpsSaver = false
                 // Nor with a distance to reach.
-                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace || goal is WorkoutGoal.Steps) {
+                if (goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace || goal is WorkoutGoal.Steps || goal is WorkoutGoal.Shadow) {
                     goal = WorkoutGoal.Open
                     stepsTracker = null
                     goalPaceGuard = null
+                    shadowRun = null
                     goalWatch = GoalWatch(WorkoutGoal.Open)
                     state.update { it.copy(goal = WorkoutGoal.Open) }
                 }
@@ -473,6 +491,7 @@ class WorkoutRecorder internal constructor(
                 lastPhase = phase
             }
             stepsTracker?.let { tracker -> onStepsTick(tracker.advance(snapshot), snapshot, now) }
+            shadowRun?.update(snapshot)?.let { onShadowTick(it, now) }
             when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
                 ZoneGuard.Drift.TOO_HIGH -> nudge(HapticCue.ZONE_HIGH, now)
                 ZoneGuard.Drift.TOO_LOW -> nudge(HapticCue.ZONE_LOW, now)
@@ -546,6 +565,7 @@ class WorkoutRecorder internal constructor(
         )
         phoneGps.onOwnFix(System.currentTimeMillis())
         t.onFix(fix)?.let(store::savePoint)
+        if (t.accepted(fix)) shadowRun?.onFix(fix.latitude, fix.longitude, t.snapshot(System.currentTimeMillis()))
     }
 
     /**
@@ -714,6 +734,7 @@ class WorkoutRecorder internal constructor(
         runCatching { locations.removeUpdates(this) }
         handler?.removeCallbacksAndMessages(null)
         tracker = null
+        shadowRun = null
         ascent = null
         isActive = false
         usesGps = false

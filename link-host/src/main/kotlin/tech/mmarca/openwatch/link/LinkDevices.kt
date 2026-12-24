@@ -30,6 +30,8 @@ import tech.mmarca.openwatch.devices.core.sync.SkipReason
 import tech.mmarca.openwatch.devices.core.sync.SyncAttempt
 import tech.mmarca.openwatch.devices.core.sync.SyncFailure
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
+import tech.mmarca.healthcalculations.model.cyclingExercises
+import tech.mmarca.healthcalculations.model.stepBasedExercises
 
 /**
  * The paired devices as OpenLink shows them: every registered device a family owns, with what
@@ -63,6 +65,7 @@ class LinkDevices @Inject constructor(
             reportsLive = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true },
             takesLap = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesLap(device) == true },
             takesPhoneGps = { device -> phoneGps && recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesPhoneFixes(device) == true },
+            takesShadow = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesShadow(device) == true },
         )
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyList())
 }
@@ -84,6 +87,8 @@ internal fun linkDevices(
     takesLap: (BleSensorDevice) -> Boolean = { false },
     /** Whether [device] takes the phone's positions and the user switched that on (OpenLink's `PHONE_GPS`). */
     takesPhoneGps: (BleSensorDevice) -> Boolean = { false },
+    /** Whether [device] runs a shadow training (OpenLink's `SHADOW`). */
+    takesShadow: (BleSensorDevice) -> Boolean = { false },
 ): List<OpenLinkDevice> =
     registered.mapNotNull { device ->
         val family = families.of(device) ?: return@mapNotNull null
@@ -107,11 +112,11 @@ internal fun linkDevices(
             supportsSync = DeviceFeature.SYNC in features,
             // A recording keeps a device's live readings flowing: one that streams none
             // (a scale, a cuff, a meter) has nothing to record.
-            supportsRecording = features.any { it == DeviceFeature.LIVE_HEART_RATE || it == DeviceFeature.LIVE_STEPS },
-            liveSampleTypes = buildSet {
-                if (DeviceFeature.LIVE_HEART_RATE in features) add(OpenLinkSampleType.HEART_RATE)
-                if (DeviceFeature.LIVE_STEPS in features) add(OpenLinkSampleType.STEPS)
-            },
+            supportsRecording = liveSampleTypes(features).isNotEmpty(),
+            liveSampleTypes = liveSampleTypes(features),
+            // Earbuds whose own app writes each heart rate, a strap whose minutes this app writes:
+            // the client shows them and writes no copy.
+            storedLiveSampleTypes = if (STORED_HEART_RATE.any { it in features }) setOf(OpenLinkSampleType.HEART_RATE) else emptySet(),
             recordingFeatures = if (recordedExerciseTypes(device).isEmpty()) {
                 emptySet()
             } else {
@@ -126,6 +131,8 @@ internal fun linkDevices(
                     }
                     if (takesPhoneGps(device)) add(OpenLinkRecordingFeature.PHONE_GPS)
                     if (takesLap(device)) add(OpenLinkRecordingFeature.LAP)
+                    // A shadow is placed by the route, so only a watch that records one takes it.
+                    if (takesShadow(device) && recordsRoute(device)) add(OpenLinkRecordingFeature.SHADOW)
                 }
             },
             exerciseTypes = recordedExerciseTypes(device),
@@ -154,3 +161,36 @@ internal fun linkSyncResult(result: DeviceSyncResult): OpenLinkSyncResult = when
 }
 
 private val RECORDED_WORKOUT_FEATURES = setOf(OpenLinkRecordingFeature.HEART_RATE, OpenLinkRecordingFeature.PAUSE, OpenLinkRecordingFeature.AUTO_PAUSE)
+
+/**
+ * Whether every reading the device streams is for another kind of workout than [exerciseType]: a
+ * heart rate or steps are for any workout, a bike's figures for a ride, a run's for a workout on
+ * foot. A device that names none is not.
+ */
+internal fun OpenLinkDevice.streamsOnlyForOtherWorkouts(exerciseType: Int): Boolean = liveSampleTypes.isNotEmpty() && liveSampleTypes.none { type ->
+    when (type) {
+        OpenLinkSampleType.HEART_RATE, OpenLinkSampleType.STEPS -> true
+        OpenLinkSampleType.POWER,
+        OpenLinkSampleType.CYCLING_CADENCE,
+        OpenLinkSampleType.CYCLING_SPEED,
+        OpenLinkSampleType.CYCLING_DISTANCE,
+        -> exerciseType in cyclingExercises
+        OpenLinkSampleType.CADENCE, OpenLinkSampleType.RUNNING_SPEED -> exerciseType in stepBasedExercises
+    }
+}
+
+/** The sample types a device with [features] streams. */
+internal fun liveSampleTypes(features: Set<DeviceFeature>): Set<OpenLinkSampleType> =
+    LIVE_SAMPLE_TYPES.filterKeys { it in features }.values.flatMapTo(linkedSetOf()) { it }
+
+private val LIVE_SAMPLE_TYPES: Map<DeviceFeature, Set<OpenLinkSampleType>> = mapOf(
+    DeviceFeature.LIVE_HEART_RATE to setOf(OpenLinkSampleType.HEART_RATE),
+    DeviceFeature.LIVE_STEPS to setOf(OpenLinkSampleType.STEPS),
+    DeviceFeature.LIVE_CADENCE to setOf(OpenLinkSampleType.CADENCE),
+    DeviceFeature.LIVE_RUNNING_SPEED to setOf(OpenLinkSampleType.RUNNING_SPEED),
+    DeviceFeature.LIVE_POWER to setOf(OpenLinkSampleType.POWER),
+    DeviceFeature.LIVE_CYCLING_CADENCE to setOf(OpenLinkSampleType.CYCLING_CADENCE),
+    DeviceFeature.LIVE_CYCLING_SPEED to setOf(OpenLinkSampleType.CYCLING_SPEED, OpenLinkSampleType.CYCLING_DISTANCE),
+)
+
+private val STORED_HEART_RATE = setOf(DeviceFeature.LIVE_HEART_RATE_STORED, DeviceFeature.LIVE_HEART_RATE_WRITTEN)

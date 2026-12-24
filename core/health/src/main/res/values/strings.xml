@@ -2,6 +2,7 @@
 <resources>
     <string name="health_data_section_garmin">Written from a Garmin watch</string>
     <string name="health_data_section_wearos">Written from a Wear OS watch</string>
+    <string name="health_data_section_huawei">Written from a Huawei band or watch</string>
     <string name="health_data_section_scale">Written from the scale</string>
     <string name="health_data_section_omron">Written from an Omron blood pressure monitor</string>
     <string name="health_data_note_omron_blood_pressure">Each reading taken since the monitor was added, when you sync it.</string>
@@ -12,6 +13,9 @@
     <string name="health_data_note_standard_blood_glucose">From a glucose meter, the readings it stored, handed over when it wakes. A check with control solution is not written.</string>
     <string name="health_data_note_standard_weight">From a scale on the standard Weight Scale profile, each weigh-in it hands over when it wakes.</string>
     <string name="health_data_section_reads">Read from Health Connect</string>
+    <string name="health_data_section_librepods">Read from LibrePods, for AirPods or Beats</string>
+    <string name="health_data_librepods_heart_rate">The heart rate LibrePods writes as your earbuds measure it, read back while the earbuds\' screen is open or an app you allowed records with them. Nothing is written again.</string>
+    <string name="health_data_librepods_background">So an app you allowed gets the earbuds\' heart rate while it records and OpenWatch is closed.</string>
     <string name="health_data_section_watch_app">Asked by the watch app, on the watch</string>
     <string name="health_data_note_garmin_weight">A weight a Garmin scale relays through the watch.</string>
     <string name="health_data_note_garmin_hydration">What you log in the watch\'s hydration widget.</string>

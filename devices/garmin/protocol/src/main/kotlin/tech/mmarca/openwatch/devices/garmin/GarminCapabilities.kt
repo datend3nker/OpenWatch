@@ -152,7 +152,7 @@ public enum class GarminCapability {
 
 /**
  * Whether the watch takes a location file. Either capability will do, after
- * Gadgetbridge's supportsSendWaypoint. An empty set counts as able: a
+ * the reference implementation's. An empty set counts as able: a
  * never-synced watch has no list.
  */
 public fun Set<GarminCapability>.canStorePoints(): Boolean =

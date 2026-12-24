@@ -33,13 +33,7 @@
     <string name="settings_watch_stay_connected_body">只要手表在范围内就保持连接。手表因此可以获取天气、寻找本手机，并在新记录完成时立即传递 — 但会增加手表和手机耗电。</string>
     <string name="settings_watch_high_mtu">大 Bluetooth 数据包</string>
     <string name="settings_watch_high_mtu_body">向手表请求更大的 Bluetooth 数据包，可大幅加快同步。若手表频繁断开连接，或同步一直无法开始，请关闭此项。</string>
-    <string name="settings_watch_sync_details_title">同步详情</string>
     <string name="settings_watch_sync_details_body">最近几次同步逐步做了什么：手表通告和列出了什么，以及哪些文件传了过来，按类型代码和编号记录。不含任何读数和日期，也不含你或这块手表的名称。同步漏掉内容时，请将其随问题报告一起发送。</string>
-    <string name="settings_watch_sync_details_show">显示</string>
-    <string name="settings_watch_sync_details_none">暂无内容。请同步手表，然后再次打开。详情仅在应用运行期间保留。</string>
-    <string name="settings_watch_sync_details_copy">复制</string>
-    <string name="settings_watch_sync_details_share">分享</string>
-    <string name="settings_watch_sync_details_close">关闭</string>
     <string name="dashboard_summary_today">今天</string>
     <string name="settings_watch_pair_title">配对此手表</string>
     <string name="settings_watch_pair_body">OpenWatch 将与手表配对，然后复制其记录的活动、睡眠和健康文件。出现时请确认手表上显示的代码。</string>

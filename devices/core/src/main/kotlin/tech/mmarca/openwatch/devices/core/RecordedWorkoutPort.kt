@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.devices.core
 
+import tech.mmarca.healthcalculations.insights.ShadowReference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
@@ -52,6 +53,17 @@ data class RecordedWorkoutLive(
     val stepIndex: Int? = null,
     val stepRemainingSeconds: Int? = null,
     val lapCount: Int? = null,
+    /** A shadow training only: where the wearer stands. */
+    val shadow: RecordedWorkoutShadow? = null,
+)
+
+/** The wearer's figures minus the shadow's; seconds and metres ahead are positive, a slower pace too. */
+data class RecordedWorkoutShadow(
+    val leadSeconds: Int,
+    val leadMeters: Int,
+    val paceDeltaSecPerKm: Int? = null,
+    val heartRateDeltaBpm: Int? = null,
+    val powerDeltaWatts: Int? = null,
 )
 
 /**
@@ -113,6 +125,9 @@ interface RecordedWorkoutPort {
     /** Whether [device] answers [live] with the figures of its workout, as far as the phone last heard. */
     fun reportsLive(device: BleSensorDevice): Boolean = false
 
+    /** Whether [device] runs a shadow training against a reference ([control]'s shadow), as far as the phone last heard. */
+    fun takesShadow(device: BleSensorDevice): Boolean = false
+
     /** Whether [device] takes [RecordedWorkoutCommand.LAP], as far as the phone last heard. */
     fun takesLap(device: BleSensorDevice): Boolean = false
 
@@ -133,7 +148,7 @@ interface RecordedWorkoutPort {
      * phase the host was last told, for a watch; [goal], the wearer's goal, for a start) and returns the state after it; null when the
      * device could not be reached (or [RecordedWorkoutCommand.LAP] is not taken). A [background] ask (a watch of the state) lets every other
      * request on the device's link go first. [profile], the wearer's maximum heart rate, zone bounds and units, goes with a
-     * start, for that workout only, and only to a device that announced it takes one.
+     * start, for that workout only, and only to a device that announced it takes one, as [shadow], the reference of a shadow training, does.
      */
     suspend fun control(
         device: BleSensorDevice,
@@ -144,6 +159,7 @@ interface RecordedWorkoutPort {
         known: RecordedWorkoutPhase? = null,
         goal: String? = null,
         profile: RecordedWorkoutProfile? = null,
+        shadow: ShadowReference? = null,
     ): RecordedWorkoutState?
 
     /**

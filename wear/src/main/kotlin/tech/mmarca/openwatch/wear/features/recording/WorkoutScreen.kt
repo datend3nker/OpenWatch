@@ -98,7 +98,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                 val fields = workoutFieldsOf(sport, state.gps, sensors)
                 // Remembered here, above the ambient layout: the page and an open "End workout?" outlive it.
                 val zoneBand = (state.goal as? WorkoutGoal.Zone)?.let { goal -> zoneBasis?.let { GoalStageView.zoneBand(it, goal.zone) } }
-                val goalStage = GoalStageView.of(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.steps, zoneBand)
+                val goalStage = GoalStageView.of(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.steps, zoneBand, state.shadow)
                 val screenState = rememberRecordingScreenState(fields, goalPage = goalStage != null)
                 WorkoutButtonsEffect(
                     screenState,
@@ -225,8 +225,8 @@ internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached
 /**
  * The goal screen: "no goal", the training plan and each kind the sport offers, cycled by a tap, a kind's numbers set
  * below, from what the wearer set last, which stays while the button goes round the other kinds. The training plan
- * lists the plans the phone gave the watch for the sport picked at the top, the one picked highlighted; it is where
- * the screen opens when there is one. A plan that needs a route is offered where a route can be had.
+ * lists the plans the phone gave the watch for the sport picked at the top, the one picked highlighted. The screen
+ * opens on "no goal". A plan that needs a route is offered where a route can be had.
  */
 @Composable
 private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (WorkoutGoal, GpsSaver.Mode?) -> Unit, onBack: () -> Unit) {
@@ -241,15 +241,14 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
     val measures = if (mode?.usesGps == false) allMeasures.copy(route = false) else allMeasures
     val kinds = remember(sport, measures) { GoalKind.offeredFor(sport, measures) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    var chosen by rememberSaveable { mutableStateOf(false) }
     var planIndex by rememberSaveable { mutableStateOf(0) }
     val edited = rememberSaveable(saver = EditedGoalsSaver) { mutableStateMapOf() }
     val plans = remember(sport, measures) { WorkoutPlans.of(context).all().filter { it.isFor(sport) && it.goal.isOfferedFor(sport, measures) } }
     // Read off the main thread: the first read of the file waits on the disk.
     val last by produceState(emptyMap<GoalKind, WorkoutGoal>(), kinds) { value = withContext(Dispatchers.IO) { GoalTemplates.read(context, kinds) } }
     val options = listOf<String?>(null) + listOfNotNull(PLAN.takeIf { plans.isNotEmpty() }) + kinds.map { it.key }
-    // A goal the stage just chosen cannot follow is dropped, and the button shows "no goal".
-    val current = selected?.takeIf { it in options } ?: PLAN.takeIf { plans.isNotEmpty() && !chosen && selected == null }
+    // The screen opens on "no goal"; a goal the stage just chosen cannot follow is dropped back to it.
+    val current = selected?.takeIf { it in options }
     val kind = kinds.firstOrNull { it.key == current }
     val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
     val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
@@ -261,7 +260,6 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
         planIndex = planIndex,
         onPickPlan = { planIndex = it },
         onCycle = {
-            chosen = true
             selected = options[(options.indexOf(current) + 1) % options.size]
         },
         gpsMode = mode,

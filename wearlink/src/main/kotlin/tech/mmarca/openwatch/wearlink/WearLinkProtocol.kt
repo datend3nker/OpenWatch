@@ -328,6 +328,7 @@ object WearLinkProtocol {
         data class NotificationKeep(val line: WearLinkNotifications.KeepLine) : Request()
         data class WorkoutControl(val control: WearLinkWorkoutControl.Control) : Request()
         data class Fasting(val request: WearLinkFasting.Request) : Request()
+        data class Shadow(val part: WearLinkShadow.Part) : Request()
     }
 
     fun formatHello(hello: Hello): String =
@@ -402,6 +403,7 @@ object WearLinkProtocol {
         is Request.NotificationKeep -> WearLinkNotifications.format(request.line)
         is Request.WorkoutControl -> WearLinkWorkoutControl.formatControl(request.control)
         is Request.Fasting -> WearLinkFasting.format(request.request)
+        is Request.Shadow -> WearLinkShadow.format(request.part)
     }
 
     /** Null unless [line] is a well-formed request. */
@@ -422,6 +424,7 @@ object WearLinkProtocol {
         WearLinkNotifications.parseKeep(line)?.let { return Request.NotificationKeep(it) }
         WearLinkWorkoutControl.parseControl(line)?.let { return Request.WorkoutControl(it) }
         WearLinkFasting.parse(line)?.let { return Request.Fasting(it) }
+        WearLinkShadow.parse(line)?.let { return Request.Shadow(it) }
         return null
     }
 
@@ -457,11 +460,8 @@ object WearLinkProtocol {
     /** The most workouts one `WO_SINCE` reply carries; each brings its own route, so the phone pages by workout. */
     const val MAX_WORKOUTS_PER_REQUEST: Int = 5
 
-    /**
-     * One night-time heart rate variability window, keyed on its start: the
-     * RMSSD in tenths of a millisecond (integers on the wire) and the clean
-     * beats it rests on.
-     */
+    /** One night-time heart rate variability window, keyed on its start: the RMSSD in tenths of a millisecond
+     * (integers on the wire) and the clean beats it rests on. */
     data class HrvWindow(val epochMillis: Long, val rmssd10: Int, val beats: Int, val daytime: Boolean = false) {
         val rmssdMillis: Double get() = rmssd10 / 10.0
     }

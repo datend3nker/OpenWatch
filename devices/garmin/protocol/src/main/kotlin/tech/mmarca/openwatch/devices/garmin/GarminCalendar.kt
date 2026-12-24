@@ -84,7 +84,7 @@ public class GarminCalendarResponder(
     }
 
     /**
-     * The first [max] characters, as the watch counts its limits (and Gadgetbridge cuts them),
+     * The first [max] characters, as the watch counts its limits,
      * without cutting a character outside the Basic Multilingual Plane, such as an emoji, in two:
      * its lone half would reach the watch as `?`.
      */

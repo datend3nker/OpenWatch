@@ -46,4 +46,7 @@ enum class PairingFailure {
 
     /** The device pairs only while it is in its pairing mode, and it is not, or it left it. */
     NOT_IN_PAIRING_MODE,
+
+    /** The family reaches the device through another app, and that app is not installed. */
+    APP_MISSING,
 }

@@ -15,14 +15,14 @@ val BlueGrey40 = Color(0xFF5E5F68)
 val Teal40 = OpenWatchGreen
 
 /**
- * Metric accent colours from the design system, contrast-audited: every
- * one clears WCAG 3:1 against both surfaces, worst case 3.09. Never
- * brighten one without re-measuring. Data only, never interactive chrome.
+ * Metric accent colours, with OpenVitals' values. Every one clears WCAG 3:1 on
+ * the page and on a card, light and dark (ThemeContrastTest). Data only, never
+ * interactive chrome.
  */
 val StepsColor = Color(0xFF3F9A63)
 val DistanceColor = Color(0xFF3B7DD8)
-val SleepColor = Color(0xFF6C5CD6)
-val FloorsColor = Color(0xFFA8881F)
+val SleepColor = Color(0xFF7364DF)
+val FloorsColor = Color(0xFFA6861D)
 val CycleColor = Color(0xFFBE5C85)
 
 // Surface variants

@@ -1,17 +1,22 @@
 package tech.mmarca.openwatch.devices.media
 
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,8 +41,16 @@ class AndroidPhoneMediaSource @Inject constructor(
     }
     private val handler by lazy { Handler(Looper.getMainLooper()) }
 
-    private var onChanged: ((PhoneMediaState?) -> Unit)? = null
+    /** Who follows, and what each is told: one entry an owner. */
+    private val owners = LinkedHashMap<String, (PhoneMediaState?) -> Unit>()
     private var controller: MediaController? = null
+
+    /** A change of the media volume, made on the phone, by a key or by another app: no player callback tells it. */
+    private val volumeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1) == AudioManager.STREAM_MUSIC) report()
+        }
+    }
 
     private val sessionsListener =
         MediaSessionManager.OnActiveSessionsChangedListener { controllers -> follow(controllers.orEmpty()) }
@@ -52,27 +65,35 @@ class AndroidPhoneMediaSource @Inject constructor(
         context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
 
     @Synchronized
-    override fun start(onChanged: (PhoneMediaState?) -> Unit): Boolean {
-        if (this.onChanged != null) return true
-        return try {
-            sessions.addOnActiveSessionsChangedListener(sessionsListener, listenerComponent, handler)
-            this.onChanged = onChanged
+    override fun start(owner: String, onChanged: (PhoneMediaState?) -> Unit): Boolean {
+        if (owner in owners) return true
+        if (owners.isEmpty()) {
+            try {
+                sessions.addOnActiveSessionsChangedListener(sessionsListener, listenerComponent, handler)
+            } catch (error: SecurityException) {
+                // Notification access is off, or was just revoked.
+                Log.log("no access to media sessions")
+                return false
+            }
+            runCatching {
+                ContextCompat.registerReceiver(context, volumeReceiver, IntentFilter(VOLUME_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+            }.onFailure { Log.log("volume changes not followed: ${it::class.simpleName}") }
+            owners[owner] = onChanged
             follow(sessions.getActiveSessions(listenerComponent))
-            true
-        } catch (error: SecurityException) {
-            // Notification access is off, or was just revoked.
-            Log.log("no access to media sessions")
-            false
+        } else {
+            owners[owner] = onChanged
+            onChanged(current())
         }
+        return true
     }
 
     @Synchronized
-    override fun stop() {
-        if (onChanged == null) return
+    override fun stop(owner: String) {
+        if (owners.remove(owner) == null || owners.isNotEmpty()) return
         runCatching { sessions.removeOnActiveSessionsChangedListener(sessionsListener) }
+        runCatching { context.unregisterReceiver(volumeReceiver) }
         controller?.unregisterCallback(controllerCallback)
         controller = null
-        onChanged = null
     }
 
     @Synchronized
@@ -95,6 +116,8 @@ class AndroidPhoneMediaSource @Inject constructor(
             playbackRate = rate,
             positionSeconds = playback?.let { positionNow(it, playing, rate) } ?: 0,
             volume = volume(),
+            volumeLevel = audio.getStreamVolume(AudioManager.STREAM_MUSIC),
+            volumeMax = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).takeIf { it > 0 },
         )
     }
 
@@ -119,7 +142,18 @@ class AndroidPhoneMediaSource @Inject constructor(
     }
 
     private fun report() {
-        onChanged?.invoke(current())
+        val told = synchronized(this) { owners.values.toList() }
+        if (told.isEmpty()) return
+        val state = current()
+        told.forEach { it(state) }
+    }
+
+    override fun setVolume(level: Int) {
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val min = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) audio.getStreamMinVolume(AudioManager.STREAM_MUSIC) else 0
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, level.coerceIn(min, max), 0)
+        // The broadcast that follows is not sent on every phone: the wrist is told here too.
+        report()
     }
 
     private fun transport(command: PhoneMediaCommand) {
@@ -186,3 +220,7 @@ class AndroidPhoneMediaSource @Inject constructor(
 }
 
 private val Log = DeviceLog("PhoneMedia")
+
+/** Android's broadcast of a stream's volume change: not in the SDK, sent by every Android since 4.0. */
+private const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
+private const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"

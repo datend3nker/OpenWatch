@@ -109,11 +109,15 @@
     <string name="devices_pair_refused">Parowanie nie zostało ukończone. Zaakceptuj prośbę Androida o sparowanie, aby je dokończyć.</string>
     <string name="devices_pair_unreachable">Nie udało się połączyć z urządzeniem. Wybudź je, trzymaj blisko i spróbuj ponownie.</string>
     <string name="devices_pair_not_associated">Zezwól OpenWatch w oknie Androida: dzięki temu telefon usłyszy urządzenie, gdy będzie miało odczyt.</string>
+    <string name="devices_pair_app_missing">Te słuchawki są odczytywane przez LibrePods, który nie jest zainstalowany. Zainstaluj LibrePods, połącz w nim słuchawki i włącz w nim tętno, a potem dodaj je ponownie.</string>
     <string name="devices_pair_not_pairing_mode">Urządzenie nie jest w trybie parowania. Przytrzymaj jego przycisk Bluetooth, aż pokaże, że się paruje (na ciśnieniomierzu Omron miga -P-), i sparuj je w tym czasie.</string>
     <string name="devices_last_reading">Ostatni odczyt %1$s</string>
     <string name="devices_no_reading">Brak odczytu</string>
+    <string name="devices_live_only">Otwórz, aby zobaczyć tętno na żywo</string>
+    <string name="devices_live_sensor_only">Otwórz, aby zobaczyć odczyty na żywo</string>
     <string name="device_live_section">Na żywo</string>
     <string name="device_live_waiting">Oczekiwanie na odczyt…</string>
+    <string name="device_live_grant">To tętno jest odczytywane z Health Connect, gdzie zapisuje je inna aplikacja. Zezwól OpenWatch na odczyt tętna, także w tle, aby aplikacja, z którą nagrywasz, otrzymywała je, gdy OpenWatch jest zamknięty.</string>
     <plurals name="device_readings_waiting">
         <item quantity="one">%1$d odczyt jeszcze nie trafił do Health Connect</item>
         <item quantity="few">%1$d odczyty jeszcze nie trafiły do Health Connect</item>
@@ -149,4 +153,20 @@
     <string name="settings_watch_notifications_hide_sensitive">Ukrywaj poufne treści</string>
     <string name="settings_watch_notifications_hide_sensitive_body">Gdy ustawienia powiadomień Androida ukrywają poufne treści aplikacji na ekranie blokady, zegarek dostaje tylko tytuł.</string>
     <string name="settings_watch_notifications_apps_empty">Nie znaleziono aplikacji.</string>
+    <plurals name="sync_written_workouts">
+        <item quantity="one">Zsynchronizowano %1$d trening</item>
+        <item quantity="few">Zsynchronizowano %1$d treningi</item>
+        <item quantity="many">Zsynchronizowano %1$d treningów</item>
+        <item quantity="other">Zsynchronizowano %1$d treningu</item>
+    </plurals>
+    <string name="settings_watch_sync_details_title">Szczegóły synchronizacji</string>
+    <string name="settings_watch_sync_details_show">Pokaż</string>
+    <string name="settings_watch_sync_details_none">Jeszcze nic. Zsynchronizuj zegarek, a potem otwórz to ponownie. Szczegóły są przechowywane tylko wtedy, gdy aplikacja działa.</string>
+    <string name="settings_watch_sync_details_copy">Kopiuj</string>
+    <string name="settings_watch_sync_details_share">Udostępnij</string>
+    <string name="settings_watch_sync_details_close">Zamknij</string>
+    <string name="settings_watch_pair_details_show">Pokaż, co się stało</string>
+    <string name="settings_watch_pair_details_title">Szczegóły parowania</string>
+    <string name="settings_sensors_wheel_circumference">Obwód koła (mm)</string>
+    <string name="settings_sensors_wheel_circumference_hint">Wpisz liczbę całkowitą od %1$d do %2$d.</string>
 </resources>

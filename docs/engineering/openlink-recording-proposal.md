@@ -149,7 +149,7 @@ sync of the watch writes it to Health Connect. Where it differs from below:
   announced a GPS receiver (capability `gp`), which the phone keeps per watch.
   `LIVE_METRICS` and `LAP` are added the same way, only when the hello announced `lv` / `nx`: a watch
   app from before announces neither, is never asked for figures and is sent no lap.
-- Live figures (OpenLink version 8): while a recorded session runs and a client listens, the phone asks
+- Live figures (OpenLink version 9): while a recorded session runs and a client listens, the phone asks
   the watch with `WO_CTL live` as a background request (every 5 s; 15 s while paused; 30 s when the
   watch is out of reach; nothing while no client listens) and hands the answer to
   `OpenLinkHost.publishRecordingMetrics`, stamped with the phone's clock. A control command of the app

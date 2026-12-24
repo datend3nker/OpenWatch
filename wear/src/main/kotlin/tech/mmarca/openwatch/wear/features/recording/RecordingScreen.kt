@@ -16,7 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
-import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
@@ -432,7 +432,7 @@ private fun OverviewPage(
         }
         if (WorkoutField.HEART_RATE in fields) {
             FieldRow(
-                icon = Icons.Outlined.Favorite,
+                icon = Icons.Outlined.FavoriteBorder,
                 color = zone?.let { HeartZoneColors[it] } ?: HeartColor,
                 value = state.heartRateBpm?.toString(),
                 unit = stringResource(R.string.unit_bpm),
@@ -511,7 +511,7 @@ private fun HeartPage(state: RecordingUiState, zoneBasis: HeartRateZones.Basis?)
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
-                Icons.Outlined.Favorite,
+                Icons.Outlined.FavoriteBorder,
                 contentDescription = null,
                 tint = zone?.let { HeartZoneColors[it] } ?: HeartColor,
                 modifier = Modifier.size(24.dp),

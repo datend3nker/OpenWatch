@@ -26,16 +26,32 @@ public class GarminFileSyncTransfer(
     private val onProgress: ((filesTotal: Int, filesDone: Int) -> Unit)? = null,
     /** Dates a downloaded file from its content. Swappable for tests. */
     private val fileDate: (ByteArray) -> Instant? = ::garminFitFileDate,
+    /** Where the listing and each file's fate are noted for the wearer to copy. */
+    private val note: (String) -> Unit = {},
 ) {
 
     /**
-     * Every wanted file not in [alreadySynced], persisted. Throws
+     * Every wanted file the phone does not hold, persisted, at most [maxFiles] of them.
+     * [alreadySynced] holds the keys of what was imported, from either protocol, and
+     * [legacyListed] what the legacy directory listed on this link: a file of the same type
+     * and size as one of those came, or comes, the legacy way and is left to it. Throws
      * [GarminFileSyncException] when the listing fails.
      */
-    public suspend fun pull(alreadySynced: Set<String>): List<GarminDownloadedFile> {
-        val wanted = listAll().filter { file ->
-            file.type?.wanted == true && file.dedupKey !in alreadySynced
-        }
+    public suspend fun pull(
+        alreadySynced: Set<String>,
+        legacyListed: Set<Pair<GarminFileType, Long>> = emptySet(),
+        maxFiles: Int = Int.MAX_VALUE,
+    ): List<GarminDownloadedFile> {
+        val legacy = legacyListed + legacyHeld(alreadySynced)
+        val listed = listAll().map { it to verdict(it, alreadySynced, legacy) }
+        note(GarminSyncTrace.fileSyncListing(listed))
+        // Sizes too, in a debug build: they are what tells a legacy file from one listed only here.
+        GarminLog.log(
+            "[GARMIN-SYNC] FileSync listed ${listed.size}: " +
+                listed.joinToString(", ") { (file, verdict) -> "${file.typeName}/${file.size} $verdict" } +
+                "; legacy listed ${legacyListed.joinToString(", ") { (type, size) -> "${type.label}/$size" }}",
+        )
+        val wanted = listed.filter { it.second == Verdict.NEW }.map { it.first }.take(maxFiles)
         val downloaded = mutableListOf<GarminDownloadedFile>()
         for ((index, remote) in wanted.withIndex()) {
             onProgress?.invoke(wanted.size, index)
@@ -46,10 +62,26 @@ public class GarminFileSyncTransfer(
             } catch (error: Exception) {
                 // One broken transfer ends the pull; what landed is kept.
                 GarminLog.log("[GARMIN-SYNC] file transfer interrupted: $error")
+                note("file-sync stopped at ${GarminSyncTrace.code(remote)}")
                 break
             }
         }
         return downloaded
+    }
+
+    /** What a listed file is to this phone. */
+    public enum class Verdict {
+        /** Wanted and not held: pulled. */
+        NEW,
+
+        /** Its key is among the imported ones. */
+        HELD,
+
+        /** A file of its type and size came, or comes, through the legacy directory. */
+        LEGACY,
+
+        /** A type this app does not read. */
+        UNWANTED,
     }
 
     /** Follows cursor pages, then next-page ids, until the watch stops offering more. */
@@ -97,12 +129,12 @@ public class GarminFileSyncTransfer(
             label = "file-sync file ${remote.typeName}",
             timeout = REPLY_TIMEOUT,
             acceptUnmatched = { GarminFileSyncProtocol.parseFileResponse(it) != null },
-        ) ?: return null
-        val response = GarminFileSyncProtocol.parseFileResponse(reply) ?: return null
+        ) ?: return refused(remote, "no-answer")
+        val response = GarminFileSyncProtocol.parseFileResponse(reply) ?: return refused(remote, "bad-answer")
         val handle = response.handle
-        if (response.status != 0 || handle == null) return null
+        if (response.status != 0 || handle == null) return refused(remote, "status=${response.status}")
         val type = remote.type ?: return null
-        val bytes = receive(handle) ?: return null
+        val bytes = receive(handle) ?: return refused(remote, "no-transfer")
         val file = GarminDownloadedFile(
             entry = GarminDirectoryEntry(
                 fileIndex = handle,
@@ -122,7 +154,14 @@ public class GarminFileSyncTransfer(
             GarminFileSyncProtocol.markSynced(remote),
             label = "mark file synced",
         )
+        note("file-sync got ${GarminSyncTrace.code(remote)}")
         return file
+    }
+
+    /** Notes that the watch did not hand [remote] over, and why, as a fixed word. */
+    private fun refused(remote: GarminFileSyncProtocol.RemoteFile, why: String): GarminDownloadedFile? {
+        note("file-sync refused ${GarminSyncTrace.code(remote)} $why")
+        return null
     }
 
     /**
@@ -172,23 +211,56 @@ public class GarminFileSyncTransfer(
         .writeByte(0)
         .toBytes()
 
-    private companion object {
+    public companion object {
+        /** What [file] is to a phone that imported [alreadySynced] and was offered [legacy] the legacy way. */
+        public fun verdict(
+            file: GarminFileSyncProtocol.RemoteFile,
+            alreadySynced: Set<String>,
+            legacy: Set<Pair<GarminFileType, Long>>,
+        ): Verdict {
+            val type = file.type
+            return when {
+                type == null || !type.wanted -> Verdict.UNWANTED
+                file.dedupKey in alreadySynced -> Verdict.HELD
+                (type to file.size) in legacy -> Verdict.LEGACY
+                else -> Verdict.NEW
+            }
+        }
+
+        /**
+         * The type and size inside each legacy key of [keys], `type/subType/number/date/size`.
+         * A FileSync key starts with `sync` and names neither.
+         */
+        public fun legacyHeld(keys: Set<String>): Set<Pair<GarminFileType, Long>> =
+            keys.mapNotNullTo(HashSet()) { key ->
+                val parts = key.split('/')
+                if (parts.size != LEGACY_KEY_PARTS) return@mapNotNullTo null
+                val type = GarminFileType.fromCodes(
+                    parts[0].toIntOrNull() ?: return@mapNotNullTo null,
+                    parts[1].toIntOrNull() ?: return@mapNotNullTo null,
+                )
+                val size = parts[LEGACY_KEY_PARTS - 1].toLongOrNull()
+                if (type == null || size == null) null else type to size
+            }
+
+        private const val LEGACY_KEY_PARTS = 5
+
         /**
          * The ML service codes Garmin reserves for one-off transfers. 0x8018 is
          * missing: its high bit is the MLR flag.
          */
-        val TRANSFER_SERVICES = intArrayOf(0x2018, 0x4018, 0x6018, 0xA018, 0xC018, 0xE018)
+        private val TRANSFER_SERVICES = intArrayOf(0x2018, 0x4018, 0x6018, 0xA018, 0xC018, 0xE018)
 
         /** The most pages one listing may take: a guard against a watch that never ends. */
-        const val MAX_PAGES = 20
+        private const val MAX_PAGES = 20
 
         /** The watch prefixes every file with this many zero bytes. */
-        const val HEADER_SIZE = 3
+        private const val HEADER_SIZE = 3
 
         /** Shorter than the transport's default: a probe on a legacy watch costs this much. */
-        val REPLY_TIMEOUT = 8.seconds
+        private val REPLY_TIMEOUT = 8.seconds
 
         /** One compressed file; the watch closes the service when it is done. */
-        val TRANSFER_TIMEOUT = 90.seconds
+        private val TRANSFER_TIMEOUT = 90.seconds
     }
 }

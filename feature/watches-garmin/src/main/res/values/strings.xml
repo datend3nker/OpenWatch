@@ -33,13 +33,7 @@
     <string name="settings_watch_stay_connected_body">Keeps a link to the watch whenever it is in range. The watch can then fetch weather, find this phone, and hand over new recordings the moment they finish — at some cost to watch and phone battery.</string>
     <string name="settings_watch_high_mtu">Large Bluetooth packets</string>
     <string name="settings_watch_high_mtu_body">Asks the watch for larger Bluetooth packets, which makes a sync much faster. Turn it off if the watch keeps dropping the link or a sync never gets going.</string>
-    <string name="settings_watch_sync_details_title">Sync details</string>
     <string name="settings_watch_sync_details_body">What the last syncs did, step by step: what the watch announced and listed, and which files came across, by type code and number. No readings, no dates, and nothing that names you or the watch. Send it with a report when a sync leaves something out.</string>
-    <string name="settings_watch_sync_details_show">Show</string>
-    <string name="settings_watch_sync_details_none">Nothing yet. Sync the watch, then open this again. The details are kept only while the app is running.</string>
-    <string name="settings_watch_sync_details_copy">Copy</string>
-    <string name="settings_watch_sync_details_share">Share</string>
-    <string name="settings_watch_sync_details_close">Close</string>
     <string name="dashboard_summary_today">Today</string>
     <string name="settings_watch_pair_title">Pair this watch</string>
     <string name="settings_watch_pair_body">OpenWatch will pair with the watch, then copy its recorded activity, sleep and health files. Confirm the code shown on the watch when it appears.</string>

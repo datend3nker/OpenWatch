@@ -12,6 +12,9 @@
     <string name="health_data_note_standard_blood_glucose">ממד סוכר, הקריאות שהוא שמר, שמועברות כשהוא מתעורר. בדיקה עם תמיסת ביקורת לא נכתבת.</string>
     <string name="health_data_note_standard_weight">ממשקל בפרופיל Weight Scale הסטנדרטי, כל שקילה שהוא מעביר כשהוא מתעורר.</string>
     <string name="health_data_section_reads">נקרא מ-Health Connect</string>
+    <string name="health_data_section_librepods">נקרא מ-LibrePods, עבור AirPods או Beats</string>
+    <string name="health_data_librepods_heart_rate">הדופק ש-LibrePods כותבת בזמן שהאוזניות שלך מודדות אותו, נקרא בחזרה כשהמסך של האוזניות פתוח או כשאפליקציה שאישרת מקליטה איתן. שום דבר לא נכתב שוב.</string>
+    <string name="health_data_librepods_background">כדי שאפליקציה שאישרת תקבל את הדופק מהאוזניות בזמן שהיא מקליטה ו-OpenWatch סגורה.</string>
     <string name="health_data_section_watch_app">מבוקש על ידי אפליקציית השעון, בשעון</string>
     <string name="health_data_note_garmin_weight">שקילה שמשקל Garmin מעביר דרך השעון.</string>
     <string name="health_data_note_garmin_hydration">מה שמתעדים בווידג׳ט המים בשעון.</string>
@@ -39,4 +42,5 @@
     <string name="health_data_note_wearos_spo2_measured">בלילה רק משעון Samsung, כשהאפשרות \"מדידת SpO2 כל שעה בלילה\" מופעלת עבור השעון הזה; וגם חמצן בדם שמתעדים או מודדים בשעון.</string>
     <string name="health_data_note_wearos_vo2">הערכה מהליכה או ריצה שמקליטים בשעון עם המסלול שלהן, כשבפרופיל הגוף שלך יש דופק במנוחה.</string>
     <string name="health_data_watch_spo2_spot">רק בשעון Samsung: כשמפעילים SpO2 בלילה, וכשמודדים חמצן בדם בשעון.</string>
+    <string name="health_data_section_huawei">נכתב מצמיד או משעון של Huawei</string>
 </resources>

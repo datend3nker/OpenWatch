@@ -13,7 +13,7 @@ import androidx.wear.compose.material3.MaterialTheme
  * Typography and shapes stay on the Wear defaults: they are sized for a
  * round 1.2" display, and the phone's 12dp card corner reads as square there.
  */
-private val WearColorScheme = ColorScheme(
+internal val WearColorScheme = ColorScheme(
     primary = Blue80,
     primaryDim = Color(0xFF66B6D5),
     primaryContainer = Color(0xFF004E66),

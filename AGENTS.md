@@ -5,7 +5,7 @@ The implementation guide for anyone, agent or person, working in this repository
 ## What this is
 
 OpenWatch is the devices half of OpenVitals: the Wear OS watch app (`:wear`), the
-phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin and Wear OS
+phone-to-watch link (`:wearlink`), and a phone app (`:app`) that pairs Garmin, Huawei and Wear OS
 watches, a Xiaomi S400 scale, Omron blood pressure monitors and devices of the Bluetooth
 standard health profiles (a heart rate strap), writes what they record to Health Connect, and manages them. OpenVitals is the dashboard. The two share no code at run time; this repository's
 device code was copied from OpenVitals 2.16.0 and adapted at a few seams
@@ -36,6 +36,7 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `feature/watches-wearos` (`:feature:watches-wearos`) — the Wear OS watch's screens: its panel in the device screen and its pairing in the add-a-watch flow, bound under the family's name (`WearOsFeatureModule`). It depends on `:devices:wearos` and `:feature:device`.
 - `feature/monitors-omron` (`:feature:monitors-omron`) — the Omron blood pressure monitors' screens: their panel in the device screen (the sync, the monitor's last readings with what it flagged on each and why one was not written, the import of the readings from before it was added, and the switch for the sync a reading starts), bound under the family's name (`OmronFeatureModule`). It depends on `:devices:omron` and `:feature:device`.
 - `feature/scales-xiaomi` (`:feature:scales-xiaomi`) — the S400 scale's screens: Home's scale section with its add flow, and the scale's own destination, bound under the family's name (`XiaomiScaleFeatureModule`). It depends on `:devices:xiaomi` and `:feature:device`.
+- `feature/watches-huawei` (`:feature:watches-huawei`) — the Huawei bands' screens: their panel in the device screen and their pairing in the add-a-watch flow (`HuaweiFeatureModule`), the screens the panel opens (the data, the alarms, the settings, the watch faces), whose routes it declares, and the camera screen (`BandCameraActivity`, declared in the app's manifest). It depends on `:devices:huawei` and `:feature:device`.
 - `feature/watches-garmin` (`:feature:watches-garmin`) — the Garmin watches' screens: their panel in the device screen and their pairing in the add-a-watch flow, bound under the family's name (`GarminFeatureModule`), and the screens the panel opens (the data, the alarms, the settings tree, the point), whose routes it declares; the notifications' apps are `:feature:device`'s. It depends on `:devices:garmin` and `:feature:device`.
 - `core/model` (`:core:model`) and `core/fit` (`:core:fit`) — pure Kotlin on the JDK, with
   the app's package names: `domain/model`, `domain/preferences` and `core/geo` (coordinate
@@ -62,15 +63,15 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   the phone's sources a watch relays, each in its own package: the notification listener, its
   filter and the wrist actions every family carries out on the phone (`devices/notifications`,
   with `WatchNotificationPrefsStore`), the media sessions
-  (`devices/media`), the weather broadcasts (`devices/weather`) and the CoMaps guidance feed
+  (`devices/media`), the weather broadcasts (`devices/weather`), the phone's ringing for a watch
+  that looks for it (`devices/core/findphone`) and the CoMaps guidance feed
   (`comaps`); the BLE discovery scan the add-a-device flows share (`sensors/ble`); the FIT activity file import (`activityimport`) and the app's foreground gate
   (`core/performance/AppForegroundGate`). Its test fixtures are `FakeSharedPreferences`,
   `testSeal()` and `activityimport/FitTestFiles`, which the device modules' tests and the app's
   share.
 - `devices/garmin` (`:devices:garmin`) — the Garmin watches' platform half, a device module: the
   GATT client over `GattLink`, the radio, notification and settings links, the relays, the
-  stores, the file import into Health Connect, the onboarding, the family, the find-phone
-  notification's strings and receiver, and `GarminModule`, which binds its family, sync port,
+  stores, the file import into Health Connect, the onboarding, the family, and `GarminModule`, which binds its family, sync port,
   radio, notification bridge and stores. Its tables' contracts (`GarminWellnessRepository`,
   `GarminSleepMinuteRepository`) and its one preference (`GarminActivityPreferences`) are its
   own; the app implements them.
@@ -111,12 +112,17 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
 - `devices/xiaomi/protocol` (`:devices:xiaomi:protocol`) — the S400 scale's codec, the same
   way: MiBeacon v5 framing, decryption under the bind key, the weigh-in object, the scan filters.
 - `devices/ble-standard` (`:devices:ble-standard`, package `devices/blestandard`) — the devices
-  of the Bluetooth standard health profiles as one family, `BLE_STANDARD`: a heart rate strap,
+  of the Bluetooth standard health profiles as one family, `BLE_STANDARD`: a sensor (a heart rate
+  strap, a bike's speed and cadence sensor, a power meter, a running foot pod: `LiveProfile`),
   a blood pressure monitor, a weight scale and a glucose meter.
-  Its pairing for the app's add flow, its link over `GattLink`, its live stream and the Health
-  Connect mapping of what it pushes through the `MeasurementSink`; `BleStandardModule` binds it.
+  Its pairing for the app's add flow (a sensor's profiles looked up once, under the `PROBE`
+  lease), its link over `GattLink`, its live stream (`LiveSensorStream`, one link per sensor for
+  all its profiles; only a strap's heart rate goes to Health Connect, as
+  `LIVE_HEART_RATE_WRITTEN`) and the Health Connect mapping of what it pushes through the
+  `MeasurementSink`; `BleStandardModule` binds it.
   Its bytes are `:devices:ble-standard:protocol`, pure Kotlin: the measurement characteristics
-  as the specifications lay them out, and the payloads it keeps a measurement in.
+  as the specifications lay them out, the rates a crank's and a wheel's counts make
+  (`CrankCadence`, `WheelTravel`), and the payloads it keeps a measurement in.
 - `devices/omron` (`:devices:omron`) — the Omron blood pressure monitors of the secure session
   as one family, `OMRON`: its pairing for the app's add flow (the session's own key exchange,
   while the monitor says it is in pairing mode; no association, and no Android bond: the monitor
@@ -137,6 +143,30 @@ cannot be edited here, nor the reverse. Both apps may be installed side by side.
   memory protocol those frames carry, a session from the token to the close over a transport
   port, the stored reading, the clock record and the model catalog (one entry: HEM-7188T1,
   the X2+ Connect and M2+ Connect). Ported from hass-omron (MIT, the module's `NOTICE`).
+- `devices/librepods` (`:devices:librepods`) — AirPods and Beats through LibrePods as one family,
+  `LIBREPODS`: no link of its own. Its pairing for the app's add flow takes a bond Android holds
+  that lists the service LibrePods reaches the earbuds on (`LibrePods.ACCESSORY_SERVICE`), once
+  LibrePods is installed, and makes no bond and no association; `LibrePodsHeartRate` reads the heart rate LibrePods
+  writes back from Health Connect every ten seconds while someone collects it, a live reading
+  each, keeps and writes nothing, and the family marks it `LIVE_HEART_RATE_STORED`, which OpenLink
+  sends as the device's `storedLiveSampleTypes`; `LibrePodsModule` binds it.
+- `devices/huawei` (`:devices:huawei`) — the Huawei and Honor bands and watches of Huawei's own
+  protocol as one family, `HUAWEI`: its link (`AndroidHuaweiRadio`: a secure RFCOMM socket to the
+  band's serial channel, or its GATT service over `GattLink`, under the radio lease), the pairing
+  (`OnboardHuaweiWatchUseCase`: the bond where Classic needs one, the band's own handshake, the
+  setup the band waits for, the association), the link held while the band is near
+  (`HuaweiLinkHub`, `HuaweiHeldLinks`, `HuaweiBandResponder` and the `HuaweiBandListener`s:
+  notifications, music, find phone, weather, settings, calendar, camera, GPS), the sync
+  (`HuaweiSyncService`: day minutes, sleep, stress, the dictionary, workouts), the screens'
+  services (alarms, find band, watch faces, settings), what it keeps per band (`HuaweiStore`: the
+  key sealed, the capabilities, cursors, switches and choices) and `HuaweiGpsService`, the
+  second foreground service; `HuaweiModule` binds it.
+- `devices/huawei/protocol` (`:devices:huawei:protocol`, package `devices/huawei`) — Huawei's
+  protocol, pure Kotlin with `explicitApi()`: frames and TLVs, the ciphers, the link and its
+  handshakes (plain, HiChain Lite, HiChain), the capabilities, and a file per service (fitness,
+  files down and up, sleep, stress, P2P and its dictionary, workouts, notifications, weather,
+  alarms, settings, watch faces, calendar, camera, GPS, DataSync). Ported code
+  (AGPL-3.0, the module's `NOTICE`); `FakeHuaweiBand` and its fixtures simulate a band.
 - `link-host` (`:link-host`, package `link`) — the OpenLink host: the exported
   `OpenWatchLinkService` (in its manifest), the capabilities, the first-party list, the
   streaming notification and the elevation tiles OpenVitals hands over (`LinkElevationTiles`,
@@ -171,16 +201,18 @@ Do not break these without an explicit decision.
   source is the clean-room Binder client in `wear/.../vendor/samsung/`, opt-in and offered only on a
   watch that has the Samsung Health Platform. Why, and what
   a Samsung source would have to respect: `docs/engineering/samsung-health-and-privacy.md`.
-- **Two foreground services, each for one reason.** The 45-second `ScaleListeningService` is the
-  one service the app starts without a tap. The second is `PhoneRecordingService` (`:link-host`,
-  type location): it runs only during a training another app started over OpenLink (`RECORD`),
-  with location granted, for the user's switches: "Phone records when the watch is out of reach"
-  (only after the watch was out of reach for two minutes, until it is back) and "Phone GPS for
-  watch trainings" (for the training's length, when the app asked for the phone's GPS). It stops
-  with the training; it keeps positions in memory only, and both users share the one service
-  (`SharedPhoneLocation`). The watch never depends on the phone's positions: its own GPS comes
-  back when they stop. Nothing else starts a foreground
-  service. A watch sync runs with no foreground service; its process-priority story is the companion association. One job is expedited: the
+- **Three foreground services, each for a device's moment.** The 45-second `ScaleListeningService`
+  (someone stepped on the scale) and `HuaweiGpsService` (a Huawei band's workout asked for the
+  phone's GPS, the band's switch on; the owner's decision, 2026-12-18) are the only services the
+  app starts without a tap. The third is `PhoneRecordingService` (`:link-host`, type location):
+  it runs only during a training another app started over OpenLink (`RECORD`), with location
+  granted, for the user's switches: "Phone records when the watch is out of reach" (only after the
+  watch was out of reach for two minutes, until it is back) and "Phone GPS for watch trainings"
+  (for the training's length, when the app asked for the phone's GPS). It stops with the training;
+  it keeps positions in memory only, and both users share the one service
+  (`SharedPhoneLocation`). The watch never depends on the phone's positions: its own GPS comes back
+  when they stop. A watch sync runs with no foreground
+  service; its process-priority story is the companion association. One job is expedited: the
   sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,
   where that is no foreground service; every other job is a plain one.
 - **One BLE radio, leased per address.** Everything that opens a BLE link takes a lease from
@@ -199,7 +231,8 @@ Do not break these without an explicit decision.
 - **Another app reaches OpenWatch through OpenLink only.** `link/OpenWatchLinkService` is
   the one exported entry for apps; every call is gated by `OpenLinkHostCore`'s trust store,
   answered from memory on the binder thread, and never carries a Health Connect record, a
-  notification or the scale's key. The library is the `openlink/` submodule; its spec is
+  notification or the scale's key. A live reading that comes out of Health Connect (earbuds
+  through LibrePods) goes only to an app that may read it there itself (`link/LinkHealthReads`). The library is the `openlink/` submodule; its spec is
   `openlink/docs/spec.md`.
 - **A missing permission is `ScreenError.PermissionDenied`.** Use `isPermissionFailure()` /
   `toScreenError()`; never pattern-match exception messages.
@@ -211,8 +244,8 @@ Do not break these without an explicit decision.
 - **Every locale ships complete for the copied strings.** A key that comes from OpenVitals is
   re-extracted with `scripts/extract-strings.py`; a key OpenWatch adds lives in `values/`
   until it is translated. `python3 scripts/verify-translations.py` checks the files.
-- **Room is at version 6.** The database is `:core:data`'s, its exported schemas in
-  `core/data/schemas`. A change means a `MIGRATION_6_7` in `data/local/OpenWatchMigrations`, a bump
+- **Room is at version 7.** The database is `:core:data`'s, its exported schemas in
+  `core/data/schemas`. A change means a `MIGRATION_7_8` in `data/local/OpenWatchMigrations`, a bump
   and its case in `OpenWatchDatabaseMigrationTest`, never `fallbackToDestructiveMigration`. The three
   device tables are named as OpenVitals' are, and also key their rows by the device's id salt.
 - **A device family is a module that binds itself** (decision 4, 2026-11). A family in a Gradle

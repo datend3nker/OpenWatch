@@ -14,7 +14,7 @@
     <string name="settings_about_body">Otwarte oprogramowanie na licencji AGPL-3.0-or-later. Kod zegarka, wagi i synchronizacji pochodzi z OpenVitals.</string>
     <string name="body_profile_title">Profil ciała</string>
     <string name="body_profile_settings_body">Rok urodzenia, płeć, wzrost i masa ciała do szacunków</string>
-    <string name="body_profile_intro">Skład ciała z wagi wymaga płci i wzrostu; szacunek energii chodu wymaga masy ciała. Masa ciała lub wzrost zapisane w Health Connect są używane zamiast wartości wpisanych tutaj.</string>
+    <string name="body_profile_intro">Szacunek energii chodu wymaga masy ciała. Masa ciała lub wzrost zapisane w Health Connect są używane zamiast wartości wpisanych tutaj.</string>
     <string name="body_profile_birth_year">Rok urodzenia</string>
     <string name="body_profile_sex">Płeć</string>
     <string name="body_profile_sex_female">Kobieta</string>

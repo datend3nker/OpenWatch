@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="huawei_sync_pair_again">Náramek už tento telefon nezná, jako po spárování s jinou aplikací nebo po resetu. Spárujte ho znovu z jeho obrazovky v OpenWatch; nic z toho, co je pro něj uloženo, se neztratí.</string>
+    <string name="huawei_gps_channel">GPS pro tréninky náramku</string>
+    <string name="huawei_gps_notification">Odesílání polohy telefonu pro trénink na náramku</string>
+    <string name="huawei_quick_replies_default">OK\nAno\nNe\nDíky\nJsem na cestě\nZavolám ti později</string>
+</resources>

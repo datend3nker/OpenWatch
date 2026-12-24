@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.devices.blestandard
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
+import tech.mmarca.openwatch.devices.core.DeviceFeature
 import tech.mmarca.openwatch.devices.core.ble.BleUuids
 import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
@@ -55,10 +56,58 @@ object StandardProfiles {
         UUID.fromString("0000" + number.toString(16).padStart(4, '0') + "-0000-1000-8000-00805f9b34fb")
 }
 
-/** A strap of this family: a sensor that streams its heart rate, as the registry has always called one. */
-val BleSensorDevice.isStandardHeartRateStrap: Boolean
-    get() = integration == StandardProfiles.INTEGRATION && kind == BleDeviceKind.SENSOR &&
-        BleSensorCapability.HEART_RATE in capabilities
+/**
+ * A sensor of this family: a strap, a bike's sensor or a foot pod, which streams while someone
+ * collects it. The registry has always kept one as a sensor with the capabilities it streams.
+ */
+val BleSensorDevice.isStandardSensor: Boolean
+    get() = integration == StandardProfiles.INTEGRATION && kind == BleDeviceKind.SENSOR
+
+/**
+ * The profiles a sensor streams, each by its service, its measurement (notified) and the
+ * capabilities a registry row keeps for it.
+ */
+enum class LiveProfile(val service: UUID, val measurement: UUID, val capabilities: Set<BleSensorCapability>) {
+    HEART_RATE(StandardProfiles.HEART_RATE_SERVICE, StandardProfiles.HEART_RATE_MEASUREMENT, setOf(BleSensorCapability.HEART_RATE)),
+    CYCLING_SPEED_CADENCE(
+        BleUuids.CYCLING_SPEED_CADENCE.serviceUuid,
+        BleUuids.CYCLING_SPEED_CADENCE.measurementUuid,
+        setOf(BleSensorCapability.CYCLING_SPEED_DISTANCE, BleSensorCapability.CYCLING_CADENCE),
+    ),
+    CYCLING_POWER(
+        BleUuids.CYCLING_POWER.serviceUuid,
+        BleUuids.CYCLING_POWER.measurementUuid,
+        setOf(BleSensorCapability.CYCLING_POWER, BleSensorCapability.CYCLING_CADENCE),
+    ),
+    RUNNING_SPEED_CADENCE(
+        BleUuids.RUNNING_SPEED_CADENCE.serviceUuid,
+        BleUuids.RUNNING_SPEED_CADENCE.measurementUuid,
+        setOf(BleSensorCapability.RUNNING_SPEED_CADENCE),
+    ),
+    ;
+
+    companion object {
+        /** The capabilities of the profiles whose services [serviceUuids] (lowercase, as advertised) name. */
+        fun capabilitiesOf(serviceUuids: Set<String>): Set<BleSensorCapability> =
+            entries.filter { it.service.toString() in serviceUuids }.flatMapTo(linkedSetOf()) { it.capabilities }
+
+        /** What a sensor with [capabilities] streams, as the device features an app sees. */
+        fun features(capabilities: Set<BleSensorCapability>): Set<DeviceFeature> = buildSet {
+            if (BleSensorCapability.HEART_RATE in capabilities) {
+                add(DeviceFeature.LIVE_HEART_RATE)
+                // The stream hands each minute to Health Connect itself: an app that records it writes no copy.
+                add(DeviceFeature.LIVE_HEART_RATE_WRITTEN)
+            }
+            if (BleSensorCapability.RUNNING_SPEED_CADENCE in capabilities) {
+                add(DeviceFeature.LIVE_RUNNING_SPEED)
+                add(DeviceFeature.LIVE_CADENCE)
+            }
+            if (BleSensorCapability.CYCLING_POWER in capabilities) add(DeviceFeature.LIVE_POWER)
+            if (BleSensorCapability.CYCLING_CADENCE in capabilities) add(DeviceFeature.LIVE_CYCLING_CADENCE)
+            if (BleSensorCapability.CYCLING_SPEED_DISTANCE in capabilities) add(DeviceFeature.LIVE_CYCLING_SPEED)
+        }
+    }
+}
 
 /**
  * The profiles whose devices hand over what they measured when they wake, each by the kind its

@@ -23,7 +23,7 @@ internal interface PhoneLocationSource {
 /**
  * One workout's phone fallback: the [PhoneFallbackRule] decides, the [source] hears positions, the [PhoneTrack] adds
  * them up, and [publish] hands the figures to the app that started the workout, as the live figures it already reads
- * (version 8): the phone's distance, speed, altitude and time on top of what the watch last said, with no heart rate,
+ * (version 9): the phone's distance, speed, altitude and time on top of what the watch last said, with no heart rate,
  * since the phone has none. Memory only; the foreground service behind [source] lives as long as this takes over.
  */
 internal class PhoneFallbackSession(

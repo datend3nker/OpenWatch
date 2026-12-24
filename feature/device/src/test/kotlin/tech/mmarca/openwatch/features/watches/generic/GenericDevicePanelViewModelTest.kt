@@ -17,6 +17,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import tech.mmarca.openwatch.core.presentation.UnitFormatter
+import tech.mmarca.openwatch.domain.preferences.UnitSystem
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -30,6 +32,7 @@ import tech.mmarca.openwatch.devices.core.measure.MeasurementOutcome
 import tech.mmarca.openwatch.devices.core.measure.MeasurementSink
 import tech.mmarca.openwatch.devices.core.measure.PushedMeasurement
 import tech.mmarca.openwatch.domain.model.BleDeviceKind
+import tech.mmarca.openwatch.domain.model.BleSensorCapability
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.navigation.DeviceDetail
@@ -52,11 +55,12 @@ class GenericDevicePanelViewModelTest {
     )
     private val readings = MutableSharedFlow<LiveReading>()
     private var streaming = false
+    private var features = setOf(DeviceFeature.LIVE_HEART_RATE)
 
     private val family = object : DeviceFamily {
         override val id = "SOMEVENDOR"
         override fun owns(device: BleSensorDevice) = device.integration?.storageName == id
-        override fun features(device: BleSensorDevice) = setOf(DeviceFeature.LIVE_HEART_RATE)
+        override fun features(device: BleSensorDevice) = features
         override fun liveReadings(device: BleSensorDevice): Flow<LiveReading> =
             readings.onStart { streaming = true }.onCompletion { streaming = false }
         override suspend fun forget(device: BleSensorDevice, deleteHistory: Boolean) = Unit
@@ -76,6 +80,7 @@ class GenericDevicePanelViewModelTest {
 
     private fun viewModel() = GenericDevicePanelViewModel(
         routeHandle(DeviceDetail(device.id)), registry, DeviceFamilies(mapOf(family.id to family)), sink,
+        UnitFormatter({ UnitSystem.METRIC }),
     )
 
     @Test
@@ -89,6 +94,30 @@ class GenericDevicePanelViewModelTest {
         assertNull(model.liveHeartRateBpm.value)
         readings.emit(LiveReading(LiveReadingKind.HEART_RATE, 2L, 71.6))
         assertEquals(72, model.liveHeartRateBpm.value)
+
+        collecting.cancel()
+    }
+
+    @Test
+    fun `a speed and power sensor's figures show as they come, and its wheel is set from the screen`() = runTest {
+        features = setOf(DeviceFeature.LIVE_POWER, DeviceFeature.LIVE_CYCLING_SPEED)
+        registry.updateDevice(device.id, capabilities = setOf(BleSensorCapability.CYCLING_POWER, BleSensorCapability.CYCLING_SPEED_DISTANCE))
+        val model = viewModel()
+
+        val collecting = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.sensorLines.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { model.wheelCircumferenceMm.collect {} }
+        assertEquals(listOf(null, null), model.sensorLines.value.map { it.value })
+        readings.emit(LiveReading(LiveReadingKind.POWER, 1L, 245.4))
+        readings.emit(LiveReading(LiveReadingKind.CYCLING_SPEED, 2L, 10.0))
+        readings.emit(LiveReading(LiveReadingKind.CYCLING_DISTANCE, 2L, 10.0))
+        assertEquals(listOf("245 W", "36.0 km/h"), model.sensorLines.value.map { it.value })
+        assertNull("no heart rate is streamed", model.liveHeartRateBpm.value)
+
+        assertEquals(BleSensorDevice.DefaultWheelCircumferenceMm, model.wheelCircumferenceMm.value)
+        assertFalse(model.setWheelCircumference(120))
+        assertTrue(model.setWheelCircumference(2_096))
+        assertEquals(2_096, registry.devices.single().wheelCircumferenceMm)
+        assertEquals(2_096, model.wheelCircumferenceMm.value)
 
         collecting.cancel()
     }
