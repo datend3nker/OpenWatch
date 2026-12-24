@@ -1,5 +1,11 @@
 package tech.mmarca.openwatch.wear.features.dashboard
 
+import kotlinx.coroutines.delay
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -25,6 +31,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import tech.mmarca.openwatch.wear.FastingState
+import tech.mmarca.openwatch.wear.FastingTimer
 import tech.mmarca.openwatch.wear.features.fasting.FastingButton
 import tech.mmarca.openwatch.wear.MetricKind
 import tech.mmarca.openwatch.wear.MetricUiState
@@ -70,6 +77,7 @@ fun DashboardScreen(
     val transformationSpec = rememberTransformationSpec()
     val rings = activityRings(tiles, metrics, unitSystem)
 
+    val showFasting = rememberFastingPlanned(fasting)
     ScreenScaffold(
         scrollState = listState,
         edgeButton = {
@@ -116,13 +124,15 @@ fun DashboardScreen(
                     transformation = SurfaceTransformation(transformationSpec),
                 )
             }
-            item {
-                FastingButton(
-                    fasting,
-                    onClick = onFasting,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
-                )
+            if (showFasting) {
+                item {
+                    FastingButton(
+                        fasting,
+                        onClick = onFasting,
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    )
+                }
             }
             items(tiles, key = { it.name }) { metric ->
                 val state = metrics[metric]
@@ -218,4 +228,19 @@ private fun DashboardScreenImperialPreview() {
             DashboardScreen(MetricTile.DefaultTiles, SampleData.metrics, UnitSystem.IMPERIAL, true, {}, {}, {}, {}, {}, {})
         }
     }
+}
+
+/** [FastingTimer.planned], looked at again while the screen is shown; recomposes only when the answer changes. */
+@Composable
+private fun rememberFastingPlanned(fasting: FastingState): Boolean {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val planned by produceState(FastingTimer.planned(fasting, System.currentTimeMillis()), fasting, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                value = FastingTimer.planned(fasting, System.currentTimeMillis())
+                delay(1_000)
+            }
+        }
+    }
+    return planned
 }

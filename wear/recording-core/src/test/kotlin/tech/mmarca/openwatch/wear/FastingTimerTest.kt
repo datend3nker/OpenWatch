@@ -125,4 +125,19 @@ class FastingTimerTest {
         assertEquals(used, FastingTimer.decode(FastingTimer.encode(used)))
         assertEquals(listOf("s"), used.unsent.map { it.id })
     }
+
+    @Test
+    fun `the timer is offered while a fast runs or a next one is planned, not otherwise`() {
+        val one = FastingTimer.withPlan(FastingState(), WearLinkFasting.Plan(windows = listOf(window(start))), start - hour)
+
+        assertEquals(false, FastingTimer.planned(FastingState(), start))
+        assertEquals(true, FastingTimer.planned(one, start - hour))
+        assertEquals(true, FastingTimer.planned(one, start + hour))
+        assertEquals(false, FastingTimer.planned(one, start + 17 * hour))
+
+        val meal = WearLinkFasting.Plan(windows = listOf(window(start)), mealMillis = listOf(start + 17 * hour))
+        val reminded = FastingTimer.withPlan(FastingState(), meal, start - hour)
+        assertEquals(true, FastingTimer.planned(reminded, start + 16 * hour + hour / 2))
+        assertEquals(false, FastingTimer.planned(reminded, start + 18 * hour))
+    }
 }
