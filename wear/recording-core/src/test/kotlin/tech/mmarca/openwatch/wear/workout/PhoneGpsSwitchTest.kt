@@ -49,6 +49,26 @@ class PhoneGpsSwitchTest {
     }
 
     @Test
+    fun `positions held over a break do not count as a steady feed`() {
+        switch.onOwnFix(0)
+        feed(1_000, 20_000)
+        switch.update(32_000)
+        assertTrue(switch.ownGpsOn)
+        for (at in 21_000L..26_000L step 1_000) switch.onPhoneFix(at, 48.001, 10.0, 0)
+        switch.update(35_000)
+        assertTrue(switch.ownGpsOn)
+    }
+
+    @Test
+    fun `a refused subscription is asked again, not every tick`() {
+        assertTrue(switch.shouldSubscribe(1_000))
+        assertFalse(switch.shouldSubscribe(2_000))
+        assertTrue(switch.shouldSubscribe(1_000 + PhoneGpsSwitch.RETRY_MILLIS))
+        switch.subscribed = true
+        assertFalse(switch.shouldSubscribe(60_000))
+    }
+
+    @Test
     fun `no position of the phone changes nothing`() {
         assertFalse(switch.update(1_000_000))
         assertTrue(switch.ownGpsOn)

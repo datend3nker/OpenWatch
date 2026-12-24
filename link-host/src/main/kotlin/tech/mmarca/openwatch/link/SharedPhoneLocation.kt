@@ -21,6 +21,8 @@ class SharedPhoneLocation internal constructor(private val inner: PhoneLocationS
 
     /** One user's own end of the shared listening; its [PhoneLocationSource.stop] ends only its own. */
     internal fun handle(): PhoneLocationSource = object : PhoneLocationSource {
+        override fun own() = handle()
+
         override fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit) = add(this, Listener(onFix, onFailed))
 
         override fun stop() = remove(this)

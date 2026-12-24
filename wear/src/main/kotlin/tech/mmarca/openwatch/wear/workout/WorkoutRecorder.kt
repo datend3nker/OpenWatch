@@ -431,6 +431,7 @@ class WorkoutRecorder internal constructor(
     private fun requestLocation(h: Handler) {
         try {
             locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, GpsSaver.intervalMillis(gpsSaver), 0f, this, h.looper)
+            phoneGps.subscribed = true
         } catch (e: IllegalArgumentException) {
             Log.w(TAG, "No GPS provider", e)
         }
@@ -564,37 +565,40 @@ class WorkoutRecorder internal constructor(
             speedMetresPerSecond = if (location.hasSpeed()) location.speed.toDouble() else null,
         )
         phoneGps.onOwnFix(System.currentTimeMillis())
-        t.onFix(fix)?.let(store::savePoint)
-        if (t.accepted(fix)) shadowRun?.onFix(fix.latitude, fix.longitude, t.snapshot(System.currentTimeMillis()))
+        takeFix(t, fix, System.currentTimeMillis())
     }
 
     /**
-     * Positions of the phone for the running workout, oldest first ([PhoneGpsSwitch] says whether they are taken and
-     * whether the watch's GPS stays off). Ignored without a route of its own to fall back on. Any thread.
+     * Positions of the phone for the workout that began at [startMillis], oldest first ([PhoneGpsSwitch] says whether
+     * they are taken and whether the watch's GPS stays off). Ignored for any other workout, and without a route. Any thread.
      */
-    fun phoneFixes(fixes: List<WearLinkWorkoutControl.PhoneFix>) {
+    fun phoneFixes(startMillis: Long, fixes: List<WearLinkWorkoutControl.PhoneFix>) {
         val heardAt = System.currentTimeMillis()
         post { t ->
-            if (!usesGps) return@post
-            for (phone in fixes) {
-                if ((phone.accuracyMetres ?: 0.0) > WorkoutTracker.MAX_ACCURACY_METRES) continue
-                val at = heardAt - phone.ageMillis
-                if (!phoneGps.onPhoneFix(at, phone.latitude, phone.longitude, (t.snapshot(at).steps ?: 0).toLong())) continue
-                val fix = WorkoutFix(at, phone.latitude, phone.longitude, phone.altitudeMetres, phone.accuracyMetres, phone.speedMetresPerSecond)
-                t.onFix(fix)?.let(store::savePoint)
-            }
+            if (!usesGps || t.startMillis != startMillis) return@post
+            for (fix in phoneGps.take(fixes, heardAt) { (t.snapshot(it).steps ?: 0).toLong() }) takeFix(t, fix, fix.epochMillis)
             switchGps(heardAt)
         }
     }
 
+    private fun takeFix(t: WorkoutTracker, fix: WorkoutFix, now: Long) {
+        t.onFix(fix)?.let(store::savePoint)
+        if (t.accepted(fix)) shadowRun?.onFix(fix.latitude, fix.longitude, t.snapshot(now))
+    }
+
     private fun switchGps(now: Long) {
-        if (!usesGps || !phoneGps.update(now)) return
-        debug.event("Workout", "own_gps", "on" to phoneGps.ownGpsOn)
-        if (phoneGps.ownGpsOn) {
+        if (!usesGps) return
+        if (phoneGps.update(now)) {
+            debug.event("Workout", "own_gps", "on" to phoneGps.ownGpsOn)
+            if (!phoneGps.ownGpsOn) {
+                runCatching { locations.removeUpdates(this) }
+                phoneGps.subscribed = false
+                gpsProblem = null
+            }
+        }
+        // Asked again until it is granted: a refused ask would leave the workout without a route.
+        if (phoneGps.shouldSubscribe(now)) {
             handler?.let { h -> runCatching { requestLocation(h) }.onFailure { Log.w(TAG, "Location refused", it) } }
-        } else {
-            runCatching { locations.removeUpdates(this) }
-            gpsProblem = null
         }
     }
 

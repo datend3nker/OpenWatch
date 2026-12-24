@@ -83,6 +83,20 @@ class PhoneGpsFeedTest {
     }
 
     @Test
+    fun `each user of the shared handle gets one of its own`() {
+        val shared = SharedPhoneLocation(source as PhoneLocationSource).handle()
+        val first = shared.own()
+        val second = shared.own()
+        var heard = 0
+        first.start({ heard++ }, {})
+        second.start({ heard++ }, {})
+        first.stop()
+        source.onFix!!(PhoneFix(0, 48.0, 10.0))
+        assertEquals(1, heard)
+        assertEquals(0, source.stops)
+    }
+
+    @Test
     fun `a service that fails tells every user`() {
         val shared = SharedPhoneLocation(source as PhoneLocationSource)
         var failed = 0

@@ -123,6 +123,8 @@ class LinkRecordedWorkoutsFallbackTest {
     @Test
     fun `a stretch the phone recorded is in the summary of the watch's own stop`() = runTest {
         val recorded = recorded()
+        // No stretch may start at the test clock's 0.
+        advanceTimeBy(1_000)
         recorded.start(request(), owner)
         runCurrent()
         watch.reachable = false
@@ -135,7 +137,7 @@ class LinkRecordedWorkoutsFallbackTest {
         recorded.stop("ride-1")
         runCurrent()
 
-        assertEquals(1, published.last().summary!!.phoneSegments.size)
+        assertTrue(published.last().summary!!.phoneSegments.single().isValid)
     }
 
     @Test

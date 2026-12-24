@@ -8,6 +8,9 @@ import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 internal interface PhoneLocationSource {
     enum class Start { STARTED, NO_PERMISSION, REFUSED }
 
+    /** A source of its own for one more user: stopping it leaves the others listening. */
+    fun own(): PhoneLocationSource = this
+
     /** Starts listening; [onFix] is called on any thread. Nothing is heard without the grant, and nothing is started then. */
     fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit): Start
 
@@ -75,7 +78,11 @@ internal class PhoneFallbackSession(
     }
 
     private fun engage(now: Long): Tick {
-        val from = synchronized(this) { rule.silentSince ?: now }
+        val from = synchronized(this) {
+            val silent = rule.silentSince ?: now
+            // A retry after a service that failed mid-stretch starts now, not over the stretch already kept.
+            if (recorded.lastOrNull()?.let { it.endMillis > silent } == true) now else silent
+        }
         synchronized(this) {
             track.begin(from)
             // The track starts when the watch went quiet, not when the grace ran out.

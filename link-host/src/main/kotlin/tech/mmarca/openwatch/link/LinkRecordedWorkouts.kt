@@ -313,11 +313,11 @@ class LinkRecordedWorkouts internal constructor(
     )
 
     private fun fallbackOf(sessionId: String, workout: Workout) = PhoneFallbackSession(
-        phoneSource, clock, publish = { publishMetrics(sessionId, it) }, onFailed = { reportNoGps(sessionId, workout) },
+        phoneSource.own(), clock, publish = { publishMetrics(sessionId, it) }, onFailed = { reportNoGps(sessionId, workout) },
     )
 
     private fun gpsFeedOf(sessionId: String, workout: Workout) = PhoneGpsFeed(
-        gpsSource, clock, scope, enabled = phoneGpsEnabled,
+        gpsSource.own(), clock, scope, enabled = phoneGpsEnabled,
         send = { watch.phoneFixes(workout.device, sessionId, it) },
     )
 

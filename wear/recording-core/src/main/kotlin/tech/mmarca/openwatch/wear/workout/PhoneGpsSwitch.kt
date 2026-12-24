@@ -15,6 +15,10 @@ class PhoneGpsSwitch(private val startMillis: Long) {
     var ownGpsOn: Boolean = true
         private set
 
+    /** Whether the watch's receiver is in fact subscribed; the recorder says so. */
+    var subscribed = false
+    private var askedAt: Long? = null
+    private var lostAt = 0L
     private var lastPhone: Long? = null
     private var steadySince = 0L
     private var lastOwn: Long? = null
@@ -45,6 +49,8 @@ class PhoneGpsSwitch(private val startMillis: Long) {
         }
         val last = lastPhone
         if (last == null || nowMillis - last >= SILENCE_MILLIS) steadySince = nowMillis
+        // Positions held over a break arrive with old times: steadiness counts from when the watch gave up on the feed.
+        steadySince = maxOf(steadySince, lostAt)
         lastPhone = nowMillis
         val own = lastOwn
         return !ownGpsOn || own == null || nowMillis - own >= OWN_RECENT_MILLIS
@@ -61,6 +67,18 @@ class PhoneGpsSwitch(private val startMillis: Long) {
         }
         if (on == ownGpsOn) return false
         ownGpsOn = on
+        if (on) {
+            lostAt = nowMillis
+            askedAt = null
+        }
+        return true
+    }
+
+    /** Whether to ask for the watch's GPS (again) now: it should be on and is not, and the last ask is a while ago. */
+    fun shouldSubscribe(nowMillis: Long): Boolean {
+        if (!ownGpsOn || subscribed) return false
+        askedAt?.let { if (nowMillis - it < RETRY_MILLIS) return false }
+        askedAt = nowMillis
         return true
     }
 
@@ -78,6 +96,7 @@ class PhoneGpsSwitch(private val startMillis: Long) {
         const val WARM_UP_MILLIS = 90_000L
 
         const val OWN_RECENT_MILLIS = 5_000L
+        const val RETRY_MILLIS = 5_000L
         const val STILL_RADIUS_METRES = 30.0
         const val STILL_STEPS = 150L
     }
