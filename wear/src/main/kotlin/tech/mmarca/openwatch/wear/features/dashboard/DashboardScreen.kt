@@ -25,6 +25,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import tech.mmarca.openwatch.wear.FastingState
+import tech.mmarca.openwatch.wear.FastingTimer
 import tech.mmarca.openwatch.wear.features.fasting.FastingButton
 import tech.mmarca.openwatch.wear.MetricKind
 import tech.mmarca.openwatch.wear.MetricUiState
@@ -70,6 +71,7 @@ fun DashboardScreen(
     val transformationSpec = rememberTransformationSpec()
     val rings = activityRings(tiles, metrics, unitSystem)
 
+    val showFasting = FastingTimer.planned(fasting, System.currentTimeMillis())
     ScreenScaffold(
         scrollState = listState,
         edgeButton = {
@@ -116,13 +118,15 @@ fun DashboardScreen(
                     transformation = SurfaceTransformation(transformationSpec),
                 )
             }
-            item {
-                FastingButton(
-                    fasting,
-                    onClick = onFasting,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
-                )
+            if (showFasting) {
+                item {
+                    FastingButton(
+                        fasting,
+                        onClick = onFasting,
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                    )
+                }
             }
             items(tiles, key = { it.name }) { metric ->
                 val state = metrics[metric]

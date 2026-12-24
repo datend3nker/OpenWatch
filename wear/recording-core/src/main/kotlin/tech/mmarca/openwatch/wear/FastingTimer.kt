@@ -86,6 +86,13 @@ object FastingTimer {
         return FastingView.Eating(since, next, canStart)
     }
 
+    /** Whether a fast runs or a next one is planned: only then does the dashboard offer the timer. */
+    fun planned(state: FastingState, now: Long): Boolean = when (val view = view(state, now)) {
+        is FastingView.Fasting -> true
+        is FastingView.Eating -> view.nextStart != null
+        is FastingView.Stopped, FastingView.NoPlan -> false
+    }
+
     /** The phone's [plan] replaces the one before; the wearer's actions stay until a plan has taken them in. */
     fun withPlan(state: FastingState, plan: WearLinkFasting.Plan, now: Long): FastingState {
         val valid = plan.valid()
