@@ -563,6 +563,9 @@ internal class WearGraph(private val app: Application) {
                 override fun pause() = WearAppService.pauseWorkout(app)
                 override fun resume() = WearAppService.resumeWorkout(app)
                 override fun lap() = WearAppService.lapWorkout(app)
+                // Straight to the recorder: the service already runs for the workout.
+                override fun phoneFixes(workoutStartMillis: Long, fixes: List<WearLinkWorkoutControl.PhoneFix>) =
+                    workout.phoneFixes(workoutStartMillis, fixes)
                 // The recovery as the workout screen chooses it; a live one is measured without asking, as no one
                 // may be at the watch to answer, and reaches the app with the summary's second ask.
                 override fun stop() = WearAppService.stopWorkout(

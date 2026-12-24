@@ -11,12 +11,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tech.mmarca.healthcalculations.insights.ShadowReference
+import tech.mmarca.openlink.OpenLinkGpsSource
 import tech.mmarca.openlink.OpenLinkLiveMetrics
 import tech.mmarca.openlink.OpenLinkRecordingMode
 import tech.mmarca.openlink.OpenLinkRecordingPhase
 import tech.mmarca.openlink.OpenLinkRecordingRequest
 import tech.mmarca.openlink.OpenLinkRecordingState
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutFix
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutProfile
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutState
@@ -39,6 +41,13 @@ class LinkRecordedWorkoutsFallbackTest {
         var reachable = true
         var live = true
         var phase = RecordedWorkoutPhase.NONE
+        var takesFixes = false
+        val fixes = mutableListOf<RecordedWorkoutFix>()
+        override fun takesPhoneFixes(device: BleSensorDevice) = takesFixes
+        override suspend fun phoneFixes(device: BleSensorDevice, sessionId: String, fixes: List<RecordedWorkoutFix>): Boolean {
+            this.fixes += fixes
+            return true
+        }
         override fun device(deviceId: String) = device.takeIf { it.id == deviceId }
         override fun canRecord(device: BleSensorDevice) = true
         override fun reportsLive(device: BleSensorDevice) = live
@@ -86,6 +95,8 @@ class LinkRecordedWorkoutsFallbackTest {
     @Test
     fun `a watch out of reach past the grace hands the training to the phone, and its stop is no failure`() = runTest {
         val recorded = recorded()
+        // The test clock starts at 0, which no stretch may start at.
+        advanceTimeBy(1_000)
         recorded.start(request(), owner)
         runCurrent()
         watch.reachable = false
@@ -101,9 +112,65 @@ class LinkRecordedWorkoutsFallbackTest {
 
         assertEquals(OpenLinkRecordingPhase.STOPPED, published.last().phase)
         assertEquals(OpenLinkRecordingState.REASON_STOPPED_BY_CLIENT, published.last().reason)
+        val segment = published.last().summary!!.phoneSegments.single()
+        assertTrue(segment.isValid)
+        assertTrue(segment.distanceMeters!! in 98..102)
         assertTrue(metrics.isNotEmpty())
         assertEquals(1, source.stops)
         assertTrue(recorded.activity.value.isEmpty())
+    }
+
+    @Test
+    fun `a stretch the phone recorded is in the summary of the watch's own stop`() = runTest {
+        val recorded = recorded()
+        // No stretch may start at the test clock's 0.
+        advanceTimeBy(1_000)
+        recorded.start(request(), owner)
+        runCurrent()
+        watch.reachable = false
+        advanceTimeBy(200_000)
+        source.onFix!!(PhoneFix(currentTime, 48.0, 10.0, accuracyMeters = 5f))
+        advanceTimeBy(10_000)
+        source.onFix!!(PhoneFix(currentTime, 48.0009, 10.0, accuracyMeters = 5f))
+        watch.reachable = true
+        advanceTimeBy(60_000)
+        recorded.stop("ride-1")
+        runCurrent()
+
+        assertTrue(published.last().summary!!.phoneSegments.single().isValid)
+    }
+
+    @Test
+    fun `a workout on the phone's gps sends the positions to the watch and stops with it`() = runTest {
+        watch.takesFixes = true
+        val gps = Source()
+        val recorded = LinkRecordedWorkouts(
+            watch, { state, _ -> published += state }, {}, { _, _ -> }, { true }, backgroundScope,
+            clock = { currentTime }, pollMillis = 20_000L, phoneSource = source, fallbackEnabled = { false },
+            gpsSource = gps, phoneGpsEnabled = { true },
+        )
+        recorded.start(request().copy(gpsSource = OpenLinkGpsSource.PHONE), owner)
+        runCurrent()
+        assertEquals(1, gps.starts)
+        advanceTimeBy(PhoneGpsFeed.SEND_MILLIS)
+        gps.onFix!!(PhoneFix(currentTime, 48.0, 10.0, accuracyMeters = 5f))
+        runCurrent()
+        assertEquals(1, watch.fixes.size)
+        recorded.stop("ride-1")
+        runCurrent()
+        assertEquals(1, gps.stops)
+    }
+
+    @Test
+    fun `the watch's own gps is asked for without the setting or the capability`() = runTest {
+        val gps = Source()
+        val recorded = LinkRecordedWorkouts(
+            watch, { _, _ -> }, {}, { _, _ -> }, { true }, backgroundScope,
+            clock = { currentTime }, phoneSource = source, gpsSource = gps, phoneGpsEnabled = { true },
+        )
+        recorded.start(request().copy(gpsSource = OpenLinkGpsSource.PHONE), owner)
+        runCurrent()
+        assertEquals(0, gps.starts)
     }
 
     @Test

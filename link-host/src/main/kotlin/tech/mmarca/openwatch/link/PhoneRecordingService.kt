@@ -18,11 +18,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 
 /**
- * The platform half of the phone fallback: a foreground service of type location that runs only while the phone has
- * taken a user-started training over from a watch that went out of reach, started and stopped by
- * [AndroidPhoneLocationSource]. It listens to the GPS provider of Android's own LocationManager (no Google Play
- * services, no network) and hands each position to [PhoneRecordingHub]. Positions stay on the device: they are
- * added up to figures and returned only to the app that started the training.
+ * The platform half of the phone's positions for a training another app started: a foreground service of type location
+ * that runs only while the phone has taken such a training over from a watch that went out of reach, or gives the watch
+ * its positions (phone GPS), started and stopped by [AndroidPhoneLocationSource] through [SharedPhoneLocation]. It listens to the GPS provider of Android's own LocationManager (no Google Play
+ * services, no network) and hands each position to [PhoneRecordingHub]. Positions stay on the
+ * user's own devices: they are added up to figures for the app that started the training, or sent to the user's watch.
  */
 class PhoneRecordingService : Service() {
 
@@ -98,8 +98,8 @@ class PhoneRecordingService : Service() {
         private const val TYPE_LOCATION = 0x00000008
         private const val CHANNEL_ID = "phone_recording"
         private const val NOTIFICATION_ID = 2071
-        private const val UPDATE_MILLIS = 2_000L
-        private const val UPDATE_METERS = 3f
+        private const val UPDATE_MILLIS = 1_000L
+        private const val UPDATE_METERS = 0f
 
         internal fun hasLocationGrant(context: Context): Boolean =
             context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED

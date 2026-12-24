@@ -295,8 +295,11 @@ class WearLinkServerHost(
                 add(WearLinkProtocol.CAP_HARDWARE)
                 add(WearLinkSettings.CAPABILITY)
                 add(WearLinkWorkoutControl.CAPABILITY)
-                if (hasGps) add(WearLinkWorkoutControl.CAPABILITY_GPS)
-                if (hasGps) add(WearLinkShadow.CAPABILITY)
+                if (hasGps) {
+                    add(WearLinkWorkoutControl.CAPABILITY_GPS)
+                    add(WearLinkWorkoutControl.CAPABILITY_PHONE_GPS)
+                    add(WearLinkShadow.CAPABILITY)
+                }
                 add(WearLinkWorkoutControl.CAPABILITY_GOAL)
                 add(WearLinkWorkoutControl.CAPABILITY_STEPS)
                 add(WearLinkWorkoutControl.CAPABILITY_LIVE)

@@ -109,6 +109,21 @@ class OpenWatchPreferences(
             _phoneFallbackRecording.value = value
         }
 
+    private val _phoneGpsForWatch = MutableStateFlow(prefs.getBoolean(KEY_PHONE_GPS_FOR_WATCH, false))
+
+    /**
+     * Whether the phone gives a watch its positions during a training an app started, so the watch can leave its own GPS
+     * off. Off by default: it needs the location grant and shows an ongoing notification while it runs.
+     */
+    val phoneGpsForWatchFlow: StateFlow<Boolean> = _phoneGpsForWatch.asStateFlow()
+
+    var phoneGpsForWatch: Boolean
+        get() = _phoneGpsForWatch.value
+        set(value) {
+            prefs.edit { putBoolean(KEY_PHONE_GPS_FOR_WATCH, value) }
+            _phoneGpsForWatch.value = value
+        }
+
     private val _autoConfirmUnambiguousNaps = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CONFIRM_NAPS, autoConfirmNapsDefault))
 
     /** Whether a nap that is unambiguous on every count is taken without the question ("Rückgängig" removes it). */
@@ -220,6 +235,7 @@ class OpenWatchPreferences(
         private const val KEY_WRITE_SLEEP_BESIDE_OTHERS = "write_sleep_beside_others"
         private const val KEY_RECORD_NAP_CANDIDATES = "record_nap_candidates"
         private const val KEY_PHONE_FALLBACK_RECORDING = "phone_fallback_recording"
+        private const val KEY_PHONE_GPS_FOR_WATCH = "phone_gps_for_watch"
         private const val KEY_AUTO_CONFIRM_NAPS = "auto_confirm_unambiguous_naps"
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_UNIT_SYSTEM = "unit_system"

@@ -158,7 +158,12 @@ class BluetoothWearOsNodePort internal constructor(
             PING_TIMEOUT_MS
         }
         // A lap is checked against this session's hello, as the live ask is: a watch that announced `wc` without `nx` would refuse it.
-        val required = if (sent.command == WearLinkWorkoutControl.Command.LAP) WearLinkWorkoutControl.CAPABILITY_NEXT else WearLinkWorkoutControl.CAPABILITY
+        val required = when (sent.command) {
+            WearLinkWorkoutControl.Command.LAP -> WearLinkWorkoutControl.CAPABILITY_NEXT
+            WearLinkWorkoutControl.Command.FIX -> WearLinkWorkoutControl.CAPABILITY_PHONE_GPS
+            else -> WearLinkWorkoutControl.CAPABILITY
+        }
+        if (sent.command == WearLinkWorkoutControl.Command.FIX) lastFixAt[match.address] = System.nanoTime()
         val outcome = exchange(owner, match, targetAddress, timeout, required, background) {
             it.workoutControl(sent)
         } ?: return@onIo WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED)
@@ -181,11 +186,18 @@ class BluetoothWearOsNodePort internal constructor(
      * between two live windows: a press on the wrist then reaches the phone within one window.
      */
     private fun whileLive(bondAddress: String, control: WearLinkWorkoutControl.Control): WearLinkWorkoutControl.Control =
-        if (control.command == WearLinkWorkoutControl.Command.WATCH && (liveStreams[bondAddress]?.get() ?: 0) > 0) {
+        if (control.command == WearLinkWorkoutControl.Command.WATCH && ((liveStreams[bondAddress]?.get() ?: 0) > 0 || feedsFixes(bondAddress))) {
             control.copy(command = WearLinkWorkoutControl.Command.STATE, known = null)
         } else {
             control
         }
+
+    /** Whether the phone's positions went to the watch just now: a held `watch` would hold the next ones back. */
+    private fun feedsFixes(bondAddress: String): Boolean =
+        lastFixAt[bondAddress]?.let { System.nanoTime() - it < FIX_QUIET_NANOS } == true
+
+    /** When positions last went to each watch, by its bond's address. */
+    private val lastFixAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     /** How many live heart rate streams run on each watch, by its bond's address. */
     private val liveStreams = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
@@ -407,6 +419,9 @@ class BluetoothWearOsNodePort internal constructor(
     }
 
     private companion object {
+        /** How long after the phone's positions went out a `watch` is not held. */
+        private const val FIX_QUIET_NANOS = 10_000_000_000L
+
         /**
          * Connect (paging plus service lookup), the hello and the ping together, once the call has
          * the link. Other callers wait up to as long again for their turn.

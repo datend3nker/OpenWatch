@@ -247,7 +247,7 @@ The watch app removes the same three network permissions as the phone app.
 `BLUETOOTH` and `BLUETOOTH_ADMIN` on Android 11 and older, where a scan needs them (and
 `ACCESS_FINE_LOCATION` there, which the phone recording below also uses on every version).
 
-## Location Permission (phone recording)
+## Location Permission (phone recording, phone GPS)
 
 `ACCESS_FINE_LOCATION` (with `ACCESS_COARSE_LOCATION`, which Android requires beside it; only the precise grant is used), asked at runtime from Settings when the user switches on "Phone records
 when the watch is out of reach" (off by default; `POST_NOTIFICATIONS` is asked with it on Android
@@ -256,7 +256,13 @@ watch (one that reports live figures) has been out of reach for two minutes, the
 own `LocationManager` (no Google Play services, no network): distance, speed and altitude, no
 heart rate. The positions are added up to those figures in memory and returned only to the app
 that started the training; the track is never written to disk and no position is logged. Without
-the grant nothing is recorded and the app is told `no_gps`.
+the grant nothing is recorded and the app is told `no_gps`. The summary the app gets at the end marks each such stretch with its start, end, distance and
+ascent.
+
+The same grant serves "Phone GPS for watch trainings" (off by default): for a training an app started with the phone's GPS
+asked for, the phone sends its positions to that Wear OS watch over the Bluetooth link every few seconds, so the watch can
+leave its own GPS off; they are kept in memory until sent (30 s at most), never logged, and go nowhere else. The watch
+reads its own GPS again as soon as the positions stop. Without the grant the watch uses its own GPS.
 
 ## Location
 
@@ -367,9 +373,9 @@ grant it already asks for. No phone or Health Connect permission is added.
 
 `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_CONNECTED_DEVICE`, for the scale's 45-second
 listening service, and `FOREGROUND_SERVICE_LOCATION`, for the phone's recording of a
-user-started training whose watch went out of reach (above) and for a Huawei band's workout GPS
-while the band asks for it (see Location). The training's service runs only while the
-phone has taken such a training over, with an ongoing notification, and stops with the training.
+user-started training whose watch went out of reach, for the phone's GPS for the watch (both above) and for a Huawei
+band's workout GPS while the band asks for it (see Location). The training's service runs only while the phone records
+such a training or gives the watch its positions, with an ongoing notification, and stops with the training.
 Android 14 and later may refuse to start a location service from the background; the phone then
 records nothing and tells the app `no_gps`. `POST_NOTIFICATIONS` goes with them. `WAKE_LOCK` keeps the phone awake for a
 watch sync no scheduled job holds awake (one you tap, one another app asks for over OpenLink, one

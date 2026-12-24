@@ -1,11 +1,15 @@
 package tech.mmarca.openwatch.link
 
 import tech.mmarca.openlink.OpenLinkLiveMetrics
+import tech.mmarca.openlink.OpenLinkPhoneSegment
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
 
 /** Where the phone's own positions come from while the watch is out of reach ([AndroidPhoneLocationSource]). */
 internal interface PhoneLocationSource {
     enum class Start { STARTED, NO_PERMISSION, REFUSED }
+
+    /** A source of its own for one more user: stopping it leaves the others listening. */
+    fun own(): PhoneLocationSource = this
 
     /** Starts listening; [onFix] is called on any thread. Nothing is heard without the grant, and nothing is started then. */
     fun start(onFix: (PhoneFix) -> Unit, onFailed: () -> Unit): Start
@@ -38,6 +42,13 @@ internal class PhoneFallbackSession(
     private val track = PhoneTrack()
     private var lastWatch: OpenLinkLiveMetrics? = null
     private var lastPublished = 0L
+    private val recorded = mutableListOf<OpenLinkPhoneSegment>()
+    private var engagedAt = 0L
+    private var engagedWith = track.figures(0)
+
+    /** The stretches the phone recorded and finished, oldest first: what the workout's summary marks. */
+    val segments: List<OpenLinkPhoneSegment>
+        @Synchronized get() = recorded.toList()
 
     /** Whether the phone listens: set by a takeover that started, cleared by [release]. */
     private var active = false
@@ -67,8 +78,17 @@ internal class PhoneFallbackSession(
     }
 
     private fun engage(now: Long): Tick {
-        val from = synchronized(this) { rule.silentSince ?: now }
-        synchronized(this) { track.begin(from) }
+        val from = synchronized(this) {
+            val silent = rule.silentSince ?: now
+            // A retry after a service that failed mid-stretch starts now, not over the stretch already kept.
+            if (recorded.lastOrNull()?.let { it.endMillis > silent } == true) now else silent
+        }
+        synchronized(this) {
+            track.begin(from)
+            // The track starts when the watch went quiet, not when the grace ran out.
+            engagedAt = from
+            engagedWith = track.figures(now)
+        }
         val started = source.start(::onFix, ::startFailed) == PhoneLocationSource.Start.STARTED
         if (started) {
             synchronized(this) { active = true }
@@ -86,7 +106,7 @@ internal class PhoneFallbackSession(
         val wasActive = synchronized(this) {
             track.end(clock())
             rule.engageFailed()
-            active.also { active = false }
+            active.also { if (it) keepSegment(); active = false }
         }
         if (wasActive) {
             source.stop()
@@ -117,9 +137,22 @@ internal class PhoneFallbackSession(
     fun release() {
         val wasActive = synchronized(this) {
             track.end(clock())
-            active.also { active = false }
+            active.also { if (it) keepSegment(); active = false }
         }
         if (wasActive) source.stop()
+    }
+
+    /** The stretch just ended, if the phone heard any position in it. */
+    private fun keepSegment() {
+        val now = clock()
+        val figures = track.figures(now)
+        if (figures.fixCount <= engagedWith.fixCount || now <= engagedAt) return
+        recorded += OpenLinkPhoneSegment(
+            startMillis = engagedAt,
+            endMillis = now,
+            distanceMeters = (figures.distanceMeters - engagedWith.distanceMeters).coerceAtLeast(0),
+            ascentMeters = (figures.ascentMeters - engagedWith.ascentMeters).coerceAtLeast(0),
+        )
     }
 
     /** The figures of the whole workout so far, the watch's and the phone's together. */

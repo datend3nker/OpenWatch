@@ -26,6 +26,31 @@ class WearLinkWorkoutControlTest {
     }
 
     @Test
+    fun `phone positions round-trip, a full line with the longest session fits the line limit`() {
+        val fix = WearLinkWorkoutControl.PhoneFix(29_999, -89.999999, -179.999999, 99_999.9, -99_999.9, 99_999.99)
+        val control = Control(Command.FIX, "s".repeat(WearLinkWorkoutControl.MAX_SESSION_LENGTH), fixes = List(WearLinkWorkoutControl.MAX_FIXES) { fix })
+        val line = WearLinkWorkoutControl.formatControl(control)
+
+        assertTrue(line.length < WearLinkProtocol.MAX_LINE_LENGTH)
+        assertEquals(control.fixes.size, WearLinkWorkoutControl.parseControl(line)!!.fixes.size)
+        val plain = Control(Command.FIX, "ride-1", fixes = listOf(WearLinkWorkoutControl.PhoneFix(1_000, 48.0, 10.0)))
+        assertEquals(plain, WearLinkWorkoutControl.parseControl(WearLinkWorkoutControl.formatControl(plain)))
+        assertFalse(plain.toString().contains("48.0"))
+    }
+
+    @Test
+    fun `phone positions out of bounds are refused, and a watch without the capability is sent none`() {
+        val head = "WO_CTL fix cmlkZS0x"
+        assertNull(WearLinkWorkoutControl.parseControl(head))
+        assertNull(WearLinkWorkoutControl.parseControl("$head 1000,91000000,0,-,-,-"))
+        assertNull(WearLinkWorkoutControl.parseControl("$head 40000,48000000,10000000,-,-,-"))
+        assertNull(WearLinkWorkoutControl.parseControl("$head 1000,48000000,10000000,-,-"))
+        assertNull(WearLinkWorkoutControl.parseControl(head + " " + List(WearLinkWorkoutControl.MAX_FIXES + 1) { "1,0,0,-,-,-" }.joinToString(";")))
+        assertFalse(WearLinkWorkoutControl.announced(Command.FIX, setOf(WearLinkWorkoutControl.CAPABILITY)))
+        assertTrue(WearLinkWorkoutControl.announced(Command.FIX, setOf(WearLinkWorkoutControl.CAPABILITY_PHONE_GPS)))
+    }
+
+    @Test
     fun `a malformed control is refused`() {
         assertNull(WearLinkWorkoutControl.parseControl("WO_CTL start czE"))
         assertNull(WearLinkWorkoutControl.parseControl("WO_CTL jump czE"))

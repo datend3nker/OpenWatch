@@ -205,10 +205,13 @@ Do not break these without an explicit decision.
   (someone stepped on the scale) and `HuaweiGpsService` (a Huawei band's workout asked for the
   phone's GPS, the band's switch on; the owner's decision, 2026-12-18) are the only services the
   app starts without a tap. The third is `PhoneRecordingService` (`:link-host`, type location):
-  it runs only during a training another app started over OpenLink (`RECORD`), only after its
-  watch was out of reach for two minutes, with the user's switch "Phone records when the watch is
-  out of reach" on and location granted, and stops with the training or when the watch is back; it
-  keeps positions in memory only. A watch sync runs with no foreground
+  it runs only during a training another app started over OpenLink (`RECORD`), with location
+  granted, for the user's switches: "Phone records when the watch is out of reach" (only after the
+  watch was out of reach for two minutes, until it is back) and "Phone GPS for watch trainings"
+  (for the training's length, when the app asked for the phone's GPS). It stops with the training;
+  it keeps positions in memory only, and both users share the one service
+  (`SharedPhoneLocation`). The watch never depends on the phone's positions: its own GPS comes back
+  when they stop. A watch sync runs with no foreground
   service; its process-priority story is the companion association. One job is expedited: the
   sync a device announced (`WatchAutoSyncScheduler.syncAnnounced`), on Android 12 and later,
   where that is no foreground service; every other job is a plain one.

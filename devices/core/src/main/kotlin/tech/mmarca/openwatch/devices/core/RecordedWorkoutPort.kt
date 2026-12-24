@@ -87,12 +87,32 @@ sealed interface RecordedWorkoutLiveAnswer {
 }
 
 /**
+ * One position of the phone for a workout the device records ([RecordedWorkoutPort.phoneFixes]), heard [ageMillis] before
+ * it is sent. Never stored or logged: its text form leaves the position out.
+ */
+data class RecordedWorkoutFix(
+    val ageMillis: Long,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMeters: Double? = null,
+    val altitudeMeters: Double? = null,
+    val speedMetersPerSecond: Double? = null,
+) {
+    override fun toString(): String = "RecordedWorkoutFix(ageMillis=$ageMillis)"
+}
+
+/**
  * A device family whose devices record a workout themselves for an app on the phone, steered from
  * the phone; the link host takes every one bound into a set and hands each device to the one that
  * claims it, so it names no family. Its reasons are OpenLink's words (`busy`, `unsupported`,
  * `stopped_on_device`, `stopped_by_client`, `no_gps`).
  */
 interface RecordedWorkoutPort {
+
+    companion object {
+        /** The most positions one [phoneFixes] carries. */
+        const val MAX_PHONE_FIXES = 6
+    }
 
     fun canRecord(device: BleSensorDevice): Boolean
 
@@ -111,7 +131,16 @@ interface RecordedWorkoutPort {
     /** Whether [device] takes [RecordedWorkoutCommand.LAP], as far as the phone last heard. */
     fun takesLap(device: BleSensorDevice): Boolean = false
 
-    /** Emits when [recordsRoute], [reportsLive] or [takesLap] may answer otherwise than before (a device announced what it has), so what is offered is read again. */
+    /** Whether [device] takes the phone's positions for a workout and leaves its own GPS off meanwhile. */
+    fun takesPhoneFixes(device: BleSensorDevice): Boolean = false
+
+    /**
+     * Hands [fixes], oldest first and at most [MAX_PHONE_FIXES], to the workout of [sessionId], as a background ask;
+     * false when they did not arrive.
+     */
+    suspend fun phoneFixes(device: BleSensorDevice, sessionId: String, fixes: List<RecordedWorkoutFix>): Boolean = false
+
+    /** Emits when [recordsRoute], [reportsLive], [takesLap] or [takesPhoneFixes] may answer otherwise than before (a device announced what it has), so what is offered is read again. */
     val routeChanges: Flow<Unit> get() = emptyFlow()
 
     /**

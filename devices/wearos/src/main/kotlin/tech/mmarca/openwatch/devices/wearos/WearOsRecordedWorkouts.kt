@@ -6,6 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutCommand
+import tech.mmarca.openwatch.devices.core.RecordedWorkoutFix
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLive
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutLiveAnswer
 import tech.mmarca.openwatch.devices.core.RecordedWorkoutPhase
@@ -51,6 +52,28 @@ class WearOsRecordedWorkouts @Inject constructor(
     override fun takesLap(device: BleSensorDevice): Boolean = announces(device, WearLinkWorkoutControl.CAPABILITY_NEXT)
 
     private fun announces(device: BleSensorDevice, capability: String): Boolean = capability in linkStore.capabilities(device.address).orEmpty()
+
+    override fun takesPhoneFixes(device: BleSensorDevice): Boolean = announces(device, WearLinkWorkoutControl.CAPABILITY_PHONE_GPS)
+
+    override suspend fun phoneFixes(device: BleSensorDevice, sessionId: String, fixes: List<RecordedWorkoutFix>): Boolean {
+        if (fixes.isEmpty() || !takesPhoneFixes(device)) return false
+        val control = WearLinkWorkoutControl.Control(
+            Command.FIX, sessionId,
+            fixes = fixes.map {
+                WearLinkWorkoutControl.PhoneFix(it.ageMillis, it.latitude, it.longitude, it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond)
+            },
+        )
+        val state = try {
+            companionManager.controlWorkout(device.address, device.bluetoothName, control, background = true)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: WearOsLinkFailure) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
+        return state != null && state.phase != Phase.FAILED
+    }
 
     override val routeChanges: Flow<Unit> = linkStore.capabilityChanges.map { }
 
