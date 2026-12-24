@@ -130,7 +130,8 @@ internal class RemoteWorkout(
                 shadow = null
                 when {
                     mine != null && !mine.phase.isOver -> mine.state()
-                    workout.value.running -> State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_BUSY)
+                    // Another session's start counts as busy before the recorder shows it running, or its figures would answer to this id.
+                    workout.value.running || held?.phase?.isOver == false -> State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_BUSY)
                     else -> {
                         val sport = WorkoutSport.fromExerciseType(control.exerciseType)
                             ?: return State(control.sessionId, Phase.FAILED, clock(), WearLinkWorkoutControl.REASON_UNSUPPORTED)

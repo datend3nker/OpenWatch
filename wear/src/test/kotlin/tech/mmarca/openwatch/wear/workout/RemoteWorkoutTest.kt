@@ -65,6 +65,14 @@ class RemoteWorkoutTest {
         assertEquals(listOf<WorkoutGoal>(WorkoutGoal.Shadow(reference)), goals)
     }
 
+    @Test
+    fun `a second session's start before the first one runs is busy`() {
+        send(Command.START)
+
+        assertEquals(Phase.FAILED, send(Command.START, "ride-2").phase)
+        assertEquals("ride-1", store.held?.sessionId)
+    }
+
     // The profile of a start: its bounds replace the watch's for that session, and only that session.
     private val ownBounds = listOf(98, 118, 137, 157, 177)
     private val profile = WearLinkStartProfile(185, listOf(60, 70, 80, 90, 100), imperial = false)

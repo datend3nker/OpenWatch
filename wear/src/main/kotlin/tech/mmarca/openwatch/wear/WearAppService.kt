@@ -522,7 +522,11 @@ class WearAppService : Service(), WearGraph.Host {
 
         private fun sendWorkout(context: Context, intent: Intent) {
             runCatching { context.startForegroundService(intent) }
-                .onFailure { Log.w(TAG, "Cannot reach the service for a workout", it) }
+                .onFailure {
+                    // Nothing will come for the reference held for this start.
+                    intent.getStringExtra(EXTRA_SHADOW)?.let(pendingShadows::remove)
+                    Log.w(TAG, "Cannot reach the service for a workout", it)
+                }
         }
 
         /** A setting on the status screen changed: the running service applies it. */
