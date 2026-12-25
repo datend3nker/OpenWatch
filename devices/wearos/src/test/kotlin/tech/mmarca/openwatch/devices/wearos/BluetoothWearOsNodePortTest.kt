@@ -336,6 +336,14 @@ class BluetoothWearOsNodePortTest {
     }
 
     @Test
+    fun `a lap the watch does not take answers nothing, so its workout goes on`() = runTest {
+        // The loopback watch announces the workout control without `nx`.
+        val lap = WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.LAP, "ride-1")
+        assertNull(port.controlWorkout(REGISTERED, NAME, lap, background = false))
+        assertTrue(watch.data.asked.none { it == "WO_LAP" })
+    }
+
+    @Test
     fun `a watch of a recorded workout is held on the watch, but asked as a plain state while live heart rate streams`() = runTest {
         val watched = WearLinkWorkoutControl.Control(WearLinkWorkoutControl.Command.WATCH, "ride-1", known = WearLinkWorkoutControl.Phase.RECORDING)
         assertEquals(WearLinkWorkoutControl.Phase.RECORDING, port.controlWorkout(REGISTERED, NAME, watched, background = true)?.phase)
