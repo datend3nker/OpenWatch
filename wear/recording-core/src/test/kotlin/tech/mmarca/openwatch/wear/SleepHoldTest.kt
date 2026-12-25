@@ -383,7 +383,7 @@ class SleepHoldTest {
         repeat(200) { hold.onMinute(minute(bpm = 72)) }
         assertFalse(hold.isHolding)
 
-        repeat(10) { hold.onMinute(minute(bpm = 58)) }
+        repeat(10) { hold.onMinute(minute(bpm = 70)) }
 
         assertTrue(hold.isHolding)
     }

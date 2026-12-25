@@ -131,8 +131,10 @@ class SleepHold(private val config: Config = Config()) {
         val isNew = closed.epochMillis > newest
         // The phone's use marks the minute it fell in, or the first to close after it. A minute that
         // comes again takes no mark: it would not count toward a running hold, and the mark would be spent.
+        // A minute that comes again keeps the mark it had, so its late heart rate still counts as an awake one.
         val minute = phoneUsedAt?.takeIf { isNew && closed.epochMillis + MINUTE_MILLIS > it }
-            ?.let { phoneUsedAt = null; closed.copy(phoneUsed = true) } ?: closed
+            ?.let { phoneUsedAt = null; closed.copy(phoneUsed = true) }
+            ?: if (recent[closed.epochMillis]?.phoneUsed == true) closed.copy(phoneUsed = true) else closed
         if (!minute.worn) {
             if (isNew) {
                 newest = minute.epochMillis
