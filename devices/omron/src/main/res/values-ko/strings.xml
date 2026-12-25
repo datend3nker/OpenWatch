@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_pair_again">혈압계가 더 이상 이 휴대전화의 연결을 받아들이지 않습니다. -P-가 깜박일 때까지 혈압계의 Bluetooth 버튼을 길게 누른 다음 다시 추가하세요.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_watch_wearos_bt_not_paired">페어링된 Wear OS 워치를 찾을 수 없음</string>
+    <string name="settings_watch_wearos_app_running">워치에서 OpenWatch Wear OS 앱 실행 중</string>
+    <string name="settings_watch_wearos_app_no_answer">응답 없음: 워치가 꺼져 있거나 연결 범위를 벗어났거나, 워치에 OpenWatch 앱이 설치되어 있지 않거나 실행 중이 아닙니다.</string>
+    <string name="settings_watch_wearos_status_pending">워치에서 이 휴대전화를 허용하기를 기다리는 중입니다. 워치에서 OpenWatch를 열고 ‘허용’을 탭하세요.</string>
+    <string name="settings_watch_wearos_status_unauthorized_mismatch">키가 일치하지 않아 워치가 이 휴대전화를 거부했습니다. 워치에서 OpenWatch를 열고 이 휴대전화를 등록 해제한 다음 다시 확인하세요.</string>
+    <string name="settings_watch_wearos_status_unauthorized_blocked">이 휴대전화는 워치에서 차단되어 있습니다. 워치에서 OpenWatch를 열고 차단을 해제하세요.</string>
+    <string name="settings_watch_wearos_status_update_watch">워치의 OpenWatch 앱이 이 앱보다 이전 버전입니다. 워치 앱을 업데이트하세요.</string>
+    <string name="settings_watch_wearos_status_update_phone">워치의 OpenWatch 앱이 이 앱보다 최신 버전입니다. 휴대전화의 OpenWatch를 업데이트하세요.</string>
+    <string name="settings_watch_wearos_status_protocol">OpenWatch가 워치의 응답을 읽지 못했습니다. 두 앱을 모두 업데이트한 후 다시 시도하세요.</string>
+</resources>

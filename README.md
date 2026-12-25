@@ -23,7 +23,7 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
 - **Huawei bands and watches**, over Huawei's own Bluetooth protocol, with no Huawei app or
   sign-in: steps, distance, calories and heart rate by the minute, resting heart rate, blood
   oxygen, sleep with its stages, heart rate variability, and workouts recorded on the band with
-  their route, and from a watch with a cuff (the WATCH D2 and D3, not yet tried) its blood
+  their route, and from a watch with a cuff (tried on a WATCH D2; a D3 is expected to work) its blood
   pressure readings, written to Health Connect; stress, a night's sleep score, mood, sleep apnea risk
   and, from a band with a barometer, the altitude through the day on the band's data screen. While the band is near, the phone keeps a link to it for
   notifications (with replies and a call's buttons), weather, music controls, find my phone and
@@ -31,9 +31,11 @@ travels over Bluetooth between the device and the phone. Open source under AGPL-
   blood oxygen, alerts, the move reminder), the phone's calendar, the phone's GPS for an outdoor
   workout and a remote shutter for the phone's camera are set from the phone. A band set up
   with the Huawei Health app pairs with its Huawei ID and needs no reset, one paired with another
-  app is paired again in place, and a run, walk or ride OpenVitals records shows on the band as
-  it goes, with the band's heart rate and cadence sent back to the recording (not yet tried on
-  a band). Tried on a HUAWEI Band 11; the other models of the same protocol are expected to work.
+  app is paired again in place. A watch with a GPS can get satellite data from
+  [OpenBridge](https://github.com/Hale-MTU/OpenBridge) 0.3.0 or later (experimental, off by default), and a route to
+  follow, music and a picture for its photo face can be sent from the phone. With its switch on, a run, walk or ride
+  OpenVitals records shows on the band as it goes, with the band's heart rate and cadence sent back to the recording
+  (not yet tried on a band). Tried on a HUAWEI Band 11; the other models of the same protocol are expected to work.
 - **Wear OS watches**, through the OpenWatch watch app in `wear/`: heart rate, steps and
   floors recorded on the watch, synced to Health Connect on a tap or a schedule, with an
   estimated sleep session per night, naps as their own sessions and the night's resting heart

@@ -71,7 +71,8 @@ OpenWatch speaks Huawei's own Bluetooth protocol and asks each band what it can 
 | HUAWEI Band 2, 2 Pro, 3, 3 Pro, 3e, 4, 4 Pro, 4e, 6, 7, 8, 9, 10, 11 Pro | Expected | Recognised by name; untried | |
 | HUAWEI WATCH FIT, WATCH GT, WATCH GT 2e | Expected | Recognised by name; untried | |
 | Honor Band 3, 4, 5, 6, Honor Watch | Expected | Recognised by name; untried | |
-| HUAWEI WATCH D2, WATCH D3 | Expected | Recognised by name in pairing mode, or once paired with Android; blood pressure read as a WATCH D3 is known to send it; untried | [Watches](watches.md#huawei-bands) |
+| HUAWEI WATCH D2 | Tested | Pairing with its Huawei ID and no reset, already paired with Android; blood pressure readings, those of a 24-hour measurement too, with no Huawei app on the phone; the pulse of a reading not checked | [#181](https://github.com/Hale-MTU/OpenWatch/issues/181) |
+| HUAWEI WATCH D3 | Expected | Recognised by name in pairing mode, or once paired with Android; blood pressure read as a WATCH D3 is known to send it; untried | [Watches](watches.md#huawei-bands) |
 
 Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
 
