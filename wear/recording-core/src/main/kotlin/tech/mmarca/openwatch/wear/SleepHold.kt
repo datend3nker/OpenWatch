@@ -150,7 +150,10 @@ class SleepHold(private val config: Config = Config()) {
         if (holding) {
             if (isNew) hold(minute)
         } else {
-            minute.bpm?.let { levelSamples[minute.epochMillis] = it }
+            // The level is the awake one: lying still on the way to sleep must not pull it down to the sleeper's rate.
+            if (minute.waking || minute.movement > config.quietMovement) {
+                minute.bpm?.let { levelSamples[minute.epochMillis] = it }
+            }
             while (levelSamples.size > config.levelReadings) levelSamples.pollFirstEntry()
             if (newest >= coolUntil && shouldStart()) {
                 holding = true
