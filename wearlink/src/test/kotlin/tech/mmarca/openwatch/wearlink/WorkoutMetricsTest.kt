@@ -92,16 +92,19 @@ class WorkoutMetricsTest {
     fun `a straight kilometre is one split, its time without the pause in it`() {
         // 0.0009 degrees of latitude every 30 s: about 100.1 m a step, 1000.8 m in ten.
         val route = List(11) { WearLinkWorkout.RoutePoint(start + it * 30_000L, it * 9_000, 0, null, null) }
+        // The same walk, standing still for the thirty seconds of the pause.
         val pause = WearLinkWorkout.Pause(start + 60_000, start + 90_000)
+        val withStop = List(12) { WearLinkWorkout.RoutePoint(start + it * 30_000L, (if (it <= 2) it else it - 1) * 9_000, 0, null, null) }
 
         val splits = WorkoutMetrics.splits(workout(6, route))
-        val paused = WorkoutMetrics.splits(workout(6, route, listOf(pause)))
+        val paused = WorkoutMetrics.splits(workout(6, withStop, listOf(pause)))
 
         assertEquals(1, splits.size)
         assertEquals(0, splits[0].index)
         assertEquals(start, splits[0].startMillis)
         assertEquals(299L, splits[0].activeSeconds)
-        assertEquals(269L, paused.single().activeSeconds)
+        assertEquals(299L, paused.single().activeSeconds)
+        assertEquals("the pause is in the split's span", splits[0].endMillis + 30_000, paused.single().endMillis)
     }
 
     @Test

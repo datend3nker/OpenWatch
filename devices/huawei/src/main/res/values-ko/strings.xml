@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A sync of a Huawei band whose pairing is gone: it was reset, or paired with another phone. -->
+    <string name="huawei_sync_pair_again">밴드가 더 이상 이 휴대전화를 인식하지 못합니다. 밴드를 다른 앱과 페어링했거나 초기화하면 이렇게 됩니다. OpenWatch의 밴드 화면에서 다시 페어링하세요. 밴드에 관해 저장된 내용은 사라지지 않습니다.</string>
+    <!-- The phone's GPS for a band's workout, a foreground service while the band asks. -->
+    <string name="huawei_gps_channel">밴드 운동 GPS</string>
+    <string name="huawei_gps_notification">밴드 운동에 휴대전화 위치 전송 중</string>
+    <!-- The replies a band offers for answering a message until the wearer sets their own: one a line, each short enough for a band's screen. -->
+    <string name="huawei_quick_replies_default">알겠습니다\n네\n아니요\n감사합니다\n가는 중이에요\n다시 전화드릴게요</string>
+</resources>

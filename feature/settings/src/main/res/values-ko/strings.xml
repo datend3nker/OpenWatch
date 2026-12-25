@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_health_connect_permissions">권한</string>
+    <string name="settings_section_you">내 정보</string>
+    <string name="settings_section_access">앱 및 액세스</string>
+    <string name="settings_section_about">앱 정보</string>
+    <string name="settings_notification_access_title">알림 액세스</string>
+    <string name="settings_notification_access_body">페어링한 워치에 휴대전화 알림을 표시할 수 있게 합니다. 현재 꺼져 있습니다.</string>
+    <string name="settings_notification_access_granted">허용되었습니다. 변경하려면 탭하여 Android 설정을 여세요.</string>
+    <string name="settings_about_version">OpenWatch %1$s</string>
+    <string name="settings_privacy_policy_body">OpenWatch가 읽고 쓰고 보관하는 데이터를 설명합니다. 브라우저에서 열립니다.</string>
+    <string name="settings_privacy_policy_no_browser">이 휴대전화에는 링크를 열 수 있는 앱이 없습니다. 개인정보처리방침 주소: %1$s</string>
+    <string name="settings_about_body">AGPL-3.0-or-later 라이선스의 오픈 소스입니다. 워치, 체중계, 동기화 코드는 OpenVitals에서 가져왔습니다.</string>
+    <string name="body_profile_title">신체 프로필</string>
+    <string name="body_profile_settings_body">추정에 사용하는 출생 연도, 성별, 키, 체중</string>
+    <string name="body_profile_intro">걷기 소모 에너지를 추정하려면 체중이 필요합니다. 헬스 커넥트에 체중이나 키가 있으면 여기에 입력한 값 대신 그 값을 사용합니다.</string>
+    <string name="body_profile_birth_year">출생 연도</string>
+    <string name="body_profile_sex">성별</string>
+    <string name="body_profile_sex_female">여성</string>
+    <string name="body_profile_sex_male">남성</string>
+    <string name="body_profile_height_cm">키(cm)</string>
+    <string name="body_profile_height_in">키(in)</string>
+    <string name="body_profile_weight_kg">체중(kg)</string>
+    <string name="body_profile_weight_lb">체중(lb)</string>
+    <string name="body_profile_measured">헬스 커넥트: %1$s</string>
+    <string name="privacy_policy_title">개인정보처리방침</string>
+    <string name="connected_apps_title">연결된 앱</string>
+    <string name="connected_apps_settings_body">OpenWatch를 통해 워치, 체중계, 신체 프로필을 사용하는 앱과 각 앱에 허용된 작업</string>
+    <string name="body_profile_synced">%1$s와(과) 계속 동기화됨</string>
+    <string name="body_profile_synced_updated">%1$s와(과) 계속 동기화됨 · %2$s 업데이트됨</string>
+    <string name="settings_respiratory_rate_title">워치의 호흡수(실험적 기능)</string>
+    <string name="settings_respiratory_rate_body">워치가 밤에 HRV를 측정하는 구간의 호흡수를 헬스 커넥트에 저장합니다. 아직 기준 기기와 비교하여 확인하지 않았습니다.</string>
+    <string name="health_data_open_body">모든 건강 데이터 유형과 데이터를 제공하는 기기, 사용하는 이유를 보여 줍니다.</string>
+    <string name="settings_sleep_beside_others_title">다른 앱의 수면 기록이 있어도 워치 수면 저장</string>
+    <string name="settings_sleep_beside_others_body">Samsung Health나 다른 앱이 이미 그날 밤의 수면을 저장했더라도 워치의 수면을 저장합니다. 이 경우 앱에 어느 기록이 표시될지는 헬스 커넥트의 데이터 출처 우선순위에 따라 결정됩니다. 끄면 다른 앱의 수면 기록을 우선합니다.</string>
+    <string name="settings_units_title">단위</string>
+    <string name="settings_units_body">거리, 체중, 수분 섭취, 온도의 표시 단위를 선택하세요.</string>
+    <string name="settings_unit_system">시스템</string>
+    <string name="settings_unit_metric">미터법</string>
+    <string name="settings_unit_imperial">야드파운드법</string>
+    <string name="settings_unit_follow_system_body">기기의 측정 단위 설정에 따라 현재 %1$s을(를) 사용합니다.</string>
+    <string name="settings_units_decided_by">%1$s에서 설정한 단위입니다. 설정을 공유받는 동안 OpenWatch는 이 단위를 따릅니다.</string>
+    <string name="settings_elevation_title">고도 타일로 고도 보정</string>
+    <string name="settings_elevation_info">워치의 기압계 값은 날씨에 따라 달라집니다. 고도 타일이 경로 전체를 포함하면 Garmin 워치로 기록한 활동의 고도를 타일의 값으로 바꾸고 상승 고도를 다시 계산합니다. OpenWatch에서는 타일을 가져오지 않습니다. OpenVitals의 고도 보정(설정 &gt; 활동 &gt; 고도 보정)이 켜져 있는 동안 OpenVitals가 자신이 가져온 타일을 공유하며, ‘연결된 앱’에서 OpenVitals의 타일 공유가 허용되어 있는 동안 OpenWatch가 사본을 보관합니다.</string>
+    <string name="settings_elevation_none">타일이 없습니다. OpenVitals에서 타일을 가져오고 고도 보정을 켜 두세요.</string>
+    <plurals name="settings_elevation_tiles_from">
+        <item quantity="other">%2$s의 타일 %1$d개</item>
+    </plurals>
+    <plurals name="settings_elevation_tiles">
+        <item quantity="other">타일 %1$d개</item>
+    </plurals>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_streaming_channel">다른 앱을 위한 실시간 측정값</string>
+    <string name="link_streaming_heart_rate">%1$s에 심박수 실시간 전송 중</string>
+    <string name="link_streaming_heart_rate_steps">%1$s에 심박수와 걸음 수 실시간 전송 중</string>
+    <string name="link_streaming_keeping">%1$s용으로 워치의 실시간 전송 유지 중</string>
+    <string name="link_recording_workout">%1$s용으로 워치에서 운동 기록 중</string>
+    <string name="link_streaming_waiting">%1$s용으로 워치를 기다리는 중</string>
+    <string name="link_streaming_from">출처: %1$s</string>
+    <string name="link_streaming_waiting_for">%1$s의 측정값을 기다리는 중</string>
+</resources>

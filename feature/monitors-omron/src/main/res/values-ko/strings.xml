@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="omron_sync_body">동기화하면 마지막 동기화 이후 혈압계가 측정한 값을 읽어, 각 측정값을 맥박과 함께 헬스 커넥트에 저장합니다.</string>
+    <string name="omron_automatic_title">측정하면 동기화</string>
+    <string name="omron_automatic_body">휴대전화가 혈압계의 신호를 기다렸다가, 측정한 뒤 곧 새 측정값을 읽습니다. 앱이 닫혀 있어도 작동합니다. 끄면 ‘혈압계 동기화’를 탭할 때 측정값을 읽습니다. 혈압계에는 측정값이 30개까지 보관됩니다.</string>
+    <string name="omron_sync_now">혈압계 동기화</string>
+    <string name="omron_syncing">혈압계 동기화 중…</string>
+    <string name="omron_readings_section">최근 측정값</string>
+    <string name="omron_readings_empty">아직 혈압계 메모리에 측정값이 없습니다.</string>
+    <string name="omron_reading_pressure">%1$d/%2$d mmHg</string>
+    <string name="omron_reading_pulse">%1$d bpm</string>
+    <string name="omron_reading_time_unknown">시간 알 수 없음</string>
+    <string name="omron_reading_before_pairing">혈압계를 추가하기 전의 측정값이라 헬스 커넥트에 저장하지 않았습니다.</string>
+    <string name="omron_earlier_body">혈압계를 추가하기 전의 측정값은 동기화할 때 저장되지 않습니다. 그중 혈압계가 날짜를 기록한 측정값은 그 날짜 그대로 지금 헬스 커넥트에 저장할 수 있습니다.</string>
+    <plurals name="omron_earlier_import">
+        <item quantity="other">이전 측정값 %1$d개 저장</item>
+    </plurals>
+    <string name="omron_reading_undated">혈압계가 시간을 알 수 없었던 측정값이라 헬스 커넥트에 저장하지 않았습니다.</string>
+    <string name="omron_flag_irregular_pulse">불규칙한 맥박</string>
+    <string name="omron_flag_body_movement">측정 중 움직임</string>
+    <string name="omron_flag_cuff_loose">커프가 너무 느슨함</string>
+</resources>
