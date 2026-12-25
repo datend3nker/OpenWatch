@@ -9,13 +9,12 @@ import java.time.ZoneId
  * the recorder judges it from the accelerometer itself ([Stillness]) before and through a
  * window; this holds the timing and the budget, which are pure.
  *
- * A window is one minute of the raw pulse signal (a minute is as short as an RMSSD stays valid;
- * two minutes of a still wrist were too rare: 2 windows kept in 43 tries on a real day), tried
- * every [MIN_GAP_MILLIS] at most while the wrist is still, between [FIRST_HOUR] and [LAST_HOUR]
- * by the wearer's clock, and at most [MAX_WINDOWS_PER_DAY] a day: 40 minutes of light at most,
- * the budget that keeps its cost to under an hour a day. An attempt that finds the wrist moving
- * costs no light, only the accelerometer for [PROBE_MILLIS], so it is retried soon, but at most
- * [MAX_ATTEMPTS_PER_HOUR] times an hour to bound the wake lock.
+ * A window is two minutes of the pulse, tried every [MIN_GAP_MILLIS] at most while the wrist is still, between
+ * [FIRST_HOUR] and [LAST_HOUR] by the wearer's clock, and at most [MAX_WINDOWS_PER_DAY] a day: 48 minutes of
+ * light at most. One minute was tried and kept nothing on a source that hands over beat intervals: about 30 of
+ * them in a daytime minute, under [MIN_CLEAN_BEATS]. An attempt that finds the wrist moving costs no light, only
+ * the accelerometer for [PROBE_MILLIS], so it is retried soon, but at most [MAX_ATTEMPTS_PER_HOUR] times an hour
+ * to bound the wake lock.
  *
  * Source: RMSSD from a 10 s ECG at rest already correlates r = 0.85 with the 5-minute value and r = 0.99 at
  * 120 s (Munoz et al., PLoS One 2015;10:e0138921, doi:10.1371/journal.pone.0138921). That is ECG, not wrist
@@ -27,8 +26,8 @@ object DaytimeHrvSchedule {
 
     private const val MINUTE_MILLIS = 60_000L
 
-    /** One window: the shortest the RMSSD stays valid on a resting pulse, short enough to stay still through. */
-    const val WINDOW_MILLIS = MINUTE_MILLIS
+    /** One window: long enough for [MIN_CLEAN_BEATS] from a source that loses every other beat by day. */
+    const val WINDOW_MILLIS = 2 * MINUTE_MILLIS
 
     /**
      * Clean beats a window needs. A minute at rest holds 55 to 80; the library's
@@ -49,7 +48,7 @@ object DaytimeHrvSchedule {
     const val SPOILED_GAP_MILLIS = 4 * MINUTE_MILLIS
 
     /** Windows started in a local day, kept or not; the daily battery budget. */
-    const val MAX_WINDOWS_PER_DAY = 40
+    const val MAX_WINDOWS_PER_DAY = 24
 
     /**
      * Attempts (a probe, with or without the window after it) started in any hour. Each holds the wake

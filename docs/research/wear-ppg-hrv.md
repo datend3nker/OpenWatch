@@ -220,3 +220,9 @@ the time of writing.
 3. Analysis scripts live in the session scratchpad (not committed); they are
    numpy-only and decode the int-bit-packed floats, measure timing/gaps, and
    run beat detection + autocorrelation HRV.
+
+## Update (2026-12-25) — daytime windows back to two minutes
+
+On a Galaxy Watch with the Samsung platform's beat intervals, no one-minute window was kept in four days: a
+daytime window delivered a median of about 30 intervals, under the floor of 40. Night windows of five minutes on
+the same watch delivered about 240. The window is two minutes again, at most 24 a day.

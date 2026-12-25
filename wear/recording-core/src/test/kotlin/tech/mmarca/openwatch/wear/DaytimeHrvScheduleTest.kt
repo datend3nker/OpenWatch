@@ -61,13 +61,13 @@ class DaytimeHrvScheduleTest {
     }
 
     @Test
-    fun `the daily budget keeps the light under an hour`() {
-        assertTrue(DaytimeHrvSchedule.MAX_WINDOWS_PER_DAY * DaytimeHrvSchedule.WINDOW_MILLIS <= 45 * 60_000L)
+    fun `the daily budget keeps the light under fifty minutes`() {
+        assertTrue(DaytimeHrvSchedule.MAX_WINDOWS_PER_DAY * DaytimeHrvSchedule.WINDOW_MILLIS <= 50 * 60_000L)
     }
 
     @Test
-    fun `a minute window with its beats is the shape of the schedule`() {
-        assertEquals(60_000L, DaytimeHrvSchedule.WINDOW_MILLIS)
+    fun `a two minute window with its beats is the shape of the schedule`() {
+        assertEquals(120_000L, DaytimeHrvSchedule.WINDOW_MILLIS)
         assertEquals(15_000L, DaytimeHrvSchedule.PROBE_MILLIS)
         // A still moment is looked for again within two minutes, and a spoiled window waits less than before.
         assertTrue(DaytimeHrvSchedule.RETRY_GAP_MILLIS <= 90_000L)

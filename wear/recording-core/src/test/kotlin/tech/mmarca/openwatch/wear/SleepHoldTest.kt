@@ -47,6 +47,7 @@ class SleepHoldTest {
     fun `a pulse that sinks slowly over the night starts it once it is under the level`() {
         val hold = SleepHold()
         // In bed, still: the pulse sinks half a beat every ten minutes from 66, as on 2026-11-27.
+        repeat(30) { hold.onMinute(minute(movement = 12f, bpm = 66)) }
         repeat(180) { hold.onMinute(minute(bpm = 66)) }
         var minutes = 0
         while (!hold.isHolding && minutes < 180) {
@@ -373,5 +374,17 @@ class SleepHoldTest {
         unknown.day()
         repeat(10) { unknown.onMinute(minute(bpm = 60)) }
         assertTrue(unknown.isHolding)
+    }
+    @Test
+    fun `lying still before sleep does not pull the level down to the sleeper's pulse`() {
+        val hold = SleepHold()
+        hold.day()
+        // Still, just above the line for hours, then asleep: the level stays the awake one.
+        repeat(200) { hold.onMinute(minute(bpm = 72)) }
+        assertFalse(hold.isHolding)
+
+        repeat(10) { hold.onMinute(minute(bpm = 70)) }
+
+        assertTrue(hold.isHolding)
     }
 }
