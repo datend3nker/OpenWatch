@@ -86,6 +86,22 @@ class MoveReminderMonitorTest {
     }
 
     @Test
+    fun `after a day's cardio the same hour is no longer too long, and the card says what the week lacks`() {
+        WearSettings.update(app) { it.copy(maxHeartRate = 180, restingHeartRate = 60) }
+        sit(52)
+        // Twenty vigorous minutes earlier that morning: 40 intensity minutes.
+        store.putAll(WearMetrics.HEART_RATE, List(121) { WearLinkProtocol.HeartRateSample(sittingFrom - 3_600_000L + it * 10_000L, 140) })
+
+        monitor.check()
+        assertNull(shown)
+
+        sit(102)
+        monitor.check()
+
+        assertEquals("100 min of sitting. Get up and walk a little. 110 cardio min to go this week.", shown?.extras?.getString(Notification.EXTRA_TEXT))
+    }
+
+    @Test
     fun `do not disturb leaves a silent notification, on a dark display`() {
         shadowOf(manager).setNotificationPolicyAccessGranted(true)
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)

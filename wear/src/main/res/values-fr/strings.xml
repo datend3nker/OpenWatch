@@ -464,7 +464,6 @@
     <string name="phone_settings_record_motion">Enregistrer les données de mouvement</string>
     <string name="settings_toggle_power_save">Pouls en mode économie</string>
     <string name="settings_toggle_move_reminder">Rappel pour bouger</string>
-    <string name="settings_move_reminder_explained">Après 50 minutes assis, entre 8 h et 21 h, la montre vous rappelle de vous lever. Pas pendant votre sommeil ni pendant l\'enregistrement d\'un entraînement.</string>
     <string name="settings_toggle_synced_wake">Réveils groupés</string>
     <string name="settings_toggle_night_hrv">VFC nocturne</string>
     <string name="settings_toggle_auto_pause">Pause automatique</string>

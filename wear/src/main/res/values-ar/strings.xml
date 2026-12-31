@@ -485,7 +485,6 @@
     <string name="phone_settings_record_motion">تسجيل بيانات الحركة</string>
     <string name="settings_toggle_power_save">توفير الطاقة لقياس النبض</string>
     <string name="settings_toggle_move_reminder">تذكير بالحركة</string>
-    <string name="settings_move_reminder_explained">بعد 50 دقيقة من الجلوس، بين 8:00 و21:00، تذكّرك الساعة بالنهوض. لا يحدث ذلك أثناء نومك أو تسجيلك تمرينًا.</string>
     <string name="settings_toggle_synced_wake">إيقاظ متزامن</string>
     <string name="settings_toggle_night_hrv">قياس HRV ليلًا</string>
     <string name="settings_toggle_auto_pause">الإيقاف المؤقت التلقائي</string>

@@ -450,7 +450,6 @@
     <string name="phone_settings_record_motion">记录动作数据</string>
     <string name="settings_toggle_power_save">心率省电</string>
     <string name="settings_toggle_move_reminder">活动提醒</string>
-    <string name="settings_move_reminder_explained">在 8:00 至 21:00 之间，久坐 50 分钟后，手表会提醒你起身。睡眠或记录锻炼时不会提醒。</string>
     <string name="settings_toggle_synced_wake">合并唤醒</string>
     <string name="settings_toggle_night_hrv">夜间 HRV</string>
     <string name="settings_toggle_auto_pause">自动暂停</string>

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tech.mmarca.openwatch.wear.MoveHours
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearAppService
 import tech.mmarca.openwatch.wear.WearGraph
@@ -174,6 +175,9 @@ internal class RecordingSettingsViewModel(
     fun setAutoStartWorkout(on: Boolean) = change { it.copy(autoStartWorkout = on) }
 
     fun setMoveReminder(on: Boolean) = change { it.copy(moveReminder = on) }
+
+    /** Edits the hours the move reminder may come in, against what is held, so two quick taps both count. */
+    fun changeMoveHours(edit: (MoveHours) -> MoveHours) = change { it.copy(moveHours = edit(it.moveHours)) }
 
     fun setGpsSaver(on: Boolean) = change { it.copy(gpsSaver = on) }
     fun setSleepRatingPrompt(on: Boolean) = change { it.copy(sleepRatingPrompt = on) }

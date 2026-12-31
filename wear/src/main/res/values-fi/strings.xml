@@ -457,7 +457,6 @@
     <string name="phone_settings_record_motion">Tallenna liiketiedot</string>
     <string name="settings_toggle_power_save">Sykkeen virransäästö</string>
     <string name="settings_toggle_move_reminder">Liikkumismuistutus</string>
-    <string name="settings_move_reminder_explained">Kun olet istunut 50 minuuttia klo 8.00–21.00 välillä, kello muistuttaa nousemaan ylös. Ei unen aikana eikä treenin tallennuksen aikana.</string>
     <string name="settings_toggle_synced_wake">Yhdistetyt herätykset</string>
     <string name="settings_toggle_night_hrv">Yön HRV</string>
     <string name="settings_toggle_auto_pause">Automaattinen tauko</string>

@@ -464,7 +464,6 @@
     <string name="phone_settings_record_motion">Registra i dati di movimento</string>
     <string name="settings_toggle_power_save">Battito a risparmio</string>
     <string name="settings_toggle_move_reminder">Promemoria movimento</string>
-    <string name="settings_move_reminder_explained">Dopo 50 minuti da seduto, tra le 8:00 e le 21:00, l\'orologio ti ricorda di alzarti. Non mentre dormi o registri un allenamento.</string>
     <string name="settings_toggle_synced_wake">Risvegli sincronizzati</string>
     <string name="settings_toggle_night_hrv">HRV notturna</string>
     <string name="settings_toggle_auto_pause">Pausa automatica</string>

@@ -460,7 +460,6 @@
     <string name="phone_settings_record_motion">Zaznamenávat data pohybu</string>
     <string name="settings_toggle_power_save">Úsporné měření tepu</string>
     <string name="settings_toggle_move_reminder">Připomínka pohybu</string>
-    <string name="settings_move_reminder_explained">Po 50 minutách sezení, mezi 8:00 a 21:00, vám hodinky připomenou, abyste vstali. Ne během spánku ani při záznamu tréninku.</string>
     <string name="settings_toggle_synced_wake">Sdružené probouzení</string>
     <string name="settings_toggle_night_hrv">Noční HRV</string>
     <string name="settings_toggle_auto_pause">Automatická pauza</string>

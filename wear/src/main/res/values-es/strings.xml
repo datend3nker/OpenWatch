@@ -453,7 +453,6 @@
     <string name="phone_settings_record_motion">Registrar datos de movimiento</string>
     <string name="settings_toggle_power_save">Pulso en ahorro</string>
     <string name="settings_toggle_move_reminder">Recordatorio para moverse</string>
-    <string name="settings_move_reminder_explained">Tras 50 minutos sentado, entre las 8:00 y las 21:00, el reloj te recuerda que te levantes. No mientras duermes ni mientras registras un entrenamiento.</string>
     <string name="settings_toggle_synced_wake">Despertares agrupados</string>
     <string name="settings_toggle_night_hrv">VFC nocturna</string>
     <string name="settings_toggle_auto_pause">Pausa automática</string>
