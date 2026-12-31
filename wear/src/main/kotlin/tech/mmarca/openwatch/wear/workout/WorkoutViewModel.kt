@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,7 +13,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -20,6 +23,7 @@ import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WatchSensors
 import tech.mmarca.openwatch.wear.WearAppService
+import tech.mmarca.openwatch.wear.WearMetrics
 import tech.mmarca.openwatch.wear.WearPermissions
 import tech.mmarca.openwatch.wear.wearGraph
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
@@ -60,6 +64,8 @@ internal class WorkoutViewModel(
     /** A saved workout's figures by its start ([WorkoutFigures]); reads the store, so it runs on [io]. */
     figuresOf: (Long) -> WorkoutMetrics.Summary? = { null },
     io: CoroutineDispatcher = Dispatchers.IO,
+    /** A saved pool swim's lengths by its start, again as the store is written: the analysis ends after the stop. */
+    swimOf: (Long) -> Flow<SwimTotals?> = { emptyFlow() },
 ) : ViewModel(scope) {
 
     val state: StateFlow<WorkoutUiState> = workout.state
@@ -90,6 +96,15 @@ internal class WorkoutViewModel(
         .map { it.startMillis.takeIf { _ -> it.finished } }
         .distinctUntilChanged()
         .map { start -> start?.let(figuresOf) }
+        .flowOn(io)
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** The lengths of the pool swim the summary shows; null until its analysis stored them. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val swim: StateFlow<SwimTotals?> = workout.state
+        .map { it.startMillis.takeIf { _ -> it.finished && it.sport == WorkoutSport.SWIMMING_POOL } }
+        .distinctUntilChanged()
+        .flatMapLatest { start -> start?.let(swimOf) ?: flowOf(null) }
         .flowOn(io)
         .stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -140,6 +155,7 @@ internal class WorkoutViewModel(
         /** The screen's ViewModel over the process's graph and the service. */
         fun create(context: Context): WorkoutViewModel {
             val app = context.applicationContext
+            val figures = WorkoutFigures(app.wearGraph.store, settings = { app.wearGraph.settings.value })
             return WorkoutViewModel(
                 app.wearGraph.workoutState,
                 ServiceWorkoutControl(app),
@@ -148,7 +164,8 @@ internal class WorkoutViewModel(
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                 // So does the sensor list.
                 flow { emit(app.wearGraph.sensors) }.flowOn(Dispatchers.IO),
-                figuresOf = WorkoutFigures(app.wearGraph.store, settings = { app.wearGraph.settings.value })::of,
+                figuresOf = figures::of,
+                swimOf = { start -> app.wearGraph.store.updates(WearMetrics.WORKOUTS).map { figures.swim(start) } },
             )
         }
     }

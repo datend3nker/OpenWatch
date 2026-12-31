@@ -23,6 +23,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import tech.mmarca.healthcalculations.insights.HeartRateRecoveryQuality
+import tech.mmarca.healthcalculations.insights.SwimStyle
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.UnitSystem
 import tech.mmarca.openwatch.wear.MetricTile
@@ -37,6 +38,7 @@ import tech.mmarca.openwatch.wear.ui.preview.SampleData
 import tech.mmarca.openwatch.wear.ui.preview.WearPreviews
 import tech.mmarca.openwatch.wear.ui.theme.OpenWatchWearTheme
 import tech.mmarca.openwatch.wear.ui.theme.WorkoutColor
+import tech.mmarca.openwatch.wear.workout.SwimTotals
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
 import kotlin.math.roundToInt
 
@@ -55,6 +57,7 @@ fun WorkoutSummaryScreen(
     onDone: () -> Unit,
     figures: WorkoutMetrics.Summary? = null,
     recovery: WorkoutMetrics.Recovery? = null,
+    swim: SwimTotals? = null,
 ) {
     val listState = rememberTransformingLazyColumnState()
 
@@ -109,6 +112,7 @@ fun WorkoutSummaryScreen(
                     )
                 }
             }
+            if (swim != null) swimRows(swim, unitSystem)
             val averageSpeed = state.averageSpeedMetersPerSecond
             if (WorkoutField.PACE in fields && averageSpeed != null) {
                 item {
@@ -180,6 +184,36 @@ fun WorkoutSummaryScreen(
             if (recovery != null) recoveryRows(recovery)
         }
     }
+}
+
+/** A pool swim's lengths and their distance, which arrive once the analysis after the stop has stored them. */
+private fun TransformingLazyColumnScope.swimRows(swim: SwimTotals, unitSystem: UnitSystem) {
+    item { SummaryRow(stringResource(R.string.summary_lengths), formatCount(swim.lengths.size)) }
+    swim.distanceMetres?.let { metres ->
+        item {
+            SummaryRow(
+                label = stringResource(R.string.metric_distance),
+                value = formatWorkoutDistance(metres, unitSystem),
+                unit = stringResource(metricUnitLabel(MetricTile.DISTANCE, unitSystem)),
+            )
+        }
+    }
+    swim.lengths.forEachIndexed { index, length ->
+        item {
+            SummaryRow(
+                label = stringResource(R.string.summary_length, index + 1, stringResource(styleName(SwimStyle.ofSegmentType(length.segmentType)))),
+                value = DateUtils.formatElapsedTime((length.endMillis - length.startMillis) / 1000),
+            )
+        }
+    }
+}
+
+private fun styleName(style: SwimStyle?): Int = when (style) {
+    SwimStyle.FREESTYLE -> R.string.swim_style_freestyle
+    SwimStyle.BACKSTROKE -> R.string.swim_style_backstroke
+    SwimStyle.BREASTSTROKE -> R.string.swim_style_breaststroke
+    SwimStyle.BUTTERFLY -> R.string.swim_style_butterfly
+    null -> R.string.swim_style_unknown
 }
 
 /**

@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,6 +80,12 @@ internal class ActivityDetectionMonitor(
      */
     @Volatile
     private var resumeFrom: Long? = null
+
+    /** Where this monitor last ended a workout itself: what follows one of those needs no wait. IO dispatcher. */
+    @Volatile
+    private var ownEnd: Long? = null
+
+    private val workouts = WorkoutStore(MetricStoreWorkoutRows(store))
 
     /**
      * The last activity offered or started was a run, and no workout has run since: the run [ActivityDetector.detectRun]
@@ -201,6 +208,7 @@ internal class ActivityDetectionMonitor(
     private fun stopAutoStarted(endMillis: Long) {
         autoStarted = null
         resumeFrom = endMillis
+        ownEnd = endMillis
         WearAppService.stopWorkout(context, endMillis = endMillis)
     }
 
@@ -220,6 +228,8 @@ internal class ActivityDetectionMonitor(
         resumeFrom?.let { ignoreBefore = it - 1 }
         resumeFrom = null
         if (!settings().autoDetect) return null
+        // Changing and the way off right after a workout are no activity of their own, nor is one reaching back into it.
+        workoutEnded(now)?.let { ignoreBefore = maxOf(ignoreBefore, it + ActivityDetector.AFTER_WORKOUT_MINUTES * 60_000L) }
         val rows = store.since(WearMetrics.STEPS, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
         val movement = store.since(WearMetrics.MOVEMENT, now - LOOKBACK_MILLIS, LOOKBACK_ROWS)
         // The run at the end of a walk already offered or recorded is new: the walk's start alone would refuse it. The one
@@ -233,6 +243,12 @@ internal class ActivityDetectionMonitor(
         ignoreBefore = now
         offeredRun = found.sport == WorkoutSport.RUNNING
         return found
+    }
+
+    /** When the newest saved workout ended, null for none in a day or one this monitor ended itself. */
+    private fun workoutEnded(now: Long): Long? {
+        val end = workouts.workoutsSince(now - DAY_MILLIS, DAY_WORKOUTS).items.maxOfOrNull { it.endMillis } ?: return null
+        return end.takeIf { ownEnd?.let { own -> abs(it - own) < 60_000L } != true }
     }
 
     /** A ride, only with a maximum heart rate from the phone: without it there are no zones to measure the effort by. */
@@ -295,6 +311,9 @@ internal class ActivityDetectionMonitor(
         const val EXTRA_SPORT = "sport"
         const val EXTRA_START = "start"
         const val CHANNEL_ID = "detected_activity"
+
+        private const val DAY_MILLIS = 24 * 60 * 60_000L
+        private const val DAY_WORKOUTS = 100
 
         // 1 is the link's, 2 WearPhoneRequests', 3 the workout's, 4 SyncReminder's.
         const val NOTIFICATION_ID = 5

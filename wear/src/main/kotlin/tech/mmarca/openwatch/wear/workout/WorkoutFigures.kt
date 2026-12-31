@@ -8,7 +8,11 @@ import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.StartProfileZones
 import tech.mmarca.openwatch.wear.WearMetrics
 import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WorkoutMetrics
+
+/** A pool swim's lengths and, with a pool length set, their distance. */
+data class SwimTotals(val lengths: List<WearLinkWorkout.Segment>, val distanceMetres: Int?)
 
 /**
  * A saved workout's figures on the watch, by the same [WorkoutMetrics] the
@@ -24,9 +28,17 @@ internal class WorkoutFigures(
 ) {
     private val workouts = WorkoutStore(MetricStoreWorkoutRows(store))
 
+    /** The lengths stored for the pool swim that began at [startMillis]; null when there are none (yet). */
+    fun swim(startMillis: Long): SwimTotals? {
+        val workout = saved(startMillis) ?: return null
+        return workout.segments.size.takeIf { it > 0 }?.let { SwimTotals(workout.segments, workout.distanceMetres) }
+    }
+
+    private fun saved(startMillis: Long) = workouts.workoutsSince(startMillis - 1, 1).items.firstOrNull()?.takeIf { it.startMillis == startMillis }
+
     /** The figures of the workout that began at [startMillis]; null when the store holds none. */
     fun of(startMillis: Long, profile: WearLinkStartProfile? = null): WorkoutMetrics.Summary? {
-        val workout = workouts.workoutsSince(startMillis - 1, 1).items.firstOrNull()?.takeIf { it.startMillis == startMillis } ?: return null
+        val workout = saved(startMillis) ?: return null
         // A workout's heart rate is one a second, and a workout lasts at most a day.
         val beats = store.since(WearMetrics.HEART_RATE, workout.startMillis - 1, TileDay.MAX_HEART_RATE_SAMPLES_PER_DAY, workout.endMillis + 1)
             .map { WorkoutMetrics.Beat(it.epochMillis, it.bpm) }

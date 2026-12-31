@@ -208,6 +208,9 @@ object ActivityDetector {
     /** Minutes at the end of an activity with no sign of it, after which a workout the watch started by itself ends. */
     const val END_MINUTES = 5
 
+    /** For this long after a workout ended nothing may begin: changing, and walking or riding off, are its tail. */
+    const val AFTER_WORKOUT_MINUTES = 10
+
     /**
      * Whether the wearer has stopped the [sport] the watch started by itself: for [END_MINUTES] whole minutes up to [nowMillis]
      * no step minute reaches [DIP_FLOOR] steps (a walk or a run), or no minute's median heart rate reaches [ridingBpm]
