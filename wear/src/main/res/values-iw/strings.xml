@@ -464,7 +464,6 @@
     <string name="phone_settings_record_motion">הקלטת נתוני תנועה</string>
     <string name="settings_toggle_power_save">חיסכון בסוללה לדופק</string>
     <string name="settings_toggle_move_reminder">תזכורת לזוז</string>
-    <string name="settings_move_reminder_explained">אחרי 50 דקות של ישיבה, בין 8:00 ל-21:00, השעון מזכיר לקום. לא בזמן שינה או הקלטת אימון.</string>
     <string name="settings_toggle_synced_wake">התעוררויות מסונכרנות</string>
     <string name="settings_toggle_night_hrv">מדידת HRV בלילה</string>
     <string name="settings_toggle_auto_pause">השהיה אוטומטית</string>

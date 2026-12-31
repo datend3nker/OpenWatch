@@ -457,7 +457,6 @@
     <string name="phone_settings_record_motion">Salvesta liikumisandmed</string>
     <string name="settings_toggle_power_save">Pulsi energiasääst</string>
     <string name="settings_toggle_move_reminder">Liikumise meeldetuletus</string>
-    <string name="settings_move_reminder_explained">Pärast 50 minutit istumist ajavahemikus 8.00–21.00 tuletab kell meelde, et tõuseksid püsti. Mitte une ega treeningu salvestamise ajal.</string>
     <string name="settings_toggle_synced_wake">Koondatud äratused</string>
     <string name="settings_toggle_night_hrv">Öine HRV</string>
     <string name="settings_toggle_auto_pause">Automaatne paus</string>

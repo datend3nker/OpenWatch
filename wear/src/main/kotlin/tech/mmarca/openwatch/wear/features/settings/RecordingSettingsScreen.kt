@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Pool
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Thermostat
 import androidx.compose.material.icons.outlined.Vibration
@@ -60,6 +61,7 @@ import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import tech.mmarca.openwatch.wear.MeasurementSource
+import tech.mmarca.openwatch.wear.MoveHours
 import tech.mmarca.openwatch.wear.R
 import tech.mmarca.openwatch.wear.WatchPreferences
 import tech.mmarca.openwatch.wear.WearPermissions
@@ -97,6 +99,7 @@ internal class RecordingSettingsActions(
     val onGpsSaver: (Boolean) -> Unit = {},
     val onSleepRatingPrompt: (Boolean) -> Unit = {},
     val onPoolLength: (Int) -> Unit = {},
+    val onMoveHours: () -> Unit = {},
 )
 
 /**
@@ -106,7 +109,11 @@ internal class RecordingSettingsActions(
  * HRV source behind a grant of its own; refused, the setting steps past it.
  */
 @Composable
-internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (RecordingPage) -> Unit = {}) {
+internal fun RecordingSettingsRoute(
+    page: RecordingPage? = null,
+    onOpen: (RecordingPage) -> Unit = {},
+    onMoveHours: () -> Unit = {},
+) {
     val context = LocalContext.current
     val viewModel = viewModel { RecordingSettingsViewModel.create(context) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -161,6 +168,7 @@ internal fun RecordingSettingsRoute(page: RecordingPage? = null, onOpen: (Record
             onSleepRatingPrompt = viewModel::setSleepRatingPrompt,
             onSweatLoss = viewModel::setSweatLoss,
             onPlatformMotion = viewModel::setPlatformMotion,
+            onMoveHours = onMoveHours,
         )
     }
     RecordingSettingsScreen(state, actions, page, onOpen)
@@ -252,7 +260,7 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
                 val powerSaveExplained = if (powerSave) R.string.settings_heart_rate_power_save_note else R.string.settings_heart_rate_every_10_seconds_explained
                 add(Toggle(R.string.settings_toggle_power_save, powerSaveExplained, powerSave, Icons.Outlined.BatterySaver, actions.onHeartRatePowerSave))
                 val paused = R.string.move_reminder_paused_today.takeIf { settings.moveReminder && System.currentTimeMillis() < state.movePausedUntil }
-                add(Toggle(R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_explained, settings.moveReminder, Icons.Outlined.EventSeat, actions.onMoveReminder, paused))
+                add(Toggle(R.string.settings_toggle_move_reminder, R.string.settings_move_reminder_hours_explained, settings.moveReminder, Icons.Outlined.EventSeat, actions.onMoveReminder, paused))
                 if (state.pulseWave) add(Toggle(R.string.settings_toggle_pulse_wave, R.string.settings_pulse_wave_explained, settings.pulseWaveLog, Icons.Outlined.MonitorHeart, actions.onPulseWaveLog))
             }
             RecordingPage.SLEEP -> {
@@ -336,8 +344,27 @@ private fun TransformingLazyColumnScope.pageItems(
         }
         else -> Unit
     }
-    toggles(page, settings, state, actions).forEach { toggle(spec, it, showInfo) }
+    toggles(page, settings, state, actions).forEach {
+        toggle(spec, it, showInfo)
+        // The hours follow their switch.
+        if (it.label == R.string.settings_toggle_move_reminder && it.checked) moveHoursRow(spec, settings.moveHours, actions.onMoveHours)
+    }
     if (page == RecordingPage.WORKOUTS) poolLength(spec, settings.poolLengthMetres, showInfo, actions.onPoolLength)
+}
+
+/** The hours and days of the move reminder, which opens their screen ([MoveHoursRoute]). */
+private fun TransformingLazyColumnScope.moveHoursRow(spec: TransformationSpec, hours: MoveHours, onClick: () -> Unit) {
+    item {
+        val summary = stringResource(R.string.settings_move_hours_summary, hours.startHour, hours.endHour, hours.days.size)
+        Button(
+            onClick = onClick,
+            label = { Text(stringResource(R.string.settings_move_hours)) },
+            secondaryLabel = { SecondaryLabel(summary) },
+            icon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+        )
+    }
 }
 
 /** The pool a swim is in: a tap steps to the next length, a long press opens what it does. */

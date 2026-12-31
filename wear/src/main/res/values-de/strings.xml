@@ -469,7 +469,6 @@
     <string name="phone_settings_record_motion">Bewegungsdaten aufzeichnen</string>
     <string name="settings_toggle_power_save">Puls-Stromsparen</string>
     <string name="settings_toggle_move_reminder">Bewegungserinnerung</string>
-    <string name="settings_move_reminder_explained">Nach 50 Minuten Sitzen, zwischen 8 und 21 Uhr, erinnert dich die Uhr ans Aufstehen. Nicht im Schlaf und nicht während eines Workouts.</string>
     <string name="settings_toggle_synced_wake">Synchrones Aufwachen</string>
     <string name="settings_toggle_night_hrv">HRV in der Nacht</string>
     <string name="settings_toggle_pulse_wave">Pulswellen-Protokoll</string>
@@ -485,6 +484,17 @@
     <string name="sleep_rating_channel">Schlafbewertung</string>
     <string name="sleep_rating_title">Wie hast du geschlafen?</string>
     <string name="sleep_rating_body">Bewerte die letzte Nacht von 1 bis 5.</string>
+    <string name="settings_move_reminder_hours_explained">Nach 50 Minuten Sitzen innerhalb deiner Erinnerungszeiten erinnert dich die Uhr ans Aufstehen und sagt, wie viel von 150 Cardio-Minuten in der Woche noch fehlt. Nach 30 Cardio-Minuten an einem Tag erst nach 100 Minuten. Nicht im Schlaf und nicht während eines Workouts.</string>
+    <string name="settings_move_hours">Erinnerungszeiten</string>
+    <string name="settings_move_hours_summary">%1$d–%2$d Uhr · %3$d/7 Tage</string>
+    <string name="settings_move_hours_from">Von</string>
+    <string name="settings_move_hours_until">Bis</string>
+    <string name="settings_move_hours_hour">%1$d:00 Uhr</string>
+    <string name="settings_move_hours_earlier">Früher</string>
+    <plurals name="move_reminder_cardio_missing">
+        <item quantity="one">Diese Woche fehlt noch %1$d Cardio-Minute.</item>
+        <item quantity="other">Diese Woche fehlen noch %1$d Cardio-Minuten.</item>
+    </plurals>
     <string name="move_reminder_channel">Bewegungserinnerung</string>
     <string name="move_reminder_title">Zeit für Bewegung</string>
     <string name="move_reminder_body">%1$d min gesessen. Steh auf und geh ein paar Schritte.</string>
