@@ -110,7 +110,7 @@ object RecorderPlan {
         val skinAllDay = skin && inputs.skinAllDay && settings.skinAllDay
         val live = heartRate != HeartRateInterval.OFF && active
         val steps = inputs.stepsGranted && inputs.hasStepCounter
-        return Plan(
+        val plan = Plan(
             heartRate = heartRate,
             // A workout and its recovery read the sensor, whatever the source setting: only the sensor can be read live.
             heartRateSource = if (live) MeasurementSource.RAW_SENSOR else settings.heartRateSource,
@@ -131,6 +131,11 @@ object RecorderPlan {
             skinAllDay = skinAllDay,
             spo2 = granted && settings.spo2AtNight && inputs.oxygenSaturationGranted,
         )
+        if (inputs.worn || active) return plan
+        // Off the wrist only the off-body sensor listens. The vendor's platform stays bound while any of its trackers
+        // runs, and the watch's green light kept blinking until the binding went. The step counter stays: the
+        // hardware counts anyway, and unsubscribing would lose the steps not yet handed over.
+        return plan.copy(sleepMinutes = false, platformMotion = false, ascent = false, nightHrv = false, spo2 = false)
     }
 }
 
