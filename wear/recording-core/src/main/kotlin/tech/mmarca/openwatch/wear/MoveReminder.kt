@@ -60,6 +60,7 @@ object MoveReminder {
 
     const val SITTING_MINUTES = 50
     const val ACTIVE_STEPS = 30
+    const val WALK_STEPS = 40
     const val RELAXED_SITTING_MINUTES = 2 * SITTING_MINUTES
 
     /** A fifth of the week's [DefaultWeeklyIntensityMinutesTarget]: a training day's share. */
@@ -77,6 +78,14 @@ object MoveReminder {
     /** The first instant after the local day [nowMillis] falls in: a reminder the wearer paused for today waits until then. */
     fun endOfDayMillis(nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
         Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    /**
+     * Whether the wearer got up between [from] and [until]: [ACTIVE_STEPS] in one minute, or [WALK_STEPS]
+     * over two in a row, so a short walk split by the minute's edge counts.
+     */
+    private fun walked(stepsBy: Map<Long, Int>, from: Long, until: Long): Boolean = stepsBy.any { (minute, steps) ->
+        minute in from..until && (steps >= ACTIVE_STEPS || steps + (stepsBy[minute - MINUTE_MILLIS] ?: 0) >= WALK_STEPS)
+    }
 
     /** True when a reminder is due at [nowMillis]; [lastRemindedMillis] is the last one's time, 0 for none. */
     fun due(
@@ -99,11 +108,11 @@ object MoveReminder {
         val rows = minutes.associateBy { it.epochMillis }
         val stepsBy = steps.groupBy { it.epochMillis - Math.floorMod(it.epochMillis, MINUTE_MILLIS) }
             .mapValues { (_, list) -> list.sumOf { it.steps } }
+        // A walk after the window's last closed minute ends the sitting too: the minute rows run minutes behind.
+        if (walked(stepsBy, first, nowMillis)) return false
         return (0 until sittingMinutes).all { i ->
-            val minute = first + i * MINUTE_MILLIS
-            val row = rows[minute] ?: return@all false
-            val worn = !row.hasFlag(WearLinkProtocol.FLAG_OFF_BODY) && !row.hasFlag(WearLinkProtocol.FLAG_CHARGING)
-            worn && (stepsBy[minute] ?: 0) < ACTIVE_STEPS
+            val row = rows[first + i * MINUTE_MILLIS] ?: return@all false
+            !row.hasFlag(WearLinkProtocol.FLAG_OFF_BODY) && !row.hasFlag(WearLinkProtocol.FLAG_CHARGING)
         }
     }
 }
