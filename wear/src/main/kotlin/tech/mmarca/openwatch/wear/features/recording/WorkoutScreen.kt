@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,7 +39,9 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.wear.LowerButtonMachine
@@ -228,6 +229,9 @@ internal data class GoalMeasures(val route: Boolean, val weight: Boolean, val zo
 internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached: Boolean): Int? =
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
 
+/** Saves the pool length one after the other in the order of the taps, and on after the picker is left. */
+private val poolLengthWrites = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
 /**
  * The goal screen: "no goal", the training plan and each kind the sport offers, cycled by a tap, a kind's numbers set
  * below, from what the wearer set last, which stays while the button goes round the other kinds. The training plan
@@ -263,7 +267,6 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
     LaunchedEffect(sport) {
         if (sport == WorkoutSport.SWIMMING_POOL) poolLength = withContext(Dispatchers.IO) { WearSettings.read(context).poolLengthMetres }
     }
-    val scope = rememberCoroutineScope()
     GoalEditor(
         goal = goal,
         onGoalChange = { changed -> GoalKind.of(changed)?.let { edited[it] = changed } },
@@ -282,7 +285,7 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
                 val lengths = Preferences.POOL_LENGTHS
                 val next = lengths[(lengths.indexOf(current) + 1) % lengths.size]
                 poolLength = next
-                scope.launch(Dispatchers.IO) { WearSettings.update(context) { it.copy(poolLengthMetres = next) } }
+                poolLengthWrites.launch { WearSettings.update(context) { it.copy(poolLengthMetres = next) } }
             }
         },
         onStart = {

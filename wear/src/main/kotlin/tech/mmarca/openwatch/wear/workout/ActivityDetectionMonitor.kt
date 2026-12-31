@@ -81,10 +81,6 @@ internal class ActivityDetectionMonitor(
     @Volatile
     private var resumeFrom: Long? = null
 
-    /** Where this monitor last ended a workout itself: what follows one of those needs no wait. IO dispatcher. */
-    @Volatile
-    private var ownEnd: Long? = null
-
     private val workouts = WorkoutStore(MetricStoreWorkoutRows(store))
 
     /**
@@ -208,7 +204,8 @@ internal class ActivityDetectionMonitor(
     private fun stopAutoStarted(endMillis: Long) {
         autoStarted = null
         resumeFrom = endMillis
-        ownEnd = endMillis
+        // Stored: what follows a workout this monitor ended itself needs no wait, after a restart of the process too.
+        store.setState(OWN_END_KEY, endMillis.toString())
         WearAppService.stopWorkout(context, endMillis = endMillis)
     }
 
@@ -247,8 +244,9 @@ internal class ActivityDetectionMonitor(
 
     /** When the newest saved workout ended, null for none in a day or one this monitor ended itself. */
     private fun workoutEnded(now: Long): Long? {
-        val end = workouts.workoutsSince(now - DAY_MILLIS, DAY_WORKOUTS).items.maxOfOrNull { it.endMillis } ?: return null
-        return end.takeIf { ownEnd?.let { own -> abs(it - own) < 60_000L } != true }
+        val end = workouts.latestEnd(now - DAY_MILLIS, DAY_WORKOUTS) ?: return null
+        val own = store.state(OWN_END_KEY)?.toLongOrNull()
+        return end.takeIf { own == null || abs(it - own) >= 60_000L }
     }
 
     /** A ride, only with a maximum heart rate from the phone: without it there are no zones to measure the effort by. */
@@ -312,6 +310,7 @@ internal class ActivityDetectionMonitor(
         const val EXTRA_START = "start"
         const val CHANNEL_ID = "detected_activity"
 
+        const val OWN_END_KEY = "detection_own_end"
         private const val DAY_MILLIS = 24 * 60 * 60_000L
         private const val DAY_WORKOUTS = 100
 

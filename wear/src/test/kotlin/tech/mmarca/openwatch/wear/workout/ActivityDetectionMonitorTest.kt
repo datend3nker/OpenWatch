@@ -85,6 +85,17 @@ class ActivityDetectionMonitorTest {
     }
 
     @Test
+    fun `a workout the detection ended itself asks for no wait, after a restart too`() {
+        val end = t0 + 30 * 60_000L
+        val ride = WearLinkWorkout(t0, end, WorkoutSport.BIKING.exerciseType, null, null, null)
+        assertTrue(WorkoutStore(MetricStoreWorkoutRows(store)).finish(ride, end))
+        store.setState(ActivityDetectionMonitor.OWN_END_KEY, end.toString())
+        walk(end + 60_000L, 15)
+
+        assertEquals(end + 60_000L, monitor.look()?.startMillis)
+    }
+
+    @Test
     fun `a look is due once a minute by the wall clock, and again after the clock was set back`() {
         assertTrue(monitor.due())
         now += 59_000L
