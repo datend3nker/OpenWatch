@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.healthcalculations.preferences.BodyProfile
@@ -70,6 +71,34 @@ class WearReadingsSourceTest {
         assertTrue(own > 0)
         assertEquals(100 + own, calories(DaySummary(day, activeKcal = 100, includedWorkouts = emptyList())), 0.0)
         assertEquals(480.0, calories(DaySummary(day, activeKcal = 480, includedWorkouts = listOf(start / 1000))), 0.0)
+    }
+
+    @Test
+    fun `last night's sleep shows from the watch's own minutes until the phone sends one`() {
+        val date = LocalDate.of(2026, 11, 2)
+        val start = date.minusDays(1).atTime(23, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        // A restless half hour, seven still hours, a restless hour.
+        repeat(510) { index ->
+            val still = index in 30 until 450
+            store.put(
+                WearMetrics.SLEEP_MINUTES,
+                WearLinkProtocol.SleepMinute(
+                    epochMillis = start + index * 60_000L, kind = WearLinkProtocol.MinuteKind.RAW, offsetSeconds = 0, flags = 16,
+                    sampleCount = 300, movement10 = if (still) 0 else 80 + index % 8 * 10, bpm = if (still) 50 + index % 40 / 10 else 68,
+                    heartRateSd10 = 15, heartRateSamples = 6, meanMilliG = intArrayOf(50, -20, 990), sdMilliG = intArrayOf(20, 20, 20),
+                    zAngleMin = 85, zAngleMax = 86, zAngleDelta10 = if (still) 4 else 60,
+                ),
+            )
+        }
+        val source = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC))
+        val day = date.toEpochDay()
+
+        val own = source.withOwnNights(emptyMap(), date).getValue(day)
+        assertTrue(own.sleepMinutes!! > 300)
+        assertEquals(own.sleepMinutes, SleepNight.of(own)!!.asleepMinutes)
+
+        val phone = mapOf(day to DaySummary(day, sleepMinutes = 390, restingBpm = 58))
+        assertEquals(phone.getValue(day), source.withOwnNights(phone, date).getValue(day))
     }
 
     @Test
