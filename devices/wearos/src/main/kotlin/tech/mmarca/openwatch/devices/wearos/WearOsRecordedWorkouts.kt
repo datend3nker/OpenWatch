@@ -41,7 +41,7 @@ class WearOsRecordedWorkouts @Inject constructor(
     /** The snow sports only for a watch app that announces them: an older one refuses their start. */
     override fun exerciseTypes(device: BleSensorDevice): Set<Int> {
         val snow = WearLinkWorkoutControl.CAPABILITY_SNOW in linkStore.capabilities(device.address).orEmpty()
-        return WorkoutSport.entries.filter { snow || !it.savesGps }.mapTo(mutableSetOf()) { it.exerciseType }
+        return WorkoutSport.entries.filter { snow || !(it.savesGps || it.crossCountry) }.mapTo(mutableSetOf()) { it.exerciseType }
     }
 
     /** From the watch's last hello; a watch app that does not announce it, or one not reached yet, records none. */

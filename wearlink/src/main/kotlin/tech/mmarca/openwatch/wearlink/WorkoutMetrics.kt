@@ -148,12 +148,12 @@ object WorkoutMetrics {
     }
 
     /**
-     * [result] as a workout of [exerciseType] may show it. A day on snow is mostly lifts, queues and
+     * [result] as a workout of [sport] may show it. A day on snow is mostly lifts, queues and
      * breaks, so the activity's MET over the whole of it would be far too high: those sports take no
      * estimate when the MET is all there is.
      */
-    fun forSport(exerciseType: Int, result: WorkoutEnergyResult): WorkoutEnergyResult =
-        if (WorkoutSport.fromExerciseType(exerciseType)?.savesGps == true &&
+    fun forSport(sport: WorkoutSport?, result: WorkoutEnergyResult): WorkoutEnergyResult =
+        if (sport?.savesGps == true &&
             (result as? WorkoutEnergyResult.Estimate)?.method == WorkoutEnergyMethod.COMPENDIUM_MET
         ) {
             WorkoutEnergyResult.Unavailable
@@ -177,7 +177,8 @@ object WorkoutMetrics {
             today = day,
             distanceMeters = workout.distanceMetres?.toDouble()?.takeIf { it > 0.0 },
         )
-        return forSport(workout.exerciseType, result)
+        val sport = WorkoutSport.fromId(workout.sportId) ?: WorkoutSport.fromExerciseType(workout.exerciseType)
+        return forSport(sport, result)
     }
 
     /**

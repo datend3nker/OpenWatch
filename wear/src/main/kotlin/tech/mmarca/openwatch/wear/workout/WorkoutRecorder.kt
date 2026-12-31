@@ -132,7 +132,7 @@ class WorkoutRecorder internal constructor(
             today = java.time.LocalDate.now(),
             distanceMeters = snapshot.distanceMetres?.takeIf { it > 0 }?.toDouble(),
         )
-        return (WorkoutMetrics.forSport(sport.exerciseType, result) as? WorkoutEnergyResult.Estimate)?.activeKcal
+        return (WorkoutMetrics.forSport(sport, result) as? WorkoutEnergyResult.Estimate)?.activeKcal
     }
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null

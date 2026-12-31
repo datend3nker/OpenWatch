@@ -189,9 +189,9 @@ class GpsSaverTest {
         assertTrue(w.check(10, false))
     }
 
-    @Test fun `cross-country skiing starts on full GPS, pauses by itself and keeps its route`() {
+    @Test fun `cross-country skiing does not save GPS by itself, pauses by itself and keeps its route`() {
         for (sport in listOf(WorkoutSport.CROSS_COUNTRY_CLASSIC, WorkoutSport.CROSS_COUNTRY_SKATING)) {
-            assertEquals(GpsSaver.Mode.ON, GpsSaver.modeFor(sport, setting = false))
+            assertFalse(GpsSaver.applies(sport, setting = false))
             assertTrue(AutoPause.appliesTo(sport))
             val tracker = WorkoutTracker(sport, t0, useGps = true)
             for (i in 0..12) tracker.onFix(fix(i, i * 14.0, speed = 14.0))
