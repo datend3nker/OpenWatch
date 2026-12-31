@@ -157,6 +157,11 @@ object WearOsWorkoutImport {
         return merged
     }
 
+    /** The workout starts of the energy records among [clientIds], of any watch's salt. */
+    fun energyStarts(clientIds: Collection<String>): List<Instant> = clientIds.mapNotNull { id ->
+        id.takeIf { it.startsWith(ENERGY_PREFIX) }?.removePrefix(ENERGY_PREFIX)?.substringBefore('@')?.toLongOrNull()?.let(Instant::ofEpochMilli)
+    }
+
     fun importKey(start: Instant, salt: String = ""): String = saltedRecordId("$KEY_PREFIX${start.toEpochMilli()}", salt)
 
     /**

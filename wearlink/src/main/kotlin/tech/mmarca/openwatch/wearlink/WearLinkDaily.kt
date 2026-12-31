@@ -27,12 +27,24 @@ data class DaySummary(
     /** Local minute of the day the night began and ended (0..1439), as the phone's zone had it. */
     val bedStartMinute: Int? = null,
     val bedEndMinute: Int? = null,
+    /**
+     * The starts, epoch seconds, of the watch workouts whose energy the phone wrote and [activeKcal] therefore holds:
+     * those that began on the day or the one before it. The watch adds its own estimate only for the others.
+     * Null is "not known" (an older phone): [activeKcal] then stands alone.
+     */
+    val includedWorkouts: List<Long>? = null,
+    /**
+     * The start, epoch seconds, of the newest step minute whose walking energy the phone wrote: the watch adds its own
+     * for later minutes. 0 when the phone holds none, null when not known.
+     */
+    val walkedUntil: Long? = null,
 )
 
 /**
  * The phone's figures for one day, pushed to the watch after a sync:
  *
- * `PUT_DAY <epochDay> <sleep> <awake> <rem> <light> <deep> <restingBpm> <activeKcal> <distanceMetres> <skinDelta100> <skinNightsNeeded>`
+ * `PUT_DAY <epochDay> <sleep> <awake> <rem> <light> <deep> <restingBpm> <activeKcal> <distanceMetres> <skinDelta100> <skinNightsNeeded>
+ * <bedMinutes> <bedStartMinute> <bedEndMinute> <includedWorkouts> <walkedUntil>`
  * → `DAY_OK`, or `ERROR bad_request` for a line the watch does not take.
  *
  * Each value is a whole number or `-` for none: minutes of the night (each at
@@ -41,7 +53,8 @@ data class DaySummary(
  * version bump: a watch that does not know `dy` is never sent it. A reader
  * takes the fields it knows and ignores any after them, so the line may grow
  * at its end; the two skin fields came that way, and a line without them (an
- * older phone) reads them as not known.
+ * older phone) reads them as not known. The workouts came the same way: `-` not
+ * known, `.` none, else their starts in seconds, base 36, comma separated.
  */
 object WearLinkDaily {
 
@@ -67,6 +80,11 @@ object WearLinkDaily {
     private const val BED_FIELDS = 3
     const val MAX_MINUTE_OF_DAY = 1439
 
+    /** The most workouts a day's line names, which keeps it under [WearLinkProtocol.MAX_LINE_LENGTH]; more are sent as not known. */
+    const val MAX_INCLUDED_WORKOUTS: Int = 40
+    private const val NO_WORKOUTS = "."
+    private const val RADIX = 36
+
     /** The widest variation a night may hold, hundredths of a degree either way. */
     const val MAX_SKIN_DELTA100: Int = 1000
 
@@ -83,6 +101,8 @@ object WearLinkDaily {
         field(day.restingBpm), field(day.activeKcal), field(day.distanceMetres),
         field(day.skinDelta100), field(day.skinNightsNeeded),
         field(day.bedMinutes), field(day.bedStartMinute), field(day.bedEndMinute),
+        workouts(day.includedWorkouts),
+        day.walkedUntil?.toString() ?: NO_VALUE,
     ).joinToString(" ")
 
     /** Null unless [line] is a well-formed `PUT_DAY`: a day number, and every value missing or within what a day can hold. */
@@ -109,11 +129,28 @@ object WearLinkDaily {
         } else {
             listOf(null, null, null)
         }
+        val included = fields.getOrNull(FIELDS + SKIN_FIELDS + BED_FIELDS)?.takeIf { it != NO_VALUE }?.let { text ->
+            if (text == NO_WORKOUTS) return@let emptyList()
+            val starts = text.split(',')
+            if (starts.size > MAX_INCLUDED_WORKOUTS) return null
+            starts.map { start -> start.toLongOrNull(RADIX)?.takeIf { it >= 0 } ?: return null }
+        }
+        val walked = fields.getOrNull(FIELDS + SKIN_FIELDS + BED_FIELDS + 1)?.takeIf { it != NO_VALUE }?.let { text ->
+            text.toLongOrNull()?.takeIf { it >= 0 } ?: return null
+        }
         return DaySummary(
             epochDay, values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
             skinDelta100 = skin.first.value, skinNightsNeeded = skin.second.value,
             bedMinutes = bed[0], bedStartMinute = bed[1], bedEndMinute = bed[2],
+            includedWorkouts = included,
+            walkedUntil = walked,
         )
+    }
+
+    private fun workouts(starts: List<Long>?): String = when {
+        starts == null || starts.size > MAX_INCLUDED_WORKOUTS -> NO_VALUE
+        starts.isEmpty() -> NO_WORKOUTS
+        else -> starts.joinToString(",") { it.toString(RADIX) }
     }
 
     private fun field(value: Int?): String = value?.toString() ?: NO_VALUE

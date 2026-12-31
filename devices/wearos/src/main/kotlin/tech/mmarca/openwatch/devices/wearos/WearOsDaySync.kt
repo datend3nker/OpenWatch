@@ -32,6 +32,8 @@ internal class WearOsDaySync(
     private val skinNights: (deviceId: String) -> List<WearOsSkinTemperatureImport.NightMedian> = { emptyList() },
     /** The nights a connected app resolved, by date; they replace the night picked from Health Connect. */
     private val sharedNights: () -> Map<Long, SharedSleepNight> = { emptyMap() },
+    /** The energy this app wrote in the span, which the day totals hold. */
+    private val heldEnergy: suspend (from: Instant, to: Instant) -> HeldEnergy,
 ) {
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
@@ -48,7 +50,10 @@ internal class WearOsDaySync(
             val granted = healthConnect.grantedPermissions()
             val sleep = if (SLEEP_READ in granted) read<SleepSessionRecord>(from, to) else emptyList()
             val resting = if (RESTING_READ in granted) read<RestingHeartRateRecord>(from, to) else emptyList()
-            WearOsDaySummaries.summaries(days, zone, sleep, resting, healthConnect.readDayTotals(days.first(), days.last()), skinNights(device.id), sharedNights())
+            val totals = healthConnect.readDayTotals(days.first(), days.last())
+            // Only beside a total: without the energy read grant there is none for a workout to be part of.
+            val held = if (totals.values.any { it.activeKcal != null }) heldEnergy(from, to) else HeldEnergy(emptyList(), null)
+            WearOsDaySummaries.summaries(days, zone, sleep, resting, totals, skinNights(device.id), sharedNights(), held)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

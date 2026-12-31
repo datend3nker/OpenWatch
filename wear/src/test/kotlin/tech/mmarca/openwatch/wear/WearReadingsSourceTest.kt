@@ -1,5 +1,9 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
+import tech.mmarca.openwatch.wearlink.DaySummary
+import tech.mmarca.healthcalculations.preferences.BodyProfile
+import java.time.LocalDate
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Clock
@@ -49,6 +53,24 @@ class WearReadingsSourceTest {
 
     /** A source over the same store, for a wearer in Berlin at [instant]. */
     private fun inBerlin(instant: String) = WearReadingsSource(store, Clock.fixed(Instant.parse(instant), BERLIN))
+
+    @Test
+    fun `a saved workout is in the day's active calories until the phone's total holds it`() {
+        val start = at("09:00:00")
+        store.put(
+            WearMetrics.WORKOUTS,
+            WearLinkWorkout(startMillis = start, endMillis = at("09:30:00"), exerciseType = 56, steps = null, distanceMetres = 5_000, ascentDecimetres = null),
+        )
+        val weighed = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC), bodyProfile = { BodyProfile(weightKg = 70.0) })
+        fun calories(vararg phone: DaySummary) =
+            weighed.load(phone = phone.associateBy { it.epochDay }).getValue(MetricTile.ACTIVE_CALORIES).current!!
+        val day = LocalDate.of(2026, 11, 2).toEpochDay()
+
+        val own = calories()
+        assertTrue(own > 0)
+        assertEquals(100 + own, calories(DaySummary(day, activeKcal = 100, includedWorkouts = emptyList())), 0.0)
+        assertEquals(480.0, calories(DaySummary(day, activeKcal = 480, includedWorkouts = listOf(start / 1000))), 0.0)
+    }
 
     @Test
     fun `the zones are counted on the basis given, and none without one`() = runBlocking {

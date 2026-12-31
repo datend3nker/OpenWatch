@@ -243,7 +243,7 @@ class WearOsWatchSyncService(
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
     private val napQuestions = WearOsNapQuestionSync(nodePort, napStore, clock)
-    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() })
+    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() }, importRepository::heldEnergy)
 
     private val linkRetry = WearOsLinkRetryOnce(RETRY_DELAY_MILLIS)
 
@@ -543,7 +543,8 @@ class WearOsWatchSyncService(
     /** A written workout's active calories ([WearOsWorkoutEnergy]); a missing grant or weight is reported as the walking energy's. */
     private suspend fun writeWorkoutEnergy(workout: WearOsWorkout, progress: WearOsSyncProgress) {
         when (val outcome = workoutEnergy.write(workout, progress.salt)) {
-            WearOsWorkoutEnergy.Outcome.Written, WearOsWorkoutEnergy.Outcome.Skipped -> Unit
+            WearOsWorkoutEnergy.Outcome.Written -> importRepository.removeWalkingEnergyInside(workout, progress.salt)
+            WearOsWorkoutEnergy.Outcome.Skipped -> Unit
             WearOsWorkoutEnergy.Outcome.PermissionMissing -> {
                 progress.withheld(HealthSeries.WALKING_ENERGY, setOf(WearOsWorkoutImport.energyPermission))
             }
