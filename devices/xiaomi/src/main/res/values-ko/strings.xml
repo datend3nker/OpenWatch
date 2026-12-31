@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scale_notification_channel">체중계의 체중 측정</string>
+    <string name="scale_notification_title">체중 측정값 읽는 중</string>
+</resources>

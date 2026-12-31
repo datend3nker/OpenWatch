@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connected_apps_intro">OpenWatch 사용을 요청한 앱입니다. 각 앱은 여기서 허용한 내용만 볼 수 있으며, 어떤 데이터도 휴대전화 밖으로 나가지 않습니다.</string>
+    <string name="connected_apps_empty">아직 요청한 앱이 없습니다. 두 앱이 모두 설치되면 OpenVitals가 연결됩니다.</string>
+    <string name="connected_apps_unknown_signer">이 앱은 ‘%1$s’(이)라는 이름을 사용하지만 OpenVitals 프로젝트가 서명한 앱이 아닙니다. 직접 빌드했거나 설치했고 출처를 신뢰하는 경우에만 허용하세요.</string>
+    <string name="connected_apps_identity">%1$s\n서명 키 %2$s</string>
+    <string name="connected_apps_lookalike">이 앱은 ‘%1$s’(이)라는 이름을 사용하지만 %2$s 앱이 아닙니다. 패키지가 %2$s의 패키지와 다릅니다. 이 이름을 사용하는 이유를 아는 경우에만 허용하세요.</string>
+    <string name="connected_apps_state_pending">연결 요청 중</string>
+    <string name="connected_apps_state_trusted">연결됨</string>
+    <string name="connected_apps_state_blocked">차단됨</string>
+    <string name="connected_apps_asks_for">요청하는 권한:</string>
+    <string name="connected_apps_allow">허용</string>
+    <string name="connected_apps_block">차단</string>
+    <string name="connected_apps_forget">등록 해제</string>
+    <string name="connected_apps_unblock">차단 해제</string>
+    <string name="connected_apps_capability_devices">워치와 체중계, 각 기기의 배터리와 마지막 동기화, OpenWatch가 언제 어떤 종류의 건강 데이터를 저장했는지(예: 07:12에 체중, 측정값은 절대 포함되지 않음) 확인하고 동기화 시작하기</string>
+    <string name="connected_apps_capability_profile">신체 프로필(출생 연도, 성별, 키, 체중)을 OpenWatch와 양방향으로 공유하기</string>
+    <string name="connected_apps_capability_recording">앱이 활동을 기록하는 동안 워치의 실시간 전송 유지하기</string>
+    <string name="connected_apps_capability_live">앱이 활동을 기록하는 동안 워치의 심박수와 걸음 수 받기</string>
+    <string name="connected_apps_capability_settings">일일 목표(걸음 수, 활동 칼로리, 수분 섭취)를 OpenWatch와 양방향으로 공유하고, OpenWatch에 표시되는 단위와 Garmin 워치에서 선택할 수 있는 음료 용량 설정하기</string>
+    <string name="connected_apps_capability_elevation">앱의 고도 타일을 OpenWatch에 전달하기(OpenWatch는 사본을 보관하고 이 타일로 Garmin 워치가 기록한 활동의 고도를 보정)</string>
+    <string name="connected_apps_capability_ecg">워치로 기록한 심전도를 파형과 함께 읽기</string>
+    <string name="connected_apps_capability_dynamics">워치가 동작 센서로 계산한 러닝 다이내믹스(케이던스, 추정 지면 접촉 시간, 충격, 팔 스윙) 읽기</string>
+    <string name="connected_apps_in_use">지금 사용 중</string>
+    <string name="connected_apps_last_connected">마지막 연결: %1$s</string>
+    <string name="connected_apps_profile_received">마지막 프로필 수신: %1$s</string>
+    <string name="connected_apps_session_heart_rate">기록 중: %1$s에서 심박수 실시간 전송 중</string>
+    <string name="connected_apps_session_heart_rate_steps">기록 중: %1$s에서 심박수와 걸음 수 실시간 전송 중</string>
+    <string name="connected_apps_session_keeping">기록 중: %1$s의 실시간 전송 유지 중</string>
+    <string name="connected_apps_session_workout">기록 중: %1$s에서 운동 기록 중</string>
+    <string name="connected_apps_session_waiting">기록 중: %1$s의 측정값을 기다리는 중</string>
+</resources>

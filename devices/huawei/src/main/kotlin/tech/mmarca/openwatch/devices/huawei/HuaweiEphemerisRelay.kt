@@ -121,13 +121,22 @@ class HuaweiEphemerisRelay(
         }.onFailure { log.log("aGPS: stopped while $step: ${it::class.simpleName}, ${since(askedAt)}") }
     }
 
-    /** Runs [work], telling the watch the phone is still at it as often as it asked to hear. */
+    /**
+     * Runs [work], telling the watch the phone is still at it while it lasts. The first word comes
+     * soon ([FIRST_WORD_MILLIS]), not after a whole interval, and the gap is capped ([MAX_WORD_MILLIS]):
+     * the watch asks to hear every so often (30 s on a GT 4), but a ~20 s first build of the predicted
+     * orbits, told nothing in that time, saw the band drop the link before a single 30 s word was due.
+     * A cached answer returns before the first word, so a quick one sends none.
+     */
     private suspend fun <T> keepingWatchTold(link: HuaweiLink, seconds: Int?, askedAt: Long, work: suspend () -> T): T = coroutineScope {
+        val cadence = ((seconds?.takeIf { it > 0 } ?: WORD_SECONDS) * 1_000L).coerceAtMost(MAX_WORD_MILLIS)
         val word = launch {
+            var wait = cadence.coerceAtMost(FIRST_WORD_MILLIS)
             while (true) {
-                delay((seconds?.takeIf { it > 0 } ?: WORD_SECONDS) * 1_000L)
+                delay(wait)
                 runSuspendCatching { link.request(HuaweiEphemeris.SERVICE, HuaweiEphemeris.STATUS, HuaweiEphemeris.status(HuaweiEphemeris.WORKING)) }
                     .onSuccess { log.log("aGPS: told the watch it is still coming (it answered ${code(it)}), ${since(askedAt)}") }
+                wait = cadence
             }
         }
         try {
@@ -300,6 +309,12 @@ class HuaweiEphemerisRelay(
 
         /** How often a watch that does not say is told the phone is still working on it, as the vendor's app does. */
         const val WORD_SECONDS = 30
+
+        /** The first "still coming" word comes this soon, so a slow build is not silent for a whole interval; a cached answer beats it and sends none. */
+        const val FIRST_WORD_MILLIS = 4_000L
+
+        /** The longest the watch is left without a word while the phone works, under the ~20 s a GT 4 was seen to drop the link in. */
+        const val MAX_WORD_MILLIS = 10_000L
 
         /** The versions of the named-files transfer the vendor's app is known to serve. */
         val KNOWN_VERSIONS = 1..3

@@ -93,9 +93,22 @@ class RecorderPlanTest {
         val resting = RecorderPlan.decide(day.copy(worn = false, sleepHolding = true))
         assertEquals(HeartRateInterval.OFF, resting.heartRate)
         assertFalse(resting.skinTemperature)
-        assertTrue("the minutes and the steps go on", resting.sleepMinutes && resting.steps)
+        assertTrue("only the steps go on", !resting.sleepMinutes && resting.steps)
 
         assertEquals(HeartRateSchedule.FULL_RATE, RecorderPlan.decide(day.copy(worn = false, workout = true)).heartRate)
+    }
+
+    @Test
+    fun `off the wrist only the step counter stays, so the vendor platform is let go`() {
+        val all = day.copy(worn = false, hasPlatformMotion = true, settings = settings.copy(nightHrv = true, spo2AtNight = true))
+        val resting = RecorderPlan.decide(all)
+        assertFalse(resting.sleepMinutes)
+        assertFalse(resting.platformMotion)
+        assertFalse(resting.ascent)
+        assertFalse(resting.nightHrv)
+        assertFalse(resting.spo2)
+        assertTrue(resting.steps)
+        assertTrue("a workout keeps them", RecorderPlan.decide(all.copy(workout = true)).sleepMinutes)
     }
 
     @Test

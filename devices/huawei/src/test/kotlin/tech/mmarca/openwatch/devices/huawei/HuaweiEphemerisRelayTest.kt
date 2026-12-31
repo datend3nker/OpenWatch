@@ -347,7 +347,7 @@ class HuaweiEphemerisRelayTest {
     }
 
     @Test
-    fun `while OpenBridge works on it the watch is told so as often as it asked to hear`() = runTest {
+    fun `while OpenBridge works on it the watch hears soon, and often enough to hold the link, then that it is ready`() = runTest {
         bridgeAnswer = HuaweiBridgeAgnss.Ready(rtcm, now - 60_000)
         predictedAnswer = HuaweiBridgePredicted.Ready(listOf("HW_PGNSS_EXTRA" to extra), now, "20261223060319")
         predictedTakesMillis = 70_000
@@ -356,16 +356,26 @@ class HuaweiEphemerisRelayTest {
         store.putSendsEphemeris(id, true)
 
         band.ask()
-        advanceTimeBy(29_000)
+        // The first word comes within a few seconds, not after the watch's whole 30 s interval:
+        // a GT 4 told nothing for ~20 s of a first build dropped the link.
+        advanceTimeBy(3_000)
         runCurrent()
         assertEquals(emptyList<Int?>(), statuses)
-        advanceTimeBy(42_000)
+        advanceTimeBy(2_000)
         runCurrent()
-        assertEquals(listOf(HuaweiEphemeris.WORKING, HuaweiEphemeris.WORKING, HuaweiEphemeris.READY), statuses)
-        // Told it is ready, the watch hears no more of the work.
+        assertEquals(listOf(HuaweiEphemeris.WORKING), statuses)
+        // And then at most every 10 s, so the watch is never left silent for its stated 30 s while the build runs.
+        advanceTimeBy(10_000)
+        runCurrent()
+        assertEquals(listOf(HuaweiEphemeris.WORKING, HuaweiEphemeris.WORKING), statuses)
+        // The 70 s build ends with READY; told it is ready, the watch hears no more of the work.
         advanceTimeBy(60_000)
         runCurrent()
-        assertEquals(3, statuses.size)
+        assertEquals(HuaweiEphemeris.READY, statuses.last())
+        val told = statuses.size
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(told, statuses.size)
     }
 
     private companion object {

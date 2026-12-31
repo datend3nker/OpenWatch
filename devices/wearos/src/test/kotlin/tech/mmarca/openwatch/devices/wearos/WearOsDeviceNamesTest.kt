@@ -17,7 +17,6 @@ class WearOsDeviceNamesTest {
     fun `matches other wrist smartwatch families`() {
         assertTrue(isSmartwatchName("Pixel Watch 2"))
         assertTrue(isSmartwatchName("TicWatch Pro 5"))
-        assertTrue(isSmartwatchName("Amazfit GTR"))
         assertTrue(isSmartwatchName("OnePlus Watch 2R"))
     }
 
@@ -35,6 +34,12 @@ class WearOsDeviceNamesTest {
         assertFalse(isSmartwatchName("Polar H10"))
         assertFalse(isSmartwatchName("Wahoo CADENCE"))
         assertFalse(isSmartwatchName("KICKR BIKE"))
+    }
+
+    @Test
+    fun `an Amazfit runs Zepp OS, so its name makes it no Wear OS watch`() {
+        assertFalse(isSmartwatchName("Amazfit Helio Strap"))
+        assertFalse(isSmartwatchName("Amazfit GTR"))
     }
 
     @Test

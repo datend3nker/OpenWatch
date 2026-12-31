@@ -44,6 +44,6 @@ class WornGate {
 
     companion object {
         /** Longer than the off-body sensor's short false "off", short enough to save the LEDs. */
-        const val OFF_DELAY_MILLIS = 60_000L
+        const val OFF_DELAY_MILLIS = 30_000L
     }
 }

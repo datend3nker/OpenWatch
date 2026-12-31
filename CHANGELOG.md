@@ -1,5 +1,117 @@
 # Changelog
 
+## 0.12.1 - 2026-12-26
+
+### English
+
+- **Amazfit Helio Strap (#188):** it is now treated as a heart rate sensor, added under Other devices, and no longer listed under Pair a watch, where it gave no heart rate. If you added one as a watch, remove it and add it again. It is found only while it broadcasts its heart rate. Not yet tried on a Helio Strap.
+- **Fixes:** no Amazfit is taken for a Wear OS watch by its name any more.
+
+### Espanol
+
+- **Amazfit Helio Strap (#188):** ahora se trata como un sensor de frecuencia cardiaca, se anade en Otros dispositivos y ya no aparece en Emparejar un reloj, donde no daba ninguna frecuencia cardiaca. Si anadiste una como reloj, quitala y anadela de nuevo. Solo se encuentra mientras emite su frecuencia cardiaca. Aun sin probar en una Helio Strap.
+- **Correcciones:** ningun Amazfit se toma ya por un reloj Wear OS por su nombre.
+
+### Deutsch
+
+- **Amazfit Helio Strap (#188):** er gilt jetzt als Herzfrequenzsensor, wird unter Weitere Geraete hinzugefuegt und steht nicht mehr unter Uhr koppeln, wo er keine Herzfrequenz lieferte. Hast du einen als Uhr hinzugefuegt, entferne ihn und fuege ihn neu hinzu. Er wird nur gefunden, solange er seine Herzfrequenz sendet. Noch nicht an einem Helio Strap erprobt.
+- **Korrekturen:** kein Amazfit wird mehr wegen seines Namens fuer eine Wear-OS-Uhr gehalten.
+
+### Italiano
+
+- **Amazfit Helio Strap (#188):** ora e trattata come un sensore di frequenza cardiaca, si aggiunge in Altri dispositivi e non compare piu in Associa un orologio, dove non dava alcuna frequenza cardiaca. Se ne hai aggiunta una come orologio, rimuovila e aggiungila di nuovo. Si trova solo mentre trasmette la frequenza cardiaca. Non ancora provato su una Helio Strap.
+- **Correzioni:** nessun Amazfit viene piu preso per un orologio Wear OS a causa del nome.
+
+### Eesti
+
+- **Amazfit Helio Strap (#188):** seda kasitletakse nuud pulsiandurina, see lisatakse jaotises Muud seadmed ja seda ei pakuta enam kellana, kus see pulssi ei andnud. Kui lisasid selle kellana, eemalda see ja lisa uuesti. See leitakse ainult siis, kui see oma pulssi edastab. Helio Strapil veel proovimata.
+- **Parandused:** uhtegi Amazfiti ei peeta enam nime jargi Wear OS-i kellaks.
+
+### Portugues
+
+- **Amazfit Helio Strap (#188):** passa a ser tratada como um sensor de frequencia cardiaca, adiciona-se em Outros dispositivos e ja nao aparece em Emparelhar um relogio, onde nao dava nenhuma frequencia cardiaca. Se adicionou uma como relogio, remova-a e adicione-a de novo. So e encontrada enquanto transmite a frequencia cardiaca. Ainda nao experimentado numa Helio Strap.
+- **Correcoes:** nenhum Amazfit e tomado por um relogio Wear OS por causa do nome.
+
+## 0.12.0 - 2026-12-25
+
+### English
+
+- **Bike sensors and foot pods:** a bike's speed, cadence and power sensors and a running foot pod are added like a heart rate strap and stream into a workout OpenVitals 2.24.0 records. If you had sensors in OpenVitals, add them again here.
+- **Huawei blood pressure (#181):** a WATCH D2's readings are written to Health Connect at a sync, those of a 24-hour measurement too. A WATCH D3 has not been tried.
+- **Huawei satellite data for GPS (experimental):** a watch that asks for it gets fresh satellite data from OpenBridge 0.3.0, so it finds a position in seconds. Off by default; tried on a Watch GT 4.
+- **Huawei, sent from the phone:** a route to follow, songs, a picture for the photo face, your own quick replies and the icons of the apps beside their notifications.
+- **Huawei, read from the watch:** ECGs, shared with the apps you connect, and the band's own checks of your pulse's rhythm. The ECGs have not been tried on a watch yet.
+- **Phone workouts on the band** is now a switch on the band's screen, off by default. Turn it on if it worked on your band.
+- **Korean:** the phone app and the watch app are translated.
+- **Garmin with Wi-Fi (#144):** a watch with a saved Wi-Fi network uploads a workout to Garmin itself and then offers it to no phone app. Remove the watch's saved networks, and the next ones come with a sync.
+- **Colours:** the phone app shows its own colours instead of the wallpaper's, and the sleep stages can be seen on the watch.
+- **Fixes:** a calibrated Huawei band keeps measuring stress; a band that refuses one connection is no longer lost; a workout already written is not read again at every sync, and one without its details is still written; pool swims, hikes and older bands' routes come complete; the GT 2 says what a reminder is about; splits leave out what was covered during a pause.
+
+### Espanol
+
+- **Sensores de bici y de pie:** los sensores de velocidad, cadencia y potencia de una bici y un sensor de pie para correr se anaden como una banda de frecuencia cardiaca y transmiten a un entrenamiento que graba OpenVitals 2.24.0. Si tenias sensores en OpenVitals, anadelos aqui de nuevo.
+- **Presion arterial de Huawei (#181):** las lecturas de un WATCH D2 se escriben en Health Connect al sincronizar, tambien las de una medicion de 24 horas. Un WATCH D3 no se ha probado.
+- **Datos de satelites para el GPS de Huawei (experimental):** un reloj que los pide recibe datos recientes de OpenBridge 0.3.0 y encuentra su posicion en segundos. Desactivado por defecto; probado en un Watch GT 4.
+- **Huawei, enviado desde el telefono:** una ruta para seguir, canciones, una imagen para la esfera de foto, tus propias respuestas rapidas y los iconos de las aplicaciones junto a sus notificaciones.
+- **Huawei, leido del reloj:** los ECG, compartidos con las aplicaciones que conectas, y las comprobaciones del ritmo del pulso que hace la propia pulsera. Los ECG aun no se han probado en un reloj.
+- **Entrenamientos del telefono en la pulsera** es ahora un interruptor en la pantalla de la pulsera, desactivado por defecto. Activalo si funcionaba en la tuya.
+- **Coreano:** la aplicacion del telefono y la del reloj estan traducidas.
+- **Garmin con Wi-Fi (#144):** un reloj con una red Wi-Fi guardada sube el entrenamiento a Garmin por su cuenta y despues no lo ofrece a ninguna aplicacion del telefono. Quita las redes guardadas del reloj y los siguientes llegaran al sincronizar.
+- **Colores:** la aplicacion del telefono muestra sus propios colores en lugar de los del fondo de pantalla, y las fases del sueno se distinguen en el reloj.
+- **Correcciones:** una pulsera Huawei calibrada sigue midiendo el estres; una pulsera que rechaza una conexion ya no se pierde; un entrenamiento ya escrito no se vuelve a leer en cada sincronizacion, y uno sin detalles se escribe igualmente; la natacion en piscina, el senderismo y las rutas de pulseras antiguas llegan completos; el GT 2 dice de que trata un recordatorio; los parciales dejan fuera lo recorrido durante una pausa.
+
+### Deutsch
+
+- **Radsensoren und Laufsensoren:** Geschwindigkeits-, Trittfrequenz- und Leistungssensoren am Fahrrad und ein Laufsensor werden wie ein Brustgurt hinzugefuegt und uebertragen in ein Training, das OpenVitals 2.24.0 aufzeichnet. Hattest du Sensoren in OpenVitals, fuege sie hier neu hinzu.
+- **Huawei: Blutdruck (#181):** die Messungen einer WATCH D2 kommen bei einer Synchronisierung in Health Connect, auch die einer 24-Stunden-Messung. Eine WATCH D3 ist nicht erprobt.
+- **Huawei: Satellitendaten fuer GPS (experimentell):** eine Uhr, die danach fragt, bekommt frische Satellitendaten von OpenBridge 0.3.0 und findet ihre Position in Sekunden. Standardmaessig aus; auf einer Watch GT 4 erprobt.
+- **Huawei, vom Telefon gesendet:** eine Route zum Folgen, Musik, ein Bild fuer das Foto-Zifferblatt, eigene Schnellantworten und die Symbole der Apps neben ihren Benachrichtigungen.
+- **Huawei, von der Uhr gelesen:** EKGs, geteilt mit den Apps, die du verbindest, und die eigenen Pulsrhythmus-Pruefungen des Armbands. Die EKGs sind noch auf keiner Uhr erprobt.
+- **Handy-Trainings auf dem Armband** ist jetzt ein Schalter auf der Seite des Armbands, standardmaessig aus. Schalte ihn ein, wenn es auf deinem Armband funktionierte.
+- **Koreanisch:** die Telefon-App und die Uhren-App sind uebersetzt.
+- **Garmin mit WLAN (#144):** eine Uhr mit gespeichertem WLAN laedt ein Training selbst zu Garmin hoch und bietet es danach keiner Telefon-App mehr an. Entferne die gespeicherten Netze der Uhr, dann kommen die naechsten mit einer Synchronisierung.
+- **Farben:** die Telefon-App zeigt ihre eigenen Farben statt der des Hintergrundbilds, und die Schlafphasen sind auf der Uhr zu sehen.
+- **Korrekturen:** ein kalibriertes Huawei-Armband misst weiter Stress; ein Armband, das eine Verbindung ablehnt, geht nicht mehr verloren; ein schon geschriebenes Training wird nicht bei jeder Synchronisierung neu gelesen, und eines ohne Details wird trotzdem geschrieben; Schwimmen im Becken, Wanderungen und Routen aelterer Armbaender kommen vollstaendig an; die GT 2 sagt, worum es in einer Erinnerung geht; Abschnitte lassen weg, was waehrend einer Pause zurueckgelegt wurde.
+
+### Italiano
+
+- **Sensori per bici e foot pod:** i sensori di velocita, cadenza e potenza di una bici e un foot pod per la corsa si aggiungono come una fascia cardio e trasmettono a un allenamento registrato da OpenVitals 2.24.0. Se avevi sensori in OpenVitals, aggiungili di nuovo qui.
+- **Pressione sanguigna Huawei (#181):** le misurazioni di un WATCH D2 vengono scritte in Health Connect alla sincronizzazione, anche quelle di una misurazione di 24 ore. Un WATCH D3 non e stato provato.
+- **Dati satellitari per il GPS Huawei (sperimentale):** un orologio che li chiede riceve dati recenti da OpenBridge 0.3.0 e trova la posizione in pochi secondi. Disattivato per impostazione predefinita; provato su un Watch GT 4.
+- **Huawei, inviato dal telefono:** un percorso da seguire, canzoni, un'immagine per il quadrante con foto, le tue risposte rapide e le icone delle app accanto alle loro notifiche.
+- **Huawei, letto dall'orologio:** gli ECG, condivisi con le app che colleghi, e i controlli del ritmo del polso fatti dal braccialetto stesso. Gli ECG non sono ancora stati provati su un orologio.
+- **Allenamenti del telefono sul braccialetto** e ora un interruttore nella schermata del braccialetto, disattivato per impostazione predefinita. Attivalo se sul tuo funzionava.
+- **Coreano:** l'app del telefono e quella dell'orologio sono tradotte.
+- **Garmin con Wi-Fi (#144):** un orologio con una rete Wi-Fi salvata carica l'allenamento su Garmin da solo e poi non lo offre a nessuna app del telefono. Rimuovi le reti salvate dell'orologio e i prossimi arriveranno con una sincronizzazione.
+- **Colori:** l'app del telefono mostra i propri colori invece di quelli dello sfondo, e le fasi del sonno si vedono sull'orologio.
+- **Correzioni:** un braccialetto Huawei calibrato continua a misurare lo stress; un braccialetto che rifiuta una connessione non va piu perso; un allenamento gia scritto non viene riletto a ogni sincronizzazione, e uno senza dettagli viene scritto lo stesso; nuoto in piscina, escursioni e percorsi dei braccialetti piu vecchi arrivano completi; il GT 2 dice di che cosa tratta un promemoria; le frazioni lasciano fuori cio che si e percorso durante una pausa.
+
+### Eesti
+
+- **Rattaandurid ja jalaandurid:** ratta kiiruse-, kadentsi- ja voimsusandurid ning jooksu jalaandur lisatakse nagu pulsivoo ja need edastavad naite treeningusse, mida OpenVitals 2.24.0 salvestab. Kui sul olid andurid OpenVitalsis, lisa need siin uuesti.
+- **Huawei vererohk (#181):** WATCH D2 naidud kirjutatakse sunkroonimisel Health Connecti, ka 24 tunni mootmise omad. WATCH D3 ei ole proovitud.
+- **Huawei satelliidiandmed GPS-ile (katseline):** kell, mis neid kusib, saab varsked andmed OpenBridge 0.3.0-lt ja leiab asukoha sekunditega. Vaikimisi valjas; proovitud Watch GT 4-l.
+- **Huawei, telefonist saadetud:** marsruut jargimiseks, laulud, pilt fotoga sihverplaadile, sinu enda kiirvastused ja rakenduste ikoonid nende teavituste korval.
+- **Huawei, kellast loetud:** EKG-d, mida jagatakse uhendatud rakendustega, ja vooru enda pulsirutmi kontrollid. EKG-sid ei ole veel uhelgi kellal proovitud.
+- **Telefoni treeningud kaevorul** on nuud luliti kaevoru ekraanil, vaikimisi valjas. Luliti sisse, kui see sinu vorul tootas.
+- **Korea keel:** telefoni ja kella rakendus on tolgitud.
+- **Garmin WiFi-ga (#144):** kell, millel on salvestatud WiFi-vork, laadib treeningu ise Garmini ja ei paku seda parast enam uhelegi telefoni rakendusele. Eemalda kella salvestatud vorgud, ja jargmised tulevad sunkroonimisega.
+- **Varvid:** telefoni rakendus naitab oma varve, mitte taustapildi omi, ja unefaasid on kellal naha.
+- **Parandused:** kalibreeritud Huawei voru moodab stressi edasi; voru, mis keeldub uhest uhendusest, ei lahe enam kaduma; juba kirjutatud treeningut ei loeta igal sunkroonimisel uuesti, ja uksikasjadeta treening kirjutatakse ikka; basseiniujumine, matkad ja vanemate vorude marsruudid tulevad taielikult; GT 2 utleb, mille kohta meeldetuletus on; loigud jatavad valja pausi ajal labitu.
+
+### Portugues
+
+- **Sensores de bicicleta e de pe:** os sensores de velocidade, cadencia e potencia de uma bicicleta e um sensor de pe para corrida adicionam-se como uma cinta de frequencia cardiaca e transmitem para um treino que o OpenVitals 2.24.0 grava. Se tinha sensores no OpenVitals, adicione-os aqui de novo.
+- **Tensao arterial Huawei (#181):** as leituras de um WATCH D2 sao escritas no Health Connect ao sincronizar, tambem as de uma medicao de 24 horas. Um WATCH D3 nao foi experimentado.
+- **Dados de satelite para o GPS Huawei (experimental):** um relogio que os pede recebe dados recentes do OpenBridge 0.3.0 e encontra a posicao em segundos. Desligado por predefinicao; experimentado num Watch GT 4.
+- **Huawei, enviado do telemovel:** um percurso para seguir, musicas, uma imagem para o mostrador com foto, as suas respostas rapidas e os icones das apps ao lado das suas notificacoes.
+- **Huawei, lido do relogio:** os ECG, partilhados com as apps que liga, e as verificacoes do ritmo do pulso feitas pela propria pulseira. Os ECG ainda nao foram experimentados num relogio.
+- **Treinos do telemovel na pulseira** e agora um interruptor no ecra da pulseira, desligado por predefinicao. Ligue-o se funcionava na sua.
+- **Coreano:** a app do telemovel e a do relogio estao traduzidas.
+- **Garmin com Wi-Fi (#144):** um relogio com uma rede Wi-Fi guardada envia o treino para a Garmin sozinho e depois nao o oferece a nenhuma app do telemovel. Remova as redes guardadas do relogio e os proximos chegam com uma sincronizacao.
+- **Cores:** a app do telemovel mostra as suas proprias cores em vez das do papel de parede, e as fases do sono veem-se no relogio.
+- **Correcoes:** uma pulseira Huawei calibrada continua a medir o stress; uma pulseira que recusa uma ligacao ja nao se perde; um treino ja escrito nao e lido de novo em cada sincronizacao, e um sem detalhes e escrito na mesma; natacao em piscina, caminhadas e percursos de pulseiras mais antigas chegam completos; o GT 2 diz de que trata um lembrete; os parciais deixam de fora o que se percorreu durante uma pausa.
+
 ## 0.11.2 - 2026-12-21
 
 ### English

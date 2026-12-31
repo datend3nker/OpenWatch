@@ -14,7 +14,7 @@ OpenWatch talks to seven kinds of device. A device of a supported kind usually w
 
 ## Wear OS watches
 
-The OpenWatch watch app runs on Wear OS 3 or later (Android 11, API 30). The phone finds a watch by its name (Galaxy Watch, Pixel Watch, TicWatch, Amazfit, OnePlus Watch) or, for any other name, once the OpenWatch watch app runs on it. The Samsung sources (heart rate and HRV from the Samsung Health Platform, skin temperature and SpO2 at night) exist on Samsung watches only.
+The OpenWatch watch app runs on Wear OS 3 or later (Android 11, API 30). The phone finds a watch by its name (Galaxy Watch, Pixel Watch, TicWatch, OnePlus Watch) or, for any other name, once the OpenWatch watch app runs on it. The Samsung sources (heart rate and HRV from the Samsung Health Platform, skin temperature and SpO2 at night) exist on Samsung watches only.
 
 | Watch | Wear OS | Status | What was checked | Source |
 |---|---|---|---|---|
@@ -25,7 +25,6 @@ The OpenWatch watch app runs on Wear OS 3 or later (Android 11, API 30). The pho
 | Mobvoi TicWatch Pro 5 | Wear OS 4 | Tested | The tiles | Developer |
 | OnePlus Watch 2R | Wear OS 5 (Android 14) | Reported | Found by the phone and connected since 0.5.0 ([#77](https://github.com/Hale-MTU/OpenWatch/pull/77)); background sync and battery not yet reported | [#76](https://github.com/Hale-MTU/OpenWatch/issues/76) |
 | Google Pixel Watch | | Expected | Recognised by name; a test is under way | [#76](https://github.com/Hale-MTU/OpenWatch/issues/76) |
-| Amazfit (Wear OS models) | | Expected | Recognised by name | |
 
 ### Reporting a watch
 
@@ -71,7 +70,8 @@ OpenWatch speaks Huawei's own Bluetooth protocol and asks each band what it can 
 | HUAWEI Band 2, 2 Pro, 3, 3 Pro, 3e, 4, 4 Pro, 4e, 6, 7, 8, 9, 10, 11 Pro | Expected | Recognised by name; untried | |
 | HUAWEI WATCH FIT, WATCH GT, WATCH GT 2e | Expected | Recognised by name; untried | |
 | Honor Band 3, 4, 5, 6, Honor Watch | Expected | Recognised by name; untried | |
-| HUAWEI WATCH D2, WATCH D3 | Expected | Recognised by name in pairing mode, or once paired with Android; blood pressure read as a WATCH D3 is known to send it; untried | [Watches](watches.md#huawei-bands) |
+| HUAWEI WATCH D2 | Tested | Pairing with its Huawei ID and no reset, already paired with Android; blood pressure readings, those of a 24-hour measurement too, with no Huawei app on the phone; the pulse of a reading not checked | [#181](https://github.com/Hale-MTU/OpenWatch/issues/181) |
+| HUAWEI WATCH D3 | Expected | Recognised by name in pairing mode, or once paired with Android; blood pressure read as a WATCH D3 is known to send it; untried | [Watches](watches.md#huawei-bands) |
 
 Not supported: Honor Band 7, 9 and 10 (another service and pairing), Huawei earbuds, and a firmware update of the band.
 
@@ -100,13 +100,16 @@ A reading reaches Health Connect soon after you take it, with the phone in range
 
 ## Standard Bluetooth devices
 
-Devices on the Bluetooth standard health profiles are supported as one kind, whatever the brand: a heart rate strap (Heart Rate profile), a bike's speed and cadence sensor (Cycling Speed and Cadence profile), a power meter (Cycling Power profile), a running foot pod (Running Speed and Cadence profile), a blood pressure monitor (Blood Pressure profile), a weight scale (Weight Scale profile) and a glucose meter (Glucose profile). No model has been reported yet.
+Devices on the Bluetooth standard health profiles are supported as one kind, whatever the brand: a heart rate strap (Heart Rate profile), a bike's speed and cadence sensor (Cycling Speed and Cadence profile), a power meter (Cycling Power profile), a running foot pod (Running Speed and Cadence profile), a blood pressure monitor (Blood Pressure profile), a weight scale (Weight Scale profile) and a glucose meter (Glucose profile). One model has been reported so far, the Amazfit Helio Strap.
 
 A strap, a bike's sensor and a foot pod are sensors: adding one looks once at which of those four profiles it has (a power meter may also be a speed sensor, a strap a foot pod), and it is read while its screen is open or an app records with it over OpenLink. A recording in OpenVitals takes all of them: the strap's heart rate, which OpenWatch also writes a minute at a time, so OpenVitals writes no copy; and a bike's speed, the distance its wheel turns, its cadence and power, and a foot pod's speed and steps a minute, which OpenVitals writes with the workout. A recording follows only the sensors its workout reads: a run leaves a power meter alone, a ride a foot pod. A speed sensor's screen has the wheel's circumference (2,100 mm unless you type another); a change counts from the next turn. A Wahoo TICKR X counts each foot's fall twice, so its count is halved.
 
+A watch or band that can broadcast its heart rate (an Amazfit Helio Strap, for one) is added the same way, under Other devices and not under Pair a watch, and only while it broadcasts. The Helio Strap in the report broadcast all the time and was found with no change in Gadgetbridge. If yours is connected to Gadgetbridge and is not listed, try two of its connection settings there: **3rd party realtime HR access** and **Visible while connected**.
+
 | Device | Status | What it gives |
 |---|---|---|
-| Heart rate strap | Expected | Live heart rate, one Health Connect record a minute while it is collected |
+| Amazfit Helio Strap | Tested | Live heart rate on its screen and in a workout OpenVitals records, beside Gadgetbridge ([#188](https://github.com/Hale-MTU/OpenWatch/issues/188)) |
+| Another heart rate strap | Expected | Live heart rate, one Health Connect record a minute while it is collected |
 | Speed and cadence sensor | Expected | Live speed, wheel distance and crank cadence, to the app that records |
 | Power meter | Expected | Live power and crank cadence, to the app that records |
 | Running foot pod | Expected | Live speed and steps a minute, to the app that records |

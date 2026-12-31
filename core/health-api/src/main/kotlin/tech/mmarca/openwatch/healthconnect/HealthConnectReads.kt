@@ -56,6 +56,18 @@ interface HealthConnectReads {
         action: suspend (List<Record>) -> Unit,
     )
 
+    /**
+     * This app's own records of [recordType] in `[start, end)`, a page at a time. The write grant of the
+     * type is enough, where [forEachSyncRecordPage] is refused without the read grant, and the answer is
+     * the same in the background. With neither grant it throws.
+     */
+    suspend fun forEachOwnRecordPage(
+        recordType: KClass<out Record>,
+        start: Instant,
+        end: Instant,
+        action: suspend (List<Record>) -> Unit,
+    )
+
     /** The time spans of every exercise session overlapping `[start, end)`, from any app. */
     suspend fun readExerciseSessionRanges(start: Instant, end: Instant): List<ClosedRange<Instant>>
 

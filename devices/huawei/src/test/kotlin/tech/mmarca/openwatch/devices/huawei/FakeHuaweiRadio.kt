@@ -1,5 +1,10 @@
 package tech.mmarca.openwatch.devices.huawei
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+
 /**
  * The radio as a test drives it: each session a fresh simulated Band 11, which remembers the
  * phones it paired with from one session to the next, as a real band does.
@@ -30,8 +35,30 @@ class FakeHuaweiRadio(
 
     override fun offersSerialChannel(address: String): Boolean = serialChannel
 
-    override suspend fun <T> withHeldTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T? =
-        withTransport(address, classic, owner, body)
+    private var heldWork: Job? = null
+    private var heldYielded = false
+
+    /**
+     * Makes the held session now running give up the radio to another task, as the real radio does
+     * when something else asks for it: the body is cancelled and [withHeldTransport] returns null.
+     */
+    fun yieldHeldLink() {
+        heldYielded = true
+        heldWork?.cancel()
+    }
+
+    override suspend fun <T> withHeldTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T? {
+        heldYielded = false
+        return coroutineScope {
+            val work = async { withTransport(address, classic, owner, body) }
+            heldWork = work
+            try {
+                work.await()
+            } catch (cancelled: CancellationException) {
+                if (heldYielded) null else throw cancelled
+            }
+        }
+    }
 
     override suspend fun <T> withTransport(address: String, classic: Boolean, owner: String, body: suspend (HuaweiTransport) -> T): T {
         failure?.let { throw it }

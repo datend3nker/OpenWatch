@@ -1,0 +1,1 @@
+Amazfit Helio Strapi käsitletakse nüüd pulsiandurina: lisa see jaotises Muud seadmed ja selle pulss võib jõuda treeningusse, mida OpenVitals salvestab. Seni peeti iga Amazfiti Wear OS-i kellaks ja pakuti kellana, kus see pulssi ei andnud. Kui lisasid selle kellana, eemalda see ja lisa uuesti. See leitakse ainult siis, kui see oma pulssi edastab. Helio Strapil veel proovimata.
