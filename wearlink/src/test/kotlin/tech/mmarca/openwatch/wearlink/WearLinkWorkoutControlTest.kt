@@ -210,6 +210,8 @@ class WearLinkWorkoutControlTest {
         val token = WearLinkToken.generate()
         val loopback = Loopback().also { it.trust.tokens[it.phoneAddress] = token }
         val (session, _) = session(loopback, setOf("hr", "lv", "nx", "zz"))
+        // The server records the announcement after its answer to the hello: a round trip puts it behind us.
+        session.ping()
         session.close()
         assertEquals(setOf("hr", "lv", "nx", "zz"), loopback.handler.phoneAnnounced)
     }
