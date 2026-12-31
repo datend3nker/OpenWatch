@@ -69,6 +69,8 @@ internal fun GoalEditor(
     onCycle: () -> Unit,
     gpsMode: GpsSaver.Mode? = null,
     onGpsModeChange: (GpsSaver.Mode) -> Unit = {},
+    poolLengthMetres: Int? = null,
+    onPoolLengthChange: () -> Unit = {},
     onStart: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -116,6 +118,18 @@ internal fun GoalEditor(
                         onClick = { onGpsModeChange(gpsMode.next()) },
                         label = { Text(stringResource(gpsModeLabel(gpsMode))) },
                         secondaryLabel = { Text(stringResource(gpsModeNote(gpsMode)), maxLines = 2) },
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
+                }
+            }
+            if (poolLengthMetres != null) {
+                item(key = "pool_length") {
+                    Button(
+                        onClick = onPoolLengthChange,
+                        label = { Text(stringResource(R.string.settings_pool_length)) },
+                        secondaryLabel = { Text(stringResource(R.string.settings_pool_length_metres, poolLengthMetres)) },
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                         transformation = SurfaceTransformation(spec),

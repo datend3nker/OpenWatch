@@ -9,12 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -38,7 +39,10 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tech.mmarca.openwatch.wear.LowerButtonMachine
 import tech.mmarca.openwatch.wear.R
@@ -54,6 +58,7 @@ import tech.mmarca.openwatch.wear.workout.WorkoutPlans
 import tech.mmarca.openwatch.wear.workout.WorkoutSnapshot
 import tech.mmarca.openwatch.wear.workout.WorkoutViewModel
 import tech.mmarca.openwatch.wear.workout.sportName
+import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
 import tech.mmarca.openwatch.wearlink.WorkoutSport
 
 /**
@@ -79,6 +84,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
     val hasWeight by viewModel.hasWeight.collectAsStateWithLifecycle()
     val sensors by viewModel.sensors.collectAsStateWithLifecycle()
     val figures by viewModel.figures.collectAsStateWithLifecycle()
+    val swim by viewModel.swim.collectAsStateWithLifecycle()
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingGoal by rememberSaveable { mutableStateOf(WorkoutGoal.Open.id) }
     var pendingSaver by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -142,6 +148,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                     unitSystem = unitSystem,
                     onDone = done,
                     figures = figures,
+                    swim = swim,
                     recovery = state.recovery?.falls,
                 )
             }
@@ -222,6 +229,9 @@ internal data class GoalMeasures(val route: Boolean, val weight: Boolean, val zo
 internal fun goalPercentOf(goal: WorkoutGoal, snapshot: WorkoutSnapshot, reached: Boolean): Int? =
     goal.progress(snapshot)?.let { (it * 100).toInt().coerceIn(0, 100) } ?: if (reached) 100 else null
 
+/** Saves the pool length one after the other in the order of the taps, and on after the picker is left. */
+private val poolLengthWrites = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+
 /**
  * The goal screen: "no goal", the training plan and each kind the sport offers, cycled by a tap, a kind's numbers set
  * below, from what the wearer set last, which stays while the button goes round the other kinds. The training plan
@@ -252,6 +262,11 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
     val kind = kinds.firstOrNull { it.key == current }
     val plan = plans.getOrNull(planIndex).takeIf { current == PLAN }
     val goal = kind?.let { edited[it] ?: last[it] ?: it.default } ?: plan?.goal ?: WorkoutGoal.Open
+    // A pool swim's length is chosen here too, the same setting as in the settings: the last one stays.
+    var poolLength by remember(sport) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(sport) {
+        if (sport == WorkoutSport.SWIMMING_POOL) poolLength = withContext(Dispatchers.IO) { WearSettings.read(context).poolLengthMetres }
+    }
     GoalEditor(
         goal = goal,
         onGoalChange = { changed -> GoalKind.of(changed)?.let { edited[it] = changed } },
@@ -264,6 +279,15 @@ private fun GoalPicker(sport: WorkoutSport, allMeasures: GoalMeasures, onPick: (
         },
         gpsMode = mode,
         onGpsModeChange = { modeChoice = it },
+        poolLengthMetres = poolLength,
+        onPoolLengthChange = {
+            poolLength?.let { current ->
+                val lengths = Preferences.POOL_LENGTHS
+                val next = lengths[(lengths.indexOf(current) + 1) % lengths.size]
+                poolLength = next
+                poolLengthWrites.launch { WearSettings.update(context) { it.copy(poolLengthMetres = next) } }
+            }
+        },
         onStart = {
             GoalTemplates.write(context, goal)
             onPick(goal, mode)

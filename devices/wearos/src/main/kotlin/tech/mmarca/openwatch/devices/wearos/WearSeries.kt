@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.ZoneId
 import tech.mmarca.healthcalculations.model.WearSleepMinute
 import tech.mmarca.openwatch.devices.core.sync.HealthSeries
+import tech.mmarca.openwatch.wearlink.SleepMinuteMapping
 import tech.mmarca.openwatch.wearlink.WearLinkAlarmSample
 import tech.mmarca.openwatch.wearlink.WearLinkAlarmSamples
 import tech.mmarca.openwatch.wearlink.WearLinkDynamics
@@ -73,7 +74,7 @@ object WearOsSeries {
 
     val SLEEP_MINUTES = WearSeries<WearSleepMinute>(
         key = WearLinkProtocol.CAP_SLEEP_MINUTES,
-        parse = { line -> WearLinkProtocol.parseSleepMinute(line)?.let(WearOsSleepMinuteMapping::toDomain) },
+        parse = { line -> WearLinkProtocol.parseSleepMinute(line)?.let(SleepMinuteMapping::toDomain) },
         timeOf = { it.time },
     )
 
