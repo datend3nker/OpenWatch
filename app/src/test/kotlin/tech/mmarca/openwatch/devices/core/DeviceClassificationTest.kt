@@ -90,6 +90,12 @@ class DeviceClassificationTest {
     }
 
     @Test
+    fun `an Amazfit Helio Strap stays a sensor, so the sensors' add flow offers it`() {
+        val verdict = classifyDevice(discovered("Amazfit Helio Strap"), classifiers)
+        assertEquals(DeviceClassification.SENSOR, verdict)
+    }
+
+    @Test
     fun `order matters, Garmin's verdict beats the generic watch name match`() {
         // A name that could match both classifiers: the first in the list wins.
         val verdict = classifyDevice(discovered("Garmin Forerunner 265S"), classifiers)

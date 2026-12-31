@@ -198,6 +198,35 @@ class WearOsWorkoutMetricsTest {
     }
 
     @Test
+    fun `a run has its cadence and stride from the watch's own steps, which the app may write and not read`() = runTest {
+        val end = start.plusSeconds(1_200)
+        // Three kilometres due north at 2.5 m/s, a degree of latitude being about 111.2 km.
+        val route = (0..120L).map { WearOsWorkoutPoint(start.plusSeconds(10 * it), 40.0 + it * 25 / 111_195.0, -3.7, 600.0, 5.0) }
+        fun steps(id: String, count: Long) = (0 until 20L).map { minute ->
+            val from = start.plusSeconds(60 * minute)
+            StepsRecord(from, null, from.plusSeconds(60), null, count, Metadata.autoRecorded(device = Device(type = Device.TYPE_WATCH), clientRecordId = "$id$minute"))
+        }
+        val reads = mockk<HealthConnectReads> {
+            coEvery { readMaxHeartRate(any(), any()) } returns null
+            coEvery { forEachSyncRecordPage(HeartRateRecord::class, any(), any(), any()) } coAnswers {
+                arg<suspend (List<Record>) -> Unit>(3).invoke(listOf(heartRate(start, "wearos_hr_1", 1_200, bpm = 140)))
+            }
+            coEvery { forEachSyncRecordPage(neq(HeartRateRecord::class), any(), any(), any()) } returns Unit
+            // As Health Connect answers an app without READ_STEPS. After the catch-all: MockK takes the last matching answer.
+            coEvery { forEachSyncRecordPage(StepsRecord::class, any(), any(), any()) } throws SecurityException("no READ_STEPS")
+            coEvery { forEachOwnRecordPage(StepsRecord::class, any(), any(), any()) } coAnswers {
+                arg<suspend (List<Record>) -> Unit>(3).invoke(steps("wearos_steps_", 160) + steps("fitbit_", 90))
+            }
+        }
+        val figures = WearOsWorkoutFigures(reads, profile = { BodyProfile(birthYear = 1990) }, zone = { ZoneOffset.UTC })
+
+        val run = figures.summarize(workout.copy(end = end, route = route), salt = "")?.run
+
+        assertEquals(160.0, run!!.averageCadenceStepsPerMinute!!, 1.0)
+        assertEquals(3_000.0 / (160 * 20), run.averageStrideLengthMeters!!, 0.02)
+    }
+
+    @Test
     fun `a failed steps read costs the run's cadence, not the figures`() = runTest {
         val reads = mockk<HealthConnectReads> {
             coEvery { readMaxHeartRate(any(), any()) } returns null
@@ -205,8 +234,7 @@ class WearOsWorkoutMetricsTest {
                 arg<suspend (List<Record>) -> Unit>(3).invoke(listOf(heartRate(start, "wearos_hr_1", 300, bpm = 140)))
             }
             coEvery { forEachSyncRecordPage(neq(HeartRateRecord::class), any(), any(), any()) } returns Unit
-            // After the catch-all: MockK takes the last matching answer.
-            coEvery { forEachSyncRecordPage(StepsRecord::class, any(), any(), any()) } throws SecurityException("no grant")
+            coEvery { forEachOwnRecordPage(StepsRecord::class, any(), any(), any()) } throws SecurityException("no grant")
         }
         val figures = WearOsWorkoutFigures(reads, profile = { BodyProfile(birthYear = 1990) }, zone = { ZoneOffset.UTC })
 

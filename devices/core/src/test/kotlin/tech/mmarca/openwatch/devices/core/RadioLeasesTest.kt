@@ -165,6 +165,32 @@ class RadioLeasesTest {
     }
 
     @Test
+    fun `a held link reclaims its own lapsed lease when no one else wants it`() {
+        // The held link's renewal timer is starved while the CPU sleeps with no band traffic,
+        // so the lease clock passes the TTL and the renew fails. With no waiter and the lease now
+        // free, the holder takes it back and keeps the link up, instead of tearing it down.
+        assertTrue(leases.acquire(ADDRESS, "notifications", 15_000))
+        nowMillis += 20_000
+        assertFalse(leases.renew(ADDRESS, "notifications", 15_000))
+        assertNull(leases.waiter(ADDRESS))
+        assertTrue(leases.acquire(ADDRESS, "notifications", 15_000))
+        assertEquals("notifications", leases.owner(ADDRESS))
+    }
+
+    @Test
+    fun `a held link cannot reclaim a lapsed lease another owner has taken`() {
+        // If the lease lapsed and someone else grabbed the free radio, the held link must not
+        // take it back: the re-acquire fails, and that is when the held link genuinely yields.
+        assertTrue(leases.acquire(ADDRESS, "notifications", 15_000))
+        nowMillis += 20_000
+        assertFalse(leases.renew(ADDRESS, "notifications", 15_000))
+        assertTrue(leases.acquire(ADDRESS, "sync", 15_000))
+
+        assertFalse(leases.acquire(ADDRESS, "notifications", 15_000))
+        assertEquals("sync", leases.owner(ADDRESS))
+    }
+
+    @Test
     fun `release keeps the address unavailable for the settle window`() {
         // Android closes a BluetoothGatt asynchronously; a connect inside that window is the collision the lease prevents.
         assertTrue(leases.acquire(ADDRESS, "sync", 10_000))
