@@ -1,14 +1,13 @@
-package tech.mmarca.openwatch.devices.wearos
+package tech.mmarca.openwatch.wearlink
 
 import java.time.Instant
 import java.time.ZoneOffset
 import tech.mmarca.healthcalculations.model.SleepMinuteKind
 import tech.mmarca.healthcalculations.model.WearMinuteFlags
 import tech.mmarca.healthcalculations.model.WearSleepMinute
-import tech.mmarca.openwatch.wearlink.WearLinkProtocol
 
 /** The wire row in physical units. Pure. */
-object WearOsSleepMinuteMapping {
+object SleepMinuteMapping {
 
     fun toDomain(m: WearLinkProtocol.SleepMinute): WearSleepMinute = WearSleepMinute(
         time = Instant.ofEpochMilli(m.epochMillis),

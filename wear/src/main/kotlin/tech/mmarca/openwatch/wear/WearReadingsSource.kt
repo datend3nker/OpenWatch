@@ -26,6 +26,7 @@ import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
 import tech.mmarca.openwatch.wear.workout.WorkoutStore
 import tech.mmarca.openwatch.wear.workout.workoutActiveKcal
 import tech.mmarca.openwatch.wearlink.DaySummary
+import tech.mmarca.openwatch.wearlink.WatchNightSummary
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
 import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
@@ -56,6 +57,9 @@ internal class WearReadingsSource(
     private val bodyProfile: () -> BodyProfile = { BodyProfile() },
 ) {
     private val pastDays = HashMap<LocalDate, DayReadings>()
+
+    /** Each day's own night, with the state of the minutes it was worked out from. */
+    private val ownNights = HashMap<LocalDate, Pair<Long, DaySummary?>>()
     private val workouts = WorkoutStore(MetricStoreWorkoutRows(store))
 
     /** A saved workout's energy is worked out once: the key changes with its header, its pauses or the body. */
@@ -95,12 +99,41 @@ internal class WearReadingsSource(
                     // The count's present value is the read the refresh starts with; each write after it asks for one more.
                     merge(refreshes(), store.updates(WearMetrics.STEPS).drop(1)).conflate().collect {
                         val today = LocalDate.now(clock)
-                        send(Readings(load(basis, phone, today), WearReadings.sleepStages(phone, today), SleepNight.of(phone[today.toEpochDay()])))
+                        val figures = withOwnNights(phone, today)
+                        send(Readings(load(basis, figures, today), WearReadings.sleepStages(figures, today), SleepNight.of(figures[today.toEpochDay()])))
                         delay(MIN_REFRESH_MILLIS)
                     }
                 }
             }
     }.flowOn(Dispatchers.IO)
+
+    /**
+     * The phone's figures, with the nights and resting heart rates it has not
+     * sent worked out from the watch's own minutes ([WatchNightSummary]). A
+     * night is estimated once: again only for today's, as half hours of new
+     * minutes come in.
+     */
+    internal fun withOwnNights(phone: Map<Long, DaySummary>, today: LocalDate): Map<Long, DaySummary> {
+        val zone = clock.zone
+        val figures = phone.toMutableMap()
+        ownNights.keys.retainAll { it > today.minusDays(DAYS.toLong()) }
+        for (date in (DAYS - 1 downTo 0).map { today.minusDays(it.toLong()) }) {
+            val day = date.toEpochDay()
+            if (phone[day]?.sleepMinutes != null && phone[day]?.restingBpm != null) continue
+            WatchNightSummary.fill(phone[day], ownNight(date, today, zone))?.let { figures[day] = it }
+        }
+        return figures
+    }
+
+    private fun ownNight(date: LocalDate, today: LocalDate, zone: ZoneId): DaySummary? {
+        // A past day's window is closed: what was worked out once stands.
+        ownNights[date]?.takeIf { date < today && it.first == CLOSED }?.let { return it.second }
+        val from = date.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val rows = store.since(WearMetrics.SLEEP_MINUTES, from - 1, ROW_LIMIT, date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
+        val state = if (date < today) CLOSED else (rows.lastOrNull()?.epochMillis ?: 0L) / NIGHT_AGAIN_MILLIS
+        ownNights[date]?.takeIf { it.first == state }?.let { return it.second }
+        return WatchNightSummary.of(rows, date, zone).also { ownNights[date] = state to it }
+    }
 
     /** A read now and one every [REFRESH_MILLIS]. */
     private fun refreshes(): Flow<Unit> = flow {
@@ -215,6 +248,8 @@ internal class WearReadingsSource(
 
         /** Above a week of workouts at any pace a wearer records them. */
         const val MAX_WORKOUTS = 200
+        const val NIGHT_AGAIN_MILLIS = 30 * 60_000L
+        const val CLOSED = -1L
         const val MINUTE_MILLIS = 60_000L
         const val MILLIS_PER_SECOND = 1000L
     }
