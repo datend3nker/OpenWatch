@@ -17,6 +17,7 @@ import tech.mmarca.openwatch.wear.WearMetrics
 import tech.mmarca.openwatch.wear.WearSettings
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
 import tech.mmarca.openwatch.wearlink.WearLinkProtocol
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 import tech.mmarca.openwatch.wearlink.WorkoutSport
 
 /** What the offer of a walk the watch saw reads from a real store: offered once, not during a workout, not when switched off. */
@@ -68,6 +69,30 @@ class ActivityDetectionMonitorTest {
         running = false
         now += 60_000L
         assertNull(monitor.look())
+    }
+
+    @Test
+    fun `nothing begins within ten minutes of a saved workout's end`() {
+        val end = t0 + 30 * 60_000L
+        val swim = WearLinkWorkout(t0, end, WorkoutSport.SWIMMING_POOL.exerciseType, null, null, null)
+        assertTrue(WorkoutStore(MetricStoreWorkoutRows(store)).finish(swim, end))
+        walk(end + 60_000L, 15)
+
+        assertNull(monitor.look())
+
+        walk(end + 30 * 60_000L, 15)
+        assertEquals(end + 30 * 60_000L, monitor.look()?.startMillis)
+    }
+
+    @Test
+    fun `a workout the detection ended itself asks for no wait, after a restart too`() {
+        val end = t0 + 30 * 60_000L
+        val ride = WearLinkWorkout(t0, end, WorkoutSport.BIKING.exerciseType, null, null, null)
+        assertTrue(WorkoutStore(MetricStoreWorkoutRows(store)).finish(ride, end))
+        store.setState(ActivityDetectionMonitor.OWN_END_KEY, end.toString())
+        walk(end + 60_000L, 15)
+
+        assertEquals(end + 60_000L, monitor.look()?.startMillis)
     }
 
     @Test

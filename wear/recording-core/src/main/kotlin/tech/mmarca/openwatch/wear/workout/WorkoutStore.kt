@@ -118,6 +118,9 @@ class WorkoutStore(private val rows: WorkoutRows) {
         return rows.replaceHeader(header.copy(distanceMetres = distanceMetres ?: header.distanceMetres, pauses = emptyList(), route = emptyList()))
     }
 
+    /** The latest end of the workouts started after [sinceMillis], from the headers alone: no route is read. */
+    fun latestEnd(sinceMillis: Long, limit: Int): Long? = rows.headers(sinceMillis, limit).items.maxOfOrNull { it.endMillis }
+
     /** The points stored for the workout that began at [startMillis], for a tracker taking over after a restart. */
     fun pointsSince(startMillis: Long, untilMillis: Long): List<WearLinkWorkout.RoutePoint> = rows.points(startMillis, untilMillis)
 

@@ -525,6 +525,13 @@
     <string name="settings_toggle_record_motion">Motion data</string>
     <string name="settings_toggle_platform_motion">Movement from platform</string>
     <string name="settings_page_on">%1$d of %2$d on</string>
+    <string name="summary_lengths">Lengths</string>
+    <string name="summary_length">%1$d · %2$s</string>
+    <string name="swim_style_freestyle">Freestyle</string>
+    <string name="swim_style_backstroke">Backstroke</string>
+    <string name="swim_style_breaststroke">Breaststroke</string>
+    <string name="swim_style_butterfly">Butterfly</string>
+    <string name="swim_style_unknown">Unknown</string>
     <string name="settings_pool_length">Pool length</string>
     <string name="settings_pool_length_metres">%d m</string>
     <string name="phone_settings_pool_length">Pool length</string>
