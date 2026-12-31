@@ -505,6 +505,8 @@
     <string name="sleep_rating_title">How did you sleep?</string>
     <string name="sleep_rating_body">Rate last night from 1 to 5.</string>
     <string name="settings_move_reminder_hours_explained">After 50 minutes of sitting in your reminder hours, the watch reminds you to get up, and says how much of the week\'s 150 cardio minutes is still missing. After 30 cardio minutes in a day, only after 100 minutes. Not while you sleep or record a workout.</string>
+    <string name="phone_settings_move_from">From (hour, 0–23)</string>
+    <string name="phone_settings_move_until">Until (hour, 1–24)</string>
     <string name="settings_move_hours">Reminder hours</string>
     <string name="settings_move_hours_summary">%1$d:00–%2$d:00 · %3$d/7 days</string>
     <string name="settings_move_hours_from">From</string>

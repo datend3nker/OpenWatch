@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear
 
+import java.time.DayOfWeek
 import tech.mmarca.healthcalculations.insights.HeartRateZones
 import tech.mmarca.healthcalculations.insights.MetricDailyGoalKey
 import tech.mmarca.healthcalculations.preferences.BiologicalSex
@@ -62,9 +63,9 @@ data class WatchPreferences(
      * where the watch lists the estimate. Off until the wearer switches it on.
      */
     val sweatLoss: Boolean = false,
-    /** A reminder to move after fifty minutes of sitting by day (`MoveReminder`). On the watch only. */
+    /** A reminder to move after fifty minutes of sitting by day (`MoveReminder`). */
     val moveReminder: Boolean = true,
-    /** The hours and weekdays the move reminder may come in. On the watch only. */
+    /** The hours and weekdays the move reminder may come in. */
     val moveHours: MoveHours = MoveHours(),
     /** One low-key notification in the morning asking for the night's 1 to 5 rating (`SleepRatingPrompt`). On the watch only. */
     val sleepRatingPrompt: Boolean = true,
@@ -178,7 +179,10 @@ object WearPreferenceCodec {
         Preferences.SKIN_SENSOR to flag(abilities.skinSensor),
         Preferences.SKIN_GRANTED to flag(abilities.skinGranted),
         Preferences.SPO2_GRANTED to flag(abilities.spo2Granted),
-    )
+        Preferences.MOVE_REMINDER to flag(preferences.moveReminder),
+        Preferences.MOVE_START_HOUR to preferences.moveHours.startHour.toString(),
+        Preferences.MOVE_END_HOUR to preferences.moveHours.endHour.toString(),
+    ) + DayOfWeek.entries.associate { Preferences.moveDay(it.value) to flag(it in preferences.moveHours.days) }
 
     /**
      * [preferences] with [key] set to [value], or null for a key the phone may
@@ -230,7 +234,20 @@ object WearPreferenceCodec {
             Preferences.OFF -> preferences.copy(sex = null)
             else -> null
         }
-        else -> null
+        Preferences.MOVE_REMINDER -> flag(value)?.let { preferences.copy(moveReminder = it) }
+        Preferences.MOVE_START_HOUR -> value.toIntOrNull()?.takeIf { it in 0 until preferences.moveHours.endHour }
+            ?.let { preferences.copy(moveHours = preferences.moveHours.copy(startHour = it)) }
+        Preferences.MOVE_END_HOUR -> value.toIntOrNull()?.takeIf { it in preferences.moveHours.startHour + 1..24 }
+            ?.let { preferences.copy(moveHours = preferences.moveHours.copy(endHour = it)) }
+        else -> moveDay(preferences, key, value)
+    }
+
+    /** [preferences] with the weekday of [key] switched as [value] says, or null when [key] is no weekday. */
+    private fun moveDay(preferences: WatchPreferences, key: String, value: String): WatchPreferences? {
+        val day = DayOfWeek.entries.firstOrNull { Preferences.moveDay(it.value) == key } ?: return null
+        val on = flag(value) ?: return null
+        val days = if (on) preferences.moveHours.days + day else preferences.moveHours.days - day
+        return preferences.copy(moveHours = preferences.moveHours.copy(days = days))
     }
 
     private val MAX_HEART_RATE_RANGE = 100..230

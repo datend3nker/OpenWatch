@@ -1,6 +1,8 @@
 package tech.mmarca.openwatch.wear
 
 import android.content.Context
+import java.time.DayOfWeek
+import java.time.format.TextStyle
 import tech.mmarca.openwatch.wear.sources.SourceChoice
 import tech.mmarca.openwatch.wear.sources.SourceChoices
 import tech.mmarca.openwatch.wearlink.HeartRateInterval
@@ -140,6 +142,20 @@ internal object PhoneSettings {
             add(goal(Preferences.GOAL_STEPS, R.string.phone_settings_goal_steps, Preferences.STEP_GOAL_RANGE, clearable = true))
             add(goal(Preferences.GOAL_ACTIVE_KCAL, R.string.phone_settings_goal_active_kcal, Preferences.ACTIVE_KCAL_GOAL_RANGE, clearable = true))
             add(goal(Preferences.GOAL_WATER_ML, R.string.phone_settings_goal_water_ml, Preferences.WATER_GOAL_RANGE, clearable = false))
+            // Under the goals: the hours and days follow the switch, as on the watch.
+            val move = R.string.settings_toggle_move_reminder
+            add(setting(move, Preferences.MOVE_REMINDER, R.string.settings_toggle_move_reminder, onOff, info = text(R.string.settings_move_reminder_hours_explained)))
+            if (on(Preferences.MOVE_REMINDER)) {
+                // Each range ends at the other hour, so the phone's field refuses a start after the end.
+                val hours = preferences.moveHours
+                add(setting(move, Preferences.MOVE_START_HOUR, R.string.phone_settings_move_from, Control.Number(0, hours.endHour - 1)))
+                add(setting(move, Preferences.MOVE_END_HOUR, R.string.phone_settings_move_until, Control.Number(hours.startHour + 1, 24)))
+                val locale = context.resources.configuration.locales[0]
+                DayOfWeek.entries.forEach { day ->
+                    val key = Preferences.moveDay(day.value)
+                    add(Setting(key, text(move), day.getDisplayName(TextStyle.FULL_STANDALONE, locale), held.getValue(key), onOff))
+                }
+            }
             add(
                 setting(
                     R.string.phone_settings_area_display, Preferences.UNIT_SYSTEM, R.string.settings_units,

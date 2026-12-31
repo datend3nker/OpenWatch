@@ -82,4 +82,6 @@ After 50 minutes of sitting in your reminder hours (by default every day between
 
 **Reminder hours**, the row under the switch, sets them: tap **From** or **Until** for an hour later, long-press for an hour earlier, and switch the weekdays. Hours do not run past midnight.
 
+On the phone the same settings are in the watch's panel under **Move reminder**, below **Daily goals**: the switch, the two hours and the weekdays. The watch holds them, so it works without the phone, and whichever side changed last counts.
+
 The reminder also looks at your cardio minutes (intensity minutes, vigorous ones counting double) from the watch's own heart rate and workouts. After 30 or more today it takes 100 minutes of sitting instead of 50. While the week, from Monday, is short of 150, the reminder says how many are missing. The watch counts the heart rate only when your age (from the body profile) or a maximum heart rate is set; without either, only workouts count.

@@ -88,6 +88,23 @@ object WearLinkPreferences {
     const val POOL_LENGTH: String = "pool_length"
     val POOL_LENGTHS: List<Int> = listOf(25, 50)
 
+    /**
+     * The reminder to move after long sitting. [OFF] / [ON]. An older watch sends neither this nor
+     * the hours and days below.
+     */
+    const val MOVE_REMINDER: String = "move_reminder"
+
+    /** The hour of the day the move reminder may come from, `0` to `23` and before [MOVE_END_HOUR]. */
+    const val MOVE_START_HOUR: String = "move_start"
+
+    /** The hour the move reminder ends at, `1` to `24` (midnight) and after [MOVE_START_HOUR]. */
+    const val MOVE_END_HOUR: String = "move_end"
+
+    /** Whether the move reminder comes on the weekday [isoDay], `1` (Monday) to `7`. [OFF] / [ON]. */
+    fun moveDay(isoDay: Int): String = "$MOVE_DAY_PREFIX$isoDay"
+
+    const val MOVE_DAY_PREFIX: String = "move_day_"
+
     /** A workout keeps its raw motion readings in a file, for study. [OFF] / [ON]. */
     const val RECORD_MOTION: String = "record_motion"
 

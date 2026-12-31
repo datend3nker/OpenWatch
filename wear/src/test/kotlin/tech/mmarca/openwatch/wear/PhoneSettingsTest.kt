@@ -3,10 +3,12 @@ package tech.mmarca.openwatch.wear
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.DayOfWeek
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -78,6 +80,21 @@ class PhoneSettingsTest {
             }
             if (setting.control !is Control.Number) assertTrue("${setting.key} holds one of its values", setting.value in values)
         }
+    }
+
+    @Test
+    fun `the move reminder's hours and days are the phone's to change, and never cross`() {
+        val move = described().filter { it.key.startsWith("move_") }
+        assertEquals(10, move.size)
+        assertEquals(1, described(held = preferences.copy(moveReminder = false)).count { it.key.startsWith("move_") })
+
+        fun apply(key: String, value: String) = WearPreferenceCodec.apply(preferences, abilities, key, value)
+        assertEquals(MoveHours(startHour = 9), apply(Preferences.MOVE_START_HOUR, "9")?.moveHours)
+        assertEquals(MoveHours(endHour = 24), apply(Preferences.MOVE_END_HOUR, "24")?.moveHours)
+        assertEquals(MoveHours(days = DayOfWeek.entries.toSet() - DayOfWeek.SUNDAY), apply(Preferences.moveDay(7), Preferences.OFF)?.moveHours)
+        assertNull(apply(Preferences.MOVE_START_HOUR, "21"))
+        assertNull(apply(Preferences.MOVE_END_HOUR, "8"))
+        assertNull(apply(Preferences.moveDay(8), Preferences.ON))
     }
 
     @Test
