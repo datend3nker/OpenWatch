@@ -89,6 +89,9 @@ class WorkoutTracker(
     /** The GPS saving mode ([GpsSaver]): no route is kept, no auto-pause, a speed is current for longer. Needs [useGps]. */
     val gpsSaver: Boolean = false,
 ) {
+    /** Not on snow: the height gained there is the lift's. */
+    private val countsAscent = sport.elevation && !sport.savesGps
+
     private val pauses = ArrayList<WearLinkWorkout.Pause>()
     private var pausedSince: Long? = null
 
@@ -210,6 +213,7 @@ class WorkoutTracker(
             if (seconds > RESET_AFTER_SECONDS) anchor = fix
             return null
         }
+        if (gpsSaver && isJump(last, fix, implied)) return null
         val jitter = maxOf(MIN_STEP_METRES, (accuracy ?: 0.0) / 2)
         if (metres < jitter) return null
         distance += metres
@@ -225,8 +229,20 @@ class WorkoutTracker(
 
     /** The highest speed so far: the fix's own speed where it has a usable one, else the one between two fixes. Never smoothed. */
     private fun noteTop(fix: WorkoutFix, derived: Double?) {
-        val seen = fix.speedMetresPerSecond?.takeIf { it >= 0.0 && it <= maxSpeed() } ?: derived ?: return
+        // A reported speed counts only where the movement between the fixes bears it out: one bad fix
+        // would otherwise stand for the whole workout.
+        val moved = derived ?: return
+        val seen = fix.speedMetresPerSecond?.takeIf { it >= 0.0 && it <= maxSpeed() && it <= moved * TOP_FACTOR + TOP_MARGIN } ?: moved
         if (seen > (topSpeed ?: 0.0)) topSpeed = seen
+    }
+
+    /**
+     * A fix far from the last one that neither of the two receiver speeds explains. Over ten seconds
+     * the sport's speed limit alone lets a jump of hundreds of metres through.
+     */
+    private fun isJump(last: WorkoutFix, fix: WorkoutFix, implied: Double): Boolean {
+        val reported = listOfNotNull(last.speedMetresPerSecond, fix.speedMetresPerSecond).maxOrNull() ?: return false
+        return implied > reported * JUMP_FACTOR + JUMP_MARGIN
     }
 
     /** A barometer reading, for the metres descended. */
@@ -236,7 +252,8 @@ class WorkoutTracker(
 
     private fun noteSpeed(fix: WorkoutFix, derived: Double) {
         val measured = fix.speedMetresPerSecond?.takeIf { it >= 0.0 && it <= maxSpeed() } ?: derived
-        speed = speed?.let { it * 0.6 + measured * 0.4 } ?: measured
+        // With a fix every ten seconds an average over the last ones lags by half a minute.
+        speed = if (gpsSaver) measured else speed?.let { it * 0.6 + measured * 0.4 } ?: measured
         speedAt = fix.epochMillis
     }
 
@@ -378,7 +395,7 @@ class WorkoutTracker(
             } else {
                 null
             },
-            ascentMetres = (ascent / 10.0).roundToInt().takeIf { sport.elevation && ascentByMinute.isNotEmpty() },
+            ascentMetres = (ascent / 10.0).roundToInt().takeIf { countsAscent && ascentByMinute.isNotEmpty() },
             floors = (ascent / 10.0 / AscentCredit.METRES_PER_FLOOR).roundToInt().takeIf { sport.floors && ascentByMinute.isNotEmpty() },
             heartRateBpm = hrNow?.takeIf { now - hrNowAt <= HEART_RATE_STALE_MILLIS },
             averageHeartRateBpm = if (hrCount > 0) (hrSum.toDouble() / hrCount).roundToInt() else null,
@@ -410,7 +427,7 @@ class WorkoutTracker(
             steps = steps.takeIf { sport.steps && stepBaseline != null },
             distanceMetres = distance.roundToInt().coerceAtMost(WearLinkWorkoutLines.MAX_DISTANCE_METRES).takeIf { gps },
             ascentDecimetres = ascentDecimetres().coerceAtMost(WearLinkWorkoutLines.MAX_ASCENT_DECIMETRES)
-                .takeIf { sport.elevation && ascentByMinute.isNotEmpty() },
+                .takeIf { countsAscent && ascentByMinute.isNotEmpty() },
             pauses = clipPauses(pauses, endMillis),
             route = thinned(points.filter { it.epochMillis <= endMillis }),
             sportId = sport.headerId,
@@ -456,6 +473,11 @@ class WorkoutTracker(
         const val MAX_SPEED_SNOW = 45.0
 
         private const val RESET_AFTER_SECONDS = 60.0
+        private const val JUMP_FACTOR = 1.5
+        private const val JUMP_MARGIN = 3.0
+        // Wider: between two fixes of the saving mode a descent's peak is well above the average.
+        private const val TOP_FACTOR = 2.0
+        private const val TOP_MARGIN = 5.0
         private const val MIN_POINT_GAP_MILLIS = 5_000L
         private const val MAX_POINT_GAP_MILLIS = 30_000L
         private const val MIN_POINT_DISTANCE_METRES = 3.0

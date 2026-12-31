@@ -15,6 +15,7 @@ import tech.mmarca.healthcalculations.insights.buildActivitySplits
 import tech.mmarca.healthcalculations.insights.calculateHeartRateRecovery
 import tech.mmarca.healthcalculations.insights.estimateRouteVo2Max
 import tech.mmarca.healthcalculations.insights.estimateWorkoutEnergy
+import tech.mmarca.healthcalculations.insights.WorkoutEnergyMethod
 import tech.mmarca.healthcalculations.insights.timeWeightedMeanHeartRate
 import tech.mmarca.healthcalculations.insights.workoutTrimp
 import tech.mmarca.healthcalculations.model.ExerciseData
@@ -147,6 +148,20 @@ object WorkoutMetrics {
     }
 
     /**
+     * [result] as a workout of [exerciseType] may show it. A day on snow is mostly lifts, queues and
+     * breaks, so the activity's MET over the whole of it would be far too high: those sports take no
+     * estimate when the MET is all there is.
+     */
+    fun forSport(exerciseType: Int, result: WorkoutEnergyResult): WorkoutEnergyResult =
+        if (WorkoutSport.fromExerciseType(exerciseType)?.savesGps == true &&
+            (result as? WorkoutEnergyResult.Estimate)?.method == WorkoutEnergyMethod.COMPENDIUM_MET
+        ) {
+            WorkoutEnergyResult.Unavailable
+        } else {
+            result
+        }
+
+    /**
      * The workout's calories, by health-calculations' one estimate
      * ([estimateWorkoutEnergy], the same OpenVitals uses): Keytel from the
      * time-weighted mean heart rate of the active time, else ACSM from a walk or
@@ -154,7 +169,7 @@ object WorkoutMetrics {
      */
     fun energy(workout: WearLinkWorkout, beats: List<Beat>, profile: BodyProfile, day: LocalDate): WorkoutEnergyResult {
         val windows = activeWindows(workout)
-        return estimateWorkoutEnergy(
+        val result = estimateWorkoutEnergy(
             exerciseType = workout.exerciseType,
             durationMinutes = windows.sumOf { Duration.between(it.start, it.end).toMillis() } / MINUTE_MILLIS,
             meanHeartRateBpm = timeWeightedMeanHeartRate(samples(beats, workout).map { it.time to it.beatsPerMinute }, windows),
@@ -162,6 +177,7 @@ object WorkoutMetrics {
             today = day,
             distanceMeters = workout.distanceMetres?.toDouble()?.takeIf { it > 0.0 },
         )
+        return forSport(workout.exerciseType, result)
     }
 
     /**

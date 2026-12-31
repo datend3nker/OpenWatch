@@ -35,6 +35,8 @@ data class WorkoutUiState(
     val shadow: ShadowStatus? = null,
     /** The laps marked in a workout without a plan, by the phone's `lap`. */
     val laps: Int = 0,
+    /** True while the battery is at the level a workout warns of. */
+    val lowBattery: Boolean = false,
 )
 
 /**

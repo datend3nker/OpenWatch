@@ -60,7 +60,7 @@ class LinkDevices @Inject constructor(
     ) { registered, sync, connections, _, phoneGps ->
         linkDevices(
             registered, sync.syncingDeviceIds, families, connections, sync.attempts,
-            recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes.orEmpty() },
+            recordedExerciseTypes = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.exerciseTypes(device).orEmpty() },
             recordsRoute = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.recordsRoute(device) == true },
             reportsLive = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.reportsLive(device) == true },
             takesLap = { device -> recordedWorkouts.firstOrNull { it.canRecord(device) }?.takesLap(device) == true },

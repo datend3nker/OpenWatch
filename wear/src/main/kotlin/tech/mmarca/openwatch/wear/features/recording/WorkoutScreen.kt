@@ -119,6 +119,7 @@ internal fun WorkoutScreen(unitSystem: UnitSystem, onClose: () -> Unit) {
                         state = snapshot.toRecordingState(sport, sportName(sport)).copy(
                             aheadSeconds = (state.goal as? WorkoutGoal.Pace)?.aheadSeconds(snapshot),
                             locationOff = state.gpsProblem == GpsProblem.LOCATION_OFF,
+                            lowBattery = state.lowBattery,
                             goalPercent = goalPercentOf(state.goal, snapshot.copy(activeKcal = state.activeKcal), state.goalReached),
                             phase = (state.goal as? WorkoutGoal.Interval)?.phaseAt(snapshot.activeSeconds),
                             step = state.steps,
