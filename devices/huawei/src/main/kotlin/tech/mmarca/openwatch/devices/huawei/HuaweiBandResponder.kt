@@ -98,8 +98,31 @@ class HuaweiBandResponder @Inject constructor(
             }
             HuaweiFeatureConfigCheck.isAsked(packet) ->
                 link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiFeatureConfigCheck.upToDate())
-            else -> listeners.firstOrNull { it.handles(packet) }?.handle(device, link, packet)
+            // The band asks whether a firmware update is under way; told it is idle, it stops asking. Plain, as the vendor's app sends it.
+            HuaweiOta.isDeviceRequest(packet) ->
+                link.send(HuaweiOta.SERVICE, HuaweiOta.DEVICE_REQUEST, HuaweiOta.idle(), sealed = false)
+            // A blind experiment (#190): answer the band's home app, which draws the "connect to Huawei Health" card.
+            HuaweiWatchHomeConfig.isAsked(packet) -> {
+                link.send(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiWatchHomeConfig.acknowledge(packet))
+                log.log("datasync from the band's home app acknowledged (experiment)")
+            }
+            else -> {
+                val listener = listeners.firstOrNull { it.handles(packet) }
+                if (listener != null) listener.handle(device, link, packet) else noteUnhandled(packet)
+            }
         }
+    }
+
+    /**
+     * Names a DataSync event no app on the phone took, by the band app that sent it and the
+     * numbers it carried: structure, so a capture of a band shows which of its apps the phone
+     * leaves unanswered (such as one that prompts to install the vendor's app). Nothing else.
+     */
+    private fun noteUnhandled(packet: HuaweiPacket) {
+        if (!packet.isOf(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG)) return
+        val body = packet.tlv()
+        val sender = HuaweiDataSync.sender(body) ?: return
+        log.log("datasync from $sender, not answered: ${HuaweiDataSync.configs(body).joinToString { "${it.id}/${it.action}" }}")
     }
 
     private companion object {

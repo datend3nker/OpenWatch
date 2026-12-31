@@ -231,7 +231,15 @@ class HealthConnectGateway(
         start: Instant,
         end: Instant,
         action: suspend (List<Record>) -> Unit,
-    ) = SyncRecordsReader(clientProvider).forEachRecordPage(recordType, start, end, action)
+    ) = SyncRecordsReader(clientProvider).forEachRecordPage(recordType, start, end, action = action)
+
+    /** This app's own records of [recordType] in `[start, end)`, a page at a time; the write grant is enough. */
+    override suspend fun forEachOwnRecordPage(
+        recordType: KClass<out Record>,
+        start: Instant,
+        end: Instant,
+        action: suspend (List<Record>) -> Unit,
+    ) = SyncRecordsReader(clientProvider).forEachRecordPage(recordType, start, end, setOf(DataOrigin(context.packageName)), action)
 
     /**
      * The `clientRecordId` and version of each of this app's own [recordType] records in

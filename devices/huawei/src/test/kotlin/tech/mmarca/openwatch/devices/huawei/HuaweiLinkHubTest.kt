@@ -90,13 +90,41 @@ class HuaweiLinkHubTest {
         sessions.open(device, "sync") { link -> HuaweiDeviceConfig(link).battery() }
         assertEquals(dials, radio.sessions.size)
 
+        val mark = HuaweiLog.mark()
         band.drop()
         runCurrent()
         assertNull(held.linkFor(device.id))
+        // The capture says why the held session ended: the band dropped the link, not the radio taken.
+        assertTrue(HuaweiLog.lines(since = mark).any { it.endsWith("held link ended: the band dropped the link") })
         advanceTimeBy(31_000)
         runCurrent()
         assertEquals(dials + 1, radio.sessions.size)
         assertNotNull(held.linkFor(device.id))
+    }
+
+    @Test
+    fun `a held session that yields the radio to another task is dialled again soon, not on the failed-dial backoff`() = runTest {
+        val device = paired()
+        val hub = hub()
+        hub.start()
+        runCurrent()
+        assertNotNull(held.linkFor(device.id))
+        val mark = HuaweiLog.mark()
+
+        // Each time the held link gives up the radio to another part of the app, the band is still
+        // there, so it is dialled again within one short pause — the backoff never grows.
+        var dials = radio.sessions.size
+        repeat(3) {
+            radio.yieldHeldLink()
+            runCurrent()
+            assertNull(held.linkFor(device.id))
+            assertTrue(HuaweiLog.lines(since = mark).any { it.endsWith("held link ended: the radio was busy or taken by another task") })
+            advanceTimeBy(31_000)
+            runCurrent()
+            assertEquals(dials + 1, radio.sessions.size)
+            assertNotNull(held.linkFor(device.id))
+            dials = radio.sessions.size
+        }
     }
 
     @Test
@@ -115,6 +143,7 @@ class HuaweiLinkHubTest {
         // Later the band has revoked it: the battery asked first is refused, the link let go.
         clockMillis = 20_000
         radio.sessions.last().first.revoked = true
+        val mark = HuaweiLog.mark()
         val battery = sessions.open(device, "sync") { link ->
             assertTrue(link !== first)
             HuaweiDeviceConfig(link).battery().percent
@@ -124,6 +153,8 @@ class HuaweiLinkHubTest {
         assertTrue(first.isRevoked)
         assertEquals(dials + 1, radio.sessions.size)
         assertNotNull(held.linkFor(device.id))
+        // The capture tells this end apart from a drop: the session was retired, dialled again.
+        assertTrue(HuaweiLog.lines(since = mark).any { it.endsWith("held link ended: the session was retired, dialling again") })
     }
 
     @Test
@@ -141,6 +172,20 @@ class HuaweiLinkHubTest {
         assertEquals("featureManager", answer.string(0x02))
         assertEquals("00", HuaweiDataSync.configs(answer).single().data?.toString(Charsets.US_ASCII))
         assertTrue(band.received.none { it.isOf(0x25, 0x03) })
+    }
+
+    @Test
+    fun `the band's OTA device request is answered idle`() = runTest {
+        paired()
+        hub().start()
+        runCurrent()
+        val band = radio.sessions.last().first
+
+        // The band asks (in plain) whether a firmware update is under way.
+        band.push(HuaweiOta.SERVICE, HuaweiOta.DEVICE_REQUEST, huaweiTlv { int(0x7F, 1) }, sealed = false)
+        runCurrent()
+
+        assertEquals(100_000, band.received.single { it.isOf(HuaweiOta.SERVICE, HuaweiOta.DEVICE_REQUEST) }.tlv().int(0x7F))
     }
 
     @Test

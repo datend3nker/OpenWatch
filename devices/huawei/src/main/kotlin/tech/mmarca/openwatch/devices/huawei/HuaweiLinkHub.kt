@@ -75,18 +75,26 @@ class HuaweiLinkHub @Inject constructor(
             if (store.isRefused(device.id) || store.key(device.id) == null) return
             val began = Instant.now()
             var retired = false
+            var ran = false
+            var yielded = false
             try {
-                retired = sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
+                val outcome = sessions.hold(device, answer = { link -> responder.answer(device, link) }) { link ->
                     // First, while the session is new: the band's clock, its battery, what it is.
                     checkIn.run(device, link)
                     held.put(device.id, link)
+                    ran = true
                     log.log("link held")
                     try {
                         servedUntilRetired(device, link)
                     } finally {
                         held.remove(device.id, link)
                     }
-                } == true
+                }
+                retired = outcome == true
+                // The session ran, then gave up the radio to another task (not a band-side drop, not busy at the start).
+                yielded = outcome == null && ran
+                // Why the held session ended, so a shared capture tells a band-side drop from the radio taken elsewhere.
+                log.log("held link ended: ${endReason(outcome)}")
             } catch (error: CancellationException) {
                 throw error
             } catch (_: HuaweiNotPairedException) {
@@ -95,13 +103,27 @@ class HuaweiLinkHub @Inject constructor(
                 log.log("link not held: ${error::class.simpleName}")
             }
             if (retired) continue
-            // A link that lasted is dialled again soon; dials that keep failing, less and less often.
-            val lasted = Duration.between(began, Instant.now()) > LASTED
-            val wait = if (lasted) MIN_PAUSE else pause
-            pause = if (lasted) MIN_PAUSE else minOf(pause.multipliedBy(2), MAX_PAUSE)
+            // A session that ran and then yielded the radio to another part of the app is healthy —
+            // the band is there — so dial again soon, as a persistent companion would, rather than
+            // on the failed-dial backoff, which is for a band out of reach. A link that lasted is
+            // dialled again soon too; dials that keep failing, less and less often.
+            val soon = yielded || Duration.between(began, Instant.now()) > LASTED
+            val wait = if (soon) MIN_PAUSE else pause
+            pause = if (soon) MIN_PAUSE else minOf(pause.multipliedBy(2), MAX_PAUSE)
             val address = device.address.uppercase()
             withTimeoutOrNull(wait.toMillis()) { near.first { it == address } }
         }
+    }
+
+    /**
+     * Why [outcome] of [HuaweiSessions.hold] ended a held session: the band dropped the link
+     * (false), the band revoked the session so the hub dials again (true), or the radio was busy
+     * or asked for by another part of the app (null). Structure only, for a wearer's shared capture.
+     */
+    private fun endReason(outcome: Boolean?): String = when (outcome) {
+        false -> "the band dropped the link"
+        true -> "the session was retired, dialling again"
+        null -> "the radio was busy or taken by another task"
     }
 
     /** Serves [link] until it drops (false) or is retired (true). */

@@ -35,6 +35,26 @@ class HuaweiDataSyncTest {
     }
 
     @Test
+    fun `the band's home app config is acknowledged, echoing each setting back to it`() {
+        val asked = HuaweiPacket(
+            HuaweiDataSync.SERVICE,
+            HuaweiDataSync.CONFIG,
+            HuaweiDataSync.config(HuaweiWatchHomeConfig.BAND_APP, "com.huawei.health", listOf(HuaweiDataSyncConfig(900_100_013, 2))).encode(),
+        )
+        assertTrue(HuaweiWatchHomeConfig.isAsked(asked))
+
+        val ack = HuaweiWatchHomeConfig.acknowledge(asked)
+        assertEquals(HuaweiWatchHomeConfig.BAND_APP, ack.string(0x02))
+        val entry = ack.child(0x83)!!.child(0x84)!!
+        assertEquals(900_100_013, entry.int(0x05))
+        assertEquals(2, entry.byte(0x06))
+
+        // Not the band's home app, or not a config over DataSync: left to the diagnostic.
+        assertFalse(HuaweiWatchHomeConfig.isAsked(HuaweiPacket(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG, HuaweiDataSync.config("other.app", "com.huawei.health", listOf(HuaweiDataSyncConfig(1, 1))).encode())))
+        assertFalse(HuaweiWatchHomeConfig.isAsked(HuaweiPacket(0x34, HuaweiDataSync.CONFIG, HuaweiDataSync.config(HuaweiWatchHomeConfig.BAND_APP, "com.huawei.health", listOf(HuaweiDataSyncConfig(1, 1))).encode())))
+    }
+
+    @Test
     fun `finding starts and stops the band's alert, where the band has both bits`() {
         val start = HuaweiFindBand.alert(on = true).child(0x83)!!.child(0x84)!!
         assertEquals(HuaweiFindBand.CONFIG_ID, start.int(0x05))

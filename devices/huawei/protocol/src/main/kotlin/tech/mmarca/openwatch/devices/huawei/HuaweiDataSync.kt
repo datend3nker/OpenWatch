@@ -93,3 +93,26 @@ public object HuaweiFeatureConfigCheck {
     public fun upToDate(): HuaweiTlv =
         HuaweiDataSync.config(PHONE_APP, BAND_APP, listOf(HuaweiDataSyncConfig(CONFIG_ID, QUERY, UP_TO_DATE)))
 }
+
+/**
+ * A blind experiment (#190): the band's home app — the one that draws the "connect to Huawei
+ * Health" card on a GT4 — sends config messages over DataSync that no app on the phone answers.
+ * The vendor's Huawei Health would answer. This acknowledges each, echoing its number and action,
+ * as [PHONE_APP] (the phone's Huawei Health package), to test whether an answer stops the card.
+ * It carries nothing of the phone's own. Which source the band expects, and whether a mirror is
+ * the right shape, is a guess until a capture of a band beside the vendor's app settles it.
+ */
+public object HuaweiWatchHomeConfig {
+    public const val BAND_APP: String = "com.huawei.watch.home"
+    private const val PHONE_APP: String = "com.huawei.health"
+
+    /** Whether [packet] is the band's home app sending a config over DataSync. */
+    public fun isAsked(packet: HuaweiPacket): Boolean =
+        packet.isOf(HuaweiDataSync.SERVICE, HuaweiDataSync.CONFIG) &&
+            HuaweiDataSync.sender(packet.tlv()) == BAND_APP &&
+            HuaweiDataSync.configs(packet.tlv()).isNotEmpty()
+
+    /** Acknowledges each setting the home app sent, by its number and action. */
+    public fun acknowledge(packet: HuaweiPacket): HuaweiTlv =
+        HuaweiDataSync.config(PHONE_APP, BAND_APP, HuaweiDataSync.configs(packet.tlv()).map { HuaweiDataSyncConfig(it.id, it.action) })
+}
