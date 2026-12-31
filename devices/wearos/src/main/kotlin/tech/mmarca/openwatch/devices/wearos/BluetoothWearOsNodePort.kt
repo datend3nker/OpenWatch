@@ -166,7 +166,11 @@ class BluetoothWearOsNodePort internal constructor(
         if (sent.command == WearLinkWorkoutControl.Command.FIX) lastFixAt[match.address] = System.nanoTime()
         val outcome = exchange(owner, match, targetAddress, timeout, required, background) {
             it.workoutControl(sent)
-        } ?: return@onIo WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED)
+        } ?: return@onIo if (sent.command == WearLinkWorkoutControl.Command.LAP) {
+            null // A lap the watch does not take leaves its workout running.
+        } else {
+            WearLinkWorkoutControl.State(control.sessionId, WearLinkWorkoutControl.Phase.FAILED, 0L, WearLinkWorkoutControl.REASON_UNSUPPORTED)
+        }
         unwrap(outcome)
     }
 
