@@ -270,6 +270,8 @@ internal object WearReadings {
         entries: List<WearLinkEntry> = emptyList(),
         waterGoalMl: Double = DisplayPreferences.DEFAULT_WATER_GOAL_ML.toDouble(),
         phone: Map<Long, DaySummary> = emptyMap(),
+        workouts: List<EnergySpan> = emptyList(),
+        walking: List<EnergySpan> = emptyList(),
     ): Map<MetricTile, MetricUiState> {
         val today = days.lastOrNull() ?: return emptyMap()
         val thisHour = hourOf(now.toEpochMilli(), zone)
@@ -331,7 +333,7 @@ internal object WearReadings {
                 )
             }
             putEntries(days, entries, thisHour, zone, waterGoalMl)
-            putPhoneDays(days, phone)
+            putPhoneDays(days, phone, zone, workouts, walking)
         }.mapValues { (_, state) -> state.copy(weekEnd = today.date) }
     }
 
@@ -388,22 +390,32 @@ internal object WearReadings {
      * active calories and the distance, each in its tile's base unit. As for
      * the night's vitals, the value now is today's only, the night that ended
      * today or today's total: an older day has its bar and is not passed off
-     * as today's. A day the phone sent nothing for is no data, not a zero.
+     * as today's. A day the phone sent nothing for is no data, not a zero. The
+     * active calories also hold the watch's own [workouts] and [walking] the
+     * phone's total does not include yet ([DayActiveEnergy]).
      */
-    private fun MutableMap<MetricTile, MetricUiState>.putPhoneDays(days: List<DayReadings>, phone: Map<Long, DaySummary>) {
-        if (phone.isEmpty()) return
+    private fun MutableMap<MetricTile, MetricUiState>.putPhoneDays(
+        days: List<DayReadings>,
+        phone: Map<Long, DaySummary>,
+        zone: ZoneId,
+        workouts: List<EnergySpan>,
+        walking: List<EnergySpan>,
+    ) {
         for ((metric, value) in PHONE_FIGURES) {
-            val week = days.map { day -> phone[day.date.toEpochDay()]?.let(value)?.toDouble() }
-            if (week.all { it == null }) continue
-            put(metric, MetricUiState(current = week.last(), week = week.dropWhile { it == null }))
+            putDays(metric, days.map { day -> phone[day.date.toEpochDay()]?.let(value)?.toDouble() })
         }
+        putDays(MetricTile.ACTIVE_CALORIES, days.map { DayActiveEnergy.of(it.date, zone, phone[it.date.toEpochDay()], workouts, walking)?.toDouble() })
+    }
+
+    private fun MutableMap<MetricTile, MetricUiState>.putDays(metric: MetricTile, week: List<Double?>) {
+        if (week.all { it == null }) return
+        put(metric, MetricUiState(current = week.last(), week = week.dropWhile { it == null }))
     }
 
     /** The tiles the phone's figures fill, each with its value of a day. */
     private val PHONE_FIGURES: List<Pair<MetricTile, (DaySummary) -> Int?>> = listOf(
         MetricTile.SLEEP to { it.sleepMinutes },
         MetricTile.RESTING_HEART_RATE to { it.restingBpm },
-        MetricTile.ACTIVE_CALORIES to { it.activeKcal },
         MetricTile.DISTANCE to { it.distanceMetres },
     )
 

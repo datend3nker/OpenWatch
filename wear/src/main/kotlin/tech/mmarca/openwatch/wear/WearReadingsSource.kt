@@ -20,8 +20,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import tech.mmarca.healthcalculations.insights.HeartRateZones
+import tech.mmarca.healthcalculations.insights.WalkingEnergy
+import tech.mmarca.healthcalculations.preferences.BodyProfile
+import tech.mmarca.openwatch.wear.workout.MetricStoreWorkoutRows
+import tech.mmarca.openwatch.wear.workout.WorkoutStore
+import tech.mmarca.openwatch.wear.workout.workoutActiveKcal
 import tech.mmarca.openwatch.wearlink.DaySummary
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
+import tech.mmarca.openwatch.wearlink.WearLinkWorkout
 
 /**
  * What the watch itself recorded, as the dashboard and the detail screens
@@ -46,8 +52,14 @@ internal class WearReadingsSource(
      * then is there a skin "now". Read at each load, off the main thread: it may read the settings file.
      */
     private val skinAllDay: () -> Boolean = { false },
+    /** The body profile the workouts' energy rests on; read at each load, off the main thread. */
+    private val bodyProfile: () -> BodyProfile = { BodyProfile() },
 ) {
     private val pastDays = HashMap<LocalDate, DayReadings>()
+    private val workouts = WorkoutStore(MetricStoreWorkoutRows(store))
+
+    /** A saved workout's energy is worked out once: the key changes with its header, its pauses or the body. */
+    private var workoutKcal = emptyMap<Pair<WearLinkWorkout, BodyProfile>, Double?>()
 
     /** The tiles' values, and the stages of the night that ended today as the phone sent them. */
     data class Readings(
@@ -74,7 +86,8 @@ internal class WearReadingsSource(
         phoneDays: Flow<Map<Long, DaySummary>> = flowOf(emptyMap()),
     ): Flow<Readings> = channelFlow {
         var reading: Job? = null
-        combine(zoneBasis.distinctUntilChanged(), phoneDays, store.updates(WearMetrics.ENTRIES)) { basis, phone, _ -> basis to phone }
+        val written = combine(store.updates(WearMetrics.ENTRIES), store.updates(WearMetrics.WORKOUTS)) { _, _ -> }
+        combine(zoneBasis.distinctUntilChanged(), phoneDays, written) { basis, phone, _ -> basis to phone }
             .collect { (basis, phone) ->
                 // One reader at a time: the days that are kept are not a shared map.
                 reading?.cancelAndJoin()
@@ -105,7 +118,40 @@ internal class WearReadingsSource(
             if (back == 0) read(date, zone, zoneBasis) else pastDays.getOrPut(date) { read(date, zone) }
         }
         pastDays.keys.retainAll { it >= today.minusDays(DAYS.toLong()) }
-        return WearReadings.metrics(days, clock.instant(), zone, readEntries(), waterGoalMl, phone)
+        val body = bodyProfile()
+        val workouts = ownWorkouts(days.first().date, zone, body)
+        val walking = days.flatMap { ownWalking(it.date, zone, body.weightKg, phone[it.date.toEpochDay()], workouts) }
+        return WearReadings.metrics(days, clock.instant(), zone, readEntries(), waterGoalMl, phone, workouts, walking)
+    }
+
+    /**
+     * The walking energy of [date]'s step minutes the phone's total may lack ([DayActiveEnergy]), by
+     * [WalkingEnergy], the phone's estimate, outside the saved workouts. Read only where it can count.
+     */
+    private fun ownWalking(date: LocalDate, zone: ZoneId, weightKg: Double?, phone: DaySummary?, workouts: List<EnergySpan>): List<EnergySpan> {
+        if (weightKg == null) return emptyList()
+        val from = date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val until = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        if (phone?.activeKcal != null) {
+            val walkedUntil = phone.walkedUntil?.takeIf { it > 0 } ?: return emptyList()
+            if (walkedUntil * MILLIS_PER_SECOND >= until - MINUTE_MILLIS) return emptyList()
+        }
+        return store.since(WearMetrics.STEPS, from - 1, ROW_LIMIT, until).mapNotNull { minute ->
+            val end = minute.epochMillis + MINUTE_MILLIS
+            val kcal = WalkingEnergy.activeKcalPerMinute(minute.steps, weightKg)
+            if (kcal <= 0.0 || workouts.any { minute.epochMillis < it.endMillis && end > it.startMillis }) null else EnergySpan(minute.epochMillis, end, kcal)
+        }
+    }
+
+    /** The watch's saved workouts that may touch the days from [first] on, with their active energy. */
+    private fun ownWorkouts(first: LocalDate, zone: ZoneId, body: BodyProfile): List<EnergySpan> {
+        // A workout lasts at most a day, so one begun the day before may run into the first.
+        val saved = workouts.headersWithPauses(first.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1, MAX_WORKOUTS)
+        workoutKcal = saved.associate { workout ->
+            val key = workout to body
+            key to if (key in workoutKcal) workoutKcal[key] else store.workoutActiveKcal(workout, body, zone)
+        }
+        return workoutKcal.mapNotNull { (key, kcal) -> kcal?.let { EnergySpan(key.first.startMillis, key.first.endMillis, it) } }
     }
 
     /** The entries made on the watch, oldest first, read again each time one is made. */
@@ -166,5 +212,10 @@ internal class WearReadingsSource(
 
         /** Above a month of entries at any pace a wearer logs by hand. */
         const val ENTRY_LIMIT = 10_000
+
+        /** Above a week of workouts at any pace a wearer records them. */
+        const val MAX_WORKOUTS = 200
+        const val MINUTE_MILLIS = 60_000L
+        const val MILLIS_PER_SECOND = 1000L
     }
 }

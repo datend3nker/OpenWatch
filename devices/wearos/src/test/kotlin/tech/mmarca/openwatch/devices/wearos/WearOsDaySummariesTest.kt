@@ -178,4 +178,35 @@ class WearOsDaySummariesTest {
         ).single()
         assertEquals(380, summary.sleepMinutes)
     }
+
+    @Test
+    fun `a day names the workouts its total may hold, its own and the day before's`() {
+        val starts = listOf("2026-11-07T10:00:00Z", "2026-11-08T23:30:00Z", "2026-11-09T10:00:00Z").map(::at)
+
+        val sent = WearOsDaySummaries.summaries(listOf(day), zone, emptyList(), emptyList(), emptyMap(), held = HeldEnergy(starts, at("2026-11-09T12:00:00Z"))).single()
+
+        assertEquals(starts.drop(1).map { it.epochSecond }, sent.includedWorkouts)
+        assertEquals(at("2026-11-09T12:00:00Z").epochSecond, sent.walkedUntil)
+        assertEquals(at("1970-01-01T00:00:04Z"), WearOsStepsImport.walkedUntil(listOf("wearos_walk_kcal_4000@ab", "wearos_workout_energy_9000")))
+    }
+
+    @Test
+    fun `only energy records name a workout`() {
+        val ids = listOf("wearos_workout_energy_1000", "wearos_workout_energy_2000@ab12", "wearos_workout_3000", "wearos_walk_kcal_4000")
+
+        assertEquals(listOf(1000L, 2000L), WearOsWorkoutImport.energyStarts(ids).map { it.toEpochMilli() })
+    }
+
+    @Test
+    fun `the walking energy inside a workout is this watch's minutes that overlap it`() {
+        val start = Instant.ofEpochMilli(90_000)
+        val end = Instant.ofEpochMilli(180_000)
+        val ids = listOf(0L, 60_000L, 120_000L, 180_000L).map { "wearos_walk_kcal_$it" } +
+            "wearos_walk_kcal_120000@ab12" + "wearos_workout_energy_90000"
+
+        assertEquals(
+            listOf("wearos_walk_kcal_60000", "wearos_walk_kcal_120000"),
+            WearOsStepsImport.walkingEnergyInside(ids, "", start, end),
+        )
+    }
 }

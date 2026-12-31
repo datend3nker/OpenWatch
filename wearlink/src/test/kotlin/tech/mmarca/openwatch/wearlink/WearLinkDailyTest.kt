@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wearlink
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WearLinkDailyTest {
@@ -12,7 +13,7 @@ class WearLinkDailyTest {
     fun `a day round-trips, missing values included`() {
         val day = DaySummary(20_401, sleepMinutes = 432, awakeMinutes = 20, remMinutes = 90, lightMinutes = 250, deepMinutes = 72, restingBpm = 52)
         val line = WearLinkDaily.format(day)
-        assertEquals("PUT_DAY 20401 432 20 90 250 72 52 - - - - - - -", line)
+        assertEquals("PUT_DAY 20401 432 20 90 250 72 52 - - - - - - - - -", line)
         assertEquals(day, WearLinkDaily.parse(line))
         assertEquals(WearLinkProtocol.Request.PutDay(day), WearLinkProtocol.parseRequest(line))
         assertEquals(line, WearLinkProtocol.formatRequest(WearLinkProtocol.Request.PutDay(day)))
@@ -32,7 +33,7 @@ class WearLinkDailyTest {
     @Test
     fun `a night's skin temperature variation and the nights its baseline still needs round-trip`() {
         val warmer = DaySummary(20_401, sleepMinutes = 432, skinDelta100 = 34)
-        assertEquals("PUT_DAY 20401 432 - - - - - - - 34 - - - -", WearLinkDaily.format(warmer))
+        assertEquals("PUT_DAY 20401 432 - - - - - - - 34 - - - - - -", WearLinkDaily.format(warmer))
         assertEquals(warmer, WearLinkDaily.parse(WearLinkDaily.format(warmer)))
         val cooler = DaySummary(20_401, skinDelta100 = -120)
         assertEquals(cooler, WearLinkDaily.parse(WearLinkDaily.format(cooler)))
@@ -66,5 +67,30 @@ class WearLinkDailyTest {
         assertEquals(WearLinkOutcome.Ok(Unit), session.putDay(day))
         assertEquals(mapOf(20_401L to day), loopback.handler.days)
         session.close()
+    }
+
+    @Test
+    fun `the workouts the total includes are read back, and none is not the same as not known`() {
+        for (included in listOf(null, emptyList(), listOf(1_700_000_000L, 1_700_003_600L))) {
+            val day = DaySummary(20_401, activeKcal = 300, includedWorkouts = included, walkedUntil = included?.size?.toLong())
+            assertEquals(day, WearLinkDaily.parse(WearLinkDaily.format(day)))
+        }
+    }
+
+    @Test
+    fun `a line from a phone that names no workouts reads them as not known`() {
+        assertNull(WearLinkDaily.parse("PUT_DAY 20401 - - - - - - 300 - - - - - -")!!.includedWorkouts)
+    }
+
+    @Test
+    fun `the most workouts still fit a line, and more are sent as not known`() {
+        val most = DaySummary(
+            20_401, 1440, 1440, 1440, 1440, 1440, 250, 20_000, 500_000, -1000, 30, 1440, 1439, 1439,
+            includedWorkouts = List(WearLinkDaily.MAX_INCLUDED_WORKOUTS) { 2_000_000_000L + it },
+            walkedUntil = 2_000_000_000L,
+        )
+        assertTrue(WearLinkDaily.format(most).length <= WearLinkProtocol.MAX_LINE_LENGTH)
+        val more = most.copy(includedWorkouts = List(WearLinkDaily.MAX_INCLUDED_WORKOUTS + 1) { it.toLong() })
+        assertNull(WearLinkDaily.parse(WearLinkDaily.format(more))!!.includedWorkouts)
     }
 }

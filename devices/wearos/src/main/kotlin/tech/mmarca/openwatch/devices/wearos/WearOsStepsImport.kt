@@ -10,6 +10,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import tech.mmarca.healthcalculations.insights.WalkingEnergy
+import tech.mmarca.openwatch.devices.core.recordIdSalt
 import tech.mmarca.openwatch.devices.core.saltedRecordId
 
 /**
@@ -101,6 +102,21 @@ object WearOsStepsImport {
 
     /** Whether a minute would cost more than rest, so a known weight would write walking energy for it. */
     fun hasWalkingEnergy(minutes: List<WearOsStepMinute>): Boolean = minutes.any { WalkingEnergy.isAboveRest(it.steps) }
+
+    /** The walking energy records among [clientIds], written with [salt], whose minute overlaps `[start, end)`. */
+    fun walkingEnergyInside(clientIds: Collection<String>, salt: String, start: Instant, end: Instant): List<String> =
+        clientIds.filter { id ->
+            if (!id.startsWith(ACTIVE_CALORIES_CLIENT_ID_PREFIX) || recordIdSalt(id) != salt) return@filter false
+            val minute = id.removePrefix(ACTIVE_CALORIES_CLIENT_ID_PREFIX).substringBefore('@').toLongOrNull()
+                ?.let(Instant::ofEpochMilli) ?: return@filter false
+            minute < end && minute.plusSeconds(SECONDS_PER_MINUTE) > start
+        }
+
+    /** The newest minute among the walking energy records in [clientIds]; null when there is none. */
+    fun walkedUntil(clientIds: Collection<String>): Instant? = clientIds.mapNotNull { id ->
+        id.takeIf { it.startsWith(ACTIVE_CALORIES_CLIENT_ID_PREFIX) }
+            ?.removePrefix(ACTIVE_CALORIES_CLIENT_ID_PREFIX)?.substringBefore('@')?.toLongOrNull()
+    }.maxOrNull()?.let(Instant::ofEpochMilli)
 
     fun clientRecordId(minuteStart: Instant, salt: String = ""): String =
         saltedRecordId("$CLIENT_ID_PREFIX${minuteStart.toEpochMilli()}", salt)

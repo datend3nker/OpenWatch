@@ -55,8 +55,8 @@ import java.util.UUID
  *   pauses and `WR` route points (see [WearLinkWorkout]), then one `END
  *   <count> <more>` that counts workouts. Only a watch announcing `wo` serves it.
  * - `PUT_DAY <epochDay> <sleep> <awake> <rem> <light> <deep> <restingBpm> <activeKcal>
- *   <distanceMetres>` → `DAY_OK`: the phone's figures for one day, which the
- *   watch shows ([WearLinkDaily]). Only a watch announcing `dy` serves it;
+ *   <distanceMetres> …` → `DAY_OK`: the phone's figures for one day, which the
+ *   watch shows ([WearLinkDaily], which lists the fields added at the end). Only a watch announcing `dy` serves it;
  *   added without a version bump.
  * - `PHONE_ACTIVE <epochMillis>` → `END 0 0`. The wearer unlocked the phone at
  *   that time: they are awake, so the watch ends a sleep hold it started by
