@@ -485,6 +485,8 @@
     <string name="sleep_rating_title">Wie hast du geschlafen?</string>
     <string name="sleep_rating_body">Bewerte die letzte Nacht von 1 bis 5.</string>
     <string name="settings_move_reminder_hours_explained">Nach 50 Minuten Sitzen innerhalb deiner Erinnerungszeiten erinnert dich die Uhr ans Aufstehen und sagt, wie viel von 150 Cardio-Minuten in der Woche noch fehlt. Nach 30 Cardio-Minuten an einem Tag erst nach 100 Minuten. Nicht im Schlaf und nicht während eines Workouts.</string>
+    <string name="phone_settings_move_from">Von (Stunde, 0–23)</string>
+    <string name="phone_settings_move_until">Bis (Stunde, 1–24)</string>
     <string name="settings_move_hours">Erinnerungszeiten</string>
     <string name="settings_move_hours_summary">%1$d–%2$d Uhr · %3$d/7 Tage</string>
     <string name="settings_move_hours_from">Von</string>

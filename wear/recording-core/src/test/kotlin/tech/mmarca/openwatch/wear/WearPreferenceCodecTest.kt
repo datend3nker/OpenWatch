@@ -35,6 +35,9 @@ class WearPreferenceCodecTest {
                 "night_hrv" to "1", "pulse_wave_log" to "0", "daytime_hrv" to "0", "auto_start" to "0", "run_dynamics" to "1", "pool_length" to "25", "record_motion" to "0",
                 "sweat_loss" to "0", "platform_motion" to "1", "units" to "metric",
                 "samsung" to "1", "skin_sensor" to "0", "skin_granted" to "1", "spo2_granted" to "0",
+                "move_reminder" to "1", "move_start" to "8", "move_end" to "21",
+                "move_day_1" to "1", "move_day_2" to "1", "move_day_3" to "1", "move_day_4" to "1",
+                "move_day_5" to "1", "move_day_6" to "1", "move_day_7" to "1",
             ),
             WearPreferenceCodec.encode(defaults, samsung),
         )
