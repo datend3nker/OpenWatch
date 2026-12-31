@@ -121,6 +121,10 @@ class WorkoutStore(private val rows: WorkoutRows) {
     /** The points stored for the workout that began at [startMillis], for a tracker taking over after a restart. */
     fun pointsSince(startMillis: Long, untilMillis: Long): List<WearLinkWorkout.RoutePoint> = rows.points(startMillis, untilMillis)
 
+    /** The workouts begun after [sinceMillis], oldest first, at most [limit]: header and pauses, without segments and route. */
+    fun headersWithPauses(sinceMillis: Long, limit: Int): List<WearLinkWorkout> =
+        rows.headers(sinceMillis, limit).items.map { it.copy(pauses = rows.pauses(it.startMillis, it.endMillis)) }
+
     /**
      * What `WO_SINCE` answers: whole workouts, each with its pauses, its analysed segments and its
      * route, thinned to what the link carries ([WorkoutTracker.thinned]). The page ends before the

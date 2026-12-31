@@ -32,6 +32,8 @@ internal object WearOsDaySummaries {
         totals: Map<LocalDate, DayTotals>,
         skinNights: List<WearOsSkinTemperatureImport.NightMedian> = emptyList(),
         sharedNights: Map<Long, SharedSleepNight> = emptyMap(),
+        /** The energy the phone wrote, read from the store the totals are; null when not read. */
+        held: HeldEnergy? = null,
     ): List<DaySummary> = days.map { date ->
         // The night a connected app resolved (its source, merging and window) wins over the pick from Health Connect.
         val shared = sharedNights[date.toEpochDay()]
@@ -57,6 +59,10 @@ internal object WearOsDaySummaries {
             restingBpm = restingBpm?.toInt()?.coerceIn(0, WearLinkProtocol.MAX_BPM),
             // Clamped to what `PUT_DAY` takes: a value past it would make the watch refuse the whole day.
             activeKcal = dayTotals?.activeKcal?.let { Math.round(it).toInt().coerceIn(0, WearLinkDaily.MAX_KCAL) },
+            // A workout may run past midnight into this day, so the day before's count too.
+            includedWorkouts = held?.workoutStarts?.filter { it.atZone(zone).toLocalDate() in date.minusDays(1)..date }
+                ?.map { it.epochSecond }?.sorted(),
+            walkedUntil = held?.let { it.walkedUntil?.epochSecond ?: 0L },
             distanceMetres = dayTotals?.distanceMetres?.let { Math.round(it).toInt().coerceIn(0, WearLinkDaily.MAX_DISTANCE_METRES) },
             skinDelta100 = skinBaseline?.let {
                 Math.round((skinMedian - it) * 100).toInt().coerceIn(-WearLinkDaily.MAX_SKIN_DELTA100, WearLinkDaily.MAX_SKIN_DELTA100)

@@ -176,7 +176,7 @@ class WearOsWatchSyncServiceTest {
         override suspend fun setWatchSetting(targetAddress: String?, targetName: String?, key: String, value: String): Boolean = false
 
         override suspend fun pullWorkouts(targetAddress: String?, targetName: String?, since: Instant): WearOsWorkoutPage? =
-            WearOsWorkoutPage(emptyList(), hasMore = false)
+            WearOsWorkoutPage(watchWorkouts.toList(), hasMore = false)
 
         override suspend fun notifyPhoneActive(targetAddress: String?, targetName: String?, at: Instant): Boolean = false
 
@@ -242,6 +242,8 @@ class WearOsWatchSyncServiceTest {
         }
     }
 
+    private val watchWorkouts = mutableListOf<WearOsWorkout>()
+
     private fun stepCounts(): Map<Instant, Long> =
         insertCalls.flatten().filterIsInstance<StepsRecord>().associate { it.startTime to it.count }
 
@@ -270,6 +272,7 @@ class WearOsWatchSyncServiceTest {
         healthConnect = healthConnect,
         linkStore = linkStore,
         weightKg = { weight },
+        profile = { BodyProfile(weightKg = weight) },
         clock = { now },
         zone = { ZoneId.of("+02:00") },
         writeRespiratoryRate = { writeBreathing },
@@ -1487,6 +1490,29 @@ class WearOsWatchSyncServiceTest {
         service().sync(WATCH, SyncTrigger.REQUESTED, null)
 
         assertEquals(listOf(t0.plusSeconds(60)), insertedOf<ActiveCaloriesBurnedRecord>().map { it.startTime })
+    }
+
+    @Test
+    fun `a workout's energy replaces the walking energy of its minutes, and the day names it`() = runTest {
+        coEvery { healthConnect.grantedPermissions() } returns
+            setOf(STEPS_WRITE, CALORIES_WRITE, EXERCISE_READ, HealthPermission.getWritePermission(ExerciseSessionRecord::class))
+        coEvery { healthConnect.readDayTotals(any(), any()) } returns mapOf(LocalDate.of(2026, 10, 7) to DayTotals(activeKcal = 300.0))
+        pages += WearOsHeartRatePage(emptyList(), hasMore = false)
+        // The minutes at t0 and +60 are the workout's, the one at +900 is a walk after it.
+        watchSteps += listOf(0L, 60L, 900L).map { WearOsStepMinute(t0.plusSeconds(it), 110) }
+        watchWorkouts += WearOsWorkout(
+            start = t0, end = t0.plusSeconds(600), exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+            steps = null, distanceMetres = null, ascentMetres = null, pauses = emptyList(), route = emptyList(),
+        )
+
+        service().sync(WATCH, SyncTrigger.REQUESTED, null)
+
+        val kept = healthConnectVersions.keys.filter { "kcal" in it || "energy" in it }.toSet()
+        assertEquals(
+            setOf("wearos_walk_kcal_${t0.plusSeconds(900).toEpochMilli()}", "wearos_workout_energy_${t0.toEpochMilli()}"),
+            kept,
+        )
+        assertEquals(listOf(t0.epochSecond), pushedDays.first { it.epochDay == LocalDate.of(2026, 10, 7).toEpochDay() }.includedWorkouts)
     }
 
     @Test

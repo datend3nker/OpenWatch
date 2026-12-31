@@ -39,6 +39,7 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
         waterGoalMl = DisplayPreferences.DEFAULT_WATER_GOAL_ML.toDouble(),
         // Read in each load, off the main thread: the vendor's sources and the settings file may load there first.
         skinAllDay = { graph.skinAllDay && graph.settings.value.let { it.skinTemperature && it.skinAllDay } },
+        bodyProfile = { graph.settings.value.bodyProfile() },
     )
 
     /** The settings as they change. The first read loads their file: collected off the main thread. */
