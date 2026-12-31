@@ -6,6 +6,7 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.annotation.Keep
 import androidx.core.content.edit
+import java.time.DayOfWeek
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,6 +93,11 @@ internal object WearSettings {
     private const val KEY_POOL_LENGTH = "pool_length"
     private const val KEY_AUTO_START = "auto_start_workout"
     private const val KEY_MOVE_REMINDER = "move_reminder"
+    private const val KEY_MOVE_START_HOUR = "move_reminder_start_hour"
+    private const val KEY_MOVE_END_HOUR = "move_reminder_end_hour"
+    /** The weekdays as bits, Monday the lowest. */
+    private const val KEY_MOVE_DAYS = "move_reminder_days"
+    private const val ALL_DAYS = 0b111_1111
     private const val KEY_GPS_SAVER = "gps_saver"
     private const val KEY_SLEEP_RATING_PROMPT = "sleep_rating_prompt"
     private const val KEY_MOVE_PAUSED_UNTIL = "move_reminder_paused_until"
@@ -225,6 +231,7 @@ internal object WearSettings {
         sweatLoss = prefs(context).getBoolean(KEY_SWEAT_LOSS, false),
         platformMotion = prefs(context).getBoolean(KEY_PLATFORM_MOTION, true),
         moveReminder = prefs(context).getBoolean(KEY_MOVE_REMINDER, true),
+        moveHours = moveHours(context),
         gpsSaver = prefs(context).getBoolean(KEY_GPS_SAVER, false),
         sleepRatingPrompt = prefs(context).getBoolean(KEY_SLEEP_RATING_PROMPT, true),
         stepGoal = goal(context, KEY_GOAL_STEPS, WatchPreferences.DEFAULT_STEP_GOAL),
@@ -271,6 +278,9 @@ internal object WearSettings {
             .putBoolean(KEY_SKIN_ALL_DAY, preferences.skinAllDay)
             .putBoolean(KEY_PLATFORM_MOTION, preferences.platformMotion)
             .putBoolean(KEY_MOVE_REMINDER, preferences.moveReminder)
+            .putInt(KEY_MOVE_START_HOUR, preferences.moveHours.startHour)
+            .putInt(KEY_MOVE_END_HOUR, preferences.moveHours.endHour)
+            .putInt(KEY_MOVE_DAYS, preferences.moveHours.days.sumOf { 1 shl it.ordinal })
             .putBoolean(KEY_GPS_SAVER, preferences.gpsSaver)
             .putBoolean(KEY_SLEEP_RATING_PROMPT, preferences.sleepRatingPrompt)
             .putInt(KEY_GOAL_STEPS, preferences.stepGoal ?: 0)
@@ -288,6 +298,16 @@ internal object WearSettings {
             .apply()
         // Like the sleep hold, kept only once chosen: a write of the other settings leaves it unset.
         if (preferences.unitSystem != unitSystem(context)) setUnitSystem(context, preferences.unitSystem)
+    }
+
+    private fun moveHours(context: Context): MoveHours {
+        val prefs = prefs(context)
+        val days = prefs.getInt(KEY_MOVE_DAYS, ALL_DAYS)
+        return MoveHours(
+            startHour = prefs.getInt(KEY_MOVE_START_HOUR, MoveHours.DEFAULT_START_HOUR),
+            endHour = prefs.getInt(KEY_MOVE_END_HOUR, MoveHours.DEFAULT_END_HOUR),
+            days = DayOfWeek.entries.filter { days and (1 shl it.ordinal) != 0 }.toSet(),
+        )
     }
 
     private fun positive(context: Context, key: String): Int? = prefs(context).getInt(key, 0).takeIf { it > 0 }

@@ -460,7 +460,6 @@
     <string name="phone_settings_record_motion">Записывать данные движения</string>
     <string name="settings_toggle_power_save">Экономный режим пульса</string>
     <string name="settings_toggle_move_reminder">Напоминание о движении</string>
-    <string name="settings_move_reminder_explained">После 50 минут сидения, с 8:00 до 21:00, часы напоминают вам встать. Не во время сна или записи тренировки.</string>
     <string name="settings_toggle_synced_wake">Совмещённые пробуждения</string>
     <string name="settings_toggle_night_hrv">Ночная HRV</string>
     <string name="settings_toggle_auto_pause">Автопауза</string>

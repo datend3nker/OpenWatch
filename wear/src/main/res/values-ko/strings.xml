@@ -452,7 +452,6 @@
     <string name="phone_settings_record_motion">모션 데이터 기록</string>
     <string name="settings_toggle_power_save">심박수 절전</string>
     <string name="settings_toggle_move_reminder">움직임 알림</string>
-    <string name="settings_move_reminder_explained">8:00~21:00 사이에 50분 동안 앉아 있으면 워치가 일어나라고 알려 줍니다. 수면 중이거나 운동을 기록하는 동안에는 알리지 않습니다.</string>
     <string name="settings_toggle_synced_wake">깨우기 동기화</string>
     <string name="settings_toggle_night_hrv">야간 HRV</string>
     <string name="settings_toggle_auto_pause">자동 일시정지</string>

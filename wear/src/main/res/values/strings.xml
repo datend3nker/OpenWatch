@@ -488,7 +488,6 @@
     <string name="phone_settings_record_motion">Record motion data</string>
     <string name="settings_toggle_power_save">Heart rate power save</string>
     <string name="settings_toggle_move_reminder">Move reminder</string>
-    <string name="settings_move_reminder_explained">After 50 minutes of sitting, between 8:00 and 21:00, the watch reminds you to get up. Not while you sleep or record a workout.</string>
     <string name="settings_toggle_synced_wake">Synced wake-ups</string>
     <string name="settings_toggle_night_hrv">Night HRV</string>
     <string name="settings_toggle_pulse_wave">Pulse wave log</string>
@@ -505,6 +504,17 @@
     <string name="sleep_rating_channel">Sleep rating</string>
     <string name="sleep_rating_title">How did you sleep?</string>
     <string name="sleep_rating_body">Rate last night from 1 to 5.</string>
+    <string name="settings_move_reminder_hours_explained">After 50 minutes of sitting in your reminder hours, the watch reminds you to get up, and says how much of the week\'s 150 cardio minutes is still missing. After 30 cardio minutes in a day, only after 100 minutes. Not while you sleep or record a workout.</string>
+    <string name="settings_move_hours">Reminder hours</string>
+    <string name="settings_move_hours_summary">%1$d:00–%2$d:00 · %3$d/7 days</string>
+    <string name="settings_move_hours_from">From</string>
+    <string name="settings_move_hours_until">Until</string>
+    <string name="settings_move_hours_hour">%1$d:00</string>
+    <string name="settings_move_hours_earlier">Earlier</string>
+    <plurals name="move_reminder_cardio_missing">
+        <item quantity="one">%1$d cardio min to go this week.</item>
+        <item quantity="other">%1$d cardio min to go this week.</item>
+    </plurals>
     <string name="move_reminder_channel">Move reminder</string>
     <string name="move_reminder_title">Time to move</string>
     <string name="move_reminder_body">%1$d min of sitting. Get up and walk a little.</string>

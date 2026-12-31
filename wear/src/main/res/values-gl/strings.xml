@@ -457,7 +457,6 @@
     <string name="phone_settings_record_motion">Gravar datos de movemento</string>
     <string name="settings_toggle_power_save">Pulso en aforro</string>
     <string name="settings_toggle_move_reminder">Lembrete para moverse</string>
-    <string name="settings_move_reminder_explained">Tras 50 minutos sentado, entre as 8:00 e as 21:00, o reloxo lémbrache que te levantes. Non mentres dormes nin mentres gravas un adestramento.</string>
     <string name="settings_toggle_synced_wake">Espertares agrupados</string>
     <string name="settings_toggle_night_hrv">VFC nocturna</string>
     <string name="settings_toggle_auto_pause">Pausa automática</string>

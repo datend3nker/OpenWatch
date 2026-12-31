@@ -460,7 +460,6 @@
     <string name="phone_settings_record_motion">Zapisuj dane ruchu</string>
     <string name="settings_toggle_power_save">Oszczędny pomiar tętna</string>
     <string name="settings_toggle_move_reminder">Przypomnienie o ruchu</string>
-    <string name="settings_move_reminder_explained">Po 50 minutach siedzenia, między 8:00 a 21:00, zegarek przypomina, by wstać. Nie podczas snu ani nagrywania treningu.</string>
     <string name="settings_toggle_synced_wake">Zsynchronizowane wybudzenia</string>
     <string name="settings_toggle_night_hrv">Nocne HRV</string>
     <string name="settings_toggle_auto_pause">Autopauza</string>

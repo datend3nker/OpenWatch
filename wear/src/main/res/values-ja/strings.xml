@@ -450,7 +450,6 @@
     <string name="phone_settings_record_motion">モーションデータを記録</string>
     <string name="settings_toggle_power_save">心拍の省電力</string>
     <string name="settings_toggle_move_reminder">座りすぎリマインダー</string>
-    <string name="settings_move_reminder_explained">8:00〜21:00 の間に 50 分間座り続けると、ウォッチが立ち上がるよう知らせます。睡眠中とワークアウトの記録中は知らせません。</string>
     <string name="settings_toggle_synced_wake">まとめた起動</string>
     <string name="settings_toggle_night_hrv">夜間の HRV</string>
     <string name="settings_toggle_auto_pause">自動一時停止</string>

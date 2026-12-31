@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,7 @@ import androidx.wear.compose.material3.Text
  * on the button closes it too, and "Pause for today" keeps the reminder quiet until midnight. Its
  * notification is only the way Android lets it open, so it is taken down as the screen shows. Left for
  * another screen it closes (no history), though the display going dark does not close it: the next reminder
- * replaces what is left of it with a new one ([pendingIntent]). The minutes it shows are the extra's.
+ * replaces what is left of it with a new one ([pendingIntent]). The minutes it shows, sat and missing of the week's cardio, are the extras'.
  */
 class MoveReminderActivity : ComponentActivity(), SensorEventListener {
 
@@ -54,10 +55,12 @@ class MoveReminderActivity : ComponentActivity(), SensorEventListener {
         super.onCreate(savedInstanceState)
         getSystemService(NotificationManager::class.java)?.cancel(MoveReminderMonitor.NOTIFICATION_ID)
         val minutes = intent.getIntExtra(EXTRA_MINUTES, MoveReminder.SITTING_MINUTES)
+        val missing = intent.getIntExtra(EXTRA_MISSING_MINUTES, 0)
         setContent {
             MaterialTheme {
                 ReminderScreen(
                     minutes,
+                    missing,
                     onDone = ::finish,
                     onPause = {
                         WearSettings.pauseMoveReminderUntil(this, MoveReminder.endOfDayMillis(System.currentTimeMillis()))
@@ -91,16 +94,18 @@ class MoveReminderActivity : ComponentActivity(), SensorEventListener {
 
     companion object {
         const val EXTRA_MINUTES = "minutes"
+        const val EXTRA_MISSING_MINUTES = "missing_minutes"
         private const val STEPS_TO_CLOSE = 10
         private const val OPEN_MILLIS = 10 * 60_000L
 
         /** The intent that opens the screen: the notification's full-screen and tap intent. It clears the screen's own task, so a reminder never lands in an old one. */
         // The rule is about a second entry in the recents: this task is the screen's own and left out of them (the manifest).
         @SuppressLint("WearRecents")
-        fun pendingIntent(context: Context, minutes: Int): PendingIntent = PendingIntent.getActivity(
+        fun pendingIntent(context: Context, minutes: Int, missingMinutes: Int = 0): PendingIntent = PendingIntent.getActivity(
             context,
             MoveReminderMonitor.NOTIFICATION_ID,
             Intent(context, MoveReminderActivity::class.java).putExtra(EXTRA_MINUTES, minutes)
+                .putExtra(EXTRA_MISSING_MINUTES, missingMinutes)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
@@ -108,7 +113,7 @@ class MoveReminderActivity : ComponentActivity(), SensorEventListener {
 }
 
 @Composable
-private fun ReminderScreen(minutes: Int, onDone: () -> Unit, onPause: () -> Unit) {
+private fun ReminderScreen(minutes: Int, missingMinutes: Int, onDone: () -> Unit, onPause: () -> Unit) {
     val room = ScreenScaffoldDefaults.contentPadding
     Column(
         modifier = Modifier
@@ -122,6 +127,13 @@ private fun ReminderScreen(minutes: Int, onDone: () -> Unit, onPause: () -> Unit
     ) {
         Text(stringResource(R.string.move_reminder_title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(stringResource(R.string.move_reminder_body, minutes), textAlign = TextAlign.Center)
+        if (missingMinutes > 0) {
+            Text(
+                pluralStringResource(R.plurals.move_reminder_cardio_missing, missingMinutes, missingMinutes),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
         Button(onClick = onDone, label = { Text(stringResource(R.string.move_reminder_dismiss)) })
         Button(
             onClick = onPause,

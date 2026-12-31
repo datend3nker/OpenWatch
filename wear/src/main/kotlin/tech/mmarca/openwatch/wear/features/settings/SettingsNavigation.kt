@@ -35,9 +35,14 @@ internal fun NavGraphBuilder.settingsDestinations(navController: NavHostControll
         )
     }
     composable(WearRoutes.RECORDING_SETTINGS) {
-        RecordingSettingsRoute { page -> navController.navigate(recordingPageRoute(page)) { launchSingleTop = true } }
+        RecordingSettingsRoute(onOpen = { page -> navController.navigate(recordingPageRoute(page)) { launchSingleTop = true } })
     }
-    RecordingPage.entries.forEach { page -> composable(recordingPageRoute(page)) { RecordingSettingsRoute(page) } }
+    RecordingPage.entries.forEach { page ->
+        composable(recordingPageRoute(page)) {
+            RecordingSettingsRoute(page, onMoveHours = { navController.navigate(MOVE_HOURS_ROUTE) { launchSingleTop = true } })
+        }
+    }
+    composable(MOVE_HOURS_ROUTE) { MoveHoursRoute() }
     composable(WearRoutes.HARDWARE) { HardwareRoute() }
     composable(WearRoutes.PHONE) {
         val viewModel = settingsViewModel()
@@ -74,3 +79,5 @@ private fun settingsViewModel(): SettingsViewModel {
 
 /** The route of one page of the recording settings. */
 private fun recordingPageRoute(page: RecordingPage) = "${WearRoutes.RECORDING_SETTINGS}/${page.path}"
+
+private const val MOVE_HOURS_ROUTE = "${WearRoutes.RECORDING_SETTINGS}/move_hours"
