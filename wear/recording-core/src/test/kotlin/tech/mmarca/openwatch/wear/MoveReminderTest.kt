@@ -69,6 +69,13 @@ class MoveReminderTest {
     }
 
     @Test
+    fun `a walk after the last closed minute, or split across two minutes, starts the count again`() {
+        assertFalse(MoveReminder.due(sitting(), listOf(steps(50, 90)), nowAfter(50), 0, zone))
+        assertFalse(MoveReminder.due(sitting(), listOf(steps(20, 22), steps(21, 22)), nowAfter(50), 0, zone))
+        assertTrue(MoveReminder.due(sitting(), listOf(steps(20, 22), steps(30, 22)), nowAfter(50), 0, zone))
+    }
+
+    @Test
     fun `a minute off the wrist, on the charger or without its row is no proof of sitting`() {
         val off = sitting().toMutableList().also { it[10] = minute(10, WearLinkProtocol.FLAG_OFF_BODY) }
         assertFalse(MoveReminder.due(off, emptyList(), nowAfter(50), 0, zone))
