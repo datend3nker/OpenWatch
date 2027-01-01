@@ -413,6 +413,8 @@ internal class SleepMinuteRecorder(
             autoHold.onNotWorn()
             setSleepHolding(false)
             countHold(System.currentTimeMillis(), SleepHoldBudget.Mode.NONE)
+            // Unjudged: the minutes a stopped recorder missed say nothing about the wake-ups.
+            syncedSince = null
             linkState.update { it.copy(bedtimeHold = BedtimeHold.OFF) }
         }
         worker.quitSafely()
