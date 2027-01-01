@@ -414,7 +414,6 @@
     <string name="hardware_note">What this watch is built of, and how OpenWatch listens to it. No readings. To send it with a report, open this watch in OpenWatch on the phone.</string>
     <string name="settings_recording_description">Power save, sleep, sources</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Measures your heart rate every 10 seconds, all day: a complete day\'s curve, and the watch notices when you fall asleep. Uses the most battery by day.</string>
-    <string name="settings_sleep_hold_explained">While you sleep, the watch records every minute. Wake lock: keeps the watch awake all night, the most reliable, about 4 percent of the battery an hour. Synced wake-ups: lets it nap between heart rate readings, meant to use less; needs heart rate from the sensor.</string>
     <string name="settings_heart_rate_source_explained">Sensor: the watch\'s own heart rate, read right away. Samsung: the heart rate Samsung\'s platform measures, which arrives up to 10 minutes late while the screen is off. Workouts always use the sensor.</string>
     <string name="settings_hrv_source_explained">Heart rate variability at night. Sensor: worked out from the raw pulse signal. Samsung: from the platform\'s beat-to-beat data, which currently loses many beats, so fewer nights get a value. Samsung PPG: the platform\'s green light signal, read like the raw one; it needs access to additional health data.</string>
     <string name="settings_skin_all_day_explained">Also measures it while you are awake and wearing the watch, for the Skin temp now card. Those readings stay on the watch: only the nights go to the phone and Health Connect. Uses little battery.</string>
@@ -453,8 +452,6 @@
     <string name="settings_pulse_wave_explained">On: while your arm is still, in the daytime, the watch reads the raw pulse light for 30 seconds every 15 minutes, at most 40 times a day, and keeps the shape of the pulse as a few numbers for four weeks. For a later study on your phone; nothing is shown and nothing goes to Health Connect. Off: no readings.</string>
     <string name="phone_settings_power_save">Power-save heart rate</string>
     <string name="phone_settings_power_save_body">Measures about every 10 minutes by day, to save battery. The day\'s curve gets coarse, and falling asleep without bedtime mode may go unnoticed. Sleep and workouts still measure often.</string>
-    <string name="phone_settings_synced">Synced wake-ups during sleep</string>
-    <string name="phone_settings_synced_body">Lets the watch nap between heart rate readings while it records your sleep, instead of staying awake all night (about 4 percent of the battery an hour). Meant to use less; works only with heart rate from the sensor, not the Samsung platform.</string>
     <string name="phone_settings_hr_source">Heart rate source</string>
     <string name="phone_settings_hrv_source">HRV source at night</string>
     <string name="phone_settings_skin">Skin temperature at night</string>
@@ -488,7 +485,6 @@
     <string name="phone_settings_record_motion">Record motion data</string>
     <string name="settings_toggle_power_save">Heart rate power save</string>
     <string name="settings_toggle_move_reminder">Move reminder</string>
-    <string name="settings_toggle_synced_wake">Synced wake-ups</string>
     <string name="settings_toggle_night_hrv">Night HRV</string>
     <string name="settings_toggle_pulse_wave">Pulse wave log</string>
     <string name="settings_toggle_daytime_hrv">Daytime HRV</string>

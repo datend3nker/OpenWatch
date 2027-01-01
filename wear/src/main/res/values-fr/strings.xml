@@ -393,7 +393,6 @@
     <string name="hardware_note">De quoi cette montre est faite, et comment OpenWatch l\'écoute. Aucune mesure. Pour l\'envoyer avec un signalement, ouvrez cette montre dans OpenWatch sur le téléphone.</string>
     <string name="settings_recording_description">Économie d\'énergie, sommeil, sources</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Mesure votre fréquence cardiaque toutes les 10 secondes, toute la journée : une courbe complète de la journée, et la montre remarque quand vous vous endormez. Consomme le plus de batterie en journée.</string>
-    <string name="settings_sleep_hold_explained">Pendant votre sommeil, la montre enregistre chaque minute. Wake lock : garde la montre éveillée toute la nuit, le plus fiable, environ 4 pour cent de la batterie par heure. Réveils groupés : la laisse sommeiller entre les mesures de fréquence cardiaque, censé consommer moins ; nécessite la fréquence cardiaque du capteur.</string>
     <string name="settings_heart_rate_source_explained">Capteur : la fréquence cardiaque de la montre elle-même, lue immédiatement. Samsung : la fréquence cardiaque mesurée par la plateforme Samsung, qui arrive jusqu\'à 10 minutes en retard quand l\'écran est éteint. Les entraînements utilisent toujours le capteur.</string>
     <string name="settings_hrv_source_explained">Variabilité de la fréquence cardiaque la nuit. Capteur : calculée à partir du signal brut du pouls. Samsung : à partir des données battement par battement de la plateforme, qui perdent actuellement beaucoup de battements, donc moins de nuits obtiennent une valeur. PPG Samsung : le signal de lumière verte de la plateforme, lu comme le signal brut ; nécessite l\'accès à des données de santé supplémentaires.</string>
     <string name="settings_skin_all_day_explained">Mesure aussi la température quand vous ne dormez pas et portez la montre, pour la vignette « Temp. cutanée actuelle ». Ces relevés restent sur la montre : seules les nuits vont au téléphone et à Santé Connect. Consomme peu de batterie.</string>
@@ -432,8 +431,6 @@
     <string name="settings_night_hrv_explained">Activé : quelques fois par nuit, la montre lit la lumière brute du pouls pendant cinq minutes pour calculer la variabilité de la fréquence cardiaque et la fréquence respiratoire. Désactivé : ni l\'une ni l\'autre la nuit, et moins d\'énergie consommée.</string>
     <string name="phone_settings_power_save">Fréquence cardiaque en mode économie</string>
     <string name="phone_settings_power_save_body">Mesure environ toutes les 10 minutes en journée, pour économiser la batterie. La courbe de la journée devient grossière, et un endormissement sans mode coucher peut passer inaperçu. Pendant le sommeil et les entraînements, la mesure reste fréquente.</string>
-    <string name="phone_settings_synced">Réveils groupés pendant le sommeil</string>
-    <string name="phone_settings_synced_body">Laisse la montre sommeiller entre les mesures de fréquence cardiaque pendant qu\'elle enregistre votre sommeil, au lieu de rester éveillée toute la nuit (environ 4 pour cent de la batterie par heure). Censé consommer moins ; ne fonctionne qu\'avec la fréquence cardiaque du capteur, pas avec la plateforme Samsung.</string>
     <string name="phone_settings_hr_source">Source de la fréquence cardiaque</string>
     <string name="phone_settings_hrv_source">Source de la VFC la nuit</string>
     <string name="phone_settings_skin">Température cutanée la nuit</string>
@@ -464,7 +461,6 @@
     <string name="phone_settings_record_motion">Enregistrer les données de mouvement</string>
     <string name="settings_toggle_power_save">Pouls en mode économie</string>
     <string name="settings_toggle_move_reminder">Rappel pour bouger</string>
-    <string name="settings_toggle_synced_wake">Réveils groupés</string>
     <string name="settings_toggle_night_hrv">VFC nocturne</string>
     <string name="settings_toggle_auto_pause">Pause automatique</string>
     <string name="settings_toggle_auto_detect">Détecter les entraînements</string>

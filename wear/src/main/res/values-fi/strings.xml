@@ -387,7 +387,6 @@
     <string name="hardware_note">Mistä tämä kello on rakennettu ja miten OpenWatch kuuntelee sitä. Ei lukemia. Jos haluat lähettää sen raportin mukana, avaa tämä kello puhelimen OpenWatchissa.</string>
     <string name="settings_recording_description">Virransäästö, uni, lähteet</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Mittaa sykettäsi 10 sekunnin välein koko päivän: päivän täydellinen käyrä, ja kello huomaa, kun nukahdat. Kuluttaa päivällä eniten akkua.</string>
-    <string name="settings_sleep_hold_explained">Kun nukut, kello tallentaa joka minuutin. Hereillä pitäminen: pitää kellon hereillä koko yön, luotettavin, noin 4 prosenttia akusta tunnissa. Yhdistetyt herätykset: antaa kellon torkkua sykelukemien välillä, tarkoitettu kuluttamaan vähemmän; vaatii sykkeen anturista.</string>
     <string name="settings_heart_rate_source_explained">Anturi: kellon oma syke, luetaan heti. Samsung: Samsungin alustan mittaama syke, joka saapuu näytön ollessa pois päältä jopa 10 minuuttia myöhässä. Treenit käyttävät aina anturia.</string>
     <string name="settings_hrv_source_explained">Sykevälivaihtelu yöllä. Anturi: lasketaan raa\'asta pulssisignaalista. Samsung: alustan lyönti lyönniltä -tiedoista, joista katoaa tällä hetkellä paljon lyöntejä, joten harvempi yö saa arvon. Samsung PPG: alustan vihreän valon signaali, luetaan kuten raaka signaali; vaatii pääsyn lisäterveystietoihin.</string>
     <string name="settings_skin_all_day_explained">Mittaa sitä myös, kun olet hereillä ja kello on ranteessasi, Ihon lämpötila nyt -korttia varten. Nämä mittaukset jäävät kelloon: puhelimeen ja Health Connectiin siirtyvät vain yölliset lukemat. Kuluttaa vähän akkua.</string>
@@ -425,8 +424,6 @@
     <string name="settings_night_hrv_explained">Päällä: muutaman kerran yössä kello lukee raakaa pulssivaloa viiden minuutin ajan laskeakseen sykevälivaihtelun ja hengitystiheyden. Pois: kumpaakaan ei mitata yöllä, ja virtaa kuluu vähemmän.</string>
     <string name="phone_settings_power_save">Säästävä syke</string>
     <string name="phone_settings_power_save_body">Mittaa päivällä noin 10 minuutin välein akun säästämiseksi. Päivän käyrästä tulee karkeampi, ja nukahtaminen ilman nukkumaanmenotilaa voi jäädä huomaamatta. Uni ja treenit mitataan yhä tiheään.</string>
-    <string name="phone_settings_synced">Yhdistetyt herätykset unen aikana</string>
-    <string name="phone_settings_synced_body">Antaa kellon torkkua sykelukemien välillä, kun se tallentaa untasi, sen sijaan että se pysyisi hereillä koko yön (noin 4 prosenttia akusta tunnissa). Tarkoitettu kuluttamaan vähemmän; toimii vain anturin sykkeellä, ei Samsung-alustan.</string>
     <string name="phone_settings_hr_source">Sykkeen lähde</string>
     <string name="phone_settings_hrv_source">Yön HRV:n lähde</string>
     <string name="phone_settings_skin">Ihon lämpötila yöllä</string>
@@ -457,7 +454,6 @@
     <string name="phone_settings_record_motion">Tallenna liiketiedot</string>
     <string name="settings_toggle_power_save">Sykkeen virransäästö</string>
     <string name="settings_toggle_move_reminder">Liikkumismuistutus</string>
-    <string name="settings_toggle_synced_wake">Yhdistetyt herätykset</string>
     <string name="settings_toggle_night_hrv">Yön HRV</string>
     <string name="settings_toggle_auto_pause">Automaattinen tauko</string>
     <string name="settings_toggle_auto_detect">Tunnista treenit</string>

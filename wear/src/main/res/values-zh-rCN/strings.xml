@@ -381,7 +381,6 @@
     <string name="hardware_note">这块手表由什么构成，以及 OpenWatch 如何监听它。不含读数。如需随问题报告发送，请在手机上的 OpenWatch 中打开这块手表。</string>
     <string name="settings_recording_description">省电、睡眠、数据来源</string>
     <string name="settings_heart_rate_every_10_seconds_explained">全天每 10 秒测量一次心率：当天曲线完整，手表也能察觉你何时入睡。白天耗电最多。</string>
-    <string name="settings_sleep_hold_explained">睡眠时，手表会逐分钟记录。唤醒锁：让手表整夜保持唤醒，最可靠，每小时约消耗百分之四的电量。合并唤醒：让手表在两次心率读数之间小憩，旨在更省电；需要来自传感器的心率。</string>
     <string name="settings_heart_rate_source_explained">传感器：手表自身的心率，即时读取。Samsung：Samsung 平台测量的心率，屏幕关闭时最多会延迟 10 分钟到达。锻炼始终使用传感器。</string>
     <string name="settings_hrv_source_explained">夜间心率变异性。传感器：根据原始脉搏信号计算。Samsung：来自平台的逐搏数据，目前会丢失许多心跳，因此有数值的夜晚较少。Samsung PPG：平台的绿光信号，按原始信号的方式读取；需要访问额外的健康数据。</string>
     <string name="settings_skin_all_day_explained">在你清醒并佩戴手表时也进行测量，用于“当前皮肤温度”卡片。这些读数只保留在手表上：只有夜间数据会发送到手机和 Health Connect。耗电很少。</string>
@@ -418,8 +417,6 @@
     <string name="settings_night_hrv_explained">开启：每晚数次，手表会读取原始脉搏光信号五分钟，以计算心率变异性和呼吸频率。关闭：夜间两者都不测量，耗电更少。</string>
     <string name="phone_settings_power_save">省电心率</string>
     <string name="phone_settings_power_save_body">白天约每 10 分钟测量一次，以节省电量。当天的曲线会变得粗略，未开启睡眠模式时入睡可能不会被察觉。睡眠和锻炼期间仍会频繁测量。</string>
-    <string name="phone_settings_synced">睡眠时合并唤醒</string>
-    <string name="phone_settings_synced_body">让手表在记录睡眠时于两次心率读数之间小憩，而不是整夜保持唤醒（每小时约消耗百分之四的电量）。旨在更省电；仅适用于来自传感器的心率，不适用于 Samsung 平台。</string>
     <string name="phone_settings_hr_source">心率来源</string>
     <string name="phone_settings_hrv_source">夜间 HRV 来源</string>
     <string name="phone_settings_skin">夜间皮肤温度</string>
@@ -450,7 +447,6 @@
     <string name="phone_settings_record_motion">记录动作数据</string>
     <string name="settings_toggle_power_save">心率省电</string>
     <string name="settings_toggle_move_reminder">活动提醒</string>
-    <string name="settings_toggle_synced_wake">合并唤醒</string>
     <string name="settings_toggle_night_hrv">夜间 HRV</string>
     <string name="settings_toggle_auto_pause">自动暂停</string>
     <string name="settings_toggle_auto_detect">检测锻炼</string>

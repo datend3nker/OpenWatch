@@ -510,7 +510,7 @@ It depends on `:core:devices-api` and `:core:health-api` (`api`: their types are
 
 The watch app's code that needs no Android, in `wear/recording-core/`: plain Kotlin on the JDK, like `:wearlink`, compiled into `:wear` only. Package names are the watch app's (`tech.mmarca.openwatch.wear` and `.wear.workout`), so an import does not say which module a class is in. It holds what the recorders decide and compute, and nothing that reads a sensor, a preference or the store:
 
-- `RecorderPlan` and the `Recorder` interface the recorders implement, `HeartRateSchedule`, `WornGate`, `BedtimeHold`, `BedtimeWindow`, `SleepHold` and `SleepHoldBudget`.
+- `RecorderPlan` and the `Recorder` interface the recorders implement, `HeartRateSchedule`, `WornGate`, `BedtimeHold`, `BedtimeWindow`, `SleepHold`, `SleepHoldBudget` and `SyncedHoldCheck`.
 - `MinuteAggregator` (the sleep-minute rows), `StepMinuteCounter`, `AscentMinuteCounter` and `NightHrvSchedule`.
 - `WearMetric` and `WearMetrics`, the series the store keeps: keys, line codecs, retention. The store itself (`MetricStore`, SQLite) stays in `:wear`, and so does `EntryLog`, the entries' writer.
 - `EntryDays`, the entries made on the watch by local day: the water by the hour, the weights, the newest value of a type.

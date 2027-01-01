@@ -104,13 +104,11 @@ class RecordingSettingsViewModelTest {
         port.stored = SETTINGS.copy(maxHeartRate = 182)
 
         vm.setHeartRatePowerSave(true)
-        vm.setSyncedSleepHold(false)
         vm.setHrvSource(WearSettings.Source.SAMSUNG_PLATFORM)
 
         assertEquals(
             SETTINGS.copy(
                 heartRateDay = HeartRateInterval.POWER_SAVE,
-                syncedSleepHold = false,
                 hrvSource = WearSettings.Source.SAMSUNG_PLATFORM,
                 maxHeartRate = 182,
             ),
@@ -186,7 +184,6 @@ class RecordingSettingsViewModelTest {
             heartRateDay = HeartRateInterval.EVERY_10_SECONDS,
             heartRateSource = WearSettings.Source.RAW_SENSOR,
             hrvSource = WearSettings.Source.RAW_SENSOR,
-            syncedSleepHold = true,
             skinTemperature = false,
             spo2AtNight = false,
         )

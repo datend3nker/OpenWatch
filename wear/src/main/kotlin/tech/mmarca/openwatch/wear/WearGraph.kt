@@ -209,6 +209,7 @@ internal class WearGraph(private val app: Application) {
             wakeSync = wakeSync,
             // A synced hold rests on the heart rate's batches waking the watch: only a waking sensor's do.
             syncedHold = { heartRate.isDense && batching.heartRate?.wakeUp == true && WearSettings.syncedSleepHold(app) },
+            onSyncedHoldFailed = { WearSettings.noteSyncedHoldFailed(app) },
             flushHeartRate = { heartRate.flushSensor() },
             // A long difference of the step counter waits for these minutes' movement.
             onMinutesStored = { steps.noteMovementStored(it) },

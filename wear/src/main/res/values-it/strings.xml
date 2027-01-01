@@ -393,7 +393,6 @@
     <string name="hardware_note">Di cosa è fatto questo orologio e come OpenWatch lo ascolta. Nessuna lettura. Per inviarlo con una segnalazione, apri questo orologio in OpenWatch sul telefono.</string>
     <string name="settings_recording_description">Risparmio energetico, sonno, fonti</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Misura la frequenza cardiaca ogni 10 secondi, tutto il giorno: una curva completa della giornata, e l\'orologio si accorge quando ti addormenti. Di giorno è l\'opzione che consuma più batteria.</string>
-    <string name="settings_sleep_hold_explained">Mentre dormi, l\'orologio registra ogni minuto. Wake lock: tiene l\'orologio sveglio tutta la notte, il più affidabile, circa il 4 per cento della batteria all\'ora. Risvegli sincronizzati: lo lascia riposare tra le letture della frequenza cardiaca, pensato per consumare meno; richiede la frequenza cardiaca dal sensore.</string>
     <string name="settings_heart_rate_source_explained">Sensore: la frequenza cardiaca dell\'orologio stesso, letta subito. Samsung: la frequenza cardiaca misurata dalla piattaforma Samsung, che arriva fino a 10 minuti in ritardo mentre lo schermo è spento. Gli allenamenti usano sempre il sensore.</string>
     <string name="settings_hrv_source_explained">Variabilità della frequenza cardiaca di notte. Sensore: calcolata dal segnale grezzo del battito. Samsung: dai dati battito per battito della piattaforma, che al momento perdono molti battiti, quindi meno notti ottengono un valore. PPG Samsung: il segnale a luce verde della piattaforma, letto come quello grezzo; richiede l\'accesso a dati sanitari aggiuntivi.</string>
     <string name="settings_skin_all_day_explained">Misura la temperatura anche quando non dormi e indossi l\'orologio, per il riquadro «Temp. cutanea attuale». Queste misurazioni restano sull\'orologio: solo le notti vanno al telefono e in Health Connect. Consuma poca batteria.</string>
@@ -432,8 +431,6 @@
     <string name="settings_night_hrv_explained">Attivato: alcune volte per notte l\'orologio legge per cinque minuti la luce grezza del battito per calcolare la variabilità della frequenza cardiaca e la frequenza respiratoria. Disattivato: nessuna delle due di notte, e meno energia consumata.</string>
     <string name="phone_settings_power_save">Frequenza cardiaca a risparmio</string>
     <string name="phone_settings_power_save_body">Misura circa ogni 10 minuti di giorno, per risparmiare batteria. La curva della giornata diventa approssimativa e un addormentamento senza modalità notte può passare inosservato. Durante il sonno e gli allenamenti misura ancora spesso.</string>
-    <string name="phone_settings_synced">Risvegli sincronizzati durante il sonno</string>
-    <string name="phone_settings_synced_body">Lascia riposare l\'orologio tra le letture della frequenza cardiaca mentre registra il tuo sonno, invece di restare sveglio tutta la notte (circa il 4 per cento della batteria all\'ora). Pensato per consumare meno; funziona solo con la frequenza cardiaca dal sensore, non con la piattaforma Samsung.</string>
     <string name="phone_settings_hr_source">Fonte della frequenza cardiaca</string>
     <string name="phone_settings_hrv_source">Fonte HRV di notte</string>
     <string name="phone_settings_skin">Temperatura cutanea di notte</string>
@@ -464,7 +461,6 @@
     <string name="phone_settings_record_motion">Registra i dati di movimento</string>
     <string name="settings_toggle_power_save">Battito a risparmio</string>
     <string name="settings_toggle_move_reminder">Promemoria movimento</string>
-    <string name="settings_toggle_synced_wake">Risvegli sincronizzati</string>
     <string name="settings_toggle_night_hrv">HRV notturna</string>
     <string name="settings_toggle_auto_pause">Pausa automatica</string>
     <string name="settings_toggle_auto_detect">Rileva allenamenti</string>

@@ -38,8 +38,8 @@ import tech.mmarca.openwatch.wearlink.WearLinkProtocol
  * sleep starting (a still wrist and a falling pulse, any time of day), the
  * watch is worn and off the charger, the hold keeps every minute whole
  * ([BedtimeHold]): with the heart rate sensor's wake-ups and a flush of every
- * sensor at each ([syncedHold], the default where that sensor is a wake-up
- * one), or with a lasting wake lock. Under the lock a timer asks every sensor
+ * sensor at each ([syncedHold], where that sensor is a wake-up one and no
+ * synced hold has lost minutes, [SyncedHoldCheck]), or with a lasting wake lock. Under the lock a timer asks every sensor
  * for its buffer ([holdTick]): the lock keeps the processor awake, it does not
  * make a hub hand a batch over. [holdBudget] counts the minutes held per
  * day for the debug protocol. Everything runs on one handler thread; the
@@ -67,6 +67,8 @@ internal class SleepMinuteRecorder(
     private val wakeSync: SensorWakeSync? = null,
     /** Whether a sleep hold may rest on [wakeSync] instead of a lasting wake lock ([WearSettings.syncedSleepHold]). */
     private val syncedHold: () -> Boolean = { false },
+    /** A synced hold ended with minutes lost. */
+    private val onSyncedHoldFailed: () -> Unit = {},
     /** Called on the handler thread with the newest minute's start once minutes are stored; the steps wait for them. */
     private val onMinutesStored: (lastMinuteStartMillis: Long) -> Unit = {},
     /** Asks the heart rate sensor for its buffer, at each [holdTick]; the other sensors are [wakeSync]'s. Handler thread. */
@@ -310,6 +312,9 @@ internal class SleepMinuteRecorder(
     /** The minutes held today and on the days before, by how; kept across runs, read by the debug snapshots. */
     val holdBudget = SleepHoldBudget()
 
+    /** When the running synced hold began; null outside one. */
+    private var syncedSince: Long? = null
+
     /** What [holdBudget] last saved for the next run; on the handler thread. */
     private var savedHold: SleepHoldBudget.Day? = null
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -408,6 +413,8 @@ internal class SleepMinuteRecorder(
             autoHold.onNotWorn()
             setSleepHolding(false)
             countHold(System.currentTimeMillis(), SleepHoldBudget.Mode.NONE)
+            // Unjudged: the minutes a stopped recorder missed say nothing about the wake-ups.
+            syncedSince = null
             linkState.update { it.copy(bedtimeHold = BedtimeHold.OFF) }
         }
         worker.quitSafely()
@@ -558,6 +565,26 @@ internal class SleepMinuteRecorder(
             else -> SleepHoldBudget.Mode.SYNCED
         }
         countHold(System.currentTimeMillis(), mode)
+        checkSynced(System.currentTimeMillis(), mode)
+    }
+
+    /**
+     * Judges the hold that just ended, if it was synced throughout: one that changed to the lock on the way,
+     * or read the vendor's movement, says nothing about the wake-ups.
+     */
+    private fun checkSynced(now: Long, mode: SleepHoldBudget.Mode) {
+        val from = syncedSince
+        if (mode == SleepHoldBudget.Mode.SYNCED && !motionFromPlatform) {
+            if (from == null) syncedSince = now
+            return
+        }
+        syncedSince = null
+        if (from == null || mode != SleepHoldBudget.Mode.NONE) return
+        val rows = store.since(WearMetrics.SLEEP_MINUTES, from, MAX_JUDGED_MINUTES, now)
+        if (SyncedHoldCheck.whole(from, now, rows) == false) {
+            debug.event("SleepHold", "synced_failed", "rows" to rows.size, "minutes" to (now - from) / 60_000)
+            onSyncedHoldFailed()
+        }
     }
 
     /** Starts or stops [holdTick] with the lasting lock. Handler thread. */
@@ -685,6 +712,8 @@ internal class SleepMinuteRecorder(
         const val WAKE_LOCK_TAG = "OpenWatch:bedtime"
 
         /** Several batches long, so one late batch does not drop the lock. */
+        /** More rows than a day holds, the cap of a judged hold. */
+        const val MAX_JUDGED_MINUTES = 2_000
         const val HOLD_TIMEOUT_MILLIS = 10L * 60 * 1000
 
         /** Readings arrive several times a second; the lock is renewed once a minute. */

@@ -12,7 +12,6 @@ class RecorderPlanTest {
         heartRateDay = HeartRateInterval.POWER_SAVE,
         heartRateSource = MeasurementSource.RAW_SENSOR,
         hrvSource = MeasurementSource.RAW_SENSOR,
-        syncedSleepHold = false,
         skinTemperature = true,
         spo2AtNight = true,
     )

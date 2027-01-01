@@ -57,13 +57,8 @@ internal object WearSettings {
     private const val KEY_HEART_RATE_DAY = "heart_rate_day"
     private const val KEY_HEART_RATE_SOURCE = "heart_rate_source"
     private const val KEY_HRV_SOURCE = "hrv_source"
-    /** Earlier builds' key: the hold in force, written with every other setting. Read, and written with a choice. */
-    private const val KEY_SYNCED_SLEEP_HOLD = "synced_sleep_hold"
-
-    /** Written only when the wearer or the phone chooses: [CHOICE_SYNCED] or [CHOICE_LOCK]. */
-    private const val KEY_SLEEP_HOLD_CHOICE = "sleep_hold_choice"
-    private const val CHOICE_SYNCED = "synced"
-    private const val CHOICE_LOCK = "lock"
+    /** The install time of the build a synced hold lost minutes under; a newer build tries again. */
+    private const val KEY_SYNCED_HOLD_FAILED = "synced_hold_failed"
     private const val KEY_SKIN_TEMPERATURE = "skin_temperature"
     private const val KEY_SKIN_ALL_DAY = "skin_all_day"
     private const val KEY_SPO2 = "spo2_at_night"
@@ -126,43 +121,20 @@ internal object WearSettings {
      * How a sleep hold keeps every minute whole: true with the heart rate's
      * wake-ups and a flush of every sensor at each ([SensorWakeSync]), which
      * lets the processor sleep in between; false with a lasting wake lock.
-     * It falls back to the lock while the heart rate is not dense from the
-     * sensor. The wearer's or the phone's choice holds; without one, the
-     * synced hold wherever the heart rate sensor wakes the processor
-     * ([syncedSleepHoldOf]).
+     * Nobody chooses it: synced wherever the heart rate sensor wakes the
+     * processor, until a hold loses minutes ([SyncedHoldCheck]). The recorder
+     * also falls back to the lock while the heart rate is not dense.
      */
-    fun syncedSleepHold(context: Context): Boolean {
-        val prefs = prefs(context)
-        return syncedSleepHoldOf(
-            choice = prefs.getString(KEY_SLEEP_HOLD_CHOICE, null),
-            legacySynced = prefs.getBoolean(KEY_SYNCED_SLEEP_HOLD, false),
-            wakeUpHeartRate = hasWakeUpHeartRate(context),
-        )
+    fun syncedSleepHold(context: Context): Boolean =
+        hasWakeUpHeartRate(context) && prefs(context).getLong(KEY_SYNCED_HOLD_FAILED, -1) != installedAt(context)
+
+    /** A synced hold lost minutes on this watch: the lock from now on. */
+    fun noteSyncedHoldFailed(context: Context) {
+        prefs(context).edit().putLong(KEY_SYNCED_HOLD_FAILED, installedAt(context)).apply()
     }
 
-    /** The wearer or the phone chose how a sleep hold works: the choice is kept whatever the default becomes. */
-    fun setSyncedSleepHold(context: Context, synced: Boolean) {
-        prefs(context).edit()
-            .putString(KEY_SLEEP_HOLD_CHOICE, if (synced) CHOICE_SYNCED else CHOICE_LOCK)
-            // What an older build reads, should the watch go back to one.
-            .putBoolean(KEY_SYNCED_SLEEP_HOLD, synced)
-            .apply()
-    }
-
-    /**
-     * The sleep hold in force. A [choice] of the wearer or the phone wins.
-     * Without one, a `true` under the key of earlier builds is a choice too
-     * (their default was the lock, so only a choice wrote it), while a
-     * `false` there says nothing: those builds wrote every setting each time
-     * the phone changed one, so it is on nearly every watch. Then the synced
-     * hold where the heart rate sensor is a wake-up sensor, the lock where it
-     * is not. Pure.
-     */
-    internal fun syncedSleepHoldOf(choice: String?, legacySynced: Boolean, wakeUpHeartRate: Boolean): Boolean = when (choice) {
-        CHOICE_SYNCED -> true
-        CHOICE_LOCK -> false
-        else -> legacySynced || wakeUpHeartRate
-    }
+    private fun installedAt(context: Context): Long =
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
 
     /** Whether the watch's heart rate sensor has a wake-up variant, the one [SensorHeartRateSource] registers. */
     private fun hasWakeUpHeartRate(context: Context): Boolean =
@@ -203,7 +175,6 @@ internal object WearSettings {
         heartRateDay = heartRateDay(context),
         heartRateSource = heartRateSource(context),
         hrvSource = hrvSource(context),
-        syncedSleepHold = syncedSleepHold(context),
         skinTemperature = skinTemperature(context),
         skinAllDay = prefs(context).getBoolean(KEY_SKIN_ALL_DAY, false),
         spo2AtNight = spo2AtNight(context),
@@ -256,7 +227,6 @@ internal object WearSettings {
         setHeartRateDay(context, preferences.heartRateDay)
         setHeartRateSource(context, preferences.heartRateSource)
         setHrvSource(context, preferences.hrvSource)
-        if (preferences.syncedSleepHold != syncedSleepHold(context)) setSyncedSleepHold(context, preferences.syncedSleepHold)
         setSkinTemperature(context, preferences.skinTemperature)
         setSpo2AtNight(context, preferences.spo2AtNight)
         prefs(context).edit()

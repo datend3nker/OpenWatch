@@ -30,7 +30,6 @@ class WorkoutRecorderWakeLockTest {
         heartRateDay = HeartRateInterval.EVERY_10_SECONDS,
         heartRateSource = MeasurementSource.RAW_SENSOR,
         hrvSource = MeasurementSource.RAW_SENSOR,
-        syncedSleepHold = false,
         skinTemperature = false,
         spo2AtNight = false,
     )
