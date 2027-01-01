@@ -126,7 +126,7 @@ internal object WearSettings {
      * also falls back to the lock while the heart rate is not dense.
      */
     fun syncedSleepHold(context: Context): Boolean =
-        hasWakeUpHeartRate(context) && prefs(context).getLong(KEY_SYNCED_HOLD_FAILED, 0) != installedAt(context)
+        hasWakeUpHeartRate(context) && prefs(context).getLong(KEY_SYNCED_HOLD_FAILED, -1) != installedAt(context)
 
     /** A synced hold lost minutes on this watch: the lock from now on. */
     fun noteSyncedHoldFailed(context: Context) {
