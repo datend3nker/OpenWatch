@@ -10,7 +10,6 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
-import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
@@ -70,10 +69,10 @@ import tech.mmarca.openwatch.wearlink.WorkoutMetrics
  * heart rate the store kept since its start ([WorkoutTracker.credit]).
  */
 class WorkoutRecorder internal constructor(
-    private val context: Context,
+    internal val context: Context,
     private val metricStore: MetricStore,
-    private val state: WorkoutState,
-    private val debug: DebugProtocol,
+    internal val state: WorkoutState,
+    internal val debug: DebugProtocol,
     /** The settings: the body profile and the resting heart rate the recovery is judged with. Off the main thread. */
     private val settings: () -> WatchPreferences,
     /** A run's or a walk's sweat loss estimate, where the watch has one ([WorkoutSweatLoss]). */
@@ -98,7 +97,7 @@ class WorkoutRecorder internal constructor(
 
     /** Whether the watch's own GPS is read while the phone may give its positions; recorder thread. */
     private var phoneGps = PhoneGpsSwitch(0)
-    private var lowBattery = LowBatteryWarning()
+    internal var lowBattery = LowBatteryWarning()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
@@ -522,19 +521,6 @@ class WorkoutRecorder internal constructor(
                 store.saveCheckpoint(t.checkpoint(now).copy(goal = goalWatch?.header()))
             }
             handler?.postDelayed(this, 1_000)
-        }
-    }
-
-    /** A line on the screen while the charge is at 15 percent or less, and one buzz for it; the workout goes on. */
-    private fun warnLowBattery(mayBuzz: Boolean) {
-        val battery = context.getSystemService(BatteryManager::class.java) ?: return
-        val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        // Reads the charge, never `isCharging` alone: a property that is not there reads as Int.MIN_VALUE.
-        val charging = battery.isCharging
-        state.update { it.copy(lowBattery = percent in 0..LowBatteryWarning.THRESHOLD_PERCENT && !charging) }
-        if (mayBuzz && lowBattery.check(if (percent in 0..100) percent else -1, charging)) {
-            debug.event("Workout", "low_battery")
-            Haptics.play(context, HapticCue.LOW_BATTERY)
         }
     }
 
