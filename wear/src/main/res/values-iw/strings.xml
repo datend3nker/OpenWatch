@@ -393,7 +393,6 @@
     <string name="hardware_note">ממה השעון הזה בנוי, ואיך OpenWatch מאזין לו. בלי קריאות. כדי לשלוח את זה עם דיווח, יש לפתוח את השעון הזה ב-OpenWatch בטלפון.</string>
     <string name="settings_recording_description">חיסכון בסוללה, שינה, מקורות</string>
     <string name="settings_heart_rate_every_10_seconds_explained">מודד את הדופק שלך כל 10 שניות, כל היום: עקומה יומית מלאה, והשעון מבחין בהירדמות. צורך הכי הרבה סוללה במשך היום.</string>
-    <string name="settings_sleep_hold_explained">בזמן השינה, השעון מקליט כל דקה. נעילת ערות: משאירה את השעון ער כל הלילה, האפשרות האמינה ביותר, כ-4 אחוזים מהסוללה בשעה. התעוררויות מסונכרנות: מאפשרות לו לנמנם בין קריאות דופק, אמורות לצרוך פחות; דורשות דופק מהחיישן.</string>
     <string name="settings_heart_rate_source_explained">חיישן: הדופק של השעון עצמו, נקרא מיד. Samsung: הדופק שהפלטפורמה של Samsung מודדת, שמגיע באיחור של עד 10 דקות כשהמסך כבוי. אימונים תמיד משתמשים בחיישן.</string>
     <string name="settings_hrv_source_explained">שונות קצב הלב בלילה. חיישן: מחושבת מאות הדופק הגולמי. Samsung: מנתוני פעימה-לפעימה של הפלטפורמה, שכרגע מאבדים פעימות רבות, ולכן פחות לילות מקבלים ערך. Samsung PPG: אות האור הירוק של הפלטפורמה, שנקרא כמו האות הגולמי; נדרשת גישה לנתוני בריאות נוספים.</string>
     <string name="settings_skin_all_day_explained">מודד אותה גם בזמן ערות, כשהשעון על היד, עבור הכרטיס \"טמפ׳ העור עכשיו\". המדידות האלה נשארות בשעון: רק נתוני הלילה נשלחים לטלפון ול-Health Connect. צורך מעט סוללה.</string>
@@ -432,8 +431,6 @@
     <string name="settings_night_hrv_explained">מופעל: כמה פעמים בלילה השעון קורא את אור הדופק הגולמי במשך חמש דקות כדי לחשב את שונות קצב הלב ואת קצב הנשימה. כבוי: אף אחד מהם בלילה, וצריכת חשמל נמוכה יותר.</string>
     <string name="phone_settings_power_save">דופק בחיסכון בסוללה</string>
     <string name="phone_settings_power_save_body">מודד בערך כל 10 דקות במשך היום, כדי לחסוך בסוללה. העקומה היומית נעשית גסה יותר, וייתכן שהירדמות בלי מצב שעת השינה לא תזוהה. בשינה ובאימונים המדידה עדיין תכופה.</string>
-    <string name="phone_settings_synced">התעוררויות מסונכרנות במהלך השינה</string>
-    <string name="phone_settings_synced_body">מאפשר לשעון לנמנם בין קריאות דופק בזמן שהוא מקליט את השינה שלך, במקום להישאר ער כל הלילה (כ-4 אחוזים מהסוללה בשעה). אמור לצרוך פחות; עובד רק עם דופק מהחיישן, לא עם פלטפורמת Samsung.</string>
     <string name="phone_settings_hr_source">מקור הדופק</string>
     <string name="phone_settings_hrv_source">מקור ה-HRV בלילה</string>
     <string name="phone_settings_skin">טמפרטורת העור בלילה</string>
@@ -464,7 +461,6 @@
     <string name="phone_settings_record_motion">הקלטת נתוני תנועה</string>
     <string name="settings_toggle_power_save">חיסכון בסוללה לדופק</string>
     <string name="settings_toggle_move_reminder">תזכורת לזוז</string>
-    <string name="settings_toggle_synced_wake">התעוררויות מסונכרנות</string>
     <string name="settings_toggle_night_hrv">מדידת HRV בלילה</string>
     <string name="settings_toggle_auto_pause">השהיה אוטומטית</string>
     <string name="settings_toggle_auto_detect">זיהוי אימונים</string>

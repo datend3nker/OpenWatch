@@ -397,7 +397,6 @@
     <string name="hardware_note">Woraus diese Uhr besteht und wie OpenWatch sie ausliest. Keine Messwerte. Um diese Angaben mit einem Fehlerbericht zu senden, öffne diese Uhr in OpenWatch auf dem Telefon.</string>
     <string name="settings_recording_description">Stromsparen, Schlaf, Quellen</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Misst den Puls den ganzen Tag alle 10 Sekunden: eine vollständige Tageskurve, und die Uhr merkt, wenn du einschläfst. Braucht tagsüber am meisten Akku.</string>
-    <string name="settings_sleep_hold_explained">Während du schläfst, zeichnet die Uhr jede Minute auf. Wake Lock: hält die Uhr die ganze Nacht wach, am zuverlässigsten, etwa 4 Prozent Akku pro Stunde. Gebündeltes Aufwecken: lässt sie zwischen den Pulsmessungen ruhen, soll weniger brauchen; braucht den Puls vom Sensor.</string>
     <string name="settings_heart_rate_source_explained">Sensor: der eigene Puls der Uhr, sofort gelesen. Samsung: der Puls der Samsung-Plattform, der bei ausgeschaltetem Display bis zu 10 Minuten später ankommt. Trainings nutzen immer den Sensor.</string>
     <string name="settings_hrv_source_explained">Herzfrequenzvariabilität in der Nacht. Sensor: aus dem rohen Pulssignal berechnet. Samsung: aus den Schlag-zu-Schlag-Daten der Plattform, die derzeit viele Schläge verlieren, daher bekommen weniger Nächte einen Wert. Samsung-PPG: das grüne Lichtsignal der Plattform, hier ausgewertet wie das rohe; es braucht Zugriff auf zusätzliche Gesundheitsdaten.</string>
     <string name="settings_skin_all_day_explained">Misst sie auch, während du wach bist und die Uhr trägst, für die Kachel „Hauttemperatur jetzt“. Diese Messwerte bleiben auf der Uhr: Nur die Nächte gehen ans Handy und in Health Connect. Braucht wenig Akku.</string>
@@ -438,8 +437,6 @@
     <string name="settings_pulse_wave_explained">An: Tagsüber, solange der Arm ruhig liegt, liest die Uhr alle 15 Minuten 30 Sekunden lang das rohe Pulslicht (höchstens 40 Mal am Tag) und behält die Form der Pulswelle vier Wochen lang als wenige Zahlen. Für eine spätere Auswertung auf dem Handy; nichts wird angezeigt und nichts geht an Health Connect. Aus: keine Messungen.</string>
     <string name="phone_settings_power_save">Puls im Sparmodus</string>
     <string name="phone_settings_power_save_body">Misst tagsüber etwa alle 10 Minuten, um Akku zu sparen. Die Tageskurve wird grob, und Einschlafen ohne Schlafenszeitmodus fällt eventuell nicht auf. Schlaf und Training messen weiter häufig.</string>
-    <string name="phone_settings_synced">Gebündeltes Aufwecken im Schlaf</string>
-    <string name="phone_settings_synced_body">Lässt die Uhr zwischen den Pulsmessungen ruhen, während sie deinen Schlaf aufzeichnet, statt die ganze Nacht wach zu bleiben (etwa 4 Prozent Akku pro Stunde). Soll weniger brauchen; funktioniert nur mit dem Puls vom Sensor, nicht von der Samsung-Plattform.</string>
     <string name="phone_settings_skin">Hauttemperatur in der Nacht</string>
     <string name="phone_settings_skin_all_day">Hauttemperatur den ganzen Tag</string>
     <string name="phone_settings_spo2">SpO2 alle 5 Minuten in der Nacht</string>
@@ -469,7 +466,6 @@
     <string name="phone_settings_record_motion">Bewegungsdaten aufzeichnen</string>
     <string name="settings_toggle_power_save">Puls-Stromsparen</string>
     <string name="settings_toggle_move_reminder">Bewegungserinnerung</string>
-    <string name="settings_toggle_synced_wake">Synchrones Aufwachen</string>
     <string name="settings_toggle_night_hrv">HRV in der Nacht</string>
     <string name="settings_toggle_pulse_wave">Pulswellen-Protokoll</string>
     <string name="settings_toggle_auto_pause">Auto-Pause</string>

@@ -411,7 +411,6 @@
     <string name="hardware_note">مكوّنات هذه الساعة، وكيف يستمع إليها OpenWatch. بلا قراءات. لإرسالها مع بلاغ، افتح هذه الساعة في OpenWatch على الهاتف.</string>
     <string name="settings_recording_description">توفير الطاقة، النوم، المصادر</string>
     <string name="settings_heart_rate_every_10_seconds_explained">يقيس معدل نبض قلبك كل 10 ثوانٍ طوال اليوم: منحنى كامل لليوم، وتلاحظ الساعة متى تخلد إلى النوم. يستهلك أكبر قدر من البطارية خلال النهار.</string>
-    <string name="settings_sleep_hold_explained">أثناء نومك، تسجّل الساعة كل دقيقة. قفل التنشيط: يُبقي الساعة نشطة طوال الليل، وهو الأكثر موثوقية، نحو 4 بالمئة من البطارية كل ساعة. عمليات الإيقاظ المتزامنة: تتيح لها الغفو بين قراءات معدل نبض القلب، بهدف استهلاك أقل؛ وتتطلب معدل نبض القلب من المستشعر.</string>
     <string name="settings_heart_rate_source_explained">المستشعر: معدل نبض القلب من الساعة نفسها، يُقرأ فورًا. Samsung: معدل نبض القلب الذي تقيسه منصة Samsung، ويصل متأخرًا حتى 10 دقائق والشاشة مطفأة. تستخدم التمارين المستشعر دائمًا.</string>
     <string name="settings_hrv_source_explained">تقلّب معدل ضربات القلب ليلًا. المستشعر: يُحسب من إشارة النبض الخام. Samsung: من بيانات المنصة نبضةً بنبضة، والتي تفقد حاليًا كثيرًا من النبضات، فتحصل ليالٍ أقل على قيمة. Samsung PPG: إشارة الضوء الأخضر من المنصة، تُقرأ مثل الإشارة الخام؛ وتتطلب الوصول إلى بيانات صحية إضافية.</string>
     <string name="settings_skin_all_day_explained">يقيسها أيضًا أثناء استيقاظك وارتدائك الساعة، لبطاقة «حرارة الجلد الآن». تبقى هذه القراءات على الساعة: لا يُرسَل إلى الهاتف وإلى Health Connect إلا قراءات الليل. يستهلك القليل من البطارية.</string>
@@ -453,8 +452,6 @@
     <string name="settings_night_hrv_explained">عند التفعيل: تقرأ الساعة ضوء النبض الخام لمدة خمس دقائق بضع مرات في الليلة لحساب تقلّب معدل ضربات القلب ومعدل التنفس. عند الإيقاف: لا يُقاس أيٌّ منهما ليلًا، ويقل استهلاك الطاقة.</string>
     <string name="phone_settings_power_save">معدل نبض القلب في وضع توفير الطاقة</string>
     <string name="phone_settings_power_save_body">يقيس كل 10 دقائق تقريبًا خلال النهار لتوفير البطارية. يصبح منحنى اليوم أقل دقة، وقد لا يُلاحَظ خلودك إلى النوم دون وضع وقت النوم. يظل القياس متكررًا أثناء النوم والتمارين.</string>
-    <string name="phone_settings_synced">عمليات إيقاظ متزامنة أثناء النوم</string>
-    <string name="phone_settings_synced_body">يتيح للساعة الغفو بين قراءات معدل نبض القلب أثناء تسجيل نومك، بدلًا من البقاء نشطة طوال الليل (نحو 4 بالمئة من البطارية كل ساعة). يهدف إلى استهلاك أقل؛ ولا يعمل إلا مع معدل نبض القلب من المستشعر، لا من منصة Samsung.</string>
     <string name="phone_settings_hr_source">مصدر معدل نبض القلب</string>
     <string name="phone_settings_hrv_source">مصدر HRV ليلًا</string>
     <string name="phone_settings_skin">درجة حرارة الجلد ليلًا</string>
@@ -485,7 +482,6 @@
     <string name="phone_settings_record_motion">تسجيل بيانات الحركة</string>
     <string name="settings_toggle_power_save">توفير الطاقة لقياس النبض</string>
     <string name="settings_toggle_move_reminder">تذكير بالحركة</string>
-    <string name="settings_toggle_synced_wake">إيقاظ متزامن</string>
     <string name="settings_toggle_night_hrv">قياس HRV ليلًا</string>
     <string name="settings_toggle_auto_pause">الإيقاف المؤقت التلقائي</string>
     <string name="settings_toggle_auto_detect">اكتشاف التمارين</string>

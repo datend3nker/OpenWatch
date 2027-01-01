@@ -32,7 +32,6 @@ class WorkoutViewModelTest {
             heartRateDay = HeartRateInterval.EVERY_10_SECONDS,
             heartRateSource = WearSettings.Source.RAW_SENSOR,
             hrvSource = WearSettings.Source.RAW_SENSOR,
-            syncedSleepHold = true,
             skinTemperature = false,
             spo2AtNight = false,
         ),

@@ -142,8 +142,6 @@ internal class RecordingSettingsViewModel(
         it.copy(heartRateDay = if (on) HeartRateInterval.POWER_SAVE else HeartRateInterval.EVERY_10_SECONDS)
     }
 
-    fun setSyncedSleepHold(synced: Boolean) = change { it.copy(syncedSleepHold = synced) }
-
     fun setHeartRateSource(source: WearSettings.Source) = change { it.copy(heartRateSource = source) }
 
     fun setHrvSource(source: WearSettings.Source) = change { it.copy(hrvSource = source) }

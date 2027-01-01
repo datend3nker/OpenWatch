@@ -15,7 +15,6 @@ Battery figures below come from a Galaxy Watch7 and are for the whole watch; see
 |---|---|
 | Complete sleep data | Turn on bedtime mode (or Do Not Disturb) when you go to bed |
 | More battery by day | Heart rate: power save |
-| A night to cost less battery | Sleep: synced wake-ups, with heart rate from the sensor (not yet measured how much it saves) |
 | Skin temperature and blood oxygen at night (Samsung watches) | Switch them on, once, on the watch |
 | Nothing recorded as a workout unless you start it | Detect workouts: off |
 
@@ -32,14 +31,7 @@ The watch can only record your sleep completely while it stays awake: a sleeping
 
 Bedtime mode is the reliable way. The automatic start needs to see you fall asleep, so if you fall asleep right after putting the watch on, it may miss it.
 
-**Sleep: wake lock** or **synced wake-ups**
-
-How the watch stays awake while it records your sleep.
-
-- *Wake lock:* keeps the watch awake all night. The most reliable choice; a night costs about 4% battery an hour, roughly 30% to 36% for eight hours.
-- *Synced wake-ups:* lets the watch nap between heart rate readings and catch up on everything else at each one. Meant to use less battery; how much less is not yet measured. It works only with the heart rate from the watch's sensor, so with the Samsung platform's heart rate choose the wake lock. On a watch whose heart rate sensor cannot wake it, the watch uses the wake lock whichever you choose.
-
-The default depends on the watch: synced wake-ups where the heart rate sensor can wake the watch, the wake lock where it cannot.
+While it records your sleep, the watch naps between heart rate readings where its sensors allow that, and stays awake where they do not. It picks this itself: after a night with missing minutes it stays awake until the next app update.
 
 ## Workouts
 

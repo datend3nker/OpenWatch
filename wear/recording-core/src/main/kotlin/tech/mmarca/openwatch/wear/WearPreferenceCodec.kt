@@ -13,7 +13,6 @@ data class WatchPreferences(
     val heartRateDay: HeartRateInterval,
     val heartRateSource: MeasurementSource,
     val hrvSource: MeasurementSource,
-    val syncedSleepHold: Boolean,
     val skinTemperature: Boolean,
     val spo2AtNight: Boolean,
     /**
@@ -150,7 +149,6 @@ object WearPreferenceCodec {
         Preferences.HEART_RATE_DAY to preferences.heartRateDay.wire,
         Preferences.HEART_RATE_SOURCE to source(preferences.heartRateSource),
         Preferences.HRV_SOURCE to source(preferences.hrvSource),
-        Preferences.SLEEP_HOLD to if (preferences.syncedSleepHold) Preferences.SYNCED else Preferences.LOCK,
         Preferences.SKIN_TEMPERATURE to flag(preferences.skinTemperature),
         Preferences.SKIN_ALL_DAY to flag(preferences.skinAllDay),
         Preferences.SPO2 to flag(preferences.spo2AtNight),
@@ -196,11 +194,6 @@ object WearPreferenceCodec {
         Preferences.HEART_RATE_SOURCE -> source(value, abilities)
             ?.takeIf { it != MeasurementSource.SAMSUNG_PPG }?.let { preferences.copy(heartRateSource = it) }
         Preferences.HRV_SOURCE -> source(value, abilities)?.let { preferences.copy(hrvSource = it) }
-        Preferences.SLEEP_HOLD -> when (value) {
-            Preferences.LOCK -> preferences.copy(syncedSleepHold = false)
-            Preferences.SYNCED -> preferences.copy(syncedSleepHold = true)
-            else -> null
-        }
         Preferences.SKIN_TEMPERATURE -> flag(value)?.takeIf { !it || abilities.skin }?.let { preferences.copy(skinTemperature = it) }
         Preferences.SKIN_ALL_DAY -> flag(value)?.takeIf { !it || abilities.skinAllDay }?.let { preferences.copy(skinAllDay = it) }
         Preferences.SPO2 -> flag(value)?.takeIf { !it || abilities.spo2 }?.let { preferences.copy(spo2AtNight = it) }

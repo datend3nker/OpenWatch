@@ -388,7 +388,6 @@
     <string name="hardware_note">Из чего состоят эти часы и как OpenWatch их слушает. Без измерений. Чтобы отправить это вместе с сообщением о проблеме, откройте эти часы в OpenWatch на телефоне.</string>
     <string name="settings_recording_description">Экономия энергии, сон, источники</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Измеряет пульс каждые 10 секунд весь день: полный дневной график, и часы замечают, когда вы засыпаете. Днём расходует больше всего заряда.</string>
-    <string name="settings_sleep_hold_explained">Пока вы спите, часы записывают каждую минуту. Блокировка засыпания: часы не засыпают всю ночь, самый надёжный вариант, около 4 процентов заряда в час. Совмещённые пробуждения: позволяют часам дремать между измерениями пульса, должны расходовать меньше; нужен пульс с датчика.</string>
     <string name="settings_heart_rate_source_explained">Датчик: собственный пульс часов, считывается сразу. Samsung: пульс, измеряемый платформой Samsung, который при выключенном экране приходит с задержкой до 10 минут. Тренировки всегда используют датчик.</string>
     <string name="settings_hrv_source_explained">Вариабельность сердечного ритма ночью. Датчик: вычисляется по сырому сигналу пульса. Samsung: по данным платформы от удара к удару, которые сейчас теряют много ударов, поэтому значение получают меньше ночей. Samsung PPG: сигнал зелёного света платформы, считываемый как сырой; нужен доступ к дополнительным данным о здоровье.</string>
     <string name="settings_skin_all_day_explained">Также измеряет её, пока вы бодрствуете и носите часы, для карточки «Температура кожи сейчас». Эти измерения остаются на часах: на телефон и в Health Connect уходят только ночные данные. Расходует мало заряда.</string>
@@ -428,8 +427,6 @@
     <string name="settings_night_hrv_explained">Включено: несколько раз за ночь часы по пять минут считывают сырой световой сигнал пульса, чтобы вычислить вариабельность сердечного ритма и частоту дыхания. Выключено: ночью ни того, ни другого, и меньше расход энергии.</string>
     <string name="phone_settings_power_save">Пульс в экономном режиме</string>
     <string name="phone_settings_power_save_body">Днём измеряет примерно каждые 10 минут для экономии батареи. Дневной график становится грубее, а засыпание без режима сна может остаться незамеченным. Сон и тренировки по-прежнему измеряются часто.</string>
-    <string name="phone_settings_synced">Совмещённые пробуждения во сне</string>
-    <string name="phone_settings_synced_body">Позволяет часам дремать между измерениями пульса во время записи сна, вместо того чтобы не засыпать всю ночь (около 4 процентов заряда в час). Должно расходовать меньше; работает только с пульсом с датчика, а не с платформы Samsung.</string>
     <string name="phone_settings_hr_source">Источник пульса</string>
     <string name="phone_settings_hrv_source">Источник HRV ночью</string>
     <string name="phone_settings_skin">Температура кожи ночью</string>
@@ -460,7 +457,6 @@
     <string name="phone_settings_record_motion">Записывать данные движения</string>
     <string name="settings_toggle_power_save">Экономный режим пульса</string>
     <string name="settings_toggle_move_reminder">Напоминание о движении</string>
-    <string name="settings_toggle_synced_wake">Совмещённые пробуждения</string>
     <string name="settings_toggle_night_hrv">Ночная HRV</string>
     <string name="settings_toggle_auto_pause">Автопауза</string>
     <string name="settings_toggle_auto_detect">Обнаруживать тренировки</string>

@@ -388,7 +388,6 @@
     <string name="hardware_note">Z czego zbudowany jest ten zegarek i jak OpenWatch go słucha. Bez odczytów. Aby wysłać to ze zgłoszeniem, otwórz ten zegarek w OpenWatch na telefonie.</string>
     <string name="settings_recording_description">Oszczędzanie energii, sen, źródła</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Mierzy tętno co 10 sekund przez cały dzień: pełny przebieg dnia, a zegarek zauważa, kiedy zasypiasz. W dzień zużywa najwięcej baterii.</string>
-    <string name="settings_sleep_hold_explained">Podczas snu zegarek zapisuje każdą minutę. Blokada uśpienia: zegarek nie zasypia przez całą noc, najbardziej niezawodne, około 4 procent baterii na godzinę. Zsynchronizowane wybudzenia: pozwalają mu drzemać między pomiarami tętna, mają zużywać mniej; wymagają tętna z czujnika.</string>
     <string name="settings_heart_rate_source_explained">Czujnik: własne tętno zegarka, odczytywane od razu. Samsung: tętno mierzone przez platformę Samsung, które przy wyłączonym ekranie dociera z opóźnieniem do 10 minut. Treningi zawsze używają czujnika.</string>
     <string name="settings_hrv_source_explained">Zmienność rytmu serca w nocy. Czujnik: wyliczana z surowego sygnału tętna. Samsung: z danych platformy uderzenie po uderzeniu, które obecnie gubią wiele uderzeń, więc mniej nocy dostaje wartość. Samsung PPG: sygnał zielonego światła platformy, odczytywany jak surowy; wymaga dostępu do dodatkowych danych o zdrowiu.</string>
     <string name="settings_skin_all_day_explained">Mierzy ją także wtedy, gdy nie śpisz i masz zegarek na ręce, dla karty „Temperatura skóry teraz”. Te odczyty zostają na zegarku: do telefonu i Health Connect trafiają tylko pomiary nocne. Zużywa mało baterii.</string>
@@ -428,8 +427,6 @@
     <string name="settings_night_hrv_explained">Włączone: kilka razy w nocy zegarek przez pięć minut odczytuje surowe światło pulsu, aby wyliczyć zmienność rytmu serca i częstość oddechu. Wyłączone: w nocy żadne z nich i mniejsze zużycie energii.</string>
     <string name="phone_settings_power_save">Tętno w trybie oszczędzania</string>
     <string name="phone_settings_power_save_body">W ciągu dnia mierzy mniej więcej co 10 minut, aby oszczędzać baterię. Dzienny przebieg staje się mniej dokładny, a zaśnięcie bez trybu snu może zostać niezauważone. Sen i treningi nadal są mierzone często.</string>
-    <string name="phone_settings_synced">Zsynchronizowane wybudzenia podczas snu</string>
-    <string name="phone_settings_synced_body">Pozwala zegarkowi drzemać między pomiarami tętna podczas zapisu snu, zamiast nie zasypiać całą noc (około 4 procent baterii na godzinę). Ma zużywać mniej; działa tylko z tętnem z czujnika, nie z platformy Samsung.</string>
     <string name="phone_settings_hr_source">Źródło tętna</string>
     <string name="phone_settings_hrv_source">Źródło HRV w nocy</string>
     <string name="phone_settings_skin">Temperatura skóry w nocy</string>
@@ -460,7 +457,6 @@
     <string name="phone_settings_record_motion">Zapisuj dane ruchu</string>
     <string name="settings_toggle_power_save">Oszczędny pomiar tętna</string>
     <string name="settings_toggle_move_reminder">Przypomnienie o ruchu</string>
-    <string name="settings_toggle_synced_wake">Zsynchronizowane wybudzenia</string>
     <string name="settings_toggle_night_hrv">Nocne HRV</string>
     <string name="settings_toggle_auto_pause">Autopauza</string>
     <string name="settings_toggle_auto_detect">Wykrywaj treningi</string>

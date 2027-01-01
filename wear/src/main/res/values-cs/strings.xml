@@ -388,7 +388,6 @@
     <string name="hardware_note">Z čeho se tyto hodinky skládají a jak je OpenWatch poslouchá. Žádná měření. Chcete-li to poslat s hlášením, otevřete tyto hodinky v OpenWatch v telefonu.</string>
     <string name="settings_recording_description">Úspora energie, spánek, zdroje</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Měří váš tep každých 10 sekund celý den: úplný denní průběh a hodinky poznají, kdy usnete. Přes den spotřebuje nejvíc baterie.</string>
-    <string name="settings_sleep_hold_explained">Během spánku hodinky zaznamenávají každou minutu. Blokování uspání: hodinky zůstanou celou noc vzhůru, nejspolehlivější, asi 4 procenta baterie za hodinu. Sdružené probouzení: mezi měřeními tepu je nechá zdřímnout, má spotřebovat méně; vyžaduje tep ze snímače.</string>
     <string name="settings_heart_rate_source_explained">Snímač: vlastní tep hodinek, načtený okamžitě. Samsung: tep měřený platformou Samsung, který při vypnuté obrazovce přichází až o 10 minut později. Tréninky vždy používají snímač.</string>
     <string name="settings_hrv_source_explained">Variabilita srdeční frekvence v noci. Snímač: vypočítaná ze surového signálu pulzu. Samsung: z dat platformy úder po úderu, která zatím ztrácejí mnoho úderů, takže hodnotu dostane méně nocí. Samsung PPG: signál zeleného světla platformy, čtený jako ten surový; vyžaduje přístup k dalším zdravotním údajům.</string>
     <string name="settings_skin_all_day_explained">Měří ji i tehdy, když jste vzhůru a máte hodinky na ruce, pro kartu Teplota kůže nyní. Tyto hodnoty zůstávají v hodinkách: do telefonu a Health Connect jdou jen ty noční. Spotřebuje málo baterie.</string>
@@ -428,8 +427,6 @@
     <string name="settings_night_hrv_explained">Zapnuto: několikrát za noc hodinky na pět minut čtou surové světlo pulzu, aby vypočítaly variabilitu srdeční frekvence a dechovou frekvenci. Vypnuto: v noci ani jedno a menší spotřeba energie.</string>
     <string name="phone_settings_power_save">Úsporný tep</string>
     <string name="phone_settings_power_save_body">Přes den měří zhruba každých 10 minut, aby šetřil baterii. Denní průběh je hrubší a usnutí bez režimu spánku může zůstat nepovšimnuto. Spánek a tréninky se dál měří často.</string>
-    <string name="phone_settings_synced">Sdružené probouzení ve spánku</string>
-    <string name="phone_settings_synced_body">Nechá hodinky během záznamu spánku zdřímnout mezi měřeními tepu, místo aby zůstaly vzhůru celou noc (asi 4 procenta baterie za hodinu). Má spotřebovat méně; funguje jen s tepem ze snímače, ne z platformy Samsung.</string>
     <string name="phone_settings_hr_source">Zdroj tepu</string>
     <string name="phone_settings_hrv_source">Zdroj HRV v noci</string>
     <string name="phone_settings_skin">Teplota kůže v noci</string>
@@ -460,7 +457,6 @@
     <string name="phone_settings_record_motion">Zaznamenávat data pohybu</string>
     <string name="settings_toggle_power_save">Úsporné měření tepu</string>
     <string name="settings_toggle_move_reminder">Připomínka pohybu</string>
-    <string name="settings_toggle_synced_wake">Sdružené probouzení</string>
     <string name="settings_toggle_night_hrv">Noční HRV</string>
     <string name="settings_toggle_auto_pause">Automatická pauza</string>
     <string name="settings_toggle_auto_detect">Rozpoznávat tréninky</string>

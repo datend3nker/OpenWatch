@@ -381,7 +381,6 @@
     <string name="hardware_note">このウォッチの構成と、OpenWatch がそれをどのように受信しているか。測定値は含みません。レポートに添えて送るには、スマートフォンの OpenWatch でこのウォッチを開いてください。</string>
     <string name="settings_recording_description">省電力、睡眠、ソース</string>
     <string name="settings_heart_rate_every_10_seconds_explained">1 日中、10 秒ごとに心拍数を測定します。1 日の推移がすべて記録され、入眠もウォッチが検知します。日中のバッテリー消費が最も多くなります。</string>
-    <string name="settings_sleep_hold_explained">睡眠中、ウォッチは毎分記録します。ウェイクロック: 一晩中ウォッチを起動したままにします。最も確実で、1 時間あたりバッテリーの約 4 パーセントを使います。まとめた起動: 心拍の測定の合間にウォッチを休ませます。消費を抑えるためのもので、センサーからの心拍数が必要です。</string>
     <string name="settings_heart_rate_source_explained">センサー: ウォッチ自身の心拍数をすぐに読み取ります。Samsung: Samsung のプラットフォームが測定した心拍数で、画面オフ中は最大 10 分遅れて届きます。ワークアウトでは常にセンサーを使います。</string>
     <string name="settings_hrv_source_explained">夜間の心拍変動。センサー: 生の脈波信号から算出します。Samsung: プラットフォームの拍動ごとのデータから算出しますが、現在は多くの拍動が欠落するため、値が得られる夜が少なくなります。Samsung PPG: プラットフォームの緑色光の信号を、生の信号と同様に読み取ります。追加の健康データへのアクセスが必要です。</string>
     <string name="settings_skin_all_day_explained">起きていてウォッチを着けている間も測定し、「現在の皮膚温」カードに表示します。この測定値はウォッチに残り、スマートフォンと Health Connect に送られるのは夜間の分だけです。バッテリー消費はわずかです。</string>
@@ -418,8 +417,6 @@
     <string name="settings_night_hrv_explained">オン: ウォッチが夜間に数回、生の脈波の光を 5 分間読み取り、心拍変動と呼吸数を算出します。オフ: 夜間はどちらも測定せず、電力消費が減ります。</string>
     <string name="phone_settings_power_save">省電力の心拍</string>
     <string name="phone_settings_power_save_body">バッテリーを節約するため、日中は約 10 分ごとに測定します。1 日の推移が粗くなり、おやすみモードなしでの入眠を検知できないことがあります。睡眠中とワークアウト中は引き続き頻繁に測定します。</string>
-    <string name="phone_settings_synced">睡眠中のまとめた起動</string>
-    <string name="phone_settings_synced_body">睡眠の記録中、一晩中起動したままにする（1 時間あたりバッテリーの約 4 パーセント）代わりに、心拍の測定の合間にウォッチを休ませます。消費を抑えるためのもので、Samsung プラットフォームではなくセンサーからの心拍数でのみ機能します。</string>
     <string name="phone_settings_hr_source">心拍数のソース</string>
     <string name="phone_settings_hrv_source">夜間の HRV のソース</string>
     <string name="phone_settings_skin">夜間の皮膚温度</string>
@@ -450,7 +447,6 @@
     <string name="phone_settings_record_motion">モーションデータを記録</string>
     <string name="settings_toggle_power_save">心拍の省電力</string>
     <string name="settings_toggle_move_reminder">座りすぎリマインダー</string>
-    <string name="settings_toggle_synced_wake">まとめた起動</string>
     <string name="settings_toggle_night_hrv">夜間の HRV</string>
     <string name="settings_toggle_auto_pause">自動一時停止</string>
     <string name="settings_toggle_auto_detect">ワークアウトを検出</string>

@@ -76,7 +76,6 @@ import tech.mmarca.openwatch.wearlink.WearLinkPreferences as Preferences
 /** The recording settings' buttons: each switches its setting between two values. */
 internal class RecordingSettingsActions(
     val onHeartRatePowerSave: (Boolean) -> Unit,
-    val onSyncedSleepHold: (Boolean) -> Unit,
     /** Chooses a source for the heart rate, and for the HRV; one behind a grant of its own asks for it first. */
     val onHeartRateSource: (SourceChoice) -> Unit,
     val onHrvSource: (SourceChoice) -> Unit,
@@ -136,7 +135,6 @@ internal fun RecordingSettingsRoute(
     val actions = remember(viewModel, askSkin, askSpo2, askSource) {
         RecordingSettingsActions(
             onHeartRatePowerSave = viewModel::setHeartRatePowerSave,
-            onSyncedSleepHold = viewModel::setSyncedSleepHold,
             onHeartRateSource = { viewModel.setHeartRateSource(it.id) },
             onHrvSource = { choice ->
                 val permission = choice.permission
@@ -265,7 +263,6 @@ private fun toggles(page: RecordingPage, settings: WatchPreferences, state: Reco
             }
             RecordingPage.SLEEP -> {
                 add(Toggle(R.string.settings_toggle_sleep_rating, R.string.settings_sleep_rating_explained, settings.sleepRatingPrompt, Icons.Outlined.Bedtime, actions.onSleepRatingPrompt))
-                add(Toggle(R.string.settings_toggle_synced_wake, R.string.settings_sleep_hold_explained, settings.syncedSleepHold, Icons.Outlined.Bedtime, actions.onSyncedSleepHold))
                 add(Toggle(R.string.settings_toggle_night_hrv, R.string.settings_night_hrv_explained, settings.nightHrv, Icons.Outlined.MonitorHeart, actions.onNightHrv))
                 add(Toggle(R.string.settings_toggle_daytime_hrv, R.string.settings_daytime_hrv_explained, settings.daytimeHrv, Icons.Outlined.MonitorHeart, actions.onDaytimeHrv))
                 if (state.skin) add(Toggle(R.string.settings_toggle_skin, R.string.settings_skin_explained, settings.skinTemperature, Icons.Outlined.Thermostat, actions.onSkinTemperature))
@@ -463,7 +460,6 @@ private fun RecordingSettingsScreenPreview() {
         heartRateDay = HeartRateInterval.EVERY_10_SECONDS,
         heartRateSource = MeasurementSource.RAW_SENSOR,
         hrvSource = MeasurementSource.RAW_SENSOR,
-        syncedSleepHold = true,
         skinTemperature = true,
         spo2AtNight = false,
     )
@@ -477,7 +473,7 @@ private fun RecordingSettingsScreenPreview() {
                     skin = true,
                     spo2 = true,
                 ),
-                RecordingSettingsActions({}, {}, {}, {}, {}, {}),
+                RecordingSettingsActions({}, {}, {}, {}, {}),
             )
         }
     }
@@ -490,7 +486,6 @@ private fun RecordingSettingsSleepPagePreview() {
         heartRateDay = HeartRateInterval.EVERY_10_SECONDS,
         heartRateSource = MeasurementSource.RAW_SENSOR,
         hrvSource = MeasurementSource.RAW_SENSOR,
-        syncedSleepHold = true,
         skinTemperature = true,
         spo2AtNight = false,
     )
@@ -504,7 +499,7 @@ private fun RecordingSettingsSleepPagePreview() {
                     skin = true,
                     spo2 = true,
                 ),
-                RecordingSettingsActions({}, {}, {}, {}, {}, {}),
+                RecordingSettingsActions({}, {}, {}, {}, {}),
                 RecordingPage.SLEEP,
             )
         }

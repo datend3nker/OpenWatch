@@ -387,7 +387,6 @@
     <string name="hardware_note">Millest see kell koosneb ja kuidas OpenWatch seda kuulab. Ei sisalda näite. Et saata see koos veateatega, ava see kell telefonis OpenWatchis.</string>
     <string name="settings_recording_description">Energiasääst, uni, allikad</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Mõõdab pulssi iga 10 sekundi järel kogu päeva: päeva täielik kõver ja kell märkab, millal sa uinud. Kasutab päeval kõige rohkem akut.</string>
-    <string name="settings_sleep_hold_explained">Une ajal salvestab kell iga minuti. Ärkvel hoidmine: hoiab kella terve öö ärkvel, kõige usaldusväärsem, umbes 4 protsenti akust tunnis. Koondatud äratused: laseb kellal pulsimõõtmiste vahel tukkuda, mõeldud vähem kulutama; vajab pulssi andurilt.</string>
     <string name="settings_heart_rate_source_explained">Andur: kella enda pulss, loetakse kohe. Samsung: Samsungi platvormi mõõdetud pulss, mis saabub ekraani väljas oleku ajal kuni 10 minutit hiljem. Treeningud kasutavad alati andurit.</string>
     <string name="settings_hrv_source_explained">Südame löögisageduse varieeruvus öösel. Andur: arvutatakse toorest pulsisignaalist. Samsung: platvormi löögist löögini andmetest, mis praegu kaotavad palju lööke, nii et väärtuse saab vähem öid. Samsung PPG: platvormi rohelise valguse signaal, mida loetakse nagu toorest signaali; vajab juurdepääsu täiendavatele terviseandmetele.</string>
     <string name="settings_skin_all_day_explained">Mõõdab seda ka siis, kui oled ärkvel ja kell on sul käel, kaardi „Naha temperatuur praegu“ jaoks. Need näidud jäävad kella: telefoni ja Health Connecti lähevad ainult öised mõõtmised. Kasutab vähe akut.</string>
@@ -425,8 +424,6 @@
     <string name="settings_night_hrv_explained">Sees: paar korda öö jooksul loeb kell viis minutit toorest pulsivalgust, et arvutada südame löögisageduse varieeruvus ja hingamissagedus. Väljas: öösel kumbagi ei mõõdeta ja kulub vähem energiat.</string>
     <string name="phone_settings_power_save">Säästlik pulss</string>
     <string name="phone_settings_power_save_body">Mõõdab päeval umbes iga 10 minuti järel, et akut säästa. Päeva kõver muutub jämedamaks ja ilma unerežiimita võib uinumine märkamata jääda. Une ja treeningute ajal mõõdetakse endiselt sageli.</string>
-    <string name="phone_settings_synced">Koondatud äratused une ajal</string>
-    <string name="phone_settings_synced_body">Laseb kellal une salvestamise ajal pulsimõõtmiste vahel tukkuda, selle asemel et terve öö ärkvel olla (umbes 4 protsenti akust tunnis). Mõeldud vähem kulutama; töötab ainult anduri pulsiga, mitte Samsungi platvormiga.</string>
     <string name="phone_settings_hr_source">Pulsi allikas</string>
     <string name="phone_settings_hrv_source">Öise HRV allikas</string>
     <string name="phone_settings_skin">Naha temperatuur öösel</string>
@@ -457,7 +454,6 @@
     <string name="phone_settings_record_motion">Salvesta liikumisandmed</string>
     <string name="settings_toggle_power_save">Pulsi energiasääst</string>
     <string name="settings_toggle_move_reminder">Liikumise meeldetuletus</string>
-    <string name="settings_toggle_synced_wake">Koondatud äratused</string>
     <string name="settings_toggle_night_hrv">Öine HRV</string>
     <string name="settings_toggle_auto_pause">Automaatne paus</string>
     <string name="settings_toggle_auto_detect">Tuvasta treeningud</string>

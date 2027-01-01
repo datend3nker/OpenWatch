@@ -54,13 +54,6 @@ internal object PhoneSettings {
                     info = text(R.string.phone_settings_power_save_body),
                 ),
             )
-            add(
-                setting(
-                    recording, Preferences.SLEEP_HOLD, R.string.phone_settings_synced,
-                    Control.Switch(Preferences.SYNCED, Preferences.LOCK),
-                    info = text(R.string.phone_settings_synced_body),
-                ),
-            )
             choices?.let { offered ->
                 val note = text(offered.note)
                 sourceSetting(context, recording, Preferences.HEART_RATE_SOURCE, R.string.phone_settings_hr_source, offered.heartRate, abilities, held)

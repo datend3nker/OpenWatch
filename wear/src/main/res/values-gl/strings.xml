@@ -387,7 +387,6 @@
     <string name="hardware_note">De que está feito este reloxo e como o escoita OpenWatch. Sen lecturas. Para envialo cun informe, abre este reloxo en OpenWatch no teléfono.</string>
     <string name="settings_recording_description">Aforro de enerxía, sono, fontes</string>
     <string name="settings_heart_rate_every_10_seconds_explained">Mide o teu pulso cada 10 segundos, todo o día: unha curva do día completa, e o reloxo nota cando te dormes. É o que máis batería gasta de día.</string>
-    <string name="settings_sleep_hold_explained">Mentres dormes, o reloxo rexistra cada minuto. Bloqueo de activación: mantén o reloxo esperto toda a noite; é o máis fiable, arredor do 4 por cento da batería por hora. Espertares agrupados: déixao durmir un pouco entre lecturas de pulso, pensado para gastar menos; precisa o pulso do sensor.</string>
     <string name="settings_heart_rate_source_explained">Sensor: o pulso do propio reloxo, lido ao momento. Samsung: o pulso que mide a plataforma de Samsung, que chega con ata 10 minutos de atraso mentres a pantalla está apagada. Os adestramentos sempre usan o sensor.</string>
     <string name="settings_hrv_source_explained">Variabilidade da frecuencia cardíaca pola noite. Sensor: calculada a partir do sinal de pulso sen procesar. Samsung: a partir dos datos latexo a latexo da plataforma, que agora perden moitos latexos, así que menos noites teñen un valor. PPG de Samsung: o sinal de luz verde da plataforma, lido coma o sinal sen procesar; precisa acceso a datos de saúde adicionais.</string>
     <string name="settings_skin_all_day_explained">Tamén a mide mentres estás esperto e levas o reloxo, para a tarxeta Temperatura da pel agora. Esas lecturas quedan no reloxo: ao teléfono e a Health Connect só van as das noites. Gasta pouca batería.</string>
@@ -425,8 +424,6 @@
     <string name="settings_night_hrv_explained">Activado: unhas cantas veces pola noite o reloxo le a luz de pulso sen procesar durante cinco minutos para calcular a variabilidade da frecuencia cardíaca e a frecuencia respiratoria. Desactivado: ningunha das dúas pola noite, e menos consumo.</string>
     <string name="phone_settings_power_save">Frecuencia cardíaca en aforro</string>
     <string name="phone_settings_power_save_body">Mide máis ou menos cada 10 minutos de día, para aforrar batería. A curva do día queda menos detallada e, se te dormes sen o modo hora de durmir, pode que non se note. Durante o sono e os adestramentos segue medindo a miúdo.</string>
-    <string name="phone_settings_synced">Espertares agrupados durante o sono</string>
-    <string name="phone_settings_synced_body">Deixa que o reloxo durma un pouco entre lecturas de pulso mentres rexistra o teu sono, en vez de estar esperto toda a noite (arredor do 4 por cento da batería por hora). Pensado para gastar menos; só funciona co pulso do sensor, non coa plataforma Samsung.</string>
     <string name="phone_settings_hr_source">Fonte da frecuencia cardíaca</string>
     <string name="phone_settings_hrv_source">Fonte da VFC pola noite</string>
     <string name="phone_settings_skin">Temperatura da pel pola noite</string>
@@ -457,7 +454,6 @@
     <string name="phone_settings_record_motion">Gravar datos de movemento</string>
     <string name="settings_toggle_power_save">Pulso en aforro</string>
     <string name="settings_toggle_move_reminder">Lembrete para moverse</string>
-    <string name="settings_toggle_synced_wake">Espertares agrupados</string>
     <string name="settings_toggle_night_hrv">VFC nocturna</string>
     <string name="settings_toggle_auto_pause">Pausa automática</string>
     <string name="settings_toggle_auto_detect">Detectar adestramentos</string>

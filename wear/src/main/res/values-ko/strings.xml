@@ -383,7 +383,6 @@
     <string name="hardware_note">이 워치의 구성과 OpenWatch가 워치에서 데이터를 받는 방식입니다. 측정값은 포함되지 않습니다. 문제를 신고할 때 함께 보내려면 휴대전화의 OpenWatch에서 이 워치를 여세요.</string>
     <string name="settings_recording_description">절전, 수면, 출처</string>
     <string name="settings_heart_rate_every_10_seconds_explained">하루 종일 10초마다 심박수를 측정합니다. 하루 그래프가 빠짐없이 그려지고, 잠들면 워치가 알아챕니다. 낮 동안 배터리를 가장 많이 사용합니다.</string>
-    <string name="settings_sleep_hold_explained">수면 중에는 워치가 매분 기록합니다. 웨이크 락: 밤새 워치를 깨워 둡니다. 가장 안정적이며 시간당 배터리를 약 4퍼센트 사용합니다. 깨우기 동기화: 심박수 측정 사이에 워치를 잠깐씩 쉬게 해 배터리를 덜 쓰기 위한 방식입니다. 센서로 측정한 심박수가 필요합니다.</string>
     <string name="settings_heart_rate_source_explained">센서: 워치가 직접 측정한 심박수를 바로 읽습니다. Samsung: Samsung 플랫폼이 측정한 심박수로, 화면이 꺼져 있으면 최대 10분 늦게 도착합니다. 운동에는 항상 센서를 사용합니다.</string>
     <string name="settings_hrv_source_explained">야간 심박 변이도입니다. 센서: 원시 맥박 신호로 계산합니다. Samsung: 플랫폼의 박동 간격 데이터로 계산합니다. 현재 누락되는 박동이 많아 값이 나오는 밤이 더 적습니다. Samsung PPG: 플랫폼의 녹색광 신호를 원시 신호와 같은 방식으로 읽습니다. 추가 건강 데이터 액세스 권한이 필요합니다.</string>
     <string name="settings_skin_all_day_explained">깨어 있을 때도 워치를 착용하고 있으면 피부 온도를 측정해 ‘현재 피부 온도’ 카드에 표시합니다. 이 측정값은 워치에만 남고, 야간 측정값만 휴대전화와 헬스 커넥트로 전송됩니다. 배터리를 적게 사용합니다.</string>
@@ -420,8 +419,6 @@
     <string name="settings_night_hrv_explained">켜면 밤에 몇 차례 5분 동안 맥박 센서의 원시 광 신호를 읽어 심박 변이도와 호흡수를 계산합니다. 끄면 밤에 둘 다 측정하지 않으며 전력을 덜 사용합니다.</string>
     <string name="phone_settings_power_save">심박수 절전 측정</string>
     <string name="phone_settings_power_save_body">배터리를 아끼기 위해 낮에는 약 10분마다 측정합니다. 하루 그래프가 덜 촘촘해지고, 취침 모드 없이 잠들면 감지하지 못할 수 있습니다. 수면과 운동 중에는 그대로 자주 측정합니다.</string>
-    <string name="phone_settings_synced">수면 중 깨우기 동기화</string>
-    <string name="phone_settings_synced_body">수면을 기록하는 동안 워치를 밤새 깨워 두지 않고(시간당 배터리 약 4퍼센트 사용) 심박수 측정 사이에 잠깐씩 쉬게 합니다. 배터리를 덜 쓰기 위한 방식이며, Samsung 플랫폼이 아닌 센서로 심박수를 측정할 때만 작동합니다.</string>
     <string name="phone_settings_hr_source">심박수 출처</string>
     <string name="phone_settings_hrv_source">야간 HRV 출처</string>
     <string name="phone_settings_skin">야간 피부 온도</string>
@@ -452,7 +449,6 @@
     <string name="phone_settings_record_motion">모션 데이터 기록</string>
     <string name="settings_toggle_power_save">심박수 절전</string>
     <string name="settings_toggle_move_reminder">움직임 알림</string>
-    <string name="settings_toggle_synced_wake">깨우기 동기화</string>
     <string name="settings_toggle_night_hrv">야간 HRV</string>
     <string name="settings_toggle_auto_pause">자동 일시정지</string>
     <string name="settings_toggle_auto_detect">운동 감지</string>
