@@ -116,8 +116,8 @@ interface RecordedWorkoutPort {
 
     fun canRecord(device: BleSensorDevice): Boolean
 
-    /** The sports a device it claims can record, as Health Connect's exercise types. */
-    val exerciseTypes: Set<Int>
+    /** The sports [device] can record, as Health Connect's exercise types. */
+    fun exerciseTypes(device: BleSensorDevice): Set<Int>
 
     /** Whether [device] records a route with a workout: it has a GPS receiver, as far as the phone last heard. */
     fun recordsRoute(device: BleSensorDevice): Boolean

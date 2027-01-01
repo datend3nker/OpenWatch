@@ -10,7 +10,6 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
-import android.os.BatteryManager
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
@@ -70,10 +69,10 @@ import tech.mmarca.openwatch.wearlink.WorkoutMetrics
  * heart rate the store kept since its start ([WorkoutTracker.credit]).
  */
 class WorkoutRecorder internal constructor(
-    private val context: Context,
+    internal val context: Context,
     private val metricStore: MetricStore,
-    private val state: WorkoutState,
-    private val debug: DebugProtocol,
+    internal val state: WorkoutState,
+    internal val debug: DebugProtocol,
     /** The settings: the body profile and the resting heart rate the recovery is judged with. Off the main thread. */
     private val settings: () -> WatchPreferences,
     /** A run's or a walk's sweat loss estimate, where the watch has one ([WorkoutSweatLoss]). */
@@ -98,7 +97,7 @@ class WorkoutRecorder internal constructor(
 
     /** Whether the watch's own GPS is read while the phone may give its positions; recorder thread. */
     private var phoneGps = PhoneGpsSwitch(0)
-    private var lowBattery = LowBatteryWarning()
+    internal var lowBattery = LowBatteryWarning()
     private var wakeLock: PowerManager.WakeLock? = null
     private var wakeLockRenewedAt = 0L
     private var ascent: AscentMinuteCounter? = null
@@ -132,7 +131,7 @@ class WorkoutRecorder internal constructor(
             today = java.time.LocalDate.now(),
             distanceMeters = snapshot.distanceMetres?.takeIf { it > 0 }?.toDouble(),
         )
-        return (result as? WorkoutEnergyResult.Estimate)?.activeKcal
+        return (WorkoutMetrics.forSport(sport, result) as? WorkoutEnergyResult.Estimate)?.activeKcal
     }
     private var intervalGoal: WorkoutGoal.Interval? = null
     private var lastPhase: WorkoutGoal.Interval.Phase? = null
@@ -186,7 +185,9 @@ class WorkoutRecorder internal constructor(
         val now = System.currentTimeMillis()
         val begin = startMillis?.coerceIn(now - MAX_CREDIT_MILLIS, now) ?: now
         val prefs = settings()
-        this.gpsSaver = usesGps && GpsSaver.chosen(sport, prefs.gpsSaver, gpsSaver)
+        // A distance or a pace is judged by the second it is reached: every fix, unless the start screen says otherwise.
+        val judged = goal is WorkoutGoal.Distance || goal is WorkoutGoal.Pace
+        this.gpsSaver = usesGps && GpsSaver.chosen(sport, prefs.gpsSaver && !judged, gpsSaver)
         lowBattery = LowBatteryWarning()
         val t = WorkoutTracker(sport, begin, usesGps, useAutoPause = prefs.autoPause, gpsSaver = this.gpsSaver)
         tracker = t
@@ -465,8 +466,10 @@ class WorkoutRecorder internal constructor(
             }
             switchGps(now)
             checkGps(now)
-            warnLowBattery()
+            // A new vibration replaces the one still playing, so the battery's waits for a quiet tick.
+            var cued = false
             if (t.autoPauseStep(now)) {
+                cued = true
                 val paused = t.isPaused
                 debug.event("Workout", if (paused) "auto_pause" else "auto_resume")
                 Haptics.play(context, if (paused) HapticCue.PULSE else HapticCue.DOUBLE_PULSE)
@@ -482,27 +485,32 @@ class WorkoutRecorder internal constructor(
             if (goalWatch?.reachedAt(snapshot) == true) {
                 state.update { it.copy(goalReached = true) }
                 Haptics.play(context, HapticCue.GOAL_REACHED)
+                cued = true
             }
             intervalGoal?.let { goal ->
                 val phase = goal.phaseAt(snapshot.activeSeconds)
                 val before = lastPhase
                 if (!phase.done && (before == null || before.work != phase.work)) {
                     Haptics.play(context, if (phase.work) HapticCue.INTERVAL_WORK else HapticCue.INTERVAL_REST)
+                    cued = true
                 }
                 lastPhase = phase
             }
             stepsTracker?.let { tracker -> onStepsTick(tracker.advance(snapshot), snapshot, now) }
             shadowRun?.update(snapshot)?.let { onShadowTick(it, now) }
-            when (zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)) {
+            val drift = zoneGuard?.check(now, snapshot.heartRateBpm.takeUnless { snapshot.paused }, snapshot.activeSeconds)
+            when (drift) {
                 ZoneGuard.Drift.TOO_HIGH -> nudge(HapticCue.ZONE_HIGH, now)
                 ZoneGuard.Drift.TOO_LOW -> nudge(HapticCue.ZONE_LOW, now)
                 null -> Unit
             }
-            when (goalPaceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })) {
+            val pace = goalPaceGuard?.check(now, snapshot.speedMetresPerSecond.takeUnless { snapshot.paused })
+            when (pace) {
                 PaceGuard.Drift.TOO_FAST -> nudge(HapticCue.ZONE_HIGH, now)
                 PaceGuard.Drift.TOO_SLOW -> nudge(HapticCue.ZONE_LOW, now)
                 null -> Unit
             }
+            warnLowBattery(mayBuzz = !cued && drift == null && pace == null)
             sweatLoss.onTick(now, snapshot.steps, snapshot.paused)
             if (now - wakeLockRenewedAt >= WAKE_LOCK_RENEW_MILLIS) {
                 wakeLockRenewedAt = now
@@ -513,17 +521,6 @@ class WorkoutRecorder internal constructor(
                 store.saveCheckpoint(t.checkpoint(now).copy(goal = goalWatch?.header()))
             }
             handler?.postDelayed(this, 1_000)
-        }
-    }
-
-    /** One buzz when the charge falls to 15 percent in a workout; the workout goes on. */
-    private fun warnLowBattery() {
-        val battery = context.getSystemService(BatteryManager::class.java) ?: return
-        val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        // Reads the charge, never `isCharging` alone: a property that is not there reads as Int.MIN_VALUE.
-        if (lowBattery.check(if (percent in 0..100) percent else -1, battery.isCharging)) {
-            debug.event("Workout", "low_battery")
-            Haptics.play(context, HapticCue.LOW_BATTERY)
         }
     }
 

@@ -305,6 +305,7 @@ class WearLinkServerHost(
                 add(WearLinkWorkoutControl.CAPABILITY_LIVE)
                 add(WearLinkWorkoutControl.CAPABILITY_NEXT)
                 add(WearLinkWorkoutControl.CAPABILITY_PROFILE)
+                add(WearLinkWorkoutControl.CAPABILITY_SNOW)
                 // The metric list holds the workouts' pauses and route too; only the header key is a capability.
                 remove("wp")
                 remove("wr")

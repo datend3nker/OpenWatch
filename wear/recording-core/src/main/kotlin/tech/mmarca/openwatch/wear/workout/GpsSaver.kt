@@ -55,8 +55,11 @@ object GpsSaver {
     fun modeFor(sport: WorkoutSport, setting: Boolean): Mode? =
         if (!sport.gps) null else if (applies(sport, setting)) Mode.SAVER else Mode.ON
 
-    /** The minimum time between two GPS updates asked for in the saving mode. */
-    const val INTERVAL_MILLIS: Long = 10_000L
+    /**
+     * The minimum time between two GPS updates asked for in the saving mode. More than ten seconds:
+     * Android's GNSS provider lets a receiver without its own scheduling rest only above that.
+     */
+    const val INTERVAL_MILLIS: Long = 11_000L
 
     /** The interval of the normal mode: one fix a second. */
     const val NORMAL_INTERVAL_MILLIS: Long = 1_000L
@@ -110,6 +113,7 @@ class DescentMeter {
 
     /** Forgets the altitude the descent is measured from, and the open bucket, keeping the metres counted: after a pause, whatever moved meanwhile adds nothing. */
     fun rebase() {
+        descent += pendingFall()
         highest = null
         bucketStart = NO_BUCKET
         bucketSum = 0.0

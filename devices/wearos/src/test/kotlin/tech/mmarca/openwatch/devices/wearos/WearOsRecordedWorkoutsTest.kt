@@ -20,6 +20,7 @@ import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.domain.model.DeviceIntegration
 import tech.mmarca.openwatch.wearlink.WearLinkStartProfile
 import tech.mmarca.openwatch.wearlink.WearLinkWorkoutControl
+import tech.mmarca.openwatch.wearlink.WorkoutSport
 
 class WearOsRecordedWorkoutsTest {
 
@@ -53,6 +54,14 @@ class WearOsRecordedWorkoutsTest {
 
         coEvery { manager.controlWorkout(any(), any(), any(), any()) } throws WearOsLinkFailure.NoAnswer()
         assertNull(port.control(watch, RecordedWorkoutCommand.STATE, "s", background = true))
+    }
+
+    @Test
+    fun `the snow sports are offered only for a watch that announces them`() {
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY))
+        assertFalse(WorkoutSport.DOWNHILL_SKIING.exerciseType in port.exerciseTypes(watch))
+        linkStore.setCapabilities(watch.address, setOf(WearLinkWorkoutControl.CAPABILITY, WearLinkWorkoutControl.CAPABILITY_SNOW))
+        assertTrue(WorkoutSport.DOWNHILL_SKIING.exerciseType in port.exerciseTypes(watch))
     }
 
     @Test

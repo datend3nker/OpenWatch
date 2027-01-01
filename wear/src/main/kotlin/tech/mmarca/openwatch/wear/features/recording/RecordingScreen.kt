@@ -430,6 +430,14 @@ private fun OverviewPage(
                 textAlign = TextAlign.Center,
             )
         }
+        if (state.lowBattery) {
+            Text(
+                text = stringResource(R.string.workout_low_battery),
+                style = MaterialTheme.typography.labelSmall,
+                color = WorkoutColor,
+                textAlign = TextAlign.Center,
+            )
+        }
         if (WorkoutField.HEART_RATE in fields) {
             FieldRow(
                 icon = Icons.Outlined.FavoriteBorder,

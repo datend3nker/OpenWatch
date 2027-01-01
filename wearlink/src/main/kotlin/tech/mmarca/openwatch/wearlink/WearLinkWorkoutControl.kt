@@ -93,6 +93,9 @@ object WearLinkWorkoutControl {
 
     /** Whether [goal] is a plan: a watch needs [CAPABILITY_STEPS] to take it. */
     fun isStepsGoal(goal: String): Boolean = goal.startsWith("plan:")
+
+    /** The watch records the snow sports ([WorkoutSport.savesGps]); an older one refuses their start. */
+    const val CAPABILITY_SNOW: String = "ws"
     const val REQUEST: String = "WO_CTL"
     const val STATE: String = "WS"
     const val LIVE_LINE: String = "WL"

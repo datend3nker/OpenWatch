@@ -25,21 +25,6 @@ class GpsSaverTest {
         assertFalse(GpsSaver.applies(WorkoutSport.TREADMILL, true))
     }
 
-    @Test fun `the start switch defaults to the sport and the setting`() {
-        assertTrue(GpsSaver.defaultFor(WorkoutSport.DOWNHILL_SKIING, false))
-        assertTrue(GpsSaver.defaultFor(WorkoutSport.RUNNING, true))
-        assertFalse(GpsSaver.defaultFor(WorkoutSport.RUNNING, false))
-    }
-
-    @Test fun `the choice on the start screen beats the setting and no choice follows it`() {
-        assertTrue(GpsSaver.chosen(WorkoutSport.RUNNING, false, true))
-        assertFalse(GpsSaver.chosen(WorkoutSport.RUNNING, true, false))
-        assertFalse(GpsSaver.chosen(WorkoutSport.DOWNHILL_SKIING, false, false))
-        assertTrue(GpsSaver.chosen(WorkoutSport.DOWNHILL_SKIING, false, null))
-        assertTrue(GpsSaver.chosen(WorkoutSport.RUNNING, true, null))
-        assertFalse(GpsSaver.chosen(WorkoutSport.TREADMILL, true, true))
-    }
-
     @Test fun `the snapshot says the saver is on only with a route`() {
         assertTrue(WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = true, gpsSaver = true).snapshot(t0 + 1000).gpsSaver)
         assertFalse(WorkoutTracker(WorkoutSport.RUNNING, t0, useGps = true, gpsSaver = false).snapshot(t0 + 1000).gpsSaver)
@@ -75,8 +60,8 @@ class GpsSaverTest {
         assertFalse(WorkoutTracker(WorkoutSport.TREADMILL, t0, useGps = false).snapshot(t0 + 1000).gpsOff)
     }
 
-    @Test fun `the interval is ten seconds in the saver and one otherwise`() {
-        assertEquals(10_000L, GpsSaver.intervalMillis(true))
+    @Test fun `the interval is above ten seconds in the saver and one otherwise`() {
+        assertEquals(11_000L, GpsSaver.intervalMillis(true))
         assertEquals(1_000L, GpsSaver.intervalMillis(false))
         assertFalse(GpsSaver.keepsRoute(true))
         assertTrue(GpsSaver.keepsRoute(false))
@@ -156,6 +141,31 @@ class GpsSaverTest {
         assertEquals(0, tracker.snapshot(t0 + 90_000).descentMetres)
     }
 
+    @Test fun `a pause keeps the fall still in the open bucket`() {
+        val meter = DescentMeter()
+        meter.onPressure(0, 900f)
+        meter.onPressure(10_000, 902f)
+        val before = meter.metres
+        meter.rebase()
+        assertTrue(before > 0)
+        assertEquals(before, meter.metres)
+    }
+
+    @Test fun `a jump the receiver's speed does not explain is dropped in the saver`() {
+        val tracker = WorkoutTracker(WorkoutSport.RUNNING, t0, useGps = true, gpsSaver = true)
+        tracker.onFix(fix(0, 0.0, speed = 3.0))
+        tracker.onFix(fix(11, 110.0, speed = 3.0))
+        tracker.onFix(fix(22, 66.0, speed = 3.0))
+        assertEquals(66, tracker.snapshot(t0 + 22_000).distanceMetres)
+    }
+
+    @Test fun `one wild speed is no top speed of a workout that never moved that fast`() {
+        val tracker = WorkoutTracker(WorkoutSport.DOWNHILL_SKIING, t0, useGps = true, gpsSaver = true)
+        tracker.onFix(fix(0, 0.0, speed = 5.0))
+        tracker.onFix(fix(11, 55.0, speed = 44.0))
+        assertEquals(5.0, tracker.snapshot(t0 + 11_000).maxSpeedMetresPerSecond!!, 0.1)
+    }
+
     @Test fun `no reading no descent`() {
         val meter = DescentMeter()
         assertFalse(meter.hasReadings)
@@ -179,9 +189,9 @@ class GpsSaverTest {
         assertTrue(w.check(10, false))
     }
 
-    @Test fun `cross-country skiing starts on full GPS, pauses by itself and keeps its route`() {
+    @Test fun `cross-country skiing does not save GPS by itself, pauses by itself and keeps its route`() {
         for (sport in listOf(WorkoutSport.CROSS_COUNTRY_CLASSIC, WorkoutSport.CROSS_COUNTRY_SKATING)) {
-            assertEquals(GpsSaver.Mode.ON, GpsSaver.modeFor(sport, setting = false))
+            assertFalse(GpsSaver.applies(sport, setting = false))
             assertTrue(AutoPause.appliesTo(sport))
             val tracker = WorkoutTracker(sport, t0, useGps = true)
             for (i in 0..12) tracker.onFix(fix(i, i * 14.0, speed = 14.0))

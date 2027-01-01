@@ -30,6 +30,8 @@ data class RecordingUiState(
     val gpsOff: Boolean = false,
     /** Location is switched off on the watch: no fix will come until it is on. */
     val locationOff: Boolean = false,
+    /** True while the battery is at the level the workout warns of. */
+    val lowBattery: Boolean = false,
     /** How far the workout's goal is, in percent, up to 100; null for a workout with no goal that measures progress. */
     val goalPercent: Int? = null,
     /** Seconds ahead of (positive) or behind a pace goal's plan; null for any other goal. */
