@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.healthcalculations.insights.MinimumLoadHistoryDays
+import tech.mmarca.healthcalculations.insights.acuteChronicLoad
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -272,6 +274,8 @@ internal object WearReadings {
         phone: Map<Long, DaySummary> = emptyMap(),
         workouts: List<EnergySpan> = emptyList(),
         walking: List<EnergySpan> = emptyList(),
+        /** The cardio load of the last four weeks by day number ([CardioLoadHistory]). */
+        cardioLoad: Map<Long, Int> = emptyMap(),
     ): Map<MetricTile, MetricUiState> {
         val today = days.lastOrNull() ?: return emptyMap()
         val thisHour = hourOf(now.toEpochMilli(), zone)
@@ -334,6 +338,7 @@ internal object WearReadings {
             }
             putEntries(days, entries, thisHour, zone, waterGoalMl)
             putPhoneDays(days, phone, zone, workouts, walking)
+            putCardioLoad(days, cardioLoad)
         }.mapValues { (_, state) -> state.copy(weekEnd = today.date) }
     }
 
@@ -405,6 +410,23 @@ internal object WearReadings {
             putDays(metric, days.map { day -> phone[day.date.toEpochDay()]?.let(value)?.toDouble() })
         }
         putDays(MetricTile.ACTIVE_CALORIES, days.map { DayActiveEnergy.of(it.date, zone, phone[it.date.toEpochDay()], workouts, walking)?.toDouble() })
+    }
+
+    /** Today's cardio load, the week's bars and the training status (health-calculations' [acuteChronicLoad]). */
+    private fun MutableMap<MetricTile, MetricUiState>.putCardioLoad(days: List<DayReadings>, load: Map<Long, Int>) {
+        val today = days.last().date
+        if (load.isEmpty()) return
+        val status = acuteChronicLoad(load.entries.associate { LocalDate.ofEpochDay(it.key) to it.value.toDouble() }, today)
+        val known = load.keys.count { it in today.toEpochDay() - (CardioLoadHistory.KEEP_DAYS - 1)..today.toEpochDay() }
+        put(
+            MetricTile.CARDIO_LOAD,
+            MetricUiState(
+                current = load[today.toEpochDay()]?.toDouble(),
+                week = days.map { load[it.date.toEpochDay()]?.toDouble() }.dropWhile { it == null },
+                trainingVerdict = status?.verdict,
+                trainingDaysNeeded = (MinimumLoadHistoryDays - known).coerceAtLeast(0),
+            ),
+        )
     }
 
     private fun MutableMap<MetricTile, MetricUiState>.putDays(metric: MetricTile, week: List<Double?>) {

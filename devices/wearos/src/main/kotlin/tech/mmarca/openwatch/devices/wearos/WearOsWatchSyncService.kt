@@ -243,7 +243,7 @@ class WearOsWatchSyncService(
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
     private val napQuestions = WearOsNapQuestionSync(nodePort, napStore, clock)
-    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() }, importRepository::heldEnergy)
+    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() }, importRepository::heldEnergy, zoneProfile)
 
     private val linkRetry = WearOsLinkRetryOnce(RETRY_DELAY_MILLIS)
 

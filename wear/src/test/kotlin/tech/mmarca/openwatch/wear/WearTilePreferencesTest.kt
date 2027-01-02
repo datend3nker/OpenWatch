@@ -50,7 +50,7 @@ class WearTilePreferencesTest {
             listOf(
                 "STEPS", "HEART_RATE", "DISTANCE", "ACTIVE_CALORIES", "FLOORS", "ELEVATION", "BLOOD_OXYGEN", "VO2_MAX",
                 "RESTING_HEART_RATE", "HRV", "SLEEP", "HYDRATION", "SKIN_TEMPERATURE", "SKIN_TEMPERATURE_NOW",
-                "RESPIRATORY_RATE", "WEIGHT",
+                "RESPIRATORY_RATE", "CARDIO_LOAD", "WEIGHT",
             ),
             MetricTile.entries.map { it.name },
         )

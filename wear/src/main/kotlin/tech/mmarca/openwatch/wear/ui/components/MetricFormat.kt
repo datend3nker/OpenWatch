@@ -75,6 +75,7 @@ fun metricUnitLabel(metric: MetricTile, unitSystem: UnitSystem): Int =
         }
         MetricTile.ACTIVE_CALORIES -> R.string.unit_kcal
         MetricTile.FLOORS -> R.string.unit_floors
+        MetricTile.CARDIO_LOAD -> R.string.unit_load
         MetricTile.ELEVATION -> when (unitSystem) {
             UnitSystem.METRIC -> R.string.unit_m
             UnitSystem.IMPERIAL -> R.string.unit_ft

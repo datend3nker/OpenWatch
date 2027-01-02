@@ -595,4 +595,14 @@
     <string name="fasting_meal_text">Zeit für deine Mahlzeit.</string>
     <string name="fasting_drink_title">Trinkerinnerung</string>
     <string name="fasting_drink_text">Zeit für ein Glas Wasser.</string>
+    <string name="metric_cardio_load">Cardiobelastung</string>
+    <string name="training_detraining">Unterfordert: Fitness sinkt</string>
+    <string name="training_steady">Niveau gehalten</string>
+    <string name="training_building">Fitness im Aufbau</string>
+    <string name="training_spike">Zu viel</string>
+    <plurals name="training_days_needed">
+        <item quantity="one">Trainingsstatus in %d Tag</item>
+        <item quantity="other">Trainingsstatus in %d Tagen</item>
+    </plurals>
+    <string name="unit_load">Pkt.</string>
 </resources>

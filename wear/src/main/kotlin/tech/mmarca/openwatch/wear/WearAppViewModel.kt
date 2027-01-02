@@ -40,6 +40,8 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
         // Read in each load, off the main thread: the vendor's sources and the settings file may load there first.
         skinAllDay = { graph.skinAllDay && graph.settings.value.let { it.skinTemperature && it.skinAllDay } },
         bodyProfile = { graph.settings.value.bodyProfile() },
+        preferences = { graph.settings.value },
+        loadHistory = CardioLoadHistory(application),
     )
 
     /** The settings as they change. The first read loads their file: collected off the main thread. */

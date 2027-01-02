@@ -1,5 +1,6 @@
 package tech.mmarca.openwatch.wear
 
+import tech.mmarca.healthcalculations.insights.TrainingLoadVerdict
 import java.time.Duration
 import java.time.LocalDate
 import tech.mmarca.openwatch.wearlink.WearLinkEntry
@@ -39,6 +40,10 @@ data class WearUiState(
 
 /** One metric's readings, in the base unit documented on [MetricTile]. */
 data class MetricUiState(
+    /** How this week's cardio load compares with the last four; null until enough days are known. */
+    val trainingVerdict: TrainingLoadVerdict? = null,
+    /** How many more days with a record the [trainingVerdict] needs; 0 once it is there or for other metrics. */
+    val trainingDaysNeeded: Int = 0,
     /**
      * Today's total for a cumulative metric, the latest sample of the heart
      * rate, and last night's value of a vital the watch takes at night: null

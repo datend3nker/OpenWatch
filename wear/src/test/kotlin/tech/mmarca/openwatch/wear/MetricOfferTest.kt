@@ -37,7 +37,7 @@ class MetricOfferTest {
             setOf(MetricTile.STEPS, MetricTile.DISTANCE, MetricTile.ACTIVE_CALORIES),
             MetricOffer.recorded(WatchSensors.NONE.copy(stepCounter = true)),
         )
-        assertEquals(setOf(MetricTile.HEART_RATE), MetricOffer.recorded(WatchSensors.NONE.copy(heartRate = true, heartBeat = true)))
+        assertEquals(setOf(MetricTile.HEART_RATE, MetricTile.CARDIO_LOAD), MetricOffer.recorded(WatchSensors.NONE.copy(heartRate = true, heartBeat = true)))
         assertEquals(setOf(MetricTile.FLOORS, MetricTile.ELEVATION), MetricOffer.recorded(WatchSensors.NONE.copy(barometer = true, gps = true)))
     }
 

@@ -1,5 +1,7 @@
 package tech.mmarca.openwatch.wear.features.metric
 
+import tech.mmarca.healthcalculations.insights.TrainingLoadVerdict
+import tech.mmarca.openwatch.wear.ui.components.SecondaryLabel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -99,6 +101,14 @@ fun MetricDetailScreen(
         TransformingLazyColumn(state = listState, contentPadding = listContentPadding(contentPadding)) {
             item {
                 MetricHero(metric = metric, state = state, unit = unit, unitSystem = unitSystem)
+            }
+            if (metric == MetricTile.CARDIO_LOAD) {
+                item {
+                    SecondaryLabel(
+                        state.trainingVerdict?.let { stringResource(it.label) }
+                            ?: pluralStringResource(R.plurals.training_days_needed, state.trainingDaysNeeded, state.trainingDaysNeeded),
+                    )
+                }
             }
             if (onMeasure != null) {
                 item {
@@ -439,3 +449,11 @@ private fun MetricDetailScreenSleepPreview() {
         }
     }
 }
+
+private val TrainingLoadVerdict.label: Int
+    get() = when (this) {
+        TrainingLoadVerdict.DETRAINING -> R.string.training_detraining
+        TrainingLoadVerdict.STEADY -> R.string.training_steady
+        TrainingLoadVerdict.BUILDING -> R.string.training_building
+        TrainingLoadVerdict.SPIKE -> R.string.training_spike
+    }

@@ -38,13 +38,17 @@ data class DaySummary(
      * for later minutes. 0 when the phone holds none, null when not known.
      */
     val walkedUntil: Long? = null,
+    /** The day's cardio load as the phone scores it from Health Connect; null from an older phone or a day without one. */
+    val cardioLoad: Int? = null,
+    /** The median resting heart rate of the last 30 days, which a day without its own is scored with. */
+    val restingBaselineBpm: Int? = null,
 )
 
 /**
  * The phone's figures for one day, pushed to the watch after a sync:
  *
  * `PUT_DAY <epochDay> <sleep> <awake> <rem> <light> <deep> <restingBpm> <activeKcal> <distanceMetres> <skinDelta100> <skinNightsNeeded>
- * <bedMinutes> <bedStartMinute> <bedEndMinute> <includedWorkouts> <walkedUntil>`
+ * <bedMinutes> <bedStartMinute> <bedEndMinute> <includedWorkouts> <walkedUntil> <cardioLoad> <restingBaselineBpm>`
  * → `DAY_OK`, or `ERROR bad_request` for a line the watch does not take.
  *
  * Each value is a whole number or `-` for none: minutes of the night (each at
@@ -82,6 +86,9 @@ object WearLinkDaily {
 
     /** The most workouts a day's line names, which keeps it under [WearLinkProtocol.MAX_LINE_LENGTH]; more are sent as not known. */
     const val MAX_INCLUDED_WORKOUTS: Int = 40
+    /** The highest cardio load a day's line holds. */
+    const val MAX_CARDIO_LOAD: Int = 9999
+    private const val MAX_BPM_BASELINE = 300
     private const val NO_WORKOUTS = "."
     private const val RADIX = 36
 
@@ -103,6 +110,8 @@ object WearLinkDaily {
         field(day.bedMinutes), field(day.bedStartMinute), field(day.bedEndMinute),
         workouts(day.includedWorkouts),
         day.walkedUntil?.toString() ?: NO_VALUE,
+        field(day.cardioLoad),
+        field(day.restingBaselineBpm),
     ).joinToString(" ")
 
     /** Null unless [line] is a well-formed `PUT_DAY`: a day number, and every value missing or within what a day can hold. */
@@ -138,12 +147,16 @@ object WearLinkDaily {
         val walked = fields.getOrNull(FIELDS + SKIN_FIELDS + BED_FIELDS + 1)?.takeIf { it != NO_VALUE }?.let { text ->
             text.toLongOrNull()?.takeIf { it >= 0 } ?: return null
         }
+        val load = fields.getOrNull(FIELDS + SKIN_FIELDS + BED_FIELDS + 2)?.let { optional(it, 0..MAX_CARDIO_LOAD) ?: return null }
+        val baseline = fields.getOrNull(FIELDS + SKIN_FIELDS + BED_FIELDS + 3)?.let { optional(it, 0..MAX_BPM_BASELINE) ?: return null }
         return DaySummary(
             epochDay, values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
             skinDelta100 = skin.first.value, skinNightsNeeded = skin.second.value,
             bedMinutes = bed[0], bedStartMinute = bed[1], bedEndMinute = bed[2],
             includedWorkouts = included,
             walkedUntil = walked,
+            cardioLoad = load?.value,
+            restingBaselineBpm = baseline?.value,
         )
     }
 
