@@ -622,4 +622,14 @@
     <string name="fasting_meal_text">Time for your meal.</string>
     <string name="fasting_drink_title">Water reminder</string>
     <string name="fasting_drink_text">Time for a glass of water.</string>
+    <string name="metric_cardio_load">Cardio load</string>
+    <string name="training_detraining">Undertraining: losing fitness</string>
+    <string name="training_steady">Holding your level</string>
+    <string name="training_building">Building fitness</string>
+    <string name="training_spike">Overdoing it</string>
+    <plurals name="training_days_needed">
+        <item quantity="one">Training status in %d more day</item>
+        <item quantity="other">Training status in %d more days</item>
+    </plurals>
+    <string name="unit_load">pts</string>
 </resources>

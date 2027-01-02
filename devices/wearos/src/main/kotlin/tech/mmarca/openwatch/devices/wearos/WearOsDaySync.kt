@@ -1,12 +1,20 @@
 package tech.mmarca.openwatch.devices.wearos
 
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
+import tech.mmarca.healthcalculations.insights.CardioLoadTimeWindow
+import tech.mmarca.healthcalculations.insights.calculateCardioLoad
+import tech.mmarca.healthcalculations.model.HeartRateSample
+import tech.mmarca.healthcalculations.preferences.BodyProfile
 import tech.mmarca.openwatch.devices.core.SharedSleepNight
 import tech.mmarca.openwatch.domain.model.BleSensorDevice
 import tech.mmarca.openwatch.healthconnect.HealthConnectReads
@@ -34,6 +42,8 @@ internal class WearOsDaySync(
     private val sharedNights: () -> Map<Long, SharedSleepNight> = { emptyMap() },
     /** The energy this app wrote in the span, which the day totals hold. */
     private val heldEnergy: suspend (from: Instant, to: Instant) -> HeldEnergy,
+    /** The declared body: age, sex, maximum and resting rate for the cardio load, as the watch was sent them. */
+    private val profile: suspend () -> BodyProfile = { BodyProfile() },
 ) {
 
     suspend fun sync(device: BleSensorDevice, retry: WearOsLinkRetry) {
@@ -53,7 +63,7 @@ internal class WearOsDaySync(
             val totals = healthConnect.readDayTotals(days.first(), days.last())
             // Only beside a total: without the energy read grant there is none for a workout to be part of.
             val held = if (totals.values.any { it.activeKcal != null }) heldEnergy(from, to) else HeldEnergy(emptyList(), null)
-            WearOsDaySummaries.summaries(days, zone, sleep, resting, totals, skinNights(device.id), sharedNights(), held)
+            WearOsDaySummaries.summaries(days, zone, sleep, resting, totals, skinNights(device.id), sharedNights(), held, cardioLoads(days, zone, granted, resting))
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -71,6 +81,48 @@ internal class WearOsDaySync(
         WearOsLog.log("days: ${if (sent) summaries.size else 0} sent")
     }
 
+    /**
+     * Each day's cardio load as OpenVitals scores it: its heart rate, within its workouts where
+     * there are any. The watch keeps the higher of this and its own. An extra of an extra: a
+     * failed read sends the days without it.
+     */
+    private suspend fun cardioLoads(days: List<LocalDate>, zone: ZoneId, granted: Set<String>, resting: List<RestingHeartRateRecord>): Map<LocalDate, Int> {
+        if (HEART_RATE_READ !in granted) return emptyMap()
+        return try {
+            val from = days.first().atStartOfDay(zone).toInstant()
+            val to = days.last().plusDays(1).atStartOfDay(zone).toInstant()
+            val samples = read<HeartRateRecord>(from, to).flatMap { record -> record.samples }
+                .map { HeartRateSample(it.time, it.beatsPerMinute, source = "") }
+                .groupBy { it.time.atZone(zone).toLocalDate() }
+            val workouts = if (EXERCISE_READ in granted) read<ExerciseSessionRecord>(from.minus(1, ChronoUnit.DAYS), to) else emptyList()
+            val body = profile()
+            days.mapNotNull { day ->
+                val beats = samples[day] ?: return@mapNotNull null
+                val start = day.atStartOfDay(zone).toInstant()
+                val end = day.plusDays(1).atStartOfDay(zone).toInstant()
+                val restingBpm = body.restingHeartRateBpm?.toLong()
+                    ?: resting.filter { it.time.atZone(zone).toLocalDate() == day }.maxByOrNull { it.time }?.beatsPerMinute
+                day to calculateCardioLoad(
+                    steps = null,
+                    samples = beats,
+                    restingHeartRate = restingBpm,
+                    baselineRestingHeartRate = null,
+                    observedMaxHeartRate = null,
+                    activityWindows = workouts.map { CardioLoadTimeWindow(maxOf(it.startTime, start), minOf(it.endTime, end)) }
+                        .filter { it.start < it.end },
+                    ageYears = body.ageYears(day),
+                    explicitMaxHeartRate = body.maxHeartRateBpm?.toLong(),
+                    sex = body.sex,
+                ).score
+            }.toMap()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            WearOsLog.log("days: cardio load not read: ${error.javaClass.simpleName}")
+            emptyMap()
+        }
+    }
+
     private suspend inline fun <reified T : Record> read(from: Instant, to: Instant): List<T> {
         val records = ArrayList<T>()
         healthConnect.forEachSyncRecordPage(T::class, from, to) { page -> page.filterIsInstanceTo(records) }
@@ -82,5 +134,7 @@ internal class WearOsDaySync(
         const val DAYS = 7
         val SLEEP_READ = HealthPermission.getReadPermission(SleepSessionRecord::class)
         val RESTING_READ = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
+        val HEART_RATE_READ = HealthPermission.getReadPermission(HeartRateRecord::class)
+        val EXERCISE_READ = HealthPermission.getReadPermission(ExerciseSessionRecord::class)
     }
 }

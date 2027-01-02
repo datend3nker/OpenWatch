@@ -13,7 +13,7 @@ class WearLinkDailyTest {
     fun `a day round-trips, missing values included`() {
         val day = DaySummary(20_401, sleepMinutes = 432, awakeMinutes = 20, remMinutes = 90, lightMinutes = 250, deepMinutes = 72, restingBpm = 52)
         val line = WearLinkDaily.format(day)
-        assertEquals("PUT_DAY 20401 432 20 90 250 72 52 - - - - - - - - -", line)
+        assertEquals("PUT_DAY 20401 432 20 90 250 72 52 - - - - - - - - - -", line)
         assertEquals(day, WearLinkDaily.parse(line))
         assertEquals(WearLinkProtocol.Request.PutDay(day), WearLinkProtocol.parseRequest(line))
         assertEquals(line, WearLinkProtocol.formatRequest(WearLinkProtocol.Request.PutDay(day)))
@@ -31,9 +31,15 @@ class WearLinkDailyTest {
     }
 
     @Test
+    fun `a day's cardio load round-trips`() {
+        val day = DaySummary(20_401, cardioLoad = 84)
+        assertEquals(day, WearLinkDaily.parse(WearLinkDaily.format(day)))
+    }
+
+    @Test
     fun `a night's skin temperature variation and the nights its baseline still needs round-trip`() {
         val warmer = DaySummary(20_401, sleepMinutes = 432, skinDelta100 = 34)
-        assertEquals("PUT_DAY 20401 432 - - - - - - - 34 - - - - - -", WearLinkDaily.format(warmer))
+        assertEquals("PUT_DAY 20401 432 - - - - - - - 34 - - - - - - -", WearLinkDaily.format(warmer))
         assertEquals(warmer, WearLinkDaily.parse(WearLinkDaily.format(warmer)))
         val cooler = DaySummary(20_401, skinDelta100 = -120)
         assertEquals(cooler, WearLinkDaily.parse(WearLinkDaily.format(cooler)))

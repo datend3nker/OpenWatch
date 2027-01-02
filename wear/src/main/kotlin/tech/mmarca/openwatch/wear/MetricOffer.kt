@@ -34,7 +34,7 @@ internal object MetricOffer {
      */
     fun recorded(sensors: WatchSensors): Set<MetricTile> = buildSet {
         if (sensors.stepCounter) addAll(listOf(MetricTile.STEPS, MetricTile.DISTANCE, MetricTile.ACTIVE_CALORIES))
-        if (sensors.heartRate) add(MetricTile.HEART_RATE)
+        if (sensors.heartRate) addAll(listOf(MetricTile.HEART_RATE, MetricTile.CARDIO_LOAD))
         if (sensors.barometer) addAll(listOf(MetricTile.FLOORS, MetricTile.ELEVATION))
         if (sensors.skinAllDay) add(MetricTile.SKIN_TEMPERATURE_NOW)
     }

@@ -1,5 +1,9 @@
 package tech.mmarca.openwatch.wear
 
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import tech.mmarca.healthcalculations.insights.CardioLoadTimeWindow
+import tech.mmarca.openwatch.wearlink.WorkoutMetrics
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
@@ -56,7 +60,14 @@ internal class WearReadingsSource(
     private val skinAllDay: () -> Boolean = { false },
     /** The body profile the workouts' energy rests on; read at each load, off the main thread. */
     private val bodyProfile: () -> BodyProfile = { BodyProfile() },
+    /** The settings the cardio load rests on; read at each load, off the main thread. */
+    private val preferences: () -> WatchPreferences? = { null },
+    /** Four weeks of cardio load; one that keeps nothing by default. */
+    private val loadHistory: CardioLoadHistory = CardioLoadHistory(null),
 ) {
+    /** Each day's own cardio load with when it was worked out. */
+    private val ownLoads = HashMap<LocalDate, Pair<Long, Int?>>()
+
     private val pastDays = HashMap<LocalDate, DayReadings>()
 
     /** Each day's own night, with the newest minute it was worked out from ([CLOSED] for a past day's). */
@@ -167,7 +178,41 @@ internal class WearReadingsSource(
         val body = bodyProfile()
         val workouts = ownWorkouts(days.first().date, zone, body)
         val walking = days.flatMap { ownWalking(it.date, zone, body.weightKg, phone[it.date.toEpochDay()], workouts) }
-        return WearReadings.metrics(days, clock.instant(), zone, readEntries(), waterGoalMl, phone, workouts, walking)
+        return WearReadings.metrics(days, clock.instant(), zone, readEntries(), waterGoalMl, phone, workouts, walking, cardioLoad(days, phone, zone))
+    }
+
+    /**
+     * The kept four weeks of cardio load, raised by the watch's own score of the days it still
+     * holds and by the phone's. A day that is over is scored once; today again after
+     * [LOAD_AGAIN_MILLIS].
+     */
+    private fun cardioLoad(days: List<DayReadings>, phone: Map<Long, DaySummary>, zone: ZoneId): Map<Long, Int> {
+        val now = clock.millis()
+        val today = days.last().date
+        val settings = preferences()
+        val loads = HashMap<Long, Int>()
+        for (day in days) {
+            val date = day.date
+            val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val own = ownLoads[date]?.takeIf { (at, _) -> at >= end || (date == today && now - at < LOAD_AGAIN_MILLIS) }
+                ?: (now to settings?.let { ownLoad(day, phone[date.toEpochDay()]?.restingBpm, it, zone) }).also { ownLoads[date] = it }
+            val phoneLoad = phone[date.toEpochDay()]?.cardioLoad
+            listOfNotNull(own.second, phoneLoad).maxOrNull()?.let { loads[date.toEpochDay()] = it }
+        }
+        ownLoads.keys.retainAll { it >= days.first().date }
+        return loadHistory.merge(loads, today.toEpochDay())
+    }
+
+    private fun ownLoad(day: DayReadings, restingBpm: Int?, settings: WatchPreferences, zone: ZoneId): Int? {
+        val from = day.date.atStartOfDay(zone).toInstant()
+        val until = day.date.plusDays(1).atStartOfDay(zone).toInstant()
+        val beats = store.since(WearMetrics.HEART_RATE, from.toEpochMilli() - 1, TileDay.MAX_HEART_RATE_SAMPLES_PER_DAY, until.toEpochMilli())
+            .map { WorkoutMetrics.Beat(it.epochMillis, it.bpm) }
+        // A workout begun the day before may run into this one.
+        val windows = workouts.headersWithPauses(from.minus(1, ChronoUnit.DAYS).toEpochMilli() - 1, MAX_WORKOUTS)
+            .map { CardioLoadTimeWindow(maxOf(Instant.ofEpochMilli(it.startMillis), from), minOf(Instant.ofEpochMilli(it.endMillis), until)) }
+            .filter { it.start < it.end }
+        return DayCardioLoad.of(day.date, beats, day.stepsByHour.sum().toLong(), windows, restingBpm, settings)
     }
 
     /**
@@ -244,6 +289,8 @@ internal class WearReadingsSource(
     }
 
     private companion object {
+        const val LOAD_AGAIN_MILLIS = 5 * 60_000L
+
         const val DAYS = 7
         const val REFRESH_MILLIS = 30_000L
 

@@ -3,6 +3,7 @@ package tech.mmarca.openwatch.wear
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Bloodtype
@@ -169,6 +170,9 @@ enum class MetricTile(
         MetricKind.SAMPLED,
         period = MetricPeriod.NIGHT,
     ),
+
+    /** The day's cardio load ([DayCardioLoad]), with the training status over four weeks. */
+    CARDIO_LOAD(R.string.metric_cardio_load, Icons.AutoMirrored.Outlined.TrendingUp, WorkoutColor, MetricKind.CUMULATIVE),
 
     /** Kilograms. */
     WEIGHT(R.string.metric_weight, Icons.Outlined.MonitorWeight, WeightColor, MetricKind.SAMPLED, MetricSource.LOGGED),
