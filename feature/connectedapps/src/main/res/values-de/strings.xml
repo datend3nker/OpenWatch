@@ -33,4 +33,5 @@
     <string name="connected_apps_capability_sleep">Die Nächte, die du in der App siehst, auf deiner Uhr zeigen: wie lange du geschlafen hast, die Schlafphasen und wann du ins Bett gegangen und aufgestanden bist</string>
     <string name="connected_apps_capability_fasting">Deine Fastenzeiten und Erinnerungen auf der Uhr zeigen und erfahren, wann du dort ein Fasten startest oder beendest</string>
     <string name="connected_apps_capability_dynamics">Die Laufdynamik deiner Läufe lesen, die die Uhr aus ihren Bewegungssensoren berechnet (Kadenz, geschätzte Bodenkontaktzeit, Aufprall, Armschwung)</string>
+    <string name="connected_apps_capability_day_figures">Die Tageswerte der App auf deiner Uhr zeigen: deine Cardiobelastung, damit beide dasselbe sagen</string>
 </resources>

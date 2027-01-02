@@ -182,8 +182,8 @@ internal class WearReadingsSource(
     }
 
     /**
-     * The kept four weeks of cardio load, raised by the watch's own score of the days it still
-     * holds and by the phone's. A day that is over is scored once; today again after
+     * The kept four weeks of cardio load, with the watch's own score of the days it still holds
+     * taken in beside the phone's. A day that is over is scored once; today again after
      * [LOAD_AGAIN_MILLIS].
      */
     private fun cardioLoad(days: List<DayReadings>, phone: Map<Long, DaySummary>, zone: ZoneId): Map<Long, Int> {
@@ -196,8 +196,7 @@ internal class WearReadingsSource(
             val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
             val own = ownLoads[date]?.takeIf { (at, _) -> at >= end || (date == today && now - at < LOAD_AGAIN_MILLIS) }
                 ?: (now to settings?.let { ownLoad(day, phone[date.toEpochDay()]?.restingBpm, it, zone) }).also { ownLoads[date] = it }
-            val phoneLoad = phone[date.toEpochDay()]?.cardioLoad
-            listOfNotNull(own.second, phoneLoad).maxOrNull()?.let { loads[date.toEpochDay()] = it }
+            own.second?.let { loads[date.toEpochDay()] = it }
         }
         ownLoads.keys.retainAll { it >= days.first().date }
         return loadHistory.merge(loads, today.toEpochDay())

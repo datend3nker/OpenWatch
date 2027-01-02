@@ -469,6 +469,9 @@ internal class WearGraph(private val app: Application) {
     }
 
     /** The phone's figures for the last days (`PUT_DAY`): the night, the resting heart rate, energy and distance. The first read loads their file. */
+    /** Four weeks of cardio load, the watch's own and the phone's. */
+    val cardioLoads: CardioLoadHistory by lazy { CardioLoadHistory(app) }
+
     val phoneDays: PhoneDays by lazy { PhoneDays(app) }
 
     /** When a phone last pulled, and the reminder to sync before unpulled rows are pruned. */
@@ -513,6 +516,7 @@ internal class WearGraph(private val app: Application) {
             setPreference = ::applyPhonePreference,
             workouts = ::workoutsPulled,
             putDay = { day ->
+                day.cardioLoad?.let { cardioLoads.phone(day.epochDay, it) }
                 phoneDays.put(day).also {
                     // The skin variation comes with the day: its tile shows it now, not at its next refresh.
                     if (day.skinDelta100 != null || day.skinNightsNeeded != null) {

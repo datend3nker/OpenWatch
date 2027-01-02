@@ -41,7 +41,7 @@ class WearAppViewModel(application: Application) : AndroidViewModel(application)
         skinAllDay = { graph.skinAllDay && graph.settings.value.let { it.skinTemperature && it.skinAllDay } },
         bodyProfile = { graph.settings.value.bodyProfile() },
         preferences = { graph.settings.value },
-        loadHistory = CardioLoadHistory(application),
+        loadHistory = graph.cardioLoads,
     )
 
     /** The settings as they change. The first read loads their file: collected off the main thread. */

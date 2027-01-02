@@ -120,6 +120,7 @@ class ConnectedAppsViewModel @Inject constructor(
             OpenLink.CAPABILITY_OBSERVATIONS,
             OpenLink.CAPABILITY_SLEEP,
             OpenLink.CAPABILITY_FASTING,
+            OpenLink.CAPABILITY_DAY_FIGURES,
         )
     }
 }
