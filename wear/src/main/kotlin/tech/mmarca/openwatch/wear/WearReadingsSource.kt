@@ -195,7 +195,7 @@ internal class WearReadingsSource(
             val date = day.date
             val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
             val own = ownLoads[date]?.takeIf { (at, _) -> at >= end || (date == today && now - at < LOAD_AGAIN_MILLIS) }
-                ?: (now to settings?.let { ownLoad(day, phone[date.toEpochDay()]?.restingBpm, it, zone) }).also { ownLoads[date] = it }
+                ?: (now to settings?.let { ownLoad(day, phone[date.toEpochDay()]?.restingBpm, phone.values.maxByOrNull { day -> day.epochDay }?.restingBaselineBpm, it, zone) }).also { ownLoads[date] = it }
             val phoneLoad = phone[date.toEpochDay()]?.cardioLoad
             listOfNotNull(own.second, phoneLoad).maxOrNull()?.let { loads[date.toEpochDay()] = it }
         }
@@ -203,7 +203,7 @@ internal class WearReadingsSource(
         return loadHistory.merge(loads, today.toEpochDay())
     }
 
-    private fun ownLoad(day: DayReadings, restingBpm: Int?, settings: WatchPreferences, zone: ZoneId): Int? {
+    private fun ownLoad(day: DayReadings, restingBpm: Int?, baselineBpm: Int?, settings: WatchPreferences, zone: ZoneId): Int? {
         val from = day.date.atStartOfDay(zone).toInstant()
         val until = day.date.plusDays(1).atStartOfDay(zone).toInstant()
         val beats = store.since(WearMetrics.HEART_RATE, from.toEpochMilli() - 1, TileDay.MAX_HEART_RATE_SAMPLES_PER_DAY, until.toEpochMilli())
@@ -212,7 +212,7 @@ internal class WearReadingsSource(
         val windows = workouts.headersWithPauses(from.minus(1, ChronoUnit.DAYS).toEpochMilli() - 1, MAX_WORKOUTS)
             .map { CardioLoadTimeWindow(maxOf(Instant.ofEpochMilli(it.startMillis), from), minOf(Instant.ofEpochMilli(it.endMillis), until)) }
             .filter { it.start < it.end }
-        return DayCardioLoad.of(day.date, beats, day.stepsByHour.sum().toLong(), windows, restingBpm, settings)
+        return DayCardioLoad.of(day.date, from, beats, day.stepsByHour.sum().toLong(), windows, restingBpm, baselineBpm, settings)
     }
 
     /**
