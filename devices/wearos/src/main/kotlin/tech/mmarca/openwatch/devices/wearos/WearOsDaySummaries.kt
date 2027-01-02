@@ -34,8 +34,8 @@ internal object WearOsDaySummaries {
         sharedNights: Map<Long, SharedSleepNight> = emptyMap(),
         /** The energy the phone wrote, read from the store the totals are; null when not read. */
         held: HeldEnergy? = null,
-        /** The shared cardio load by epoch day. */
-        cardioLoads: Map<Long, Int> = emptyMap(),
+        /** Each day's cardio load from Health Connect ([WearOsCardioLoad]). */
+        cardioLoads: Map<LocalDate, Int> = emptyMap(),
     ): List<DaySummary> = days.map { date ->
         // The night a connected app resolved (its source, merging and window) wins over the pick from Health Connect.
         val shared = sharedNights[date.toEpochDay()]
@@ -49,7 +49,7 @@ internal object WearOsDaySummaries {
         val skinMedian = skinNights.firstOrNull { it.night == skinNight }?.celsius
         val skinBaseline = skinMedian?.let { WearOsSkinTemperatureImport.baseline(skinNight, skinNights) }
         DaySummary(
-            cardioLoad = cardioLoads[date.toEpochDay()]?.coerceIn(0, WearLinkDaily.MAX_CARDIO_LOAD),
+            cardioLoad = cardioLoads[date]?.coerceIn(0, WearLinkDaily.MAX_CARDIO_LOAD),
             epochDay = date.toEpochDay(),
             sleepMinutes = if (shared != null) shared.asleepMinutes.clamped() else night?.let { asleepMinutes(it, stages) },
             awakeMinutes = if (shared != null) shared.awakeMinutes.clamped() else stages?.get(Stage.AWAKE),

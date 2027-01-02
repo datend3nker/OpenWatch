@@ -33,5 +33,4 @@
     <string name="connected_apps_session_keeping">Recording: keeping %1$s streaming</string>
     <string name="connected_apps_session_workout">Recording: %1$s records the workout</string>
     <string name="connected_apps_session_waiting">Recording: waiting for a reading from %1$s</string>
-    <string name="connected_apps_capability_day_figures">Show the daily figures of the app on your watch: your cardio load, so both say the same</string>
 </resources>

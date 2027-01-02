@@ -2,7 +2,6 @@ package tech.mmarca.openwatch.link
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import tech.mmarca.openlink.OpenLinkDayFigures
 import tech.mmarca.openlink.OpenLinkDevice
 import tech.mmarca.openlink.OpenLinkEcgRecording
 import tech.mmarca.openlink.OpenLinkElevationTiles
@@ -38,7 +37,6 @@ class OpenWatchLinkCapabilities @Inject constructor(
     private val plans: LinkPlansStore,
     private val observations: LinkObservations,
     private val sleepNights: LinkSleepNightsStore,
-    private val dayFigures: LinkDayFiguresStore,
     private val fasting: LinkFastingStore,
     private val healthReads: LinkHealthReads,
 ) : OpenLinkHostCapabilities {
@@ -105,9 +103,6 @@ class OpenWatchLinkCapabilities @Inject constructor(
     override fun setPlans(caller: OpenLinkCaller, plans: OpenLinkPlans) = this.plans.accept(caller.packageName, plans)
 
     override fun setSleepNights(caller: OpenLinkCaller, nights: OpenLinkSleepNights) = sleepNights.accept(caller.packageName, nights)
-
-    /** The store keeps the caller's days; the next sync of a watch hands them on. */
-    override fun setDayFigures(caller: OpenLinkCaller, figures: OpenLinkDayFigures) = dayFigures.accept(caller.packageName, figures)
 
     /** Kept here and handed to the watches, at once and with their next syncs. */
     override fun setFastingPlan(caller: OpenLinkCaller, plan: OpenLinkFastingPlan) = fasting.accept(caller.packageName, plan)

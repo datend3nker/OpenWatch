@@ -43,7 +43,6 @@ import tech.mmarca.openwatch.devices.alarm.AlarmClockSample
 import tech.mmarca.openwatch.devices.alarm.AlarmClockSampler
 import tech.mmarca.openwatch.devices.alarm.WatchAlarmSampleStore
 import tech.mmarca.openwatch.devices.alarm.mergeAlarmSamples
-import tech.mmarca.openwatch.devices.core.SharedDayFigures
 import tech.mmarca.openwatch.devices.core.woke.WokeQuestionStore
 import tech.mmarca.openwatch.devices.core.SharedGoals
 import tech.mmarca.openwatch.devices.core.SharedPlans
@@ -142,7 +141,7 @@ class WearOsWatchSyncService(
     private val goals: suspend () -> List<Pair<String, String>> = { emptyList() },
     /** The workout plans the connected apps share, which the watch runs without the phone. */
     private val plans: () -> List<SharedPlan> = { emptyList() },
-    private val sleepNights: () -> Map<Long, SharedSleepNight> = { emptyMap() }, private val sharedLoads: () -> Map<Long, Int> = { emptyMap() },
+    private val sleepNights: () -> Map<Long, SharedSleepNight> = { emptyMap() },
     /** The fasting timer's plan and actions; null for none. */
     private val fasting: WearOsFastingSync? = null,
     /** Where a run's dynamics are kept; no Health Connect type holds them. */
@@ -170,7 +169,6 @@ class WearOsWatchSyncService(
         sharedPlans: SharedPlans,
         sharedSleepNights: SharedSleepNights,
         fastingSync: WearOsFastingSync,
-        sharedDayFigures: SharedDayFigures,
         runDynamicsRepository: WearOsRunDynamicsRepository,
         ecgRepository: WearOsEcgRepository,
         pulseWaveRepository: WearOsPulseWaveRepository,
@@ -189,7 +187,6 @@ class WearOsWatchSyncService(
         { WatchGoals.tokens(sharedGoals.current()) },
         sharedPlans::current,
         sharedSleepNights::current,
-        sharedDayFigures::cardioLoads,
         fastingSync,
         runDynamicsRepository, ecgRepository, pulseWaveRepository,
         sleepRatings::add, watchAlarms::add, skiMinutes,
@@ -246,7 +243,7 @@ class WearOsWatchSyncService(
 
     private val planSync = WearOsPlanSync(nodePort) { plans() }
     private val napQuestions = WearOsNapQuestionSync(nodePort, napStore, clock)
-    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() }, importRepository::heldEnergy, sharedLoads)
+    private val days = WearOsDaySync(healthConnect, nodePort, clock, zone, { cursors.skinNightMedians(it) }, { sleepNights() }, importRepository::heldEnergy, zoneProfile)
 
     private val linkRetry = WearOsLinkRetryOnce(RETRY_DELAY_MILLIS)
 
