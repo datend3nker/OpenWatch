@@ -22,6 +22,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,9 +77,41 @@ class WearReadingsSourceTest {
     @Test
     fun `last night's sleep shows from the watch's own minutes until the phone sends one`() {
         val date = LocalDate.of(2026, 11, 2)
-        val start = date.minusDays(1).atTime(23, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
         // A restless half hour, seven still hours, a restless hour.
-        repeat(510) { index ->
+        putNight(date, 0 until 510)
+        val source = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC))
+        val day = date.toEpochDay()
+
+        val own = source.withOwnNights(emptyMap(), date).getValue(day)
+        assertTrue(own.sleepMinutes!! > 300)
+        assertEquals(own.sleepMinutes, SleepNight.of(own)!!.asleepMinutes)
+
+        val phone = mapOf(day to DaySummary(day, sleepMinutes = 390, restingBpm = 58))
+        assertEquals(phone.getValue(day), source.withOwnNights(phone, date).getValue(day))
+    }
+
+    @Test
+    fun `a night still going on is estimated again on a new minute, one that is over is not`() {
+        val date = LocalDate.of(2026, 11, 2)
+        val day = date.toEpochDay()
+        val source = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC))
+        fun night() = source.withOwnNights(emptyMap(), date).getValue(day)
+
+        putNight(date, 0 until 440)
+        val asleep = night()
+        putNight(date, 440 until 450)
+        assertTrue(night().bedEndMinute!! > asleep.bedEndMinute!!)
+
+        putNight(date, 450 until 510)
+        val over = night()
+        putNight(date, 510 until 515)
+        assertSame(over, night())
+    }
+
+    /** Minutes of a night from 23:00: restless to minute 30, still to minute 450, then restless. */
+    private fun putNight(date: LocalDate, minutes: IntRange) {
+        val start = date.minusDays(1).atTime(23, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        for (index in minutes) {
             val still = index in 30 until 450
             store.put(
                 WearMetrics.SLEEP_MINUTES,
@@ -90,15 +123,6 @@ class WearReadingsSourceTest {
                 ),
             )
         }
-        val source = WearReadingsSource(store, Clock.fixed(now, ZoneOffset.UTC))
-        val day = date.toEpochDay()
-
-        val own = source.withOwnNights(emptyMap(), date).getValue(day)
-        assertTrue(own.sleepMinutes!! > 300)
-        assertEquals(own.sleepMinutes, SleepNight.of(own)!!.asleepMinutes)
-
-        val phone = mapOf(day to DaySummary(day, sleepMinutes = 390, restingBpm = 58))
-        assertEquals(phone.getValue(day), source.withOwnNights(phone, date).getValue(day))
     }
 
     @Test

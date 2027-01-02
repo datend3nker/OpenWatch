@@ -2,6 +2,7 @@ package tech.mmarca.openwatch.wear
 
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,7 +59,7 @@ internal class WearReadingsSource(
 ) {
     private val pastDays = HashMap<LocalDate, DayReadings>()
 
-    /** Each day's own night, with the state of the minutes it was worked out from. */
+    /** Each day's own night, with the newest minute it was worked out from ([CLOSED] for a past day's). */
     private val ownNights = HashMap<LocalDate, Pair<Long, DaySummary?>>()
     private val workouts = WorkoutStore(MetricStoreWorkoutRows(store))
 
@@ -110,8 +111,8 @@ internal class WearReadingsSource(
     /**
      * The phone's figures, with the nights and resting heart rates it has not
      * sent worked out from the watch's own minutes ([WatchNightSummary]). A
-     * night is estimated once: again only for today's, as half hours of new
-     * minutes come in.
+     * past night is estimated once. Today's is estimated only when read: on every
+     * new minute while it may still be going on, rarely once it is over.
      */
     internal fun withOwnNights(phone: Map<Long, DaySummary>, today: LocalDate): Map<Long, DaySummary> {
         val zone = clock.zone
@@ -130,9 +131,21 @@ internal class WearReadingsSource(
         ownNights[date]?.takeIf { date < today && it.first == CLOSED }?.let { return it.second }
         val from = date.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
         val rows = store.since(WearMetrics.SLEEP_MINUTES, from - 1, ROW_LIMIT, date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
-        val state = if (date < today) CLOSED else (rows.lastOrNull()?.epochMillis ?: 0L) / NIGHT_AGAIN_MILLIS
-        ownNights[date]?.takeIf { it.first == state }?.let { return it.second }
-        return WatchNightSummary.of(rows, date, zone).also { ownNights[date] = state to it }
+        val newest = if (date < today) CLOSED else rows.lastOrNull()?.epochMillis ?: 0L
+        ownNights[date]?.takeIf { (from, night) -> newest == from || newest - from in 0 until nightWait(date, from, night, zone) }
+            ?.let { return it.second }
+        return WatchNightSummary.of(rows, date, zone).also { ownNights[date] = newest to it }
+    }
+
+    /**
+     * How much newer the minutes must be before today's night, worked out from those up to [from], is
+     * estimated again. A night that ended less than [NIGHT_OVER_MILLIS] before them may go on: any new
+     * minute. One that is over, only in case the wearer fell asleep again.
+     */
+    private fun nightWait(date: LocalDate, from: Long, night: DaySummary?, zone: ZoneId): Long {
+        val endMinute = night?.bedEndMinute ?: return NIGHT_OVER_MILLIS
+        val end = date.atTime(LocalTime.ofSecondOfDay(endMinute * 60L)).atZone(zone).toInstant().toEpochMilli()
+        return if (from - end < NIGHT_OVER_MILLIS) 1 else NIGHT_AGAIN_MILLIS
     }
 
     /** A read now and one every [REFRESH_MILLIS]. */
@@ -248,7 +261,8 @@ internal class WearReadingsSource(
 
         /** Above a week of workouts at any pace a wearer records them. */
         const val MAX_WORKOUTS = 200
-        const val NIGHT_AGAIN_MILLIS = 30 * 60_000L
+        const val NIGHT_AGAIN_MILLIS = 2 * 60 * 60_000L
+        const val NIGHT_OVER_MILLIS = 30 * 60_000L
         const val CLOSED = -1L
         const val MINUTE_MILLIS = 60_000L
         const val MILLIS_PER_SECOND = 1000L
